@@ -1,0 +1,13 @@
+schema: "classroom50/repo-config/v1"
+classroom: "pmv-ads-2026-2-e3-proj-mov-t4"
+assignment: "pmv-ads-2026-2-e3-proj-mov-t4"
+secret: "i10wja7n"
+owner:
+  username: "annanrod"
+  id: 135443614
+  accepted_at: "2026-08-25T00:33:06Z"
+source:
+  owner: "ICEI-PUC-Minas-PMV-ADS"
+  owner_id: 80099293
+  repo: "MovApplicationProject-Template-v2"
+  branch: "main"

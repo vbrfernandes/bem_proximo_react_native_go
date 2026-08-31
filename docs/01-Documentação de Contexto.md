@@ -1,46 +1,47 @@
 # Introdução
 
-Texto descritivo com a visão geral do projeto abordado. Inclui o contexto, o problema, os objetivos, a justificativa e o público-alvo do projeto.
+A doação de itens ajuda a reduzir o desperdício, fortalece a solidariedade e oferece apoio direto a pessoas em situação de vulnerabilidade social. Apesar da disposição de muitos cidadãos e empresas em ajudar, ainda existem dificuldades para localizar instituições confiáveis e conhecer suas necessidades reais. As organizações sociais, por sua vez, nem sempre dispõem de canais eficientes para divulgar suas demandas e alcançar potenciais doadores.
+
+O Bem Próximo propõe um aplicativo móvel que conecta doadores, pessoas donatárias e organizações sociais de forma direta. Por meio do celular, instituições podem registrar suas necessidades de maneira clara e detalhada, enquanto doadores consultam demandas, encontram iniciativas próximas e destinam itens de acordo com aquilo que é realmente necessário.
+
+O aplicativo será pensado para dispositivos Android e iOS, com navegação adaptada a telas móveis, uso de localização mediante autorização do usuário e acesso rápido às principais funcionalidades. Dessa forma, a solução acompanha o usuário durante todo o processo de doação, desde a descoberta de uma necessidade até o contato e o acompanhamento da entrega.
 
 ## Problema
-Nesse momento você deve apresentar o problema que a sua aplicação deve  resolver. No entanto, não é a hora de comentar sobre a aplicação.
 
-Descreva também o contexto em que essa aplicação será usada, se  houver: empresa, tecnologias, etc. Novamente, descreva apenas o que de  fato existir, pois ainda não é a hora de apresentar requisitos  detalhados ou projetos.
+As informações sobre instituições e pessoas que necessitam de doações estão dispersas em redes sociais, páginas, grupos de mensagens e contatos individuais. Potenciais doadores enfrentam barreiras para encontrar organizações confiáveis, identificar necessidades atuais e descobrir opções próximas de sua localização. Ao mesmo tempo, instituições filantrópicas possuem dificuldade para divulgar suas demandas com alcance suficiente.
 
-Nesse momento, o grupo pode optar por fazer uso  de ferramentas como Design Thinking, que permite um olhar de ponta a ponta para o problema.
-
-> **Links Úteis**:
-> - [Objetivos, Problema de pesquisa e Justificativa](https://medium.com/@versioparole/objetivos-problema-de-pesquisa-e-justificativa-c98c8233b9c3)
-> - [Matriz Certezas, Suposições e Dúvidas](https://medium.com/educa%C3%A7%C3%A3o-fora-da-caixa/matriz-certezas-suposi%C3%A7%C3%B5es-e-d%C3%BAvidas-fa2263633655)
-> - [Brainstorming](https://www.euax.com.br/2018/09/brainstorming/)
+Esse processo fragmentado reduz a efetividade das doações, dificulta a correspondência entre itens disponíveis e necessidades existentes e contribui para o desperdício de recursos que poderiam ser reutilizados. A ausência de uma solução móvel centralizada também torna o processo menos conveniente para quem precisa consultar, publicar ou acompanhar uma doação enquanto está fora de um computador.
 
 ## Objetivos
 
-Aqui você deve descrever os objetivos do trabalho indicando que o objetivo geral é desenvolver um software para solucionar o problema apresentado acima. 
+O objetivo geral é desenvolver um aplicativo móvel que facilite a conexão entre doadores, donatários e organizações sociais.
 
-Apresente também alguns (pelo menos 2) objetivos específicos dependendo de onde você vai querer concentrar a sua prática investigativa, ou como você vai aprofundar no seu trabalho.
- 
-> **Links Úteis**:
-> - [Objetivo geral e objetivo específico: como fazer e quais verbos utilizar](https://blog.mettzer.com/diferenca-entre-objetivo-geral-e-objetivo-especifico/)
+Os objetivos específicos são:
+
+- permitir que pessoas e instituições cadastrem seus dados e necessidades mais urgentes pelo celular;
+- disponibilizar aos doadores informações claras sobre donatários, instituições e itens solicitados;
+- ampliar a visibilidade das organizações sociais e incentivar a participação comunitária;
+- facilitar a busca por demandas utilizando tipo de item, filtros, mapas e localização geográfica;
+- contribuir para a redução do desperdício de itens reutilizáveis;
+- promover comunicação direta entre doadores e donatários;
+- permitir o acompanhamento das solicitações, ofertas e doações realizadas;
+- oferecer uma experiência acessível e compreensível em dispositivos Android e iOS.
 
 ## Justificativa
 
-Descreva a importância ou a motivação para trabalhar com esta aplicação que você escolheu. Indique as razões pelas quais você escolheu seus objetivos específicos ou as razões para aprofundar em certos aspectos do software.
+A vulnerabilidade social e o desperdício de alimentos, roupas e outros itens demonstram a necessidade de soluções que aproximem recursos disponíveis de quem precisa. A documentação de origem cita dados do IBGE sobre extrema pobreza e informações da Rede Brasileira de Bancos de Alimentos sobre desperdício, reforçando a relevância social do problema.
 
-O grupo de trabalho pode fazer uso de questionários, entrevistas e dados estatísticos, que podem ser apresentados, com o objetivo de esclarecer detalhes do problema que será abordado pelo grupo.
+Já existem plataformas brasileiras de doação, como Doações Gov.br, Abrace uma Causa, Doare, Bliiv e Doebem. Muitas delas concentram campanhas financeiras, arrecadações institucionais ou ferramentas de gestão. O Bem Próximo diferencia-se ao priorizar itens físicos de necessidade imediata, como roupas, alimentos, brinquedos e materiais escolares, reunindo em um aplicativo móvel a busca por localização, a visualização em mapa e o contato direto entre as partes.
 
-> **Links Úteis**:
-> - [Como montar a justificativa](https://guiadamonografia.com.br/como-montar-justificativa-do-tcc/)
+O uso do celular favorece o acesso frequente e permite consultar necessidades próximas no momento em que o usuário decide doar. O histórico de doações, o acompanhamento de status, as avaliações e o reporte de irregularidades também apoiam a transparência e a confiança. Dessa forma, a solução reúne simplicidade, mobilidade, proximidade e visibilidade em um único aplicativo.
 
 ## Público-Alvo
 
-Descreva quem serão as pessoas que usarão a sua aplicação indicando os diferentes perfis. O objetivo aqui não é definir quem serão os clientes ou quais serão os papéis dos usuários na aplicação. A ideia é, dentro do possível, conhecer um pouco mais sobre o perfil dos usuários: conhecimentos prévios, relação com a tecnologia, relações
-hierárquicas, etc.
+O público-alvo é composto por:
 
-Adicione informações sobre o público-alvo por meio de uma descrição textual, diagramas de personas e mapa de stakeholders.
+- **Organizações sociais:** ONGs, instituições de caridade, instituições religiosas e bancos de alimentos que precisam publicar e atualizar demandas pelo aplicativo;
+- **Doadores individuais:** pessoas físicas interessadas em encontrar necessidades próximas e destinar itens em bom estado a quem precisa;
+- **Doadores empresariais:** pessoas jurídicas interessadas em registrar lotes excedentes, apoiar projetos sociais e realizar ações de responsabilidade social;
+- **Pessoas donatárias:** cidadãos em situação de necessidade ou vulnerabilidade que buscam itens para melhorar sua qualidade de vida.
 
-> **Links Úteis**:
-> - [Público-alvo](https://blog.hotmart.com/pt-br/publico-alvo/)
-> - [Como definir o público alvo](https://exame.com/pme/5-dicas-essenciais-para-definir-o-publico-alvo-do-seu-negocio/)
-> - [Público-alvo: o que é, tipos, como definir seu público e exemplos](https://klickpages.com.br/blog/publico-alvo-o-que-e/)
-> - [Qual a diferença entre público-alvo e persona?](https://rockcontent.com/blog/diferenca-publico-alvo-e-persona/)
+Esses públicos possuem diferentes níveis de familiaridade com tecnologia e podem utilizar aparelhos com tamanhos de tela e capacidades distintas. Por isso, o aplicativo deve priorizar navegação simples, linguagem clara, botões compreensíveis, contraste adequado, baixo esforço para realizar tarefas e solicitação transparente de permissão antes de acessar a localização do usuário.

@@ -1,27 +1,44 @@
-# TÍTULO DO PROJETO
+# Bem Próximo — Plataforma de Doações
 
-`CURSO`
+`Análise e Desenvolvimento de Sistemas`
 
-`DISCIPLINA`
+`Projeto: Desenvolvimento de Aplicações Móveis — Turma 4 - Grupo 4`
 
-`SEMESTRE`
+`2026/2 — Eixo 3`
 
-Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo desenvolvido.
+O Bem Próximo é uma aplicação mobile desenvolvida para aproximar doadores de organizações sociais que necessitam de alimentos, roupas, produtos de higiene, materiais escolares e outros itens essenciais.
+
+Por meio da plataforma, as instituições poderão divulgar suas informações e necessidades, enquanto os usuários poderão localizar organizações, consultar os itens solicitados e encontrar orientações sobre como e onde realizar suas doações.
+
+A proposta busca ampliar a visibilidade das organizações sociais, incentivar a participação comunitária e contribuir para o reaproveitamento de itens que ainda podem ser utilizados.
 
 ## Integrantes
 
-* Nome completo do aluno 1
-* Nome completo do aluno 2
-* Nome completo do aluno 3
-* Nome completo do aluno 4
+- Anna Flávia Nunes Rodrigues
+- Arthur Moreira Vieira
+- Diego Alencar Chaves
+- Helena Bretas
+- Rodrigo Duarte Galvão de Ireno
+- Vitor de Barros Rigueira Fernandes
 
 ## Orientador
 
-* Nome completo do professor 1
+- Diego Roberto Gonçalves de Pontes
 
-## Instruções de utilização
+## Objetivo
 
-Assim que a primeira versão do sistema estiver disponível, deverá complementar com as instruções de utilização. Descreva como instalar eventuais dependências e como executar a aplicação.
+Desenvolver uma aplicação mobile, acessível e intuitiva que facilite a conexão entre pessoas interessadas em doar e organizações que precisam receber doações.
+
+Nesta etapa acadêmica, os dados da aplicação serão disponibilizados por meio de uma API simulada (Fake API), permitindo o desenvolvimento e a validação das funcionalidades do aplicativo sem a necessidade inicial de um backend definitivo.
+
+## Tecnologias
+
+- React Native — desenvolvimento da aplicação mobile
+- JavaScript ou TypeScript — linguagem de desenvolvimento
+- Fake API — simulação do fornecimento e da persistência de dados
+- Git e GitHub — versionamento e colaboração entre os integrantes
+- Docker — padronização do ambiente e execução dos serviços do projeto
+
 
 # Documentação
 

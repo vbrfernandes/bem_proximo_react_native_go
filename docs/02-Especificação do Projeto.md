@@ -157,55 +157,173 @@ O projeto está restrito pelos itens apresentados na tabela a seguir. Esses limi
 
 ## Diagrama de Casos de Uso
 
-O diagrama apresenta uma visão resumida das principais funcionalidades do aplicativo. Ele abrange o acesso à conta, a publicação e consulta de oportunidades, o contato entre usuários, a confirmação da doação e os registros de avaliação ou reporte. O detalhamento por tipo de usuário e requisito permanece na tabela de cobertura abaixo.
+O diagrama de casos de uso apresenta os principais atores e funcionalidades do **Bem Próximo**, relacionando os tipos de conta disponíveis no sistema aos requisitos funcionais definidos para a aplicação.
+
+No Bem Próximo, **doador** e **donatário** não são tipos fixos de conta. Esses termos representam papéis assumidos pelo usuário conforme a ação realizada na plataforma. Dessa forma, qualquer conta cadastrada pode tanto disponibilizar itens para doação quanto registrar necessidades e receber doações.
+
+A estrutura dos usuários considerada no projeto é:
+
+- **Usuário** — representação geral de qualquer pessoa ou organização cadastrada;
+- **Usuário CPF** — conta vinculada a uma pessoa física;
+- **Usuário CNPJ** — conta vinculada a uma pessoa jurídica;
+- **ONG** — especialização de uma conta CNPJ;
+- **Instituição** — especialização de uma conta CNPJ.
+
+### Diagrama
+
+A imagem abaixo apresenta o diagrama de casos de uso do Bem Próximo, contemplando os tipos de conta, a fronteira do sistema e os requisitos funcionais associados às principais funcionalidades.
+
+![Diagrama de Casos de Uso do Bem Próximo](img/diagrama%20%20caso%20de%20uso.png)
+
+### Código-fonte do diagrama
+
+O diagrama também é mantido em **Mermaid**, permitindo sua edição e atualização ao longo do desenvolvimento do projeto.
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 80, "rankSpacing": 100, "padding": 20}, "themeVariables": {"fontSize": "18px"}} }%%
 flowchart LR
-    usuario[Usuário] --> conta((Cadastrar e gerenciar conta))
-    conta --> publicacoes((Publicar necessidades, campanhas ou ofertas))
-    publicacoes --> consulta((Consultar oportunidades, filtros e mapa))
-    consulta --> comunicacao((Entrar em contato))
-    comunicacao --> doacao((Confirmar e acompanhar doação))
-    doacao --> seguranca((Avaliar ou reportar))
+    %% =====================================================
+    %% DIAGRAMA DE CASOS DE USO — BEM PRÓXIMO
+    %% Regra: qualquer conta pode atuar como doadora ou donatária.
+    %% Doador e donatário são papéis, não tipos fixos de conta.
+    %% =====================================================
+
+    %% -------------------------
+    %% ATORES / TIPOS DE CONTA
+    %% -------------------------
+    U["👤 Usuário"]
+    CPF["👤 Usuário CPF"]
+    CNPJ["🏢 Usuário CNPJ"]
+    ONG["🏢 ONG"]
+    INST["🏛️ Instituição"]
+
+    CPF -. "é um" .-> U
+    CNPJ -. "é um" .-> U
+    ONG -. "é um" .-> CNPJ
+    INST -. "é um" .-> CNPJ
+
+    REGRA["Qualquer conta pode atuar como<br/><b>doadora</b> ou <b>donatária</b><br/>conforme a ação realizada"]
+    REGRA -.-> U
+
+    %% -------------------------
+    %% SISTEMA
+    %% -------------------------
+    subgraph BP["Bem Próximo"]
+        direction TB
+
+        subgraph CONTA["Conta e Acesso"]
+            direction TB
+            RF01(["RF-01<br/>Cadastrar conta"])
+            RF02(["RF-02<br/>Confirmar conta e autenticar"])
+            RF03(["RF-03<br/>Gerenciar conta"])
+        end
+
+        subgraph PUB["Publicações"]
+            direction TB
+            RF04(["RF-04<br/>Registrar necessidade"])
+            RF05(["RF-05<br/>Registrar item disponível"])
+            RF06(["RF-06<br/>Criar campanha de arrecadação"])
+            RF07(["RF-07<br/>Editar ou cancelar publicação"])
+        end
+
+        subgraph CONS["Consulta e Localização"]
+            direction TB
+            RF09(["RF-09<br/>Visualizar oportunidades"])
+            RF10(["RF-10<br/>Pesquisar, filtrar e ordenar"])
+            RF11(["RF-11<br/>Consultar mapa e proximidade"])
+            RF08(["RF-08<br/>Consultar detalhes"])
+
+            RF10 -. "«extend»" .-> RF09
+            RF11 -. "«extend»" .-> RF09
+            RF08 -. "«extend»" .-> RF09
+        end
+
+        subgraph DOACAO["Interação e Doação"]
+            direction TB
+            RF12(["RF-12<br/>Comunicar-se com outro usuário"])
+            RF13(["RF-13<br/>Confirmar doação"])
+            RF14(["RF-14<br/>Acompanhar status"])
+            RF15(["RF-15<br/>Consultar histórico"])
+        end
+
+        subgraph SEG["Segurança e Confiança"]
+            direction TB
+            RF16(["RF-16<br/>Reportar irregularidade"])
+            RF17(["RF-17<br/>Avaliar doação ou instituição"])
+        end
+    end
+
+    %% -------------------------
+    %% ASSOCIAÇÕES DO USUÁRIO
+    %% -------------------------
+    U --> RF01
+    U --> RF02
+    U --> RF03
+
+    U --> RF04
+    U --> RF05
+    U --> RF06
+    U --> RF07
+
+    U --> RF08
+    U --> RF09
+    U --> RF10
+    U --> RF11
+
+    U --> RF12
+    U --> RF13
+    U --> RF14
+    U --> RF15
+
+    U --> RF16
+    U --> RF17
+
+    %% -------------------------
+    %% ESTILO
+    %% -------------------------
+    classDef actor fill:#0b3558,stroke:#2f81f7,color:#ffffff,stroke-width:1.5px;
+    classDef usecase fill:#0b3558,stroke:#2f81f7,color:#ffffff,stroke-width:1.5px;
+    classDef note fill:#fff8c5,stroke:#d4a72c,color:#24292f,stroke-width:1.5px;
+
+    class U,CPF,CNPJ,ONG,INST actor;
+    class RF01,RF02,RF03,RF04,RF05,RF06,RF07,RF08,RF09,RF10,RF11,RF12,RF13,RF14,RF15,RF16,RF17 usecase;
+    class REGRA note;
+
+    style BP fill:#161b22,stroke:#8b949e,color:#ffffff,stroke-width:1.5px
+    style CONTA fill:#21262d,stroke:#30363d,color:#ffffff
+    style PUB fill:#21262d,stroke:#30363d,color:#ffffff
+    style CONS fill:#21262d,stroke:#30363d,color:#ffffff
+    style DOACAO fill:#21262d,stroke:#30363d,color:#ffffff
+    style SEG fill:#21262d,stroke:#30363d,color:#ffffff
+
+    linkStyle default stroke:#2f81f7,stroke-width:1.2px;
 ```
 
-### Cobertura dos casos de uso
+### Cobertura dos Casos de Uso
 
-| Requisito | Caso de uso | Ator principal |
-|-----------|-------------|----------------|
-| RF-01 | Cadastrar conta | Usuário |
-| RF-02 | Confirmar conta por e-mail e autenticar | Usuário |
-| RF-03 | Gerenciar conta | Usuário |
-| RF-04 | Registrar necessidade | Donatário |
-| RF-05 | Registrar oferta | Doador |
-| RF-06 | Criar campanha de arrecadação | Donatário |
-| RF-07 | Editar ou cancelar publicação própria | Doador ou donatário |
-| RF-08 | Consultar detalhes de solicitação ou oferta | Usuário |
-| RF-09 | Visualizar solicitações, campanhas, ofertas e instituições | Usuário |
-| RF-10 | Pesquisar, filtrar e ordenar | Usuário |
-| RF-11 | Consultar mapa e proximidade | Usuário |
-| RF-12 | Conversar por chat ou mensagem | Doador ou donatário |
-| RF-13 | Confirmar doação e atualizar status | Doador ou donatário |
-| RF-14 | Acompanhar status | Usuário |
-| RF-15 | Consultar histórico | Usuário |
-| RF-16 | Reportar irregularidade | Usuário |
-| RF-17 | Avaliar doação ou instituição | Usuário |
+| Requisito | Caso de uso | Ator |
+|-----------|-------------|------|
+| **RF-01** | Cadastrar conta | Usuário |
+| **RF-02** | Confirmar conta e autenticar | Usuário |
+| **RF-03** | Gerenciar conta | Usuário |
+| **RF-04** | Registrar necessidade | Usuário |
+| **RF-05** | Registrar item disponível para doação | Usuário |
+| **RF-06** | Criar campanha de arrecadação | Usuário |
+| **RF-07** | Editar ou cancelar publicação | Usuário |
+| **RF-08** | Consultar detalhes da publicação | Usuário |
+| **RF-09** | Visualizar oportunidades de doação | Usuário |
+| **RF-10** | Pesquisar, filtrar e ordenar | Usuário |
+| **RF-11** | Consultar mapa e proximidade | Usuário |
+| **RF-12** | Comunicar-se com outro usuário | Usuário |
+| **RF-13** | Confirmar realização da doação | Usuário |
+| **RF-14** | Acompanhar status | Usuário |
+| **RF-15** | Consultar histórico de doações | Usuário |
+| **RF-16** | Reportar irregularidade | Usuário |
+| **RF-17** | Avaliar doação ou instituição | Usuário |
 
-A tabela detalha os casos resumidos no diagrama e mantém a correspondência com cada requisito funcional. A autorização de localização é solicitada quando o usuário opta por utilizar o mapa e a proximidade. Os requisitos não funcionais são condições de qualidade transversais aplicáveis a todas as telas e operações.
+> **Regra de negócio:** qualquer conta cadastrada pode assumir o papel de **doadora** ou **donatária**, independentemente de ser uma conta CPF, CNPJ, ONG ou instituição. O papel é determinado pela ação realizada no processo de doação.
 
-## Diagrama de Casos de Uso
 
-O diagrama de casos de uso é o próximo passo após a elicitação de requisitos, que utiliza um modelo gráfico e uma tabela com as descrições sucintas dos casos de uso e dos atores. Ele contempla a fronteira do sistema e o detalhamento dos requisitos funcionais com a indicação dos atores, casos de uso e seus relacionamentos. 
 
-As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de Casos de Uso”.
-
-> **Links Úteis**:
-> - [Criando Casos de Uso](https://www.ibm.com/docs/pt-br/elm/6.0?topic=requirements-creating-use-cases)
-> - [Como Criar Diagrama de Caso de Uso: Tutorial Passo a Passo](https://gitmind.com/pt/fazer-diagrama-de-caso-uso.html/)
-> - [Lucidchart](https://www.lucidchart.com/)
-> - [Astah](https://astah.net/)
-> - [Diagrams](https://app.diagrams.net/)
 
 # Matriz de Rastreabilidade
 

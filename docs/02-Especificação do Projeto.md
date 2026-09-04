@@ -15,7 +15,11 @@ O projeto define quatro perfis de usuários: pessoas físicas, empresas, organiz
 | ONG ou instituição religiosa (CNPJ) | Instituição sem fins lucrativos, organização governamental ou grupo religioso. | Apoiar pessoas necessitadas e fortalecer o bem-estar da comunidade. |
 | Pessoa física donatária (CPF) | Cidadão em situação de necessidade ou vulnerabilidade. | Receber itens que contribuam para a melhoria de sua qualidade de vida. |
 
-## Histórias de Usuários
+<img src="img/persona1.jpeg" alt="Persona 1" width="100%">
+<img src="img/persona2.jpeg" alt="Persona 2" width="100%">
+<img src="img/persona3.jpeg" alt="Persona 3" width="100%">
+<img src="img/persona4.jpeg" alt="Persona 4" width="100%">
+<img src="img/persona5.jpeg" alt="Persona 5" width="100%">
 
 ## Histórias de Usuário
 
@@ -28,7 +32,7 @@ O projeto define quatro perfis de usuários: pessoas físicas, empresas, organiz
 | **HU-05 — Doador (CNPJ)** | Cadastrar lotes de produtos excedentes ou próximos da retirada de estoque e identificar instituições interessadas em recebê-los. | Evitar desperdício, liberar espaço de armazenamento e direcionar produtos utilizáveis para organizações que possam aproveitá-los. |
 | **HU-06 — Doador ou donatário** | Poder entrar em contato com a outra parte interessada na doação. | Combinar informações necessárias para sua realização, como disponibilidade, retirada e entrega dos itens. |
 | **HU-07 — Doador ou donatário** | Acompanhar minhas doações e solicitações e consultar as que já foram concluídas. | Saber a situação das negociações atuais e manter um registro das doações que realizei ou recebi. |
-| **HU-08 — Usuário do aplicativo** | Reportar uma solicitação ou oferta que considere suspeita, inadequada ou irregular. | Contribuir para que conteúdos incompatíveis com a finalidade da plataforma sejam identificados e analisados. |
+| **HU-08 — Usuário do Bem Próximo** | Reportar uma solicitação ou oferta que considere suspeita, inadequada ou irregular. | Contribuir para que conteúdos incompatíveis com a finalidade da plataforma sejam identificados e analisados. |
 | **HU-09 — Usuário do Bem Próximo** | Criar minha conta de acordo com meu perfil, acessar o aplicativo de forma segura e gerenciar meus dados pessoais. | Utilizar as funcionalidades da plataforma mantendo minhas informações atualizadas e protegidas. |
 | **HU-10 — Doador ou donatário** | Publicar e gerenciar necessidades, itens disponíveis e campanhas de arrecadação. | Permitir que recursos disponíveis sejam direcionados às pessoas e instituições que realmente precisam deles. |
 | **HU-11 — Usuário interessado em doar ou receber doações** | Visualizar necessidades, ofertas, campanhas e instituições e pesquisá-las utilizando filtros, localização e mapa. | Encontrar de maneira rápida aquilo que é mais relevante e próximo de mim. |
@@ -105,44 +109,48 @@ As tabelas que se seguem apresentam os requisitos funcionais e não funcionais q
 
 ### Requisitos Funcionais
 
-| ID | Nome | Descrição | Prioridade |
-|----|------|-----------|------------|
-| RF-01 | Cadastro de usuários | O sistema deve permitir o cadastro de usuários, diferenciando doadores, donatários, ONGs e instituições religiosas. | Alta |
-| RF-02 | Confirmação e autenticação | O sistema deve permitir confirmação de conta por e-mail e login com e-mail e senha. | Alta |
-| RF-03 | Gerenciamento de conta | O sistema deve permitir que o usuário visualize, edite seus dados cadastrais, altere senha e solicite exclusão da conta. | Média |
-| RF-04 | Registro de necessidades | O sistema deve permitir que o donatário cadastre itens necessários, informando descrição, categoria, quantidade, prioridade e recorrência. | Alta |
-| RF-05 | Registro de itens disponíveis | O sistema deve permitir que o doador registre itens, produtos ou serviços disponíveis para doação, informando descrição, categoria e quantidade. | Alta |
-| RF-06 | Campanhas de arrecadação | O sistema deve permitir que o donatário crie campanhas de arrecadação, informando título, descrição, período, itens necessários e forma de entrega. | Média |
-| RF-07 | Edição e cancelamento | O sistema deve permitir que o responsável edite ou cancele solicitações, campanhas ou ofertas criadas por ele. | Média |
-| RF-08 | Detalhes da solicitação ou oferta | O sistema deve exibir detalhes de solicitações, campanhas e ofertas, incluindo item, responsável, localização, quantidade e situação atual. | Alta |
-| RF-09 | Visualização de doações | O sistema deve permitir visualizar solicitações, campanhas, ofertas e instituições disponíveis para doação. | Alta |
-| RF-10 | Pesquisa, filtros e ordenação | O sistema deve permitir pesquisar, filtrar e ordenar solicitações/ofertas por palavra-chave, categoria, localização, prioridade e proximidade. | Média |
-| RF-11 | Mapa e geolocalização | O sistema deve exibir solicitações, ofertas ou instituições em mapas com marcadores geográficos e permitir uso da localização atual do usuário. | Média |
-| RF-12 | Comunicação entre usuários | O sistema deve permitir comunicação direta entre doadores e donatários por chat ou mensagem. | Média |
-| RF-13 | Confirmação da doação | O sistema deve permitir confirmar a realização da doação e atualizar seu status para concluída. | Alta |
-| RF-14 | Acompanhamento de status | O sistema deve permitir acompanhar a situação de solicitações, campanhas, ofertas e doações. | Alta |
-| RF-15 | Histórico de doações | O sistema deve registrar e disponibilizar o histórico de doações realizadas e recebidas pelo usuário. | Média |
-| RF-16 | Reporte de irregularidades | O sistema deve permitir reportar solicitações, campanhas ou ofertas suspeitas, inadequadas ou irregulares. | Média |
-| RF-17 | Avaliações e feedbacks | O sistema deve permitir avaliações e feedbacks sobre doações ou instituições. | Baixa |
+| ID | Nome | Descrição | Prioridade | MoSCoW |
+|----|------|-----------|------------|--------|
+| RF-01 | Cadastro de usuários | O sistema deve permitir o cadastro de usuários, diferenciando doadores, donatários, ONGs e instituições religiosas. | Alta | Must Have |
+| RF-02 | Confirmação e autenticação | O sistema deve permitir confirmação de conta por e-mail e login com e-mail e senha. | Alta | Must Have |
+| RF-03 | Gerenciamento de conta | O sistema deve permitir que o usuário visualize, edite seus dados cadastrais, altere senha e solicite exclusão da conta. | Média | Should Have |
+| RF-04 | Registro de necessidades | O sistema deve permitir que o donatário cadastre itens necessários, informando descrição, categoria, quantidade, prioridade e recorrência. | Alta | Must Have |
+| RF-05 | Registro de itens disponíveis | O sistema deve permitir que o doador registre itens, produtos ou serviços disponíveis para doação, informando descrição, categoria e quantidade. | Alta | Must Have |
+| RF-06 | Campanhas de arrecadação | O sistema deve permitir que o donatário crie campanhas de arrecadação, informando título, descrição, período, itens necessários e forma de entrega. | Média | Should Have |
+| RF-07 | Edição e cancelamento | O sistema deve permitir que o responsável edite ou cancele solicitações, campanhas ou ofertas criadas por ele. | Média | Should Have |
+| RF-08 | Detalhes da solicitação ou oferta | O sistema deve exibir detalhes de solicitações, campanhas e ofertas, incluindo item, responsável, localização, quantidade e situação atual. | Alta | Must Have |
+| RF-09 | Visualização de doações | O sistema deve permitir visualizar solicitações, campanhas, ofertas e instituições disponíveis para doação. | Alta | Must Have |
+| RF-10 | Pesquisa, filtros e ordenação | O sistema deve permitir pesquisar, filtrar e ordenar solicitações/ofertas por palavra-chave, categoria, localização, prioridade e proximidade. | Média | Should Have |
+| RF-11 | Mapa e geolocalização | O sistema deve exibir solicitações, ofertas ou instituições em mapas com marcadores geográficos e permitir uso da localização atual do usuário. | Média | Should Have |
+| RF-12 | Comunicação entre usuários | O sistema deve permitir comunicação direta entre doadores e donatários por chat ou mensagem. | Média | Should Have |
+| RF-13 | Confirmação da doação | O sistema deve permitir confirmar a realização da doação e atualizar seu status para concluída. | Alta | Must Have |
+| RF-14 | Acompanhamento de status | O sistema deve permitir acompanhar a situação de solicitações, campanhas, ofertas e doações. | Alta | Must Have |
+| RF-15 | Histórico de doações | O sistema deve registrar e disponibilizar o histórico de doações realizadas e recebidas pelo usuário. | Média | Should Have |
+| RF-16 | Reporte de irregularidades | O sistema deve permitir reportar solicitações, campanhas ou ofertas suspeitas, inadequadas ou irregulares. | Média | Should Have |
+| RF-17 | Avaliações e feedbacks | O sistema deve permitir avaliações e feedbacks sobre doações ou instituições. | Baixa | Could Have |
 
 ### Requisitos não Funcionais
 
-| ID | Nome | Descrição | Prioridade |
-|----|------|-----------|------------|
-| RNF-01 | Responsividade | O sistema deve possuir interface responsiva, adaptando-se adequadamente a diferentes tamanhos de tela. | Alta |
-| RNF-02 | Usabilidade | A interface deve permitir que os usuários realizem as principais operações de forma simples e compreensível, sem treinamento prévio. | Alta |
-| RNF-03 | Consistência da interface | A interface deve manter consistência visual e de navegação entre as diferentes telas da aplicação. | Alta |
-| RNF-04 | Acessibilidade | A interface deve seguir princípios básicos de acessibilidade, incluindo contraste adequado, campos identificados e botões compreensíveis. | Média |
-| RNF-05 | Tratamento de erros | O sistema deve apresentar mensagens de erro claras quando uma operação não puder ser concluída. | Média |
-| RNF-06 | Compatibilidade | A aplicação deve ser compatível, caso seja aplicativo móvel, com Android e iOS nas versões suportadas pelo projeto. | Alta |
-| RNF-07 | Desempenho | Consultas, pesquisas, filtros e mapas devem possuir tempo de resposta adequado, sem comprometer a navegação. | Média |
-| RNF-08 | Segurança das credenciais | O sistema deve proteger credenciais e dados pessoais, não armazenando senhas em texto simples. | Alta |
-| RNF-09 | Controle de acesso | O sistema deve garantir que usuários somente alterem dados, solicitações e publicações para os quais possuam autorização. | Alta |
-| RNF-10 | Privacidade e localização | O sistema deve tratar dados pessoais e de localização respeitando a privacidade e solicitando permissão antes de acessar a localização do usuário. | Alta |
-| RNF-11 | Integridade dos dados | O sistema deve evitar registros inconsistentes ou alterações indevidas em usuários, solicitações, doações e status. | Alta |
-| RNF-12 | Disponibilidade | O sistema deve permanecer disponível, exceto em manutenções programadas ou indisponibilidade de serviços externos. | Média |
-| RNF-13 | Manutenibilidade | O código deve possuir organização modular e manutenível, facilitando correções, testes e evolução. | Média |
-| RNF-14 | Consumo de APIs externas | O sistema pode consumir dados de APIs ou bases de ONGs de forma assíncrona e consistente, quando disponível. | Baixa |
+| ID | Nome | Descrição | Prioridade | MoSCoW |
+|----|------|-----------|------------|--------|
+| RNF-01 | Responsividade | O sistema deve possuir interface responsiva, adaptando-se adequadamente a diferentes tamanhos de tela. | Alta | Must Have |
+| RNF-02 | Usabilidade | A interface deve permitir que os usuários realizem as principais operações de forma simples e compreensível, sem treinamento prévio. | Alta | Must Have |
+| RNF-03 | Consistência da interface | A interface deve manter consistência visual e de navegação entre as diferentes telas da aplicação. | Alta | Must Have |
+| RNF-04 | Acessibilidade | A interface deve seguir princípios básicos de acessibilidade, incluindo contraste adequado, campos identificados e botões compreensíveis. | Média | Should Have |
+| RNF-05 | Tratamento de erros | O sistema deve apresentar mensagens de erro claras quando uma operação não puder ser concluída. | Média | Should Have |
+| RNF-06 | Compatibilidade | A aplicação deve ser compatível, caso seja aplicativo móvel, com Android e iOS nas versões suportadas pelo projeto. | Alta | Must Have |
+| RNF-07 | Desempenho | Consultas, pesquisas, filtros e mapas devem possuir tempo de resposta adequado, sem comprometer a navegação. | Média | Should Have |
+| RNF-08 | Segurança das credenciais | O sistema deve proteger credenciais e dados pessoais, não armazenando senhas em texto simples. | Alta | Must Have |
+| RNF-09 | Controle de acesso | O sistema deve garantir que usuários somente alterem dados, solicitações e publicações para os quais possuam autorização. | Alta | Must Have |
+| RNF-10 | Privacidade e localização | O sistema deve tratar dados pessoais e de localização respeitando a privacidade e solicitando permissão antes de acessar a localização do usuário. | Alta | Must Have |
+| RNF-11 | Integridade dos dados | O sistema deve evitar registros inconsistentes ou alterações indevidas em usuários, solicitações, doações e status. | Alta | Must Have |
+| RNF-12 | Disponibilidade | O sistema deve permanecer disponível, exceto em manutenções programadas ou indisponibilidade de serviços externos. | Média | Should Have |
+| RNF-13 | Manutenibilidade | O código deve possuir organização modular e manutenível, facilitando correções, testes e evolução. | Média | Should Have |
+| RNF-14 | Consumo de APIs externas | O sistema pode consumir dados de APIs ou bases de ONGs de forma assíncrona e consistente, quando disponível. | Baixa | Could Have |
+
+### Priorização dos Requisitos
+
+Para a priorização dos requisitos foi utilizada a técnica MoSCoW, classificando-os em Must Have (essenciais para o funcionamento da solução), Should Have (importantes, mas não indispensáveis para a primeira entrega), Could Have (desejáveis, caso haja disponibilidade) e Won't Have (não contemplados nesta versão). A classificação foi definida considerando a importância de cada requisito para a entrega do Bem Próximo.
 
 ## Restrições
 
@@ -466,4 +474,20 @@ Os integrantes e papéis informados para o projeto são apresentados na tabela a
 
 ## Gestão de Orçamento
 
-O repositório de origem não informa orçamento, custos de equipe, serviços de backend ou despesas de distribuição do aplicativo. O planejamento utiliza ferramentas gratuitas para o escopo acadêmico, como GitHub e Figma. Caso o projeto evolua para uma versão publicada, será necessário estimar custos de infraestrutura, manutenção e distribuição.
+O orçamento do projeto Bem Próximo foi elaborado considerando os principais recursos necessários para o desenvolvimento da aplicação em um cenário comercial. A estimativa contempla recursos humanos, equipamentos, infraestrutura, ferramentas e serviços necessários para a construção e disponibilização da solução.
+
+| Recursos necessários | Valor estimado (R$) |
+|---|---:|
+| Recursos humanos | 48.000,00 |
+| Hardware | 6.000,00 |
+| Infraestrutura / Rede | 1.200,00 |
+| Software e ferramentas | 1.000,00 |
+| Serviços / Publicação | 1.800,00 |
+| Reserva de contingência | 5.800,00 |
+| **TOTAL** | **63.800,00** |
+
+O maior custo estimado corresponde aos recursos humanos, considerando a atuação dos seis integrantes da equipe durante o período de desenvolvimento. Os custos de hardware abrangem equipamentos para desenvolvimento e testes da aplicação em dispositivos móveis, enquanto infraestrutura e serviços incluem recursos necessários para execução, testes e futura disponibilização da solução.
+
+O projeto utiliza tecnologias como React Native, JavaScript/TypeScript, Git, GitHub e Docker, que possuem opções gratuitas e reduzem os gastos com licenciamento. Nesta etapa, também é utilizada uma Fake API, dispensando inicialmente a contratação de uma infraestrutura de backend definitiva.
+
+Observação: Os valores apresentados representam uma estimativa comercial do desenvolvimento do Bem Próximo. Como se trata de um projeto acadêmico desenvolvido pela própria equipe, utilizando ferramentas gratuitas e recursos já disponíveis, os custos efetivamente envolvidos são mínimos. O orçamento busca representar quanto a solução poderia custar em um cenário profissional.

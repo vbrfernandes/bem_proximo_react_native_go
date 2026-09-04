@@ -148,7 +148,7 @@ As tabelas que se seguem apresentam os requisitos funcionais e não funcionais q
 | RNF-13 | Manutenibilidade | O código deve possuir organização modular e manutenível, facilitando correções, testes e evolução. | Média | Should Have |
 | RNF-14 | Consumo de APIs externas | O sistema pode consumir dados de APIs ou bases de ONGs de forma assíncrona e consistente, quando disponível. | Baixa | Could Have |
 
-## Priorização dos Requisitos
+### Priorização dos Requisitos
 
 Para a priorização dos requisitos foi utilizada a técnica MoSCoW, classificando-os em Must Have (essenciais para o funcionamento da solução), Should Have (importantes, mas não indispensáveis para a primeira entrega), Could Have (desejáveis, caso haja disponibilidade) e Won't Have (não contemplados nesta versão). A classificação foi definida considerando a importância de cada requisito para a entrega do Bem Próximo.
 

@@ -15,7 +15,11 @@ O projeto define quatro perfis de usuários: pessoas físicas, empresas, organiz
 | ONG ou instituição religiosa (CNPJ) | Instituição sem fins lucrativos, organização governamental ou grupo religioso. | Apoiar pessoas necessitadas e fortalecer o bem-estar da comunidade. |
 | Pessoa física donatária (CPF) | Cidadão em situação de necessidade ou vulnerabilidade. | Receber itens que contribuam para a melhoria de sua qualidade de vida. |
 
-## Histórias de Usuários
+![Persona 1](img/persona1.jpeg)
+![Persona 2](img/persona2.jpeg)
+![Persona 3](img/persona3.jpeg)
+![Persona 4](img/persona4.jpeg)
+![Persona 5](img/persona5.jpeg)
 
 ## Histórias de Usuário
 
@@ -28,7 +32,7 @@ O projeto define quatro perfis de usuários: pessoas físicas, empresas, organiz
 | **HU-05 — Doador (CNPJ)** | Cadastrar lotes de produtos excedentes ou próximos da retirada de estoque e identificar instituições interessadas em recebê-los. | Evitar desperdício, liberar espaço de armazenamento e direcionar produtos utilizáveis para organizações que possam aproveitá-los. |
 | **HU-06 — Doador ou donatário** | Poder entrar em contato com a outra parte interessada na doação. | Combinar informações necessárias para sua realização, como disponibilidade, retirada e entrega dos itens. |
 | **HU-07 — Doador ou donatário** | Acompanhar minhas doações e solicitações e consultar as que já foram concluídas. | Saber a situação das negociações atuais e manter um registro das doações que realizei ou recebi. |
-| **HU-08 — Usuário do aplicativo** | Reportar uma solicitação ou oferta que considere suspeita, inadequada ou irregular. | Contribuir para que conteúdos incompatíveis com a finalidade da plataforma sejam identificados e analisados. |
+| **HU-08 — Usuário do Bem Próximo** | Reportar uma solicitação ou oferta que considere suspeita, inadequada ou irregular. | Contribuir para que conteúdos incompatíveis com a finalidade da plataforma sejam identificados e analisados. |
 | **HU-09 — Usuário do Bem Próximo** | Criar minha conta de acordo com meu perfil, acessar o aplicativo de forma segura e gerenciar meus dados pessoais. | Utilizar as funcionalidades da plataforma mantendo minhas informações atualizadas e protegidas. |
 | **HU-10 — Doador ou donatário** | Publicar e gerenciar necessidades, itens disponíveis e campanhas de arrecadação. | Permitir que recursos disponíveis sejam direcionados às pessoas e instituições que realmente precisam deles. |
 | **HU-11 — Usuário interessado em doar ou receber doações** | Visualizar necessidades, ofertas, campanhas e instituições e pesquisá-las utilizando filtros, localização e mapa. | Encontrar de maneira rápida aquilo que é mais relevante e próximo de mim. |

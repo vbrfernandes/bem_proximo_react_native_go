@@ -150,128 +150,309 @@ O projeto está restrito pelos itens apresentados na tabela a seguir. Esses limi
 
 | ID | Restrição |
 |----|-----------|
-| 01 | A solução deverá ser desenvolvida como aplicativo móvel. |
-| 02 | O aplicativo deverá considerar Android e iOS nas versões suportadas pelo projeto. |
-| 03 | O acesso à localização dependerá de autorização explícita do usuário e da disponibilidade do recurso no dispositivo. |
-| 04 | O escopo principal está direcionado à doação de itens físicos, e não à intermediação de pagamentos. |
+| RE-01 | A solução deverá ser desenvolvida como aplicativo móvel em React Native. |
+| RE-02 | O aplicativo deverá considerar Android e iOS nas versões suportadas pelo projeto. |
+| RE-03 | O acesso à localização dependerá de autorização explícita do usuário e da disponibilidade do recurso no dispositivo. |
+| RE-04 | O escopo principal está direcionado à doação de itens físicos, e não à intermediação de pagamentos. |
+| RE-02 | O projeto deverá ser entregue no período definido para o semestre. |
+
 
 ## Diagrama de Casos de Uso
 
-O diagrama apresenta uma visão resumida das principais funcionalidades do aplicativo. Ele abrange o acesso à conta, a publicação e consulta de oportunidades, o contato entre usuários, a confirmação da doação e os registros de avaliação ou reporte. O detalhamento por tipo de usuário e requisito permanece na tabela de cobertura abaixo.
+O diagrama de casos de uso apresenta os principais atores e funcionalidades do **Bem Próximo**, relacionando os tipos de conta disponíveis no sistema aos requisitos funcionais definidos para a aplicação.
+
+No Bem Próximo, **doador** e **donatário** não são tipos fixos de conta. Esses termos representam papéis assumidos pelo usuário conforme a ação realizada na plataforma. Dessa forma, qualquer conta cadastrada pode tanto disponibilizar itens para doação quanto registrar necessidades e receber doações.
+
+A estrutura dos usuários considerada no projeto é:
+
+- **Usuário** — representação geral de qualquer pessoa ou organização cadastrada;
+- **Usuário CPF** — conta vinculada a uma pessoa física;
+- **Usuário CNPJ** — conta vinculada a uma pessoa jurídica;
+- **ONG** — especialização de uma conta CNPJ;
+- **Instituição** — especialização de uma conta CNPJ.
+
+### Diagrama
+
+A imagem abaixo apresenta o diagrama de casos de uso do Bem Próximo, contemplando os tipos de conta, a fronteira do sistema e os requisitos funcionais associados às principais funcionalidades.
+
+![Diagrama de Casos de Uso do Bem Próximo](img/diagrama%20%20caso%20de%20uso.png)
+
+### Código-fonte do diagrama
+
+O diagrama também é mantido em **Mermaid**, permitindo sua edição e atualização ao longo do desenvolvimento do projeto.
 
 ```mermaid
-%%{init: {"flowchart": {"curve": "linear", "nodeSpacing": 80, "rankSpacing": 100, "padding": 20}, "themeVariables": {"fontSize": "18px"}} }%%
 flowchart LR
-    usuario[Usuário] --> conta((Cadastrar e gerenciar conta))
-    conta --> publicacoes((Publicar necessidades, campanhas ou ofertas))
-    publicacoes --> consulta((Consultar oportunidades, filtros e mapa))
-    consulta --> comunicacao((Entrar em contato))
-    comunicacao --> doacao((Confirmar e acompanhar doação))
-    doacao --> seguranca((Avaliar ou reportar))
+    %% =====================================================
+    %% DIAGRAMA DE CASOS DE USO — BEM PRÓXIMO
+    %% Regra: qualquer conta pode atuar como doadora ou donatária.
+    %% Doador e donatário são papéis, não tipos fixos de conta.
+    %% =====================================================
+
+    %% -------------------------
+    %% ATORES / TIPOS DE CONTA
+    %% -------------------------
+    U["👤 Usuário"]
+    CPF["👤 Usuário CPF"]
+    CNPJ["🏢 Usuário CNPJ"]
+    ONG["🏢 ONG"]
+    INST["🏛️ Instituição"]
+
+    CPF -. "é um" .-> U
+    CNPJ -. "é um" .-> U
+    ONG -. "é um" .-> CNPJ
+    INST -. "é um" .-> CNPJ
+
+    REGRA["Qualquer conta pode atuar como<br/><b>doadora</b> ou <b>donatária</b><br/>conforme a ação realizada"]
+    REGRA -.-> U
+
+    %% -------------------------
+    %% SISTEMA
+    %% -------------------------
+    subgraph BP["Bem Próximo"]
+        direction TB
+
+        subgraph CONTA["Conta e Acesso"]
+            direction TB
+            RF01(["RF-01<br/>Cadastrar conta"])
+            RF02(["RF-02<br/>Confirmar conta e autenticar"])
+            RF03(["RF-03<br/>Gerenciar conta"])
+        end
+
+        subgraph PUB["Publicações"]
+            direction TB
+            RF04(["RF-04<br/>Registrar necessidade"])
+            RF05(["RF-05<br/>Registrar item disponível"])
+            RF06(["RF-06<br/>Criar campanha de arrecadação"])
+            RF07(["RF-07<br/>Editar ou cancelar publicação"])
+        end
+
+        subgraph CONS["Consulta e Localização"]
+            direction TB
+            RF09(["RF-09<br/>Visualizar oportunidades"])
+            RF10(["RF-10<br/>Pesquisar, filtrar e ordenar"])
+            RF11(["RF-11<br/>Consultar mapa e proximidade"])
+            RF08(["RF-08<br/>Consultar detalhes"])
+
+            RF10 -. "«extend»" .-> RF09
+            RF11 -. "«extend»" .-> RF09
+            RF08 -. "«extend»" .-> RF09
+        end
+
+        subgraph DOACAO["Interação e Doação"]
+            direction TB
+            RF12(["RF-12<br/>Comunicar-se com outro usuário"])
+            RF13(["RF-13<br/>Confirmar doação"])
+            RF14(["RF-14<br/>Acompanhar status"])
+            RF15(["RF-15<br/>Consultar histórico"])
+        end
+
+        subgraph SEG["Segurança e Confiança"]
+            direction TB
+            RF16(["RF-16<br/>Reportar irregularidade"])
+            RF17(["RF-17<br/>Avaliar doação ou instituição"])
+        end
+    end
+
+    %% -------------------------
+    %% ASSOCIAÇÕES DO USUÁRIO
+    %% -------------------------
+    U --> RF01
+    U --> RF02
+    U --> RF03
+
+    U --> RF04
+    U --> RF05
+    U --> RF06
+    U --> RF07
+
+    U --> RF08
+    U --> RF09
+    U --> RF10
+    U --> RF11
+
+    U --> RF12
+    U --> RF13
+    U --> RF14
+    U --> RF15
+
+    U --> RF16
+    U --> RF17
+
+    %% -------------------------
+    %% ESTILO
+    %% -------------------------
+    classDef actor fill:#0b3558,stroke:#2f81f7,color:#ffffff,stroke-width:1.5px;
+    classDef usecase fill:#0b3558,stroke:#2f81f7,color:#ffffff,stroke-width:1.5px;
+    classDef note fill:#fff8c5,stroke:#d4a72c,color:#24292f,stroke-width:1.5px;
+
+    class U,CPF,CNPJ,ONG,INST actor;
+    class RF01,RF02,RF03,RF04,RF05,RF06,RF07,RF08,RF09,RF10,RF11,RF12,RF13,RF14,RF15,RF16,RF17 usecase;
+    class REGRA note;
+
+    style BP fill:#161b22,stroke:#8b949e,color:#ffffff,stroke-width:1.5px
+    style CONTA fill:#21262d,stroke:#30363d,color:#ffffff
+    style PUB fill:#21262d,stroke:#30363d,color:#ffffff
+    style CONS fill:#21262d,stroke:#30363d,color:#ffffff
+    style DOACAO fill:#21262d,stroke:#30363d,color:#ffffff
+    style SEG fill:#21262d,stroke:#30363d,color:#ffffff
+
+    linkStyle default stroke:#2f81f7,stroke-width:1.2px;
 ```
 
-### Cobertura dos casos de uso
+### Cobertura dos Casos de Uso
 
-| Requisito | Caso de uso | Ator principal |
-|-----------|-------------|----------------|
-| RF-01 | Cadastrar conta | Usuário |
-| RF-02 | Confirmar conta por e-mail e autenticar | Usuário |
-| RF-03 | Gerenciar conta | Usuário |
-| RF-04 | Registrar necessidade | Donatário |
-| RF-05 | Registrar oferta | Doador |
-| RF-06 | Criar campanha de arrecadação | Donatário |
-| RF-07 | Editar ou cancelar publicação própria | Doador ou donatário |
-| RF-08 | Consultar detalhes de solicitação ou oferta | Usuário |
-| RF-09 | Visualizar solicitações, campanhas, ofertas e instituições | Usuário |
-| RF-10 | Pesquisar, filtrar e ordenar | Usuário |
-| RF-11 | Consultar mapa e proximidade | Usuário |
-| RF-12 | Conversar por chat ou mensagem | Doador ou donatário |
-| RF-13 | Confirmar doação e atualizar status | Doador ou donatário |
-| RF-14 | Acompanhar status | Usuário |
-| RF-15 | Consultar histórico | Usuário |
-| RF-16 | Reportar irregularidade | Usuário |
-| RF-17 | Avaliar doação ou instituição | Usuário |
+| Requisito | Caso de uso | Ator |
+|-----------|-------------|------|
+| **RF-01** | Cadastrar conta | Usuário |
+| **RF-02** | Confirmar conta e autenticar | Usuário |
+| **RF-03** | Gerenciar conta | Usuário |
+| **RF-04** | Registrar necessidade | Usuário |
+| **RF-05** | Registrar item disponível para doação | Usuário |
+| **RF-06** | Criar campanha de arrecadação | Usuário |
+| **RF-07** | Editar ou cancelar publicação | Usuário |
+| **RF-08** | Consultar detalhes da publicação | Usuário |
+| **RF-09** | Visualizar oportunidades de doação | Usuário |
+| **RF-10** | Pesquisar, filtrar e ordenar | Usuário |
+| **RF-11** | Consultar mapa e proximidade | Usuário |
+| **RF-12** | Comunicar-se com outro usuário | Usuário |
+| **RF-13** | Confirmar realização da doação | Usuário |
+| **RF-14** | Acompanhar status | Usuário |
+| **RF-15** | Consultar histórico de doações | Usuário |
+| **RF-16** | Reportar irregularidade | Usuário |
+| **RF-17** | Avaliar doação ou instituição | Usuário |
 
-A tabela detalha os casos resumidos no diagrama e mantém a correspondência com cada requisito funcional. A autorização de localização é solicitada quando o usuário opta por utilizar o mapa e a proximidade. Os requisitos não funcionais são condições de qualidade transversais aplicáveis a todas as telas e operações.
+> **Regra de negócio:** qualquer conta cadastrada pode assumir o papel de **doadora** ou **donatária**, independentemente de ser uma conta CPF, CNPJ, ONG ou instituição. O papel é determinado pela ação realizada no processo de doação.
 
-## Diagrama de Casos de Uso
 
-O diagrama de casos de uso é o próximo passo após a elicitação de requisitos, que utiliza um modelo gráfico e uma tabela com as descrições sucintas dos casos de uso e dos atores. Ele contempla a fronteira do sistema e o detalhamento dos requisitos funcionais com a indicação dos atores, casos de uso e seus relacionamentos. 
 
-As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de Casos de Uso”.
-
-> **Links Úteis**:
-> - [Criando Casos de Uso](https://www.ibm.com/docs/pt-br/elm/6.0?topic=requirements-creating-use-cases)
-> - [Como Criar Diagrama de Caso de Uso: Tutorial Passo a Passo](https://gitmind.com/pt/fazer-diagrama-de-caso-uso.html/)
-> - [Lucidchart](https://www.lucidchart.com/)
-> - [Astah](https://astah.net/)
-> - [Diagrams](https://app.diagrams.net/)
 
 # Matriz de Rastreabilidade
 
-A matriz de rastreabilidade é uma ferramenta usada para facilitar a visualização dos relacionamento entre requisitos e outros artefatos ou objetos, permitindo a rastreabilidade entre os requisitos e os objetivos de negócio. 
+A matriz de rastreabilidade do **Bem Próximo** foi elaborada para permitir a visualização das relações entre os principais artefatos do projeto, incluindo problema, objetivos, histórias de usuário, requisitos funcionais, requisitos não funcionais, restrições e issues do GitHub.
 
-A matriz deve contemplar todos os elementos relevantes que fazem parte do sistema, conforme a figura meramente ilustrativa apresentada a seguir.
+A matriz foi estruturada no formato **quadrado**, permitindo identificar de forma visual as relações diretas e indiretas existentes entre os diferentes elementos do projeto.
 
-![Exemplo de matriz de rastreabilidade](img/02-matriz-rastreabilidade.png)
+Devido à quantidade de informações e à dimensão da matriz, ela foi disponibilizada em uma página própria da documentação para facilitar sua visualização e navegação.
 
-> **Links Úteis**:
-> - [Artigo Engenharia de Software 13 - Rastreabilidade](https://www.devmedia.com.br/artigo-engenharia-de-software-13-rastreabilidade/12822/)
-> - [Verificação da rastreabilidade de requisitos usando a integração do IBM Rational RequisitePro e do IBM ClearQuest Test Manager](https://developer.ibm.com/br/tutorials/requirementstraceabilityverificationusingrrpandcctm/)
-> - [IBM Engineering Lifecycle Optimization – Publishing](https://www.ibm.com/br-pt/products/engineering-lifecycle-optimization/publishing/)
+➡️ **[Acessar a Matriz de Rastreabilidade completa](./14-Matriz%20de%20Rastreabilidade.md)**
+
+### Legenda da matriz
+
+- `●` — representa o próprio artefato na diagonal principal;
+- `X` — representa uma relação direta entre os artefatos;
+- `O` — representa uma relação de apoio ou relação indireta.
 
 
 # Gerenciamento de Projeto
 
-O projeto utiliza Scrum como base para organizar o desenvolvimento e acompanhar as entregas. O código e os documentos são versionados no GitHub, as tarefas são acompanhadas no GitHub Projects e os protótipos das telas móveis são elaborados no Figma. Essas ferramentas apoiam a colaboração e a organização dos materiais do projeto.
+O gerenciamento do projeto **Bem Próximo** envolve o planejamento, a organização e o acompanhamento das atividades necessárias para o desenvolvimento da aplicação móvel. O projeto considera aspectos relacionados ao escopo, cronograma, qualidade, recursos, comunicação, riscos e integração entre as diferentes etapas de desenvolvimento.
+
+Para organizar o trabalho da equipe, são utilizados o **GitHub** para versionamento do código e da documentação, o **GitHub Projects** para acompanhamento das atividades e o **Figma** para elaboração e validação das interfaces. O desenvolvimento é dividido em períodos menores de trabalho, permitindo acompanhar o progresso das funcionalidades e realizar ajustes ao longo do semestre.
 
 ## Gerenciamento de Tempo
 
-O trabalho é organizado em sprints semanais para definir prioridades e acompanhar entregas em períodos curtos. As atividades são registradas no GitHub Projects e percorrem um quadro Kanban. Ao final de cada ciclo, as entregas podem ser revisadas e novas necessidades incluídas no planejamento.
+O desenvolvimento do Bem Próximo é organizado em **sprints semanais**, com as atividades registradas no GitHub Projects e acompanhadas por meio de um quadro Kanban. Essa organização permite dividir o desenvolvimento em entregas menores, distribuir responsabilidades entre os integrantes e acompanhar continuamente o andamento do aplicativo.
 
-Além do acompanhamento semanal, o planejamento foi estruturado como uma rede de precedências. As durações abaixo são estimadas em dias úteis e representam o esforço de cada etapa, sem considerar atividades em paralelo.
+O cronograma de construção do aplicativo foi planejado para o período de **setembro a dezembro de 2026**, acompanhando a evolução das etapas acadêmicas sem utilizar as datas das entregas como divisão direta das atividades de desenvolvimento.
 
-| Atividade | Descrição | Duração estimada | Predecessora(s) |
-|---|---|---:|---|
-| A | Planejamento e organização do backlog | 5 dias | — |
-| B | Levantamento de requisitos | 7 dias | A |
-| C | Protótipo e validação da interface | 10 dias | B |
-| D | Definição da arquitetura e ambiente | 7 dias | B |
-| E | Desenvolvimento das funcionalidades | 20 dias | C e D |
-| F | Elaboração da documentação técnica | 15 dias | B |
-| G | Integração e revisão das funcionalidades | 7 dias | E |
-| H | Testes e correção de defeitos | 10 dias | G |
-| I | Entrega e apresentação do projeto | 3 dias | F e H |
+O período principal de construção está concentrado entre **08/09/2026 e 04/12/2026**. O intervalo entre **07/12/2026 e 15/12/2026**, data prevista para o encerramento do semestre, fica reservado para eventuais ajustes, correções, revisão da documentação e suporte à apresentação final.
 
-O gráfico de Gantt apresenta a distribuição dessas atividades ao longo de 13 semanas. As barras em vermelho correspondem ao caminho crítico; as azuis representam atividades executadas em paralelo.
+### Planejamento das atividades
 
-![Gráfico de Gantt do projeto Bem Próximo](img/01-grafico-gantt-bem-proximo.svg)
+| Atividade | Descrição | Período previsto | Dependência |
+|---|---|---|---|
+| **A** | Planejamento técnico e organização do backlog | 08/09 a 11/09 | — |
+| **B** | Refinamento dos requisitos e definição de critérios de aceite | 14/09 a 18/09 | A |
+| **C** | Prototipação e validação das principais interfaces | 21/09 a 02/10 | B |
+| **D** | Definição da arquitetura, ambiente de desenvolvimento e Fake API | 21/09 a 02/10 | B |
+| **E** | Construção da estrutura inicial do aplicativo, navegação e integração básica de dados | 28/09 a 02/10 | B |
+| **F** | Desenvolvimento das funcionalidades principais | 05/10 a 30/10 | C, D e E |
+| **G** | Desenvolvimento das funcionalidades complementares e integração dos módulos | 03/11 a 20/11 | F |
+| **H** | Testes funcionais, testes de usabilidade e correção de defeitos | 09/11 a 27/11 | F |
+| **I** | Estabilização da aplicação, revisão geral e preparação da versão final | 30/11 a 04/12 | G e H |
+| **J** | Período de contingência para ajustes finais | 07/12 a 15/12 | I |
+
+As atividades de desenvolvimento não são executadas de forma totalmente sequencial. Algumas delas ocorrem em paralelo, principalmente a prototipação, a preparação da arquitetura, a implementação e os testes. Essa organização permite que problemas sejam identificados durante o desenvolvimento, evitando concentrar todas as validações somente no final do projeto.
+
+### Diagrama de rede
+
+O diagrama de rede representa as principais relações de precedência entre as atividades previstas para a construção do aplicativo. Ele permite visualizar quais atividades dependem da conclusão de etapas anteriores e quais podem ser executadas em paralelo durante o desenvolvimento.
+
+![Diagrama de rede do cronograma de desenvolvimento do Bem Próximo](img/mermaid-diagram%20%281%29.png)
 
 ```mermaid
 flowchart LR
-    A["A · Planejamento<br/>5 dias"] --> B["B · Requisitos<br/>7 dias"]
-    B --> C["C · Protótipo<br/>10 dias"]
-    B --> D["D · Arquitetura<br/>7 dias"]
-    B --> F["F · Documentação<br/>15 dias"]
-    C --> E["E · Desenvolvimento<br/>20 dias"]
-    D --> E
-    E --> G["G · Integração<br/>7 dias"]
-    G --> H["H · Testes e correções<br/>10 dias"]
-    H --> I["I · Entrega<br/>3 dias"]
-    F --> I
 
-    classDef critical fill:#FDE2E2,stroke:#B42318,color:#55110B,stroke-width:2px;
-    class A,B,C,E,G,H,I critical;
+    A["A · Planejamento técnico<br/>e backlog"]
+
+    B["B · Refinamento<br/>dos requisitos"]
+
+    C["C · Prototipação<br/>e validação da interface"]
+
+    D["D · Arquitetura, ambiente<br/>e Fake API"]
+
+    E["E · Estrutura inicial<br/>do aplicativo"]
+
+    F["F · Desenvolvimento das<br/>funcionalidades principais"]
+
+    G["G · Funcionalidades complementares<br/>e integração"]
+
+    H["H · Testes de funcionalidades,<br/>usabilidade e correções"]
+
+    I["I · Estabilização<br/>e versão final"]
+
+    J["J · Contingência<br/>e ajustes finais"]
+
+    A --> B
+
+    B --> C
+    B --> D
+    B --> E
+
+    C --> F
+    D --> F
+    E --> F
+
+    F --> G
+    F --> H
+
+    G --> I
+    H --> I
+
+    I --> J
+
+    classDef planejamento fill:#E8F1F5,stroke:#39758C,color:#183B4A,stroke-width:2px;
+    classDef desenvolvimento fill:#E8F5EC,stroke:#2E7D32,color:#1B4D20,stroke-width:2px;
+    classDef teste fill:#FFF4D6,stroke:#B7791F,color:#68420C,stroke-width:2px;
+    classDef finalizacao fill:#F3E8FF,stroke:#7E57C2,color:#4527A0,stroke-width:2px;
+
+    class A,B,C,D planejamento;
+    class E,F,G desenvolvimento;
+    class H teste;
+    class I,J finalizacao;
 ```
 
-O caminho crítico é **A → B → C → E → G → H → I**, com duração prevista de **62 dias úteis**. Essas atividades determinam a duração mínima do projeto: qualquer atraso nelas adia a entrega. A atividade D possui até 3 dias úteis de folga em relação ao início do desenvolvimento; a documentação (F) deve ser mantida atualizada para não se tornar uma restrição antes da entrega.
+A rede mostra que, após o planejamento técnico e o refinamento dos requisitos, algumas atividades podem ocorrer paralelamente. A prototipação das interfaces, a definição da arquitetura e a construção da estrutura inicial do aplicativo são desenvolvidas a partir dos requisitos definidos e fornecem a base necessária para a implementação das funcionalidades principais.
+
+Após o desenvolvimento das funcionalidades principais, a equipe passa a trabalhar na integração dos módulos e no desenvolvimento das funcionalidades complementares. Nesse período também são iniciados os testes funcionais e de usabilidade, permitindo identificar e corrigir problemas antes da conclusão da aplicação.
+
+A estabilização da versão final depende da conclusão das atividades de integração e dos testes. Após essa etapa, o período entre **07/12/2026 e 15/12/2026** permanece reservado como margem de contingência para correções, revisão da documentação e ajustes necessários antes do encerramento do semestre.
+
+### Acompanhamento das atividades
+
+O acompanhamento das atividades é realizado por meio do **GitHub Projects**, utilizando um fluxo baseado em Kanban. As issues registradas no repositório representam funcionalidades, atividades de documentação, melhorias e outras tarefas relacionadas ao desenvolvimento do projeto.
+
+O quadro utiliza as seguintes etapas:
 
 - **Backlog:** reúne o Product Backlog e novas atividades identificadas durante o projeto;
-- **To Do:** representa o Sprint Backlog da semana;
-- **Doing:** contém as tarefas em desenvolvimento;
-- **Done:** reúne as tarefas testadas, revisadas e prontas para entrega.
+- **To Do:** contém as atividades selecionadas para execução;
+- **Doing:** reúne as atividades que estão em desenvolvimento;
+- **Review:** contém atividades concluídas que aguardam revisão;
+- **Done:** reúne as atividades revisadas, testadas e consideradas concluídas.
 
-As tarefas também são classificadas pelas categorias Bug, Desenvolvimento, Documentação, Gerência de Projetos, Infraestrutura e Testes. A classificação facilita a distribuição das atividades e a identificação do tipo de trabalho necessário. Itens de desenvolvimento, testes, documentação e infraestrutura podem ser acompanhados separadamente no quadro.
+A utilização de issues e do quadro de acompanhamento permite manter o histórico das atividades, identificar responsabilidades, acompanhar o progresso do desenvolvimento e relacionar as tarefas aos requisitos e demais artefatos produzidos durante o projeto.
+
 
 ## Gerenciamento de Equipe
 

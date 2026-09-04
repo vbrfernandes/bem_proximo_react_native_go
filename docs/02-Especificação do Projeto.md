@@ -134,16 +134,20 @@ As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de
 
 # Matriz de Rastreabilidade
 
-A matriz de rastreabilidade é uma ferramenta usada para facilitar a visualização dos relacionamento entre requisitos e outros artefatos ou objetos, permitindo a rastreabilidade entre os requisitos e os objetivos de negócio. 
+A matriz de rastreabilidade do **Bem Próximo** foi elaborada para permitir a visualização das relações entre os principais artefatos do projeto, incluindo problema, objetivos, histórias de usuário, requisitos funcionais, requisitos não funcionais, restrições e issues do GitHub.
 
-A matriz deve contemplar todos os elementos relevantes que fazem parte do sistema, conforme a figura meramente ilustrativa apresentada a seguir.
+A matriz foi estruturada no formato **quadrado**, permitindo identificar de forma visual as relações diretas e indiretas existentes entre os diferentes elementos do projeto.
 
-![Exemplo de matriz de rastreabilidade](img/02-matriz-rastreabilidade.png)
+Devido à quantidade de informações e à dimensão da matriz, ela foi disponibilizada em uma página própria da documentação para facilitar sua visualização e navegação.
 
-> **Links Úteis**:
-> - [Artigo Engenharia de Software 13 - Rastreabilidade](https://www.devmedia.com.br/artigo-engenharia-de-software-13-rastreabilidade/12822/)
-> - [Verificação da rastreabilidade de requisitos usando a integração do IBM Rational RequisitePro e do IBM ClearQuest Test Manager](https://developer.ibm.com/br/tutorials/requirementstraceabilityverificationusingrrpandcctm/)
-> - [IBM Engineering Lifecycle Optimization – Publishing](https://www.ibm.com/br-pt/products/engineering-lifecycle-optimization/publishing/)
+➡️ **[Acessar a Matriz de Rastreabilidade completa](./14-Matriz%20de%20Rastreabilidade.md)**
+
+### Legenda da matriz
+
+- `●` — representa o próprio artefato na diagonal principal;
+- `X` — representa uma relação direta entre os artefatos;
+- `O` — representa uma relação de apoio ou relação indireta.
+
 
 
 # Gerenciamento de Projeto

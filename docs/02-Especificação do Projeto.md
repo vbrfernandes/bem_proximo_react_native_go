@@ -150,10 +150,12 @@ O projeto está restrito pelos itens apresentados na tabela a seguir. Esses limi
 
 | ID | Restrição |
 |----|-----------|
-| 01 | A solução deverá ser desenvolvida como aplicativo móvel. |
-| 02 | O aplicativo deverá considerar Android e iOS nas versões suportadas pelo projeto. |
-| 03 | O acesso à localização dependerá de autorização explícita do usuário e da disponibilidade do recurso no dispositivo. |
-| 04 | O escopo principal está direcionado à doação de itens físicos, e não à intermediação de pagamentos. |
+| RE-01 | A solução deverá ser desenvolvida como aplicativo móvel em React Native. |
+| RE-02 | O aplicativo deverá considerar Android e iOS nas versões suportadas pelo projeto. |
+| RE-03 | O acesso à localização dependerá de autorização explícita do usuário e da disponibilidade do recurso no dispositivo. |
+| RE-04 | O escopo principal está direcionado à doação de itens físicos, e não à intermediação de pagamentos. |
+| RE-02 | O projeto deverá ser entregue no período definido para o semestre. |
+
 
 ## Diagrama de Casos de Uso
 
@@ -342,58 +344,115 @@ Devido à quantidade de informações e à dimensão da matriz, ela foi disponib
 - `O` — representa uma relação de apoio ou relação indireta.
 
 
-
 # Gerenciamento de Projeto
 
-O projeto utiliza Scrum como base para organizar o desenvolvimento e acompanhar as entregas. O código e os documentos são versionados no GitHub, as tarefas são acompanhadas no GitHub Projects e os protótipos das telas móveis são elaborados no Figma. Essas ferramentas apoiam a colaboração e a organização dos materiais do projeto.
+O gerenciamento do projeto **Bem Próximo** envolve o planejamento, a organização e o acompanhamento das atividades necessárias para o desenvolvimento da aplicação móvel. O projeto considera aspectos relacionados ao escopo, cronograma, qualidade, recursos, comunicação, riscos e integração entre as diferentes etapas de desenvolvimento.
+
+Para organizar o trabalho da equipe, são utilizados o **GitHub** para versionamento do código e da documentação, o **GitHub Projects** para acompanhamento das atividades e o **Figma** para elaboração e validação das interfaces. O desenvolvimento é dividido em períodos menores de trabalho, permitindo acompanhar o progresso das funcionalidades e realizar ajustes ao longo do semestre.
 
 ## Gerenciamento de Tempo
 
-O trabalho é organizado em sprints semanais para definir prioridades e acompanhar entregas em períodos curtos. As atividades são registradas no GitHub Projects e percorrem um quadro Kanban. Ao final de cada ciclo, as entregas podem ser revisadas e novas necessidades incluídas no planejamento.
+O desenvolvimento do Bem Próximo é organizado em **sprints semanais**, com as atividades registradas no GitHub Projects e acompanhadas por meio de um quadro Kanban. Essa organização permite dividir o desenvolvimento em entregas menores, distribuir responsabilidades entre os integrantes e acompanhar continuamente o andamento do aplicativo.
 
-Além do acompanhamento semanal, o planejamento foi estruturado como uma rede de precedências. As durações abaixo são estimadas em dias úteis e representam o esforço de cada etapa, sem considerar atividades em paralelo.
+O cronograma de construção do aplicativo foi planejado para o período de **setembro a dezembro de 2026**, acompanhando a evolução das etapas acadêmicas sem utilizar as datas das entregas como divisão direta das atividades de desenvolvimento.
 
-| Atividade | Descrição | Duração estimada | Predecessora(s) |
-|---|---|---:|---|
-| A | Planejamento e organização do backlog | 5 dias | — |
-| B | Levantamento de requisitos | 7 dias | A |
-| C | Protótipo e validação da interface | 10 dias | B |
-| D | Definição da arquitetura e ambiente | 7 dias | B |
-| E | Desenvolvimento das funcionalidades | 20 dias | C e D |
-| F | Elaboração da documentação técnica | 15 dias | B |
-| G | Integração e revisão das funcionalidades | 7 dias | E |
-| H | Testes e correção de defeitos | 10 dias | G |
-| I | Entrega e apresentação do projeto | 3 dias | F e H |
+O período principal de construção está concentrado entre **08/09/2026 e 04/12/2026**. O intervalo entre **07/12/2026 e 15/12/2026**, data prevista para o encerramento do semestre, fica reservado para eventuais ajustes, correções, revisão da documentação e suporte à apresentação final.
 
-O gráfico de Gantt apresenta a distribuição dessas atividades ao longo de 13 semanas. As barras em vermelho correspondem ao caminho crítico; as azuis representam atividades executadas em paralelo.
+### Planejamento das atividades
 
-![Gráfico de Gantt do projeto Bem Próximo](img/01-grafico-gantt-bem-proximo.svg)
+| Atividade | Descrição | Período previsto | Dependência |
+|---|---|---|---|
+| **A** | Planejamento técnico e organização do backlog | 08/09 a 11/09 | — |
+| **B** | Refinamento dos requisitos e definição de critérios de aceite | 14/09 a 18/09 | A |
+| **C** | Prototipação e validação das principais interfaces | 21/09 a 02/10 | B |
+| **D** | Definição da arquitetura, ambiente de desenvolvimento e Fake API | 21/09 a 02/10 | B |
+| **E** | Construção da estrutura inicial do aplicativo, navegação e integração básica de dados | 28/09 a 02/10 | B |
+| **F** | Desenvolvimento das funcionalidades principais | 05/10 a 30/10 | C, D e E |
+| **G** | Desenvolvimento das funcionalidades complementares e integração dos módulos | 03/11 a 20/11 | F |
+| **H** | Testes funcionais, testes de usabilidade e correção de defeitos | 09/11 a 27/11 | F |
+| **I** | Estabilização da aplicação, revisão geral e preparação da versão final | 30/11 a 04/12 | G e H |
+| **J** | Período de contingência para ajustes finais | 07/12 a 15/12 | I |
+
+As atividades de desenvolvimento não são executadas de forma totalmente sequencial. Algumas delas ocorrem em paralelo, principalmente a prototipação, a preparação da arquitetura, a implementação e os testes. Essa organização permite que problemas sejam identificados durante o desenvolvimento, evitando concentrar todas as validações somente no final do projeto.
+
+### Diagrama de rede
+
+O diagrama de rede representa as principais relações de precedência entre as atividades previstas para a construção do aplicativo. Ele permite visualizar quais atividades dependem da conclusão de etapas anteriores e quais podem ser executadas em paralelo durante o desenvolvimento.
+
+![Diagrama de rede do cronograma de desenvolvimento do Bem Próximo](img/mermaid-diagram%20%281%29.png)
 
 ```mermaid
 flowchart LR
-    A["A · Planejamento<br/>5 dias"] --> B["B · Requisitos<br/>7 dias"]
-    B --> C["C · Protótipo<br/>10 dias"]
-    B --> D["D · Arquitetura<br/>7 dias"]
-    B --> F["F · Documentação<br/>15 dias"]
-    C --> E["E · Desenvolvimento<br/>20 dias"]
-    D --> E
-    E --> G["G · Integração<br/>7 dias"]
-    G --> H["H · Testes e correções<br/>10 dias"]
-    H --> I["I · Entrega<br/>3 dias"]
-    F --> I
 
-    classDef critical fill:#FDE2E2,stroke:#B42318,color:#55110B,stroke-width:2px;
-    class A,B,C,E,G,H,I critical;
+    A["A · Planejamento técnico<br/>e backlog"]
+
+    B["B · Refinamento<br/>dos requisitos"]
+
+    C["C · Prototipação<br/>e validação da interface"]
+
+    D["D · Arquitetura, ambiente<br/>e Fake API"]
+
+    E["E · Estrutura inicial<br/>do aplicativo"]
+
+    F["F · Desenvolvimento das<br/>funcionalidades principais"]
+
+    G["G · Funcionalidades complementares<br/>e integração"]
+
+    H["H · Testes de funcionalidades,<br/>usabilidade e correções"]
+
+    I["I · Estabilização<br/>e versão final"]
+
+    J["J · Contingência<br/>e ajustes finais"]
+
+    A --> B
+
+    B --> C
+    B --> D
+    B --> E
+
+    C --> F
+    D --> F
+    E --> F
+
+    F --> G
+    F --> H
+
+    G --> I
+    H --> I
+
+    I --> J
+
+    classDef planejamento fill:#E8F1F5,stroke:#39758C,color:#183B4A,stroke-width:2px;
+    classDef desenvolvimento fill:#E8F5EC,stroke:#2E7D32,color:#1B4D20,stroke-width:2px;
+    classDef teste fill:#FFF4D6,stroke:#B7791F,color:#68420C,stroke-width:2px;
+    classDef finalizacao fill:#F3E8FF,stroke:#7E57C2,color:#4527A0,stroke-width:2px;
+
+    class A,B,C,D planejamento;
+    class E,F,G desenvolvimento;
+    class H teste;
+    class I,J finalizacao;
 ```
 
-O caminho crítico é **A → B → C → E → G → H → I**, com duração prevista de **62 dias úteis**. Essas atividades determinam a duração mínima do projeto: qualquer atraso nelas adia a entrega. A atividade D possui até 3 dias úteis de folga em relação ao início do desenvolvimento; a documentação (F) deve ser mantida atualizada para não se tornar uma restrição antes da entrega.
+A rede mostra que, após o planejamento técnico e o refinamento dos requisitos, algumas atividades podem ocorrer paralelamente. A prototipação das interfaces, a definição da arquitetura e a construção da estrutura inicial do aplicativo são desenvolvidas a partir dos requisitos definidos e fornecem a base necessária para a implementação das funcionalidades principais.
+
+Após o desenvolvimento das funcionalidades principais, a equipe passa a trabalhar na integração dos módulos e no desenvolvimento das funcionalidades complementares. Nesse período também são iniciados os testes funcionais e de usabilidade, permitindo identificar e corrigir problemas antes da conclusão da aplicação.
+
+A estabilização da versão final depende da conclusão das atividades de integração e dos testes. Após essa etapa, o período entre **07/12/2026 e 15/12/2026** permanece reservado como margem de contingência para correções, revisão da documentação e ajustes necessários antes do encerramento do semestre.
+
+### Acompanhamento das atividades
+
+O acompanhamento das atividades é realizado por meio do **GitHub Projects**, utilizando um fluxo baseado em Kanban. As issues registradas no repositório representam funcionalidades, atividades de documentação, melhorias e outras tarefas relacionadas ao desenvolvimento do projeto.
+
+O quadro utiliza as seguintes etapas:
 
 - **Backlog:** reúne o Product Backlog e novas atividades identificadas durante o projeto;
-- **To Do:** representa o Sprint Backlog da semana;
-- **Doing:** contém as tarefas em desenvolvimento;
-- **Done:** reúne as tarefas testadas, revisadas e prontas para entrega.
+- **To Do:** contém as atividades selecionadas para execução;
+- **Doing:** reúne as atividades que estão em desenvolvimento;
+- **Review:** contém atividades concluídas que aguardam revisão;
+- **Done:** reúne as atividades revisadas, testadas e consideradas concluídas.
 
-As tarefas também são classificadas pelas categorias Bug, Desenvolvimento, Documentação, Gerência de Projetos, Infraestrutura e Testes. A classificação facilita a distribuição das atividades e a identificação do tipo de trabalho necessário. Itens de desenvolvimento, testes, documentação e infraestrutura podem ser acompanhados separadamente no quadro.
+A utilização de issues e do quadro de acompanhamento permite manter o histórico das atividades, identificar responsabilidades, acompanhar o progresso do desenvolvimento e relacionar as tarefas aos requisitos e demais artefatos produzidos durante o projeto.
+
 
 ## Gerenciamento de Equipe
 

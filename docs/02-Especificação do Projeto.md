@@ -36,13 +36,10 @@ O projeto define quatro perfis de usuários: pessoas físicas, empresas, organiz
 | **HU-09 — Usuário do Bem Próximo** | Criar minha conta de acordo com meu perfil, acessar o aplicativo de forma segura e gerenciar meus dados pessoais. | Utilizar as funcionalidades da plataforma mantendo minhas informações atualizadas e protegidas. |
 | **HU-10 — Doador ou donatário** | Publicar e gerenciar necessidades, itens disponíveis e campanhas de arrecadação. | Permitir que recursos disponíveis sejam direcionados às pessoas e instituições que realmente precisam deles. |
 | **HU-11 — Usuário interessado em doar ou receber doações** | Visualizar necessidades, ofertas, campanhas e instituições e pesquisá-las utilizando filtros, localização e mapa. | Encontrar de maneira rápida aquilo que é mais relevante e próximo de mim. |
-| **HU-12 — Doador ou donatário** | Comunicar-me diretamente com a outra parte envolvida em uma possível doação. | Combinar disponibilidade, quantidade, retirada, entrega e outras informações necessárias para a realização da doação. |
-| **HU-13 — Doador ou donatário** | Acompanhar minhas negociações e doações, confirmar quando uma doação for realizada e consultar meu histórico. | Saber a situação de cada processo e manter um registro das doações realizadas ou recebidas. |
-| **HU-14 — Usuário do Bem Próximo** | Reportar conteúdos ou comportamentos inadequados e avaliar experiências de doação e instituições. | Contribuir para uma comunidade mais segura, transparente e confiável. |
-| **HU-15 — Usuário do Bem Próximo** | Confirmar minha conta por e-mail e acessar o aplicativo utilizando e-mail e senha. | Garantir que somente usuários autenticados possam acessar suas contas e utilizar as funcionalidades vinculadas ao seu perfil. |
-| **HU-16 — Doador ou donatário responsável por uma publicação** | Editar ou cancelar solicitações, ofertas e campanhas que eu tenha criado. | Manter as informações publicadas atualizadas e retirar conteúdos que não sejam mais válidos ou necessários. |
-| **HU-17 — Usuário do Bem Próximo** | Consultar os detalhes de uma solicitação, oferta ou campanha, incluindo informações sobre o item, quantidade, responsável, localização e situação atual. | Avaliar se aquela oportunidade de doação atende ao que procuro antes de entrar em contato ou iniciar uma negociação. |
-| **HU-18 — Usuário interessado em doar ou receber doações** | Pesquisar, filtrar e ordenar solicitações e ofertas por palavra-chave, categoria, localização, prioridade e proximidade. | Encontrar com mais rapidez as oportunidades de doação mais relevantes para minha necessidade ou disponibilidade. |
+| **HU-12 — Usuário do Bem Próximo** | Confirmar minha conta por e-mail e acessar o aplicativo utilizando e-mail e senha. | Garantir que somente usuários autenticados possam acessar suas contas e utilizar as funcionalidades vinculadas ao seu perfil. |
+| **HU-13 — Doador ou donatário responsável por uma publicação** | Editar ou cancelar solicitações, ofertas e campanhas que eu tenha criado. | Manter as informações publicadas atualizadas e retirar conteúdos que não sejam mais válidos ou necessários. |
+| **HU-14 — Usuário do Bem Próximo** | Consultar os detalhes de uma solicitação, oferta ou campanha, incluindo informações sobre o item, quantidade, responsável, localização e situação atual. | Avaliar se aquela oportunidade de doação atende ao que procuro antes de entrar em contato ou iniciar uma negociação. |
+| **HU-15 — Usuário interessado em doar ou receber doações** | Pesquisar, filtrar e ordenar solicitações e ofertas por palavra-chave, categoria, localização, prioridade e proximidade. | Encontrar com mais rapidez as oportunidades de doação mais relevantes para minha necessidade ou disponibilidade. |
 
 
 ## Modelagem do Processo de Negócio 
@@ -105,17 +102,17 @@ Os indicadores apresentados permitem acompanhar o desempenho do *Bem Próximo* a
 
 ## Requisitos
 
-As tabelas que se seguem apresentam os requisitos funcionais e não funcionais que detalham o escopo do projeto. Para determinar a prioridade de requisitos, aplicar uma técnica de priorização de requisitos e detalhar como a técnica foi aplicada.
+As tabelas que se seguem apresentam os requisitos funcionais e não funcionais que detalham o escopo do projeto. 
 
 ### Requisitos Funcionais
 
 | ID | Nome | Descrição | Prioridade | MoSCoW |
 |----|------|-----------|------------|--------|
-| RF-01 | Cadastro de usuários | O sistema deve permitir o cadastro de usuários, diferenciando doadores, donatários, ONGs e instituições religiosas. | Alta | Must Have |
+| RF-01 | Cadastro de usuários | O sistema deve permitir o cadastro de usuários, diferenciando contas de pessoa física (CPF) e pessoa jurídica (CNPJ), incluindo ONGs e instituições, conforme o perfil cadastrado. | Alta | Must Have |
 | RF-02 | Confirmação e autenticação | O sistema deve permitir confirmação de conta por e-mail e login com e-mail e senha. | Alta | Must Have |
 | RF-03 | Gerenciamento de conta | O sistema deve permitir que o usuário visualize, edite seus dados cadastrais, altere senha e solicite exclusão da conta. | Média | Should Have |
 | RF-04 | Registro de necessidades | O sistema deve permitir que o donatário cadastre itens necessários, informando descrição, categoria, quantidade, prioridade e recorrência. | Alta | Must Have |
-| RF-05 | Registro de itens disponíveis | O sistema deve permitir que o doador registre itens, produtos ou serviços disponíveis para doação, informando descrição, categoria e quantidade. | Alta | Must Have |
+| RF-05 | Registro de itens disponíveis | O sistema deve permitir que o doador registre itens, produtos disponíveis para doação, informando descrição, categoria e quantidade. | Alta | Must Have |
 | RF-06 | Campanhas de arrecadação | O sistema deve permitir que o donatário crie campanhas de arrecadação, informando título, descrição, período, itens necessários e forma de entrega. | Média | Should Have |
 | RF-07 | Edição e cancelamento | O sistema deve permitir que o responsável edite ou cancele solicitações, campanhas ou ofertas criadas por ele. | Média | Should Have |
 | RF-08 | Detalhes da solicitação ou oferta | O sistema deve exibir detalhes de solicitações, campanhas e ofertas, incluindo item, responsável, localização, quantidade e situação atual. | Alta | Must Have |
@@ -162,7 +159,7 @@ O projeto está restrito pelos itens apresentados na tabela a seguir. Esses limi
 | RE-02 | O aplicativo deverá considerar Android e iOS nas versões suportadas pelo projeto. |
 | RE-03 | O acesso à localização dependerá de autorização explícita do usuário e da disponibilidade do recurso no dispositivo. |
 | RE-04 | O escopo principal está direcionado à doação de itens físicos, e não à intermediação de pagamentos. |
-| RE-02 | O projeto deverá ser entregue no período definido para o semestre. |
+| RE-05 | O projeto deverá ser entregue no período definido para o semestre. |
 
 
 ## Diagrama de Casos de Uso

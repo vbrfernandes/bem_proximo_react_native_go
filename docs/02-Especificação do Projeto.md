@@ -49,7 +49,9 @@ O projeto define quatro perfis de usuários: pessoas físicas, empresas, organiz
 
 ### Análise da Situação Atual
 
-As informações sobre necessidades e doações estão dispersas em redes sociais, páginas e grupos de mensagens. Isso dificulta a localização de instituições, reduz o alcance das campanhas e torna mais lento o contato entre doadores e donatários. Sem um ponto central de consulta, itens disponíveis podem não chegar às pessoas ou organizações que precisam deles.
+Atualmente, quem deseja realizar uma doação costuma recorrer a diferentes canais para encontrar pessoas ou organizações que precisam de ajuda, como redes sociais, páginas na internet, grupos de mensagens e contatos individuais. Ao encontrar uma necessidade, o doador precisa entrar em contato com a pessoa ou organização responsável para verificar se a demanda ainda existe e combinar a doação. Da mesma forma, quem precisa receber doações utiliza esses meios para divulgar suas necessidades e tentar alcançar possíveis doadores.
+
+Como essas informações ficam espalhadas entre diferentes canais, nem sempre é fácil saber quais demandas ainda estão ativas, quais itens são necessários ou encontrar iniciativas próximas. O contato entre doadores e donatários também pode acontecer por diferentes meios, tornando o processo menos direto. Diante dessas dificuldades, o Bem Próximo propõe reunir as necessidades e oportunidades de doação em um único ambiente, facilitando a localização de demandas e o contato entre quem deseja doar e quem precisa receber.
 
 ### Descrição Geral da Proposta
 

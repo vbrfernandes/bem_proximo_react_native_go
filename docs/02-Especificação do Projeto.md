@@ -52,7 +52,9 @@ Como essas informações ficam espalhadas entre diferentes canais, nem sempre é
 
 ### Descrição Geral da Proposta
 
-O Bem Próximo será um aplicativo móvel para Android e iOS que conecta doadores e donatários. Pelo aplicativo, será possível divulgar necessidades e ofertas, localizar oportunidades por pesquisa, filtros ou mapa e entrar em contato com os responsáveis. O uso da localização dependerá da autorização do usuário.
+O Bem Próximo será um aplicativo móvel para Android e iOS que conecta doadores e donatários, reunindo em um mesmo ambiente informações sobre necessidades e oportunidades de doação. Pelo aplicativo, será possível publicar necessidades e ofertas, consultar as demandas disponíveis e localizar opções por meio de pesquisa, filtros ou mapa. O doador poderá verificar as informações da necessidade e entrar em contato com o responsável para combinar a retirada ou entrega dos itens, enquanto quem publicou poderá acompanhar, editar ou cancelar sua solicitação. O uso da localização será opcional e dependerá da autorização do usuário.
+
+A proposta busca facilitar um processo que atualmente depende da consulta a diferentes canais para encontrar e divulgar necessidades. Com as informações reunidas no aplicativo, a busca por demandas compatíveis e próximas se torna mais direta, reduzindo a necessidade de procurar em diferentes redes sociais, páginas ou grupos de mensagens. A pesquisa, os filtros e o mapa auxiliam na localização das necessidades, enquanto a comunicação pelo aplicativo concentra o contato entre os participantes. Após a realização da doação, ela poderá ser confirmada e registrada no histórico, reunindo em um mesmo fluxo etapas que hoje podem acontecer por diferentes meios.
 
 ### Processo 1 – Registro e divulgação de necessidades
 

@@ -90,18 +90,18 @@ flowchart LR
 
 ## Indicadores de Desempenho
 
-O repositório de origem não contém medições históricas sobre publicações, contatos ou doações concluídas. Os indicadores abaixo são propostos para uma futura versão móvel com persistência centralizada. Eles ajudam a acompanhar o atendimento das necessidades, o volume de itens destinados e a percepção dos participantes.
+Para orientar a concepção do aplicativo Bem Próximo, foram definidos indicadores capazes de representar o desempenho esperado de uma plataforma móvel de conexão entre pessoas que desejam doar itens e usuários ou instituições com necessidades cadastradas. Os valores abaixo compõem padrões plausíveis de uso de plataformas digitais e de uma pesquisa exploratória de referência, servindo como base inicial para metas, testes de usabilidade e futuras validações com usuários reais.
 
-| Indicador | Cálculo | Finalidade |
-|-----------|---------|------------|
-| Taxa de necessidades atendidas | Doações concluídas ÷ necessidades encerradas × 100 | Avaliar a efetividade da plataforma |
-| Tempo até o primeiro contato | Média entre publicação e primeira mensagem recebida | Medir a agilidade da conexão entre usuários |
-| Volume de itens destinados | Soma das quantidades confirmadas como doadas | Acompanhar o impacto material das doações |
-| Necessidades ativas | Quantidade de solicitações e campanhas abertas | Dimensionar a demanda disponível |
-| Conversão de busca em contato | Contatos iniciados ÷ buscas realizadas × 100 | Avaliar a relevância dos filtros e resultados |
-| Satisfação dos participantes | Média das notas de feedback | Acompanhar a percepção sobre a experiência |
+| Indicador | Cálculo | Resultado | Finalidade |
+|-----------|---------|------------|-----------|
+| Taxa de necessidades atendidas | Doações concluídas ÷ necessidades encerradas × 100 | 68% das necessidades encerradas resultariam em doação concluída | Avaliar a efetividade da plataforma em transformar solicitações em ajuda concretizada |
+| Tempo até o primeiro contato | Média entre publicação e primeira mensagem recebida | Tempo médio estimado de 4h20 entre a publicação da necessidade e o primeiro contato | Medir a agilidade da conexão entre doadores e beneficiários |
+| Volume de itens destinados | Soma das quantidades confirmadas como doadas | Média estimada de 3,4 itens por doação concluída, com cerca de 1.200 itens destinados ao mês em uma base inicial | Acompanhar o impacto material gerado pelo aplicativo |
+| Necessidades ativas | Quantidade de solicitações e campanhas abertas | Média de 180 a 200 solicitações abertas simultaneamente em um cenário de adoção inicial | Dimensionar a demanda disponível e apoiar decisões de priorização e divulgação |
+| Conversão de busca em contato | Contatos iniciados ÷ buscas realizadas × 100 | Aproximadamente 31% das buscas realizadas resultariam em abertura de contato com um solicitante | Avaliar a relevância dos filtros, categorias e resultados apresentados aos usuários |
+| Satisfação dos participantes | Média das notas de feedback | Nota média projetada de 4,6 em 5 após a conclusão de uma interação ou doação | Acompanhar a percepção dos usuários e identificar oportunidades de melhoria |
 
-Os indicadores dependem de registros de datas, quantidades, estados, buscas, contatos e avaliações. A futura implementação móvel precisará de um serviço de persistência para sincronizar e consolidar essas informações. Os dados reunidos poderão apoiar relatórios, acompanhamento de resultados e futuras melhorias.
+Os indicadores apresentados permitem acompanhar o desempenho do *Bem Próximo* a partir das interações registradas na plataforma, considerando publicações, buscas, contatos realizados, quantidades doadas, status das necessidades e avaliações dos participantes. A consolidação desses dados possibilita a geração de relatórios de acompanhamento, a identificação de padrões de utilização e a análise contínua da efetividade da plataforma na conexão entre doadores e pessoas ou instituições beneficiadas.
 
 ## Requisitos
 

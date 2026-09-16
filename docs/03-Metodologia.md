@@ -39,7 +39,7 @@ A equipe utiliza o Scrum como base para definição do processo de desenvolvimen
 - Scrum Master: Helena Bretas.
 - Product Owner: Anna Flávia.
 - Equipe de Desenvolvimento: Helena Bretas, Anna Flávia, Arthur Vieira, Rodrigo Duarte, Diego Alencar, Vitor de Barros.
-- Equipe de Design: Helena Bretas, Vitor de Baros.
+- Equipe de Design: Helena Bretas, Vitor de Barros.
 
 ### Gerência de Commits
 
@@ -100,12 +100,14 @@ Esse processo permite maior controle sobre as alterações realizadas, melhora a
 
 ### Processo
 
-Para o acompanhamento do desenvolvimento do projeto, a equipe utilizou a metodologia Scrum, organizada em sprints semanais. Cada tarefa identificada foi registrada e gerenciada por meio do [*NOME DO GERENCIADOR DE PROJETOS*]s, que funcionou como quadro Kanban online, permitindo visibilidade total do progresso e controle sobre as atividades.
+Para o acompanhamento do desenvolvimento do projeto, a equipe utilizou a metodologia Scrum, organizada em sprints semanais. Cada tarefa identificada foi registrada e gerenciada por meio do GitHub Projects, que funcionou como quadro Kanban online, permitindo visibilidade total do progresso e controle sobre as atividades.
 - `Backlog`: reúne as tarefas identificadas para desenvolvimento e representa o Product Backlog. Novas atividades identificadas ao longo do projeto também são adicionadas a esta lista.
 
 - `To Do`: reúne as tarefas selecionadas para serem executadas na sprint atual, representando o Sprint Backlog.
 
 - `Doing`: reúne as tarefas que estão atualmente em desenvolvimento.
+
+- `Review`: reúne as tarefas que já foram concluidas que aguardam revisão.
 
 - `Done`: reúne as tarefas concluídas, revisadas e aprovadas pela equipe após os testes e controles de qualidade necessários.
 
@@ -136,7 +138,7 @@ O desenvolvimento e a edição do código são realizados no Visual Studio Code,
 
 Para o design e o projeto das interfaces, utiliza-se o Figma, possibilitando a criação de protótipos e a visualização das telas antes de sua implementação. Para comunicação e alinhamento entre os integrantes, são utilizados WhatsApp, Microsoft Teams e Discord, de acordo com a necessidade de comunicação rápida, reuniões, discussões e troca de informações relacionadas ao desenvolvimento.
 
-A plataforma destinada à hospedagem da aplicação será definida posteriormente, [DEFINIR] de acordo com os requisitos técnicos e as necessidades do projeto.
+A plataforma destinada à hospedagem da aplicação será definida posteriormente, de acordo com os requisitos técnicos e as necessidades do projeto.
 
 Os artefatos do projeto são desenvolvidos e mantidos em diferentes plataformas. A relação dos ambientes utilizados, suas respectivas ferramentas e formas de acesso é apresentada na tabela a seguir.
 
@@ -148,7 +150,7 @@ Os artefatos do projeto são desenvolvidos e mantidos em diferentes plataformas.
 | Código-fonte                | GitHub             | [Acessar código-fonte](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/tree/main/src) |
 | Documentos do projeto       | GitHub             | [Acessar documentação](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/tree/main) |
 | Projeto de Interface        | Figma              | A definir |
-| Gerenciamento do Projeto    | GitHub Projects    | A definir |
+| Gerenciamento do Projeto    | GitHub Projects    | [Acessar quadro](https://github.com/orgs/ICEI-PUC-Minas-PMV-ADS/projects/3005) |
 | Ambiente de Desenvolvimento | Visual Studio Code | Local |
 | Hospedagem                  | A definir          | A definir |
 

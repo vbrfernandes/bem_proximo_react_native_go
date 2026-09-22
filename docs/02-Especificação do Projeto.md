@@ -52,39 +52,103 @@ Como essas informações ficam espalhadas entre diferentes canais, nem sempre é
 
 ### Descrição Geral da Proposta
 
-O Bem Próximo será um aplicativo móvel para Android e iOS que conecta doadores e donatários. Pelo aplicativo, será possível divulgar necessidades e ofertas, localizar oportunidades por pesquisa, filtros ou mapa e entrar em contato com os responsáveis. O uso da localização dependerá da autorização do usuário.
+O Bem Próximo será um aplicativo móvel para Android e iOS que conecta doadores e donatários. Pelo aplicativo, será possível realizar o cadastro e gerenciamento da conta, divulgar necessidades, itens disponíveis e campanhas de arrecadação, localizar oportunidades por pesquisa, filtros ou mapa e entrar em contato com os responsáveis.
 
-### Processo 1 – Registro e divulgação de necessidades
+O sistema também permitirá acompanhar o status das solicitações e doações, registrar o histórico das interações, confirmar a realização das doações, realizar avaliações e reportar irregularidades. O uso da localização dependerá da autorização do usuário.
 
-No primeiro processo, o donatário acessa o aplicativo e registra uma necessidade com as informações necessárias para a publicação. A localização é opcional e depende de autorização no dispositivo móvel. Depois de publicar, o responsável pode acompanhar, editar ou cancelar a solicitação.
+---
+
+## Processo 1 – Cadastro e divulgação de necessidades
+
+No primeiro processo, o usuário acessa o aplicativo e realiza o cadastro ou login. Após a autenticação, o donatário pode cadastrar uma necessidade, informando os dados necessários para sua publicação. Também poderá cadastrar itens disponíveis ou criar campanhas de arrecadação.
+
+A localização é opcional e depende da autorização do usuário. Após a publicação, o responsável poderá visualizar os detalhes, acompanhar o status, editar ou cancelar a solicitação, oferta ou campanha.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "linear"}} }%%
 flowchart LR
     inicio((Início)) --> acesso[Entrar ou cadastrar-se]
-    acesso --> cadastro[Registrar necessidade]
-    cadastro --> localizacao{Usar localização?}
+
+    acesso --> autenticacao{Conta autenticada?}
+
+    autenticacao -->|Não| cadastro[Realizar cadastro]
+    cadastro --> confirmacao[Confirmar conta]
+    confirmacao --> acesso
+
+    autenticacao -->|Sim| conta[Gerenciar conta]
+
+    conta --> tipo{O que deseja publicar?}
+
+    tipo -->|Necessidade| necessidade[Registrar necessidade]
+    tipo -->|Item disponível| item[Registrar item para doação]
+    tipo -->|Campanha| campanha[Criar campanha de arrecadação]
+
+    necessidade --> localizacao{Usar localização?}
+    item --> localizacao
+    campanha --> localizacao
+
     localizacao -->|Sim| autorizar[Autorizar localização]
-    localizacao -->|Não| publicar[Publicar necessidade]
+    localizacao -->|Não| publicar[Publicar]
+
     autorizar --> publicar
-    publicar --> acompanhar[Acompanhar, editar ou cancelar]
-    acompanhar --> fim((Fim))
+
+    publicar --> detalhes[Visualizar detalhes]
+    detalhes --> gerenciamento{Deseja alterar publicação?}
+
+    gerenciamento -->|Editar| editar[Editar publicação]
+    editar --> publicar
+
+    gerenciamento -->|Cancelar| cancelar[Cancelar publicação]
+    gerenciamento -->|Não| acompanhar[Acompanhar status]
+
+    cancelar --> fim((Fim))
+    acompanhar --> fim
 ```
 
-### Processo 2 – Localização e realização da doação
+---
 
-No segundo processo, o doador consulta oportunidades por pesquisa, filtros ou mapa e verifica os detalhes da opção escolhida. Em seguida, entra em contato com o donatário para combinar a retirada ou entrega dos itens. Ao final, a doação é confirmada, registrada no histórico e pode ser avaliada pelos participantes.
+## Processo 2 – Localização e realização da doação
+
+No segundo processo, o doador consulta necessidades, itens disponíveis ou campanhas por meio de pesquisa, filtros ou mapa. Após selecionar uma oportunidade, pode visualizar seus detalhes e entrar em contato com o responsável.
+
+Os participantes combinam a forma de retirada ou entrega dos itens. Após a realização da doação, o responsável confirma a operação e o sistema atualiza seu status e registra o histórico. Os participantes também podem avaliar a experiência ou reportar irregularidades.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "linear"}} }%%
 flowchart LR
     inicio2((Início)) --> consultar[Consultar oportunidades]
+
     consultar --> pesquisar[Pesquisar, filtrar ou usar o mapa]
-    pesquisar --> contato[Entrar em contato]
+
+    pesquisar --> detalhes2[Visualizar detalhes da solicitação, item ou campanha]
+
+    detalhes2 --> oportunidade{Deseja realizar a doação?}
+
+    oportunidade -->|Não| consultar
+
+    oportunidade -->|Sim| contato[Entrar em contato com o responsável]
+
     contato --> combinar[Combinar retirada ou entrega]
-    combinar --> confirmar[Confirmar a doação]
-    confirmar --> historico[Registrar no histórico e avaliar]
-    historico --> fim2((Fim))
+
+    combinar --> realizar[Realizar doação]
+
+    realizar --> confirmar[Confirmar realização da doação]
+
+    confirmar --> status[Atualizar status]
+
+    status --> historico[Registrar no histórico]
+
+    historico --> avaliacao{Deseja avaliar?}
+
+    avaliacao -->|Sim| avaliar[Registrar avaliação e feedback]
+    avaliacao -->|Não| irregularidade{Deseja reportar irregularidade?}
+
+    avaliar --> irregularidade
+
+    irregularidade -->|Sim| reportar[Registrar denúncia ou irregularidade]
+    irregularidade -->|Não| fim2((Fim))
+
+    reportar --> fim2
 ```
 
 ## Indicadores de Desempenho

@@ -56,53 +56,119 @@ O Bem Próximo será um aplicativo móvel para Android e iOS que conecta doadore
 
 A proposta busca facilitar um processo que atualmente depende da consulta a diferentes canais para encontrar e divulgar necessidades. Com as informações reunidas no aplicativo, a busca por demandas compatíveis e próximas se torna mais direta, reduzindo a necessidade de procurar em diferentes redes sociais, páginas ou grupos de mensagens. A pesquisa, os filtros e o mapa auxiliam na localização das necessidades, enquanto a comunicação pelo aplicativo concentra o contato entre os participantes. Após a realização da doação, ela poderá ser confirmada e registrada no histórico, reunindo em um mesmo fluxo etapas que hoje podem acontecer por diferentes meios.
 
-### Processo 1 – Registro e divulgação de necessidades
+O sistema também permitirá acompanhar o status das solicitações e doações, registrar o histórico das interações, confirmar a realização das doações, realizar avaliações e reportar irregularidades.
 
-No primeiro processo, o donatário acessa o aplicativo e registra uma necessidade com as informações necessárias para a publicação. A localização é opcional e depende de autorização no dispositivo móvel. Depois de publicar, o responsável pode acompanhar, editar ou cancelar a solicitação.
+---
+
+## Processo 1 – Cadastro e divulgação de necessidades
+
+No primeiro processo, o usuário acessa o aplicativo e realiza o cadastro ou login. Após a autenticação, o donatário pode cadastrar uma necessidade, informando os dados necessários para sua publicação. Também poderá cadastrar itens disponíveis ou criar campanhas de arrecadação.
+
+A localização é opcional e depende da autorização do usuário. Após a publicação, o responsável poderá visualizar os detalhes, acompanhar o status, editar ou cancelar a solicitação, oferta ou campanha.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "linear"}} }%%
 flowchart LR
     inicio((Início)) --> acesso[Entrar ou cadastrar-se]
-    acesso --> cadastro[Registrar necessidade]
-    cadastro --> localizacao{Usar localização?}
+
+    acesso --> autenticacao{Conta autenticada?}
+
+    autenticacao -->|Não| cadastro[Realizar cadastro]
+    cadastro --> confirmacao[Confirmar conta]
+    confirmacao --> acesso
+
+    autenticacao -->|Sim| conta[Gerenciar conta]
+
+    conta --> tipo{O que deseja publicar?}
+
+    tipo -->|Necessidade| necessidade[Registrar necessidade]
+    tipo -->|Item disponível| item[Registrar item para doação]
+    tipo -->|Campanha| campanha[Criar campanha de arrecadação]
+
+    necessidade --> localizacao{Usar localização?}
+    item --> localizacao
+    campanha --> localizacao
+
     localizacao -->|Sim| autorizar[Autorizar localização]
-    localizacao -->|Não| publicar[Publicar necessidade]
+    localizacao -->|Não| publicar[Publicar]
+
     autorizar --> publicar
-    publicar --> acompanhar[Acompanhar, editar ou cancelar]
-    acompanhar --> fim((Fim))
+
+    publicar --> detalhes[Visualizar detalhes]
+    detalhes --> gerenciamento{Deseja alterar publicação?}
+
+    gerenciamento -->|Editar| editar[Editar publicação]
+    editar --> publicar
+
+    gerenciamento -->|Cancelar| cancelar[Cancelar publicação]
+    gerenciamento -->|Não| acompanhar[Acompanhar status]
+
+    cancelar --> fim((Fim))
+    acompanhar --> fim
 ```
 
-### Processo 2 – Localização e realização da doação
+---
 
-No segundo processo, o doador consulta oportunidades por pesquisa, filtros ou mapa e verifica os detalhes da opção escolhida. Em seguida, entra em contato com o donatário para combinar a retirada ou entrega dos itens. Ao final, a doação é confirmada, registrada no histórico e pode ser avaliada pelos participantes.
+## Processo 2 – Localização e realização da doação
+
+No segundo processo, o doador consulta necessidades, itens disponíveis ou campanhas por meio de pesquisa, filtros ou mapa. Após selecionar uma oportunidade, pode visualizar seus detalhes e entrar em contato com o responsável.
+
+Os participantes combinam a forma de retirada ou entrega dos itens. Após a realização da doação, o responsável confirma a operação e o sistema atualiza seu status e registra o histórico. Os participantes também podem avaliar a experiência ou reportar irregularidades.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "linear"}} }%%
 flowchart LR
     inicio2((Início)) --> consultar[Consultar oportunidades]
+
     consultar --> pesquisar[Pesquisar, filtrar ou usar o mapa]
-    pesquisar --> contato[Entrar em contato]
+
+    pesquisar --> detalhes2[Visualizar detalhes da solicitação, item ou campanha]
+
+    detalhes2 --> oportunidade{Deseja realizar a doação?}
+
+    oportunidade -->|Não| consultar
+
+    oportunidade -->|Sim| contato[Entrar em contato com o responsável]
+
     contato --> combinar[Combinar retirada ou entrega]
-    combinar --> confirmar[Confirmar a doação]
-    confirmar --> historico[Registrar no histórico e avaliar]
-    historico --> fim2((Fim))
+
+    combinar --> realizar[Realizar doação]
+
+    realizar --> confirmar[Confirmar realização da doação]
+
+    confirmar --> status[Atualizar status]
+
+    status --> historico[Registrar no histórico]
+
+    historico --> avaliacao{Deseja avaliar?}
+
+    avaliacao -->|Sim| avaliar[Registrar avaliação e feedback]
+    avaliacao -->|Não| irregularidade{Deseja reportar irregularidade?}
+
+    avaliar --> irregularidade
+
+    irregularidade -->|Sim| reportar[Registrar denúncia ou irregularidade]
+    irregularidade -->|Não| fim2((Fim))
+
+    reportar --> fim2
 ```
 
 ## Indicadores de Desempenho
 
-Para orientar a concepção do aplicativo Bem Próximo, foram definidos indicadores capazes de representar o desempenho esperado de uma plataforma móvel de conexão entre pessoas que desejam doar itens e usuários ou instituições com necessidades cadastradas. Os valores abaixo compõem padrões plausíveis de uso de plataformas digitais e de uma pesquisa exploratória de referência, servindo como base inicial para metas, testes de usabilidade e futuras validações com usuários reais.
+Os indicadores de desempenho do **Bem Próximo** foram definidos com o objetivo de acompanhar os principais resultados relacionados ao processo de doação e à utilização da aplicação. Os indicadores consideram informações geradas pelas funcionalidades de publicação de necessidades e ofertas, comunicação entre usuários, confirmação das doações e avaliação das experiências.
 
-| Indicador | Cálculo | Resultado | Finalidade |
-|-----------|---------|------------|-----------|
-| Taxa de necessidades atendidas | Doações concluídas ÷ necessidades encerradas × 100 | 68% das necessidades encerradas resultariam em doação concluída | Avaliar a efetividade da plataforma em transformar solicitações em ajuda concretizada |
-| Tempo até o primeiro contato | Média entre publicação e primeira mensagem recebida | Tempo médio estimado de 4h20 entre a publicação da necessidade e o primeiro contato | Medir a agilidade da conexão entre doadores e beneficiários |
-| Volume de itens destinados | Soma das quantidades confirmadas como doadas | Média estimada de 3,4 itens por doação concluída, com cerca de 1.200 itens destinados ao mês em uma base inicial | Acompanhar o impacto material gerado pelo aplicativo |
-| Necessidades ativas | Quantidade de solicitações e campanhas abertas | Média de 180 a 200 solicitações abertas simultaneamente em um cenário de adoção inicial | Dimensionar a demanda disponível e apoiar decisões de priorização e divulgação |
-| Conversão de busca em contato | Contatos iniciados ÷ buscas realizadas × 100 | Aproximadamente 31% das buscas realizadas resultariam em abertura de contato com um solicitante | Avaliar a relevância dos filtros, categorias e resultados apresentados aos usuários |
-| Satisfação dos participantes | Média das notas de feedback | Nota média projetada de 4,6 em 5 após a conclusão de uma interação ou doação | Acompanhar a percepção dos usuários e identificar oportunidades de melhoria |
+A definição dos indicadores busca permitir o acompanhamento quantitativo do funcionamento da solução, possibilitando identificar o nível de efetividade das conexões realizadas, o tempo necessário para iniciar uma interação, a conclusão das doações e a percepção dos usuários sobre o processo.
 
-Os indicadores apresentados permitem acompanhar o desempenho do *Bem Próximo* a partir das interações registradas na plataforma, considerando publicações, buscas, contatos realizados, quantidades doadas, status das necessidades e avaliações dos participantes. A consolidação desses dados possibilita a geração de relatórios de acompanhamento, a identificação de padrões de utilização e a análise contínua da efetividade da plataforma na conexão entre doadores e pessoas ou instituições beneficiadas.
+| **Indicador** | **Objetivos** | **Descrição** | **Cálculo** | **Fonte dados** | **Perspectiva** |
+|---|---|---|---|---|---|
+| **Taxa de necessidades atendidas** | Avaliar a efetividade do aplicativo na conexão entre necessidades e doações. | Percentual de necessidades cadastradas que resultaram em uma doação concluída. | (Necessidades atendidas ÷ Necessidades encerradas) × 100 | Necessidade / Doação | Clientes |
+| **Taxa de conversão de contato em doação** | Avaliar a capacidade da plataforma de transformar contatos em ações concretas de doação. | Percentual dos contatos iniciados entre usuários que resultaram em uma doação confirmada. | (Doações confirmadas ÷ Contatos iniciados) × 100 | Contato / Doação | Processos internos |
+| **Tempo médio até o primeiro contato** | Reduzir o tempo necessário para aproximar doadores e donatários. | Tempo médio entre a publicação de uma necessidade ou oferta e o primeiro contato realizado por outro usuário. | Σ tempo até primeiro contato ÷ quantidade de publicações com contato | Publicação / Contato | Processos internos |
+| **Taxa de doações confirmadas** | Acompanhar a efetivação das oportunidades de doação cadastradas. | Percentual das oportunidades de doação que tiveram sua realização confirmada pelos participantes. | (Doações confirmadas ÷ Oportunidades de doação) × 100 | Doação / Status | Processos internos |
+| **Índice de satisfação dos usuários** | Avaliar a percepção dos usuários sobre as interações realizadas na plataforma. | Média das avaliações registradas após a realização de uma doação. | Soma das avaliações ÷ quantidade de avaliações | Avaliação / Usuário | Clientes |
+| **Taxa de publicações atualizadas** | Manter as informações disponíveis na plataforma atualizadas e confiáveis. | Percentual de solicitações, ofertas e campanhas que permanecem com informações atualizadas durante o período analisado. | (Publicações atualizadas ÷ Publicações ativas) × 100 | Publicação / Usuário | Aprendizado e Crescimento |
+
+Os indicadores apresentados permitem acompanhar diferentes aspectos do desempenho do **Bem Próximo**, desde a publicação das necessidades e ofertas até a efetivação das doações e a avaliação da experiência dos participantes. Dessa forma, os dados registrados pela aplicação poderão ser utilizados para identificar oportunidades de melhoria e acompanhar a evolução do processo de conexão entre doadores e donatários.
 
 ## Requisitos
 

@@ -5,6 +5,7 @@ Esta seção descreve a organização da equipe para a execução das tarefas do
 
 
 ## Gerenciamento de Projeto
+
 A equipe adota uma abordagem baseada em metodologias ágeis, combinando práticas dos frameworks Scrum e Kanban para organizar as atividades do projeto. Essa escolha permite dividir o desenvolvimento em etapas incrementais, acompanhar o progresso das tarefas e manter a colaboração contínua entre os integrantes ao longo do projeto, pois como citam Amaral, Fleury e Isoni (2019, p. 68), seus benefícios são a:
 
 “visão clara dos resultados a entregar; ritmo e disciplina necessários à execução; definição de papéis e responsabilidades dos integrantes do projeto (Scrum Owner, Scrum Master e Team); empoderamento dos membros da equipe de projetos para atingir o desafio; conhecimento distribuído e compartilhado de forma colaborativa; ambiência favorável para crítica às ideias e não às pessoas.”
@@ -130,47 +131,47 @@ As tarefas são etiquetadas de acordo com a natureza da atividade, permitindo id
   
 ### Ferramentas
 
-As ferramentas empregadas no projeto são:
+As ferramentas e tecnologias utilizadas no desenvolvimento do projeto foram definidas de acordo com as necessidades de desenvolvimento, colaboração, prototipação, gerenciamento e implementação da aplicação mobile. O GitHub é utilizado como plataforma central para hospedagem do repositório, armazenamento do código-fonte e manutenção da documentação do projeto. O GitHub Projects é utilizado para o gerenciamento e acompanhamento das atividades da equipe por meio de um quadro Kanban. O desenvolvimento e a edição do código são realizados no Visual Studio Code, utilizando o Git para controle de versão e o GitHub como repositório remoto.
 
-Para o desenvolvimento do projeto, a equipe optou por utilizar o GitHub como plataforma central para hospedagem do repositório, armazenamento do código-fonte e documentação do sistema. O GitHub Projects é utilizado para o gerenciamento e acompanhamento das tarefas da equipe, organizado em formato de quadro Kanban, permitindo maior controle sobre as atividades, responsabilidades e andamento do projeto.
-
-O desenvolvimento e a edição do código são realizados no Visual Studio Code, utilizando o Git como sistema de controle de versão e o GitHub como repositório remoto. Essa abordagem contribui para a organização do projeto, rastreabilidade das alterações realizadas no código e colaboração entre os integrantes da equipe.
-
-Para o design e o projeto das interfaces, utiliza-se o Figma, possibilitando a criação de protótipos e a visualização das telas antes de sua implementação. Para comunicação e alinhamento entre os integrantes, são utilizados WhatsApp, Microsoft Teams e Discord, de acordo com a necessidade de comunicação rápida, reuniões, discussões e troca de informações relacionadas ao desenvolvimento.
+Para o desenvolvimento da aplicação mobile, a equipe utiliza o Expo em conjunto com TypeScript. O Expo fornece o ambiente e as ferramentas necessárias para desenvolvimento e execução da aplicação, enquanto o TypeScript é utilizado como linguagem de programação do projeto. Os serviços de backend são fornecidos pelo Supabase. A persistência dos dados utiliza PostgreSQL, com a extensão PostGIS para suporte aos recursos geoespaciais necessários à aplicação. O processo de autenticação e gerenciamento de acesso dos usuários utiliza o Supabase Auth.
 
 A plataforma destinada à hospedagem da aplicação será definida posteriormente, de acordo com os requisitos técnicos e as necessidades do projeto.
 
-Os artefatos do projeto são desenvolvidos e mantidos em diferentes plataformas. A relação dos ambientes utilizados, suas respectivas ferramentas e formas de acesso é apresentada na tabela a seguir.
+Para o design e a prototipação das interfaces, a equipe utiliza o Figma. A comunicação e o alinhamento entre os integrantes são realizados por meio do WhatsApp e Discord, conforme a necessidade de comunicação, reuniões e compartilhamento de informações. Os artefatos do projeto são desenvolvidos e mantidos em diferentes ambientes e plataformas. A relação das principais ferramentas e tecnologias utilizadas é apresentada a seguir.
+
 
 ## Ambientes e Ferramentas do Projeto
 
-| AMBIENTE                    | PLATAFORMA         | LINK DE ACESSO |
-|-----------------------------|--------------------|----------------|
-| Repositório do projeto      | GitHub             | [Acessar repositório](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/tree/main) |
-| Código-fonte                | GitHub             | [Acessar código-fonte](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/tree/main/src) |
-| Documentos do projeto       | GitHub             | [Acessar documentação](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/tree/main) |
-| Projeto de Interface        | Figma              | A definir |
-| Gerenciamento do Projeto    | GitHub Projects    | [Acessar quadro](https://github.com/orgs/ICEI-PUC-Minas-PMV-ADS/projects/3005) |
-| Ambiente de Desenvolvimento | Visual Studio Code | Local |
-| Hospedagem                  | A definir          | A definir |
+| AMBIENTE                    | PLATAFORMA         | FINALIDADE      | LINK DE ACESSO |
+|-----------------------------|--------------------|-----------------|----------------|
+| Repositório do projeto      | GitHub             | Hospedagem e versionamento do projeto                | [Acessar repositório](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/tree/main) |
+| Código-fonte                | GitHub             | Armazenamento e compartilhamento do código-fonte                | [Acessar código-fonte](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/tree/main/src) |
+| Documentos do projeto       | GitHub             | Manutenção da documentação do projeto                | [Acessar documentação](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/tree/main) |
+| Projeto de Interface        | Figma              | Criação, prototipação e planejamento das interfaces da aplicação                | A definir |
+| Gerenciamento do Projeto    | GitHub Projects    | Organização, acompanhamento e gerenciamento das atividades do projeto                | A definir |
+| Ambiente de Desenvolvimento | Visual Studio Code | Desenvolvimento, edição e organização do código-fonte da aplicação                | Local |
+| Hospedagem                  | A definir          | Disponibilização dos serviços                | A definir |
+| Banco de dados              | PostgreSQL              | Persistência, organização e gerenciamento dos dados da aplicação | A definir |
+| Desenvolvimento mobile      | Expo                    | Desenvolvimento, execução e testes da aplicação mobile | Local |
+| Linguagem de programação    | TypeScript              | Desenvolvimento do código-fonte da aplicação | Local |
+| Backend                     | Supabase                | Disponibilização dos serviços de backend utilizados pela aplicação | A definir |
 
 ### Ferramentas Utilizadas
 
-- `Visual Studio Code`: ambiente de desenvolvimento utilizado para implementação, edição e organização do código-fonte do sistema.
-
-- `Git`: sistema de controle de versão utilizado para registrar e gerenciar as alterações realizadas no código durante o desenvolvimento do projeto.
-
-- `GitHub`: plataforma utilizada para hospedagem do repositório de código-fonte, armazenamento da documentação do projeto e integração com o sistema de controle de versão Git.
-
-- `GitHub Projects`: ferramenta utilizada para organização e acompanhamento das tarefas do projeto, estruturada em formato de quadro Kanban e apoiando a aplicação de práticas ágeis inspiradas no Scrum.
-
-- `Figma`: ferramenta utilizada para criação dos protótipos, definição do design e planejamento das interfaces do sistema.
-
-- `WhatsApp`: utilizado para comunicação rápida, troca de informações e alinhamentos cotidianos entre os integrantes da equipe.
-
-- `Microsoft Teams`: utilizado para realização de reuniões, alinhamentos da equipe e discussões mais detalhadas relacionadas ao desenvolvimento do projeto.
-
-- `Discord`: utilizado como canal complementar de comunicação da equipe, facilitando conversas rápidas, troca de arquivos, compartilhamento de informações e comunicação por texto ou voz durante o desenvolvimento do projeto.
+- `Visual Studio Code`: ambiente utilizado para implementação, edição e organização do código-fonte.
+- `Git`: sistema de controle de versão utilizado para registrar e gerenciar as alterações realizadas no projeto.
+- `GitHub`: plataforma utilizada para hospedagem do repositório, código-fonte e documentação.
+- `GitHub Projects`: ferramenta utilizada para organização e acompanhamento das atividades do projeto em formato de quadro Kanban.
+- `Expo`: plataforma utilizada para desenvolvimento e execução da aplicação mobile.
+- `TypeScript`: linguagem utilizada no desenvolvimento da aplicação.
+- `Supabase`: plataforma utilizada para fornecimento dos serviços de backend.
+- `PostgreSQL`: sistema de banco de dados relacional utilizado para persistência dos dados da aplicação.
+- `PostGIS`: extensão do PostgreSQL utilizada para suporte aos recursos e dados geoespaciais.
+- `Supabase Auth`: serviço utilizado para autenticação e gerenciamento de acesso dos usuários.
+- `Figma`: ferramenta utilizada para criação dos protótipos e planejamento das interfaces.
+- `WhatsApp`: utilizado para comunicação rápida e alinhamentos cotidianos da equipe.
+- `Microsoft Teams`: utilizado para reuniões e alinhamentos da equipe.
+- `Discord`: utilizado como canal complementar de comunicação durante o desenvolvimento.
 
 
 ### Estratégia de Organização de Codificação 

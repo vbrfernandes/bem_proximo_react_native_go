@@ -40,7 +40,7 @@ A equipe utiliza o Scrum como base para definição do processo de desenvolvimen
 - Scrum Master: Helena Bretas.
 - Product Owner: Anna Flávia.
 - Equipe de Desenvolvimento: Helena Bretas, Anna Flávia, Arthur Vieira, Rodrigo Duarte, Diego Alencar, Vitor de Barros.
-- Equipe de Design: Helena Bretas, Vitor de Baros.
+- Equipe de Design: Helena Bretas, Vitor de Barros.
 
 ### Gerência de Commits
 
@@ -101,12 +101,14 @@ Esse processo permite maior controle sobre as alterações realizadas, melhora a
 
 ### Processo
 
-Para o acompanhamento do desenvolvimento do projeto, a equipe utilizou a metodologia Scrum, organizada em sprints semanais. Cada tarefa identificada foi registrada e gerenciada por meio do [*NOME DO GERENCIADOR DE PROJETOS*]s, que funcionou como quadro Kanban online, permitindo visibilidade total do progresso e controle sobre as atividades.
+Para o acompanhamento do desenvolvimento do projeto, a equipe utilizou a metodologia Scrum, organizada em sprints semanais. Cada tarefa identificada foi registrada e gerenciada por meio do GitHub Projects, que funcionou como quadro Kanban online, permitindo visibilidade total do progresso e controle sobre as atividades.
 - `Backlog`: reúne as tarefas identificadas para desenvolvimento e representa o Product Backlog. Novas atividades identificadas ao longo do projeto também são adicionadas a esta lista.
 
 - `To Do`: reúne as tarefas selecionadas para serem executadas na sprint atual, representando o Sprint Backlog.
 
 - `Doing`: reúne as tarefas que estão atualmente em desenvolvimento.
+
+- `Review`: reúne as tarefas que já foram concluidas que aguardam revisão.
 
 - `Done`: reúne as tarefas concluídas, revisadas e aprovadas pela equipe após os testes e controles de qualidade necessários.
 
@@ -132,6 +134,8 @@ As tarefas são etiquetadas de acordo com a natureza da atividade, permitindo id
 As ferramentas e tecnologias utilizadas no desenvolvimento do projeto foram definidas de acordo com as necessidades de desenvolvimento, colaboração, prototipação, gerenciamento e implementação da aplicação mobile. O GitHub é utilizado como plataforma central para hospedagem do repositório, armazenamento do código-fonte e manutenção da documentação do projeto. O GitHub Projects é utilizado para o gerenciamento e acompanhamento das atividades da equipe por meio de um quadro Kanban. O desenvolvimento e a edição do código são realizados no Visual Studio Code, utilizando o Git para controle de versão e o GitHub como repositório remoto.
 
 Para o desenvolvimento da aplicação mobile, a equipe utiliza o Expo em conjunto com TypeScript. O Expo fornece o ambiente e as ferramentas necessárias para desenvolvimento e execução da aplicação, enquanto o TypeScript é utilizado como linguagem de programação do projeto. Os serviços de backend são fornecidos pelo Supabase. A persistência dos dados utiliza PostgreSQL, com a extensão PostGIS para suporte aos recursos geoespaciais necessários à aplicação. O processo de autenticação e gerenciamento de acesso dos usuários utiliza o Supabase Auth.
+
+A plataforma destinada à hospedagem da aplicação será definida posteriormente, de acordo com os requisitos técnicos e as necessidades do projeto.
 
 Para o design e a prototipação das interfaces, a equipe utiliza o Figma. A comunicação e o alinhamento entre os integrantes são realizados por meio do WhatsApp e Discord, conforme a necessidade de comunicação, reuniões e compartilhamento de informações. Os artefatos do projeto são desenvolvidos e mantidos em diferentes ambientes e plataformas. A relação das principais ferramentas e tecnologias utilizadas é apresentada a seguir.
 

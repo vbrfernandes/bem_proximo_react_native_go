@@ -20,6 +20,9 @@ A aplicação será desenvolvida para dispositivos móveis, considerando diferen
 - Evitar informações importantes apenas em colunas lado a lado, pois esse formato pode prejudicar a leitura em telas menores.
 - Garantir que botões, campos e itens de lista tenham área de toque confortável.
 - Preservar a hierarquia visual mesmo quando o conteúdo ocupar mais de uma linha.
+- Evitar largura fixa em cards, listas, formulários e modais, permitindo adaptação ao espaço disponível.
+- Garantir que barras de navegação, filtros e botões fixos não cubram conteúdos importantes.
+- Considerar telas com teclado virtual aberto, principalmente em login, cadastro, busca e publicação.
 - Testar telas principais em larguras reduzidas antes da validação final.
 
 Essas diretrizes atendem principalmente ao **RNF-01 - Responsividade** e ao **RNF-06 - Compatibilidade**.
@@ -34,8 +37,11 @@ A interface deve permitir que o usuário realize as principais operações sem t
 - Evitar textos técnicos, siglas internas ou mensagens genéricas.
 - Exibir mensagens de erro próximas ao campo ou ação relacionada.
 - Informar quando uma operação foi concluída com sucesso.
+- Informar estados de carregamento, tela vazia e falha de conexão com mensagens compreensíveis.
 - Usar filtros e busca com rótulos compreensíveis, como categoria, distância, prioridade e situação.
+- Permitir limpar filtros aplicados e voltar para a lista completa de oportunidades.
 - Não exigir que o usuário memorize informações entre telas.
+- Manter caminhos de retorno visíveis em fluxos com várias etapas, como cadastro, publicação e detalhes da doação.
 - Destacar informações essenciais em cards de oportunidade, como item, quantidade, local aproximado, prioridade e status.
 
 Essas diretrizes atendem principalmente ao **RNF-02 - Usabilidade** e ao **RNF-05 - Tratamento de erros**.
@@ -51,6 +57,8 @@ Todas as telas devem parecer parte de uma mesma aplicação. A repetição de pa
 - Utilizar cards para representar necessidades, ofertas, campanhas e instituições.
 - Separar visualmente conteúdos diferentes por espaçamento, divisores leves ou agrupamentos.
 - Evitar variações desnecessárias de fonte, tamanho, cor e formato entre telas semelhantes.
+- Padronizar termos do domínio, evitando alternar nomes como oportunidade, necessidade, oferta ou doação para o mesmo conceito dentro do mesmo fluxo.
+- Reutilizar os mesmos padrões de lista, detalhe, formulário e confirmação em fluxos equivalentes.
 
 Essas diretrizes atendem principalmente ao **RNF-03 - Consistência da interface**.
 
@@ -63,10 +71,13 @@ A interface deve seguir princípios básicos de acessibilidade para que o aplica
 - Identificar todos os campos de formulário com rótulos visíveis.
 - Usar textos de apoio quando o campo puder gerar dúvida, como CPF/CNPJ, telefone, quantidade ou localização.
 - Garantir que botões tenham nomes compreensíveis.
+- Escrever mensagens e rótulos em linguagem simples, direta e sem dependência de conhecimento técnico.
 - Evitar blocos longos de texto em telas operacionais.
 - Permitir leitura rápida por títulos, subtítulos, listas e agrupamentos.
 - Manter ícones acompanhados de texto quando a ação não for universalmente reconhecida.
 - Evitar elementos pequenos demais para toque em dispositivos móveis.
+- Garantir ordem lógica de leitura em cabeçalhos, listas, formulários, mensagens e botões.
+- Preservar o entendimento das telas quando o usuário aumentar o tamanho da fonte no dispositivo.
 
 Essas diretrizes atendem principalmente ao **RNF-04 - Acessibilidade**.
 
@@ -83,6 +94,7 @@ As cores devem reforçar a identidade do Bem Próximo sem comprometer leitura ou
 | Sucesso | Usar para doações concluídas, confirmações e operações realizadas. |
 | Alerta | Usar para pendências, prazos próximos ou informações que exigem atenção. |
 | Erro | Usar para campos inválidos, falhas de envio ou ações não permitidas. |
+| Informação | Usar para orientações neutras, permissões, contexto de localização e dicas de preenchimento. |
 
 Regras obrigatórias:
 
@@ -90,6 +102,8 @@ Regras obrigatórias:
 - Botões primários devem se destacar dos botões secundários.
 - Mensagens de erro não devem depender apenas da cor vermelha; devem incluir texto explicativo.
 - Estados de status devem apresentar rótulo textual, como `Aberta`, `Em negociação`, `Concluída` ou `Cancelada`.
+- Textos sobre fundos coloridos, imagens, mapas ou cards destacados devem permanecer legíveis.
+- Links, filtros ativos e botões secundários devem ser distinguíveis também por forma, rótulo ou ícone.
 
 ## Campos de formulário
 
@@ -102,6 +116,8 @@ Os formulários serão usados em cadastro, login, publicação de necessidades, 
 - Agrupar campos relacionados, como dados pessoais, contato, endereço e detalhes da publicação.
 - Evitar formulários longos em uma única tela quando houver muitos dados; nesses casos, dividir por etapas.
 - Manter botões de envio ao final do formulário e, quando necessário, repetir a ação principal de forma fixa em telas longas.
+- Preservar dados já preenchidos quando houver erro de validação ou retorno para uma etapa anterior.
+- Explicar por que dados sensíveis ou permissões são solicitados, especialmente localização e contato.
 
 ## Botões e ações
 
@@ -120,6 +136,8 @@ Regras obrigatórias:
 - Botões desabilitados devem indicar visualmente que não podem ser acionados.
 - O texto do botão deve descrever a ação, evitando rótulos vagos como `OK` quando houver risco de ambiguidade.
 - Telas com muitas ações devem destacar apenas a ação principal.
+- A confirmação de ações relevantes deve indicar o resultado esperado, como cancelar uma publicação ou concluir uma doação.
+- Ações que dependem de permissão, conexão ou dados obrigatórios devem orientar o usuário sobre o que falta.
 
 ## Iconografia
 
@@ -143,6 +161,8 @@ Os ícones devem ajudar o reconhecimento rápido das funções, mas não substit
 | Mapa | Consulta por proximidade | Deve respeitar permissão de localização. |
 | Formulário | Cadastro e publicações | Deve ter rótulos, validações e campos agrupados. |
 | Feedback visual | Sucesso, erro, alerta e carregamento | Deve informar o estado da operação. |
+| Estado vazio | Listas sem resultados, buscas sem retorno e histórico sem registros | Deve explicar a situação e oferecer próximo passo. |
+| Permissão de localização | Uso de mapa, distância e oportunidades próximas | Deve solicitar permissão apenas quando necessária e explicar sua finalidade. |
 
 ## Relação com os requisitos não funcionais
 
@@ -161,10 +181,13 @@ Os ícones devem ajudar o reconhecimento rápido das funções, mas não substit
 Antes de considerar uma tela pronta, a equipe deve verificar:
 
 - A tela funciona bem em tamanhos diferentes de dispositivo móvel.
+- A tela continua utilizável com teclado virtual aberto, rolagem e textos maiores.
 - O usuário consegue identificar a ação principal sem explicação externa.
 - Campos possuem rótulo e mensagens de erro compreensíveis.
+- Estados de carregamento, erro, vazio e sucesso foram previstos.
 - Botões usam verbos claros e diferenciam ações principais, secundárias e destrutivas.
 - Textos e componentes seguem o mesmo padrão usado nas demais telas.
 - Informações importantes não dependem apenas de cor.
 - Status e feedbacks são visíveis e compreensíveis.
+- Permissões e dados sensíveis são solicitados com contexto suficiente para o usuário entender a finalidade.
 - A tela atende aos RNFs de responsividade, usabilidade, consistência e acessibilidade.

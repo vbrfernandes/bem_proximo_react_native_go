@@ -54,15 +54,14 @@ Explique como a hospedagem e o lançamento da plataforma foi feita.
 
 ## Qualidade de Software
 
-Conceituar qualidade de fato é uma tarefa complexa, mas ela pode ser vista como um método gerencial que através de procedimentos disseminados por toda a organização, busca garantir um produto final que satisfaça às expectativas dos stakeholders.
+Para garantir que o Bem Próximo seja um aplicativo seguro, rápido e fácil de usar, definimos nossos critérios de qualidade com base na norma ISO/IEC 25010.
 
-No contexto de desenvolvimento de software, qualidade pode ser entendida como um conjunto de características a serem satisfeitas, de modo que o produto de software atenda às necessidades de seus usuários. Entretanto, tal nível de satisfação nem sempre é alcançado de forma espontânea, devendo ser continuamente construído. Assim, a qualidade do produto depende fortemente do seu respectivo processo de desenvolvimento.
+Na tabela abaixo relacionamos as principais características de qualidade diretamente aos Requisitos Não Funcionais (RNFs) do projeto, estabelecendo metas e formas práticas de testar cada uma delas antes do lançamento.
 
-A norma internacional ISO/IEC 25010, que é uma atualização da ISO/IEC 9126, define oito características e 30 subcaracterísticas de qualidade para produtos de software.
-Com base nessas características e nas respectivas sub-características, identifique as sub-características que sua equipe utilizará como base para nortear o desenvolvimento do projeto de software considerando-se alguns aspectos simples de qualidade. Justifique as subcaracterísticas escolhidas pelo time e elenque as métricas que permitirão a equipe avaliar os objetos de interesse.
-
-> **Links Úteis**:
->
-> - [ISO/IEC 25010:2011 - Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — System and software quality models](https://www.iso.org/standard/35733.html/)
-> - [Análise sobre a ISO 9126 – NBR 13596](https://www.tiespecialistas.com.br/analise-sobre-iso-9126-nbr-13596/)
-> - [Qualidade de Software - Engenharia de Software 29](https://www.devmedia.com.br/qualidade-de-software-engenharia-de-software-29/18209/)
+| Característica ISO/IEC 25010     |   Requisitos Não Funcionais (RNFs) | Métrica e Critério de Avaliação |
+| :--- | :--- | :--- |
+| **Funcionalidade e Correção** | RNF-05, RNF-11 | 100% dos formulários com validação e mensagens de erro; 0% de falhas ao gravar ações de doação no banco de dados. |
+| **Facilidade de Uso** | RNF-01, RNF-02, RNF-03, RNF-04 | Taxa de sucesso ≥ 90% na primeira utilização sem apoio; Contraste visual ≥ 4.5:1; 100% de adaptação em telas mobile. |
+| **Rapidez e Desempenho** | RNF-07, RNF-14 | Tempo de resposta de pesquisas e filtros ≤ 2s; Carregamento do mapa e marcadores ≤ 3s. |
+| **Segurança e Privacidade** | RNF-08, RNF-09, RNF-10 | 0% de senhas armazenadas em texto limpo; Permissão explícita para acesso ao GPS; 100% de tentativas de edição não autorizada bloqueadas. |
+| **Organização e Compatibilidade** | RNF-06, RNF-13 | Execução homologada em Android 8.0+ e iOS 13.0+; Estrutura em React Native com ≤ 10% de duplicidade de código. |

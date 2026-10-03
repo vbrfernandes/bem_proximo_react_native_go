@@ -1,10 +1,10 @@
 # Projeto de Interface
 
-Este documento apresenta a visão geral da interação do usuário pelas telas do Bem Próximo e o protótipo interativo (wireframes) das funcionalidades do sistema. As telas foram elaboradas a partir dos requisitos funcionais (RF-01 a RF-17) e dos requisitos não funcionais descritos na <a href="./02-Especificação do Projeto.md">Especificação do Projeto</a>. A tabela de cobertura, no final do documento, relaciona cada requisito às telas que o atendem.
+Este documento apresenta a visão geral da interação do usuário pelas telas do Bem Próximo e o protótipo interativo (wireframes) das funcionalidades do sistema. As telas foram elaboradas a partir dos requisitos funcionais (RF-01 a RF-17) e dos requisitos não funcionais descritos na <a href="./02-Especificação do Projeto.md">Especificação do Projeto</a>.
 
 O Bem Próximo conecta quem tem itens para doar a quem precisa deles. Por isso a navegação se organiza em torno de seis áreas: acesso e cadastro, descoberta de oportunidades, publicação de pedidos, ofertas e campanhas, gerenciamento do que foi publicado, contato e acompanhamento de doações, e conta e perfil. Os estados de erro e de lista vazia completam o conjunto. A barra inferior (Início, Explorar, Mapa, Mensagens e Perfil) dá acesso às áreas principais a partir de qualquer tela.
 
-O protótipo tem **49 telas** e foi construído sobre 12 telas de base, que definiram o padrão visual: fonte Plus Jakarta Sans, cor de destaque âmbar, azul-petróleo para textos e botões secundários e fundo creme.
+O protótipo tem **49 telas** e foi com o seguinte padrão visual: fonte Plus Jakarta Sans, cor de destaque âmbar, azul-petróleo para textos e botões secundários e fundo creme.
 
 **Protótipo interativo:** <a href="https://claude.ai/artifact/JcWTBiPkGR2enDTi8Ro83c">Acesse aqui</a>
 

@@ -4,9 +4,16 @@ Este documento apresenta a visão geral da interação do usuário pelas telas d
 
 O Bem Próximo conecta quem tem itens para doar a quem precisa deles. Por isso a navegação se organiza em torno de seis áreas: acesso e cadastro, descoberta de oportunidades, publicação de pedidos, ofertas e campanhas, gerenciamento do que foi publicado, contato e acompanhamento de doações, e conta e perfil. Os estados de erro e de lista vazia completam o conjunto. A barra inferior (Início, Explorar, Mapa, Mensagens e Perfil) dá acesso às áreas principais a partir de qualquer tela.
 
-O protótipo tem **49 telas** e foi com o seguinte padrão visual: fonte Plus Jakarta Sans, cor de destaque âmbar, azul-petróleo para textos e botões secundários e fundo creme.
+O protótipo tem **49 telas** e segue o seguinte padrão visual: fonte Plus Jakarta Sans, cor de destaque âmbar, azul-petróleo para textos e botões secundários e fundo creme.
 
-**Protótipo interativo:** <a href="https://claude.ai/artifact/JcWTBiPkGR2enDTi8Ro83c">Acesse aqui</a>
+**Protótipo interativo:** <a href="https://claude.ai/artifact/JcWTBiPkGR2enDTi8Ro83c">➤ Clique aqui</a> para visualizar o wireframe interativo clicável ou assista ao vídeo abaixo com o fluxo completo.
+
+<video controls width="100%" aria-label="Vídeo do fluxo completo do wireframe interativo do Bem Próximo">
+  <source src="img/interface/bem-proximo-wireframe-interativo.mp4" type="video/mp4">
+  <a href="img/interface/bem-proximo-wireframe-interativo.mp4">Assistir ao fluxo completo do wireframe interativo</a>
+</video>
+
+[➤ Caso não consiga visualizar, clique aqui.](img/interface/bem-proximo-wireframe-interativo.mp4)
 
 ## Diagrama de Fluxo
 

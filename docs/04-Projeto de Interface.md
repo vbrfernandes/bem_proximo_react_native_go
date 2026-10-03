@@ -51,16 +51,46 @@ O cancelamento também pode ser iniciado direto nos detalhes (25, 40 e 41).
 
 ## Wireframes
 
-![Exemplo de Wireframe](img/wireframe-example.png)
+Os wireframes foram feitos em duas etapas. Primeiro, 12 modelos de baixa fidelidade definiram a estrutura que se repete nas telas. Depois, o protótipo interativo derivou 49 telas desses modelos, com a identidade visual do Bem Próximo. Cada tela usa a mesma numeração do diagrama de fluxo.
 
-São protótipos usados em design de interface para sugerir a estrutura de um site web e seu relacionamentos entre suas páginas. Um wireframe web é uma ilustração semelhante do layout de elementos fundamentais na interface.
+### Protótipo de baixa fidelidade
 
-> **Links Úteis**:
->
-> - [Protótipos vs Wireframes](https://www.nngroup.com/videos/prototypes-vs-wireframes-ux-projects/)
-> - [Ferramentas de Wireframes](https://rockcontent.com/blog/wireframes/)
-> - [MarvelApp](https://marvelapp.com/developers/documentation/tutorials/)
-> - [Figma](https://www.figma.com/)
-> - [Adobe XD](https://www.adobe.com/br/products/xd.html#scroll)
-> - [Axure](https://www.axure.com/edu) (Licença Educacional)
-> - [InvisionApp](https://www.invisionapp.com/) (Licença Educacional)
+Os modelos estão em tons de cinza, sem imagens, cores ou logo. Cada um define um padrão reutilizado em várias telas: autenticação, escolha de opção, formulário, lista com busca, mapa, detalhe, publicação, estado ou confirmação, conversa, perfil e menu, diálogo e acompanhamento por etapas.
+
+<img src="img/interface/painel-baixa-fidelidade.png" alt="Painel dos 12 modelos de baixa fidelidade" width="100%">
+
+### A · Acesso e cadastro
+
+Telas 01 a 10, mais os erros 44 (login) e 45 (cadastro).
+
+<img src="img/interface/A-acesso-e-cadastro.png" alt="Wireframes do fluxo A - Acesso e cadastro" width="100%">
+
+### B · Descobrir
+
+Telas 11 a 18, mais os estados 46 (sem resultados), 47 (sem conexão) e 48 (localização negada).
+
+<img src="img/interface/B-descobrir.png" alt="Wireframes do fluxo B - Descobrir" width="100%">
+
+### C · Publicar
+
+Telas 19 a 23.
+
+<img src="img/interface/C-publicar.png" alt="Wireframes do fluxo C - Publicar" width="100%">
+
+### D · Gerenciar publicações
+
+Telas 24 a 27 e 40 a 43.
+
+<img src="img/interface/D-gerenciar-publicacoes.png" alt="Wireframes do fluxo D - Gerenciar publicações" width="100%">
+
+### E · Contato e doação
+
+Telas 28 a 34 e 49.
+
+<img src="img/interface/E-contato-e-doacao.png" alt="Wireframes do fluxo E - Contato e doação" width="100%">
+
+### F · Conta e perfil
+
+Telas 35 a 39.
+
+<img src="img/interface/F-conta-e-perfil.png" alt="Wireframes do fluxo F - Conta e perfil" width="100%">

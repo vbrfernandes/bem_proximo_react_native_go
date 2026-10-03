@@ -14,33 +14,33 @@ O diagrama mostra o caminho do usuário entre as telas. Cada caixa é uma tela d
 
 ### A · Acesso e cadastro
 
-<img src="img/wireframes/fluxo-A1-login.png" alt="Fluxo A1 - Entrar" width="100%">
-<img src="img/wireframes/fluxo-A2-cadastro.png" alt="Fluxo A2 - Cadastro de conta" width="100%">
+<img src="img/interface/fluxo-A1-login.png" alt="Fluxo A1 - Entrar" width="100%">
+<img src="img/interface/fluxo-A2-cadastro.png" alt="Fluxo A2 - Cadastro de conta" width="100%">
 
 ### B · Descobrir
 
-<img src="img/wireframes/fluxo-B1-explorar.png" alt="Fluxo B1 - Explorar" width="100%">
-<img src="img/wireframes/fluxo-B2-detalhes.png" alt="Fluxo B2 - Detalhes" width="100%">
+<img src="img/interface/fluxo-B1-explorar.png" alt="Fluxo B1 - Explorar" width="100%">
+<img src="img/interface/fluxo-B2-detalhes.png" alt="Fluxo B2 - Detalhes" width="100%">
 
 ### C · Publicar
 
-<img src="img/wireframes/fluxo-C-publicar.png" alt="Fluxo C - Publicar" width="100%">
+<img src="img/interface/fluxo-C-publicar.png" alt="Fluxo C - Publicar" width="100%">
 
 ### D · Gerenciar publicações
 
-<img src="img/wireframes/fluxo-D-gerenciar.png" alt="Fluxo D - Gerenciar" width="100%">
+<img src="img/interface/fluxo-D-gerenciar.png" alt="Fluxo D - Gerenciar" width="100%">
 
 O cancelamento também pode ser iniciado direto nos detalhes (25, 40 e 41).
 
 ### E · Contato e doação
 
-<img src="img/wireframes/fluxo-E1-contato.png" alt="Fluxo E1 - Contato" width="100%">
-<img src="img/wireframes/fluxo-E2-doacao.png" alt="Fluxo E2 - Doação" width="100%">
-<img src="img/wireframes/fluxo-E3-reportar-avaliar.png" alt="Fluxo E3 - Reportar/Avaliar" width="100%">
+<img src="img/interface/fluxo-E1-contato.png" alt="Fluxo E1 - Contato" width="100%">
+<img src="img/interface/fluxo-E2-doacao.png" alt="Fluxo E2 - Doação" width="100%">
+<img src="img/interface/fluxo-E3-reportar-avaliar.png" alt="Fluxo E3 - Reportar/Avaliar" width="100%">
 
 ### F · Conta e perfil
 
-<img src="img/wireframes/fluxo-F-conta.png" alt="Fluxo F - Conta" width="100%">
+<img src="img/interface/fluxo-F-conta.png" alt="Fluxo F - Conta" width="100%">
 
 ## Wireframes
 

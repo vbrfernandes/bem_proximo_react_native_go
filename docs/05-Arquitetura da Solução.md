@@ -2560,7 +2560,7 @@ DENUNCIA(
 
 Essa estrutura transforma o DER em um conjunto de relações adequado à implementação posterior no **PostgreSQL**, mantendo as especializações, associações, cardinalidades e regras de integridade definidas para o **Bem Próximo**.
 
-> - [Criando um modelo relacional - Documentação da IBM](https://www.ibm.com/docs/pt-br/cognos-analytics/10.2.2?topic=designer-creating-relational-model)
+
 
 ## Modelo Físico
 

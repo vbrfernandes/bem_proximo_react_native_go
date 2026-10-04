@@ -13,6 +13,12 @@ O protótipo tem **49 telas** e segue o seguinte padrão visual: fonte Plus Jaka
   <a href="img/interface/bem-proximo-wireframe-interativo.mp4">Assistir ao fluxo completo do wireframe interativo</a>
 </video>
 
+
+
+https://github.com/user-attachments/assets/d50d22c5-6819-41f0-a857-c05929d58cab
+
+
+
 [➤ Caso não consiga visualizar, clique aqui.](img/interface/bem-proximo-wireframe-interativo.mp4)
 
 ## Diagrama de Fluxo

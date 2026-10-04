@@ -1,10 +1,433 @@
 # Arquitetura da Solução
 
-<span style="color:red">Pré-requisitos: <a href="3-Projeto de Interface.md"> Projeto de Interface</a></span>
+A arquitetura do **Bem Próximo** foi definida para atender a uma aplicação móvel voltada à conexão entre pessoas e organizações que desejam **doar ou receber itens físicos**. A solução será disponibilizada para dispositivos **Android e iOS** e utilizará uma arquitetura baseada em aplicativo mobile integrado a uma **API de backend desenvolvida em Go (Golang)** e a serviços de infraestrutura e persistência disponibilizados pelo **Supabase**.
 
-Definição de como o software é estruturado em termos dos componentes que fazem parte da solução e do ambiente de hospedagem da aplicação.
+O aplicativo será desenvolvido com **React Native**, utilizando **Expo** como ambiente de desenvolvimento e execução e **TypeScript** como linguagem principal do aplicativo.
 
-![Arquitetura da Solução](img/02-mob-arch.png)
+O backend será desenvolvido em **Go (Golang)** e será responsável por disponibilizar a API utilizada pelo aplicativo, concentrando regras de negócio, validações, processamento de dados, controle das operações e comunicação com os recursos de persistência.
+
+O **Supabase Auth** será utilizado para autenticação dos usuários e gerenciamento das sessões. A persistência dos dados será realizada em **PostgreSQL**, disponibilizado por meio da infraestrutura do Supabase, com suporte da extensão **PostGIS** para recursos geoespaciais relacionados a localização, distância e proximidade.
+
+A arquitetura foi organizada para manter separadas as responsabilidades de **interface**, **lógica do aplicativo**, **backend**, **autenticação** e **persistência de dados**, facilitando a manutenção, os testes, a segurança e a evolução do sistema.
+
+## Visão Geral da Arquitetura
+
+```mermaid
+flowchart LR
+    U["👤 Usuário<br/>Android / iOS"]
+
+    subgraph MOBILE["📱 Aplicativo Bem Próximo"]
+        direction TB
+
+        UI["Interface e Navegação<br/>React Native + Expo"]
+        APP["Lógica do Aplicativo<br/>TypeScript"]
+        GEO["Geolocalização do Dispositivo<br/>mediante autorização"]
+
+        UI --> APP
+        GEO --> APP
+    end
+
+    subgraph API["⚙️ Backend / API"]
+        direction TB
+
+        GO["API e Regras de Negócio<br/>Go / Golang"]
+        VALID["Validações e Processamento<br/>de Dados"]
+
+        GO --> VALID
+    end
+
+    subgraph SUPABASE["☁️ Infraestrutura de Dados — Supabase"]
+        direction TB
+
+        AUTH["Autenticação<br/>Supabase Auth"]
+        DB[("PostgreSQL")]
+        POSTGIS["PostGIS<br/>Dados e Consultas Geoespaciais"]
+
+        POSTGIS --- DB
+    end
+
+    MAP["🗺️ Serviço de Mapas<br/>Provedor a definir"]
+
+    U --> UI
+
+    APP -->|"Autenticação"| AUTH
+    AUTH -->|"Token / Sessão"| APP
+
+    APP -->|"HTTPS / API REST"| GO
+
+    GO -->|"Consulta / Persistência"| DB
+    DB -->|"Dados"| GO
+
+    APP -.->|"Visualização geográfica"| MAP
+    GEO -.->|"Posição autorizada pelo usuário"| APP
+
+    GO -->|"Resposta da API"| APP
+```
+---
+
+## Componentes da Solução
+
+| Camada / Componente | Tecnologia | Responsabilidade |
+|---|---|---|
+| **Aplicação Mobile** | React Native + Expo | Disponibilizar as telas, navegação e interação do usuário com o sistema em dispositivos Android e iOS. |
+| **Lógica do Aplicativo** | TypeScript | Implementar comportamentos da interface, validações iniciais, tratamento de dados e integração com os serviços externos e com a API. |
+| **Backend / API** | Go (Golang) | Implementar regras de negócio, validações de servidor, processamento de dados, controle das operações e comunicação com a camada de persistência. |
+| **API de Comunicação** | REST / HTTPS | Realizar a comunicação entre o aplicativo mobile e o backend de maneira estruturada e segura. |
+| **Autenticação** | Supabase Auth | Realizar cadastro, confirmação, autenticação das contas e gerenciamento das sessões dos usuários. |
+| **Banco de Dados** | PostgreSQL / Supabase | Persistir os dados relacionados a usuários, endereços, publicações, itens, doações, conversas, avaliações, denúncias e demais entidades da aplicação. |
+| **Dados Geoespaciais** | PostGIS | Dar suporte ao armazenamento e às consultas envolvendo localização, distância e proximidade entre usuários, instituições e publicações. |
+| **Geolocalização** | Recursos do dispositivo | Obter a localização atual do usuário somente após sua autorização. |
+| **Mapas** | A definir | Exibir visualmente instituições, necessidades, ofertas e outras informações georreferenciadas. |
+| **Hospedagem do Backend** | A definir | Disponibilizar a API desenvolvida em Go em ambiente acessível ao aplicativo. |
+| **Distribuição Mobile** | Expo / estratégia a definir | Disponibilizar versões do aplicativo para testes e posterior publicação nas plataformas Android e iOS. |
+
+---
+
+## Fluxo de Comunicação
+
+O funcionamento geral da solução ocorre da seguinte forma:
+
+1. O usuário acessa o **Bem Próximo** pelo aplicativo instalado em seu dispositivo móvel.
+
+2. A interface desenvolvida em **React Native** recebe as ações realizadas pelo usuário.
+
+3. A lógica do aplicativo, desenvolvida em **TypeScript**, realiza os tratamentos necessários no lado cliente e determina as operações que deverão ser executadas.
+
+4. Quando necessário, o aplicativo utiliza o **Supabase Auth** para cadastro, confirmação de conta, autenticação e gerenciamento da sessão do usuário.
+
+5. Após a autenticação, o aplicativo pode utilizar o token associado à sessão para realizar requisições autenticadas à API.
+
+6. As operações relacionadas às funcionalidades do sistema são encaminhadas por meio de requisições **HTTPS** para a API desenvolvida em **Go (Golang)**.
+
+7. O backend valida a solicitação, verifica as permissões necessárias e executa as regras de negócio correspondentes.
+
+8. Quando necessário, o backend consulta, cria, atualiza ou remove informações armazenadas no **PostgreSQL**.
+
+9. Funcionalidades relacionadas a localização, distância e proximidade utilizam recursos do **PostGIS**.
+
+10. A localização atual do dispositivo somente é obtida após autorização explícita do usuário.
+
+11. Após o processamento da operação, o backend retorna uma resposta para o aplicativo.
+
+12. O aplicativo trata a resposta recebida e atualiza a interface apresentada ao usuário.
+
+---
+
+## Organização em Camadas
+
+A arquitetura pode ser compreendida em cinco grupos principais de responsabilidade.
+
+### 1. Camada de Apresentação
+
+Responsável pelas telas, componentes visuais, formulários, navegação e mensagens apresentadas ao usuário.
+
+Essa camada contempla, entre outras funcionalidades:
+
+- cadastro e autenticação;
+- gerenciamento de conta;
+- criação e edição de publicações;
+- consulta de necessidades, ofertas e campanhas;
+- pesquisa e filtros;
+- visualização de detalhes;
+- acompanhamento de doações;
+- comunicação entre usuários;
+- avaliações;
+- denúncias;
+- visualização de informações geográficas.
+
+A camada de apresentação será implementada utilizando **React Native + Expo**.
+
+---
+
+### 2. Camada do Aplicativo
+
+Responsável por coordenar as ações realizadas no dispositivo móvel antes da comunicação com os serviços externos.
+
+Será desenvolvida principalmente em **TypeScript**.
+
+Entre suas responsabilidades estão:
+
+- controle da navegação;
+- gerenciamento do estado das telas;
+- validações básicas de formulários;
+- preparação dos dados para envio;
+- tratamento das respostas da API;
+- tratamento de erros;
+- gerenciamento da sessão do usuário;
+- comunicação com o backend;
+- integração com recursos do dispositivo;
+- integração com serviços de mapas;
+- solicitação de permissões de localização.
+
+As validações realizadas nesta camada têm como objetivo melhorar a experiência do usuário, mas não substituem as validações realizadas pelo backend.
+
+---
+
+### 3. Camada de Backend
+
+Responsável por disponibilizar os serviços utilizados pelo aplicativo e centralizar as principais regras de negócio do sistema.
+
+O backend será desenvolvido utilizando **Go (Golang)**.
+
+O aplicativo realizará a comunicação com o backend por meio de uma **API REST utilizando HTTPS**.
+
+Entre suas responsabilidades estão:
+
+- receber as requisições do aplicativo;
+- validar os dados recebidos;
+- validar autenticação e autorização;
+- aplicar regras de negócio;
+- controlar permissões de acesso;
+- consultar informações;
+- criar registros;
+- atualizar registros;
+- remover ou cancelar registros quando permitido;
+- processar operações relacionadas às doações;
+- processar consultas e filtros;
+- controlar estados das operações;
+- executar consultas geoespaciais quando necessário;
+- comunicar-se com o banco de dados;
+- estruturar as respostas enviadas ao aplicativo;
+- tratar erros de processamento.
+
+Essa separação permite impedir que regras importantes do sistema dependam exclusivamente do código executado no dispositivo do usuário.
+
+---
+
+### 4. Camada de Autenticação
+
+Responsável pelo processo de identificação e autenticação dos usuários.
+
+Será utilizado o **Supabase Auth**.
+
+Entre suas responsabilidades estão:
+
+- criação da identidade de autenticação;
+- confirmação da conta;
+- autenticação do usuário;
+- encerramento da sessão;
+- recuperação de acesso;
+- emissão de tokens de autenticação;
+- gerenciamento da sessão.
+
+Após a autenticação, o aplicativo poderá utilizar as informações da sessão para realizar requisições autenticadas ao backend.
+
+O backend deverá verificar a autenticidade e as permissões associadas às requisições protegidas antes da execução das operações.
+
+---
+
+### 5. Camada de Dados
+
+Responsável pela persistência e organização das informações utilizadas pelo sistema.
+
+O **PostgreSQL** será utilizado como banco de dados relacional e poderá ser disponibilizado por meio da infraestrutura do **Supabase**.
+
+O **PostGIS** será utilizado nas funcionalidades que envolvem informações geográficas.
+
+Entre os principais grupos de dados da aplicação estão:
+
+- usuários;
+- perfis;
+- tipos de conta;
+- organizações;
+- responsáveis por organizações;
+- endereços;
+- necessidades;
+- ofertas;
+- campanhas;
+- publicações;
+- itens;
+- categorias;
+- doações;
+- histórico de doações;
+- conversas;
+- mensagens;
+- avaliações;
+- denúncias;
+- estados das operações;
+- históricos;
+- informações geográficas.
+
+---
+
+## Backend em Go
+
+O backend do **Bem Próximo** será desenvolvido em **Go (Golang)**.
+
+Go será utilizado para implementar a API responsável pela comunicação entre o aplicativo e a camada de dados.
+
+A escolha permite que as regras de negócio permaneçam centralizadas no servidor e independentes da aplicação mobile.
+
+A estrutura geral de comunicação será:
+
+```text
+Aplicativo Mobile
+React Native + TypeScript
+        │
+        │ HTTPS
+        ▼
+Backend / API
+Go (Golang)
+        │
+        ├──────────────► Supabase Auth
+        │
+        ▼
+PostgreSQL
+        │
+        ▼
+PostGIS
+```
+
+Entre as funções executadas pelo backend estarão:
+
+- validação das requisições;
+- autenticação e autorização das operações;
+- implementação das regras de negócio;
+- gerenciamento das operações de usuários e organizações;
+- gerenciamento das publicações;
+- gerenciamento das necessidades e ofertas;
+- gerenciamento das doações;
+- gerenciamento das conversas e mensagens;
+- gerenciamento de avaliações;
+- gerenciamento de denúncias;
+- execução de filtros;
+- consultas geoespaciais;
+- comunicação com o banco de dados;
+- tratamento centralizado de erros;
+- retorno de respostas padronizadas para o aplicativo.
+
+---
+
+## Comunicação entre Mobile e Backend
+
+A comunicação entre o aplicativo e o backend deverá ocorrer utilizando **HTTPS**.
+
+O backend deverá disponibilizar endpoints da API para as funcionalidades do sistema.
+
+Exemplo conceitual:
+
+```text
+GET    /usuarios
+GET    /usuarios/{id}
+
+POST   /publicacoes
+GET    /publicacoes
+GET    /publicacoes/{id}
+PUT    /publicacoes/{id}
+DELETE /publicacoes/{id}
+
+POST   /doacoes
+GET    /doacoes/{id}
+PUT    /doacoes/{id}
+
+GET    /mensagens
+POST   /mensagens
+
+POST   /avaliacoes
+POST   /denuncias
+```
+
+Os endpoints definitivos deverão ser definidos durante a implementação da API.
+
+---
+
+## Fluxo de Autenticação
+
+O fluxo de autenticação poderá ocorrer da seguinte maneira:
+
+```mermaid
+sequenceDiagram
+    participant U as Usuário
+    participant APP as Aplicativo
+    participant AUTH as Supabase Auth
+    participant API as Backend Go
+    participant DB as PostgreSQL
+
+    U->>APP: Informa credenciais
+    APP->>AUTH: Solicita autenticação
+    AUTH-->>APP: Retorna sessão / token
+
+    APP->>API: Requisição + token
+    API->>API: Valida autenticação
+
+    API->>DB: Consulta / operação
+    DB-->>API: Dados
+
+    API-->>APP: Resposta
+    APP-->>U: Atualiza interface
+```
+
+Dessa forma, a autenticação permanece sob responsabilidade do **Supabase Auth**, enquanto as operações e regras de negócio são executadas pelo backend desenvolvido em **Go**.
+
+---
+
+## Fluxo de Dados
+
+O fluxo principal de dados da aplicação pode ser representado da seguinte maneira:
+
+```text
+┌───────────────────────────────┐
+│           USUÁRIO             │
+│       Android / iOS           │
+└──────────────┬────────────────┘
+               │
+               ▼
+┌───────────────────────────────┐
+│        APLICATIVO MOBILE      │
+│                               │
+│ React Native                  │
+│ Expo                          │
+│ TypeScript                    │
+└──────────────┬────────────────┘
+               │
+               │ HTTPS / REST
+               ▼
+┌───────────────────────────────┐
+│          BACKEND API          │
+│                               │
+│          Go / Golang          │
+│                               │
+│ • Regras de negócio           │
+│ • Validações                  │
+│ • Autorização                 │
+│ • Processamento               │
+└──────────────┬────────────────┘
+               │
+               ▼
+┌───────────────────────────────┐
+│           SUPABASE            │
+│                               │
+│ Supabase Auth                 │
+│ PostgreSQL                    │
+│ PostGIS                       │
+└───────────────────────────────┘
+```
+
+---
+
+## Segurança da Arquitetura
+
+A arquitetura deverá considerar mecanismos de segurança tanto no aplicativo quanto no backend.
+
+Entre os principais cuidados estão:
+
+- utilização de **HTTPS** na comunicação entre aplicativo e API;
+- autenticação utilizando **Supabase Auth**;
+- envio de tokens somente por conexões seguras;
+- validação dos tokens no backend;
+- controle de autorização de acordo com o usuário e o tipo de conta;
+- validação dos dados recebidos pelo backend;
+- proteção das credenciais e variáveis de ambiente;
+- prevenção contra acesso indevido a registros;
+- princípio do menor privilégio;
+- tratamento adequado de dados pessoais;
+- controle de acesso às funcionalidades protegidas;
+- registro e tratamento adequado de erros.
+
+As regras de segurança críticas não deverão depender exclusivamente das validações realizadas no aplicativo.
+
+---
+
 
 ## Diagrama de Classes
 

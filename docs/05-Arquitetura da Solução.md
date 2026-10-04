@@ -1,35 +1,2566 @@
 # Arquitetura da Solução
 
-<span style="color:red">Pré-requisitos: <a href="3-Projeto de Interface.md"> Projeto de Interface</a></span>
+A arquitetura do **Bem Próximo** foi definida para atender a uma aplicação móvel voltada à conexão entre pessoas e organizações que desejam **doar ou receber itens físicos**. A solução será disponibilizada para dispositivos **Android e iOS** e utilizará uma arquitetura baseada em aplicativo mobile integrado a uma **API de backend desenvolvida em Go (Golang)** e a serviços de infraestrutura e persistência disponibilizados pelo **Supabase**.
 
-Definição de como o software é estruturado em termos dos componentes que fazem parte da solução e do ambiente de hospedagem da aplicação.
+O aplicativo será desenvolvido com **React Native**, utilizando **Expo** como ambiente de desenvolvimento e execução e **TypeScript** como linguagem principal do aplicativo.
 
-![Arquitetura da Solução](img/02-mob-arch.png)
+O backend será desenvolvido em **Go (Golang)** e será responsável por disponibilizar a API utilizada pelo aplicativo, concentrando regras de negócio, validações, processamento de dados, controle das operações e comunicação com os recursos de persistência.
+
+O **Supabase Auth** será utilizado para autenticação dos usuários e gerenciamento das sessões. A persistência dos dados será realizada em **PostgreSQL**, disponibilizado por meio da infraestrutura do Supabase, com suporte da extensão **PostGIS** para recursos geoespaciais relacionados a localização, distância e proximidade.
+
+A arquitetura foi organizada para manter separadas as responsabilidades de **interface**, **lógica do aplicativo**, **backend**, **autenticação** e **persistência de dados**, facilitando a manutenção, os testes, a segurança e a evolução do sistema.
+
+## Visão Geral da Arquitetura
+
+```mermaid
+flowchart LR
+    U["👤 Usuário<br/>Android / iOS"]
+
+    subgraph MOBILE["📱 Aplicativo Bem Próximo"]
+        direction TB
+
+        UI["Interface e Navegação<br/>React Native + Expo"]
+        APP["Lógica do Aplicativo<br/>TypeScript"]
+        GEO["Geolocalização do Dispositivo<br/>mediante autorização"]
+
+        UI --> APP
+        GEO --> APP
+    end
+
+    subgraph API["⚙️ Backend / API"]
+        direction TB
+
+        GO["API e Regras de Negócio<br/>Go / Golang"]
+        VALID["Validações e Processamento<br/>de Dados"]
+
+        GO --> VALID
+    end
+
+    subgraph SUPABASE["☁️ Infraestrutura de Dados — Supabase"]
+        direction TB
+
+        AUTH["Autenticação<br/>Supabase Auth"]
+        DB[("PostgreSQL")]
+        POSTGIS["PostGIS<br/>Dados e Consultas Geoespaciais"]
+
+        POSTGIS --- DB
+    end
+
+    MAP["🗺️ Serviço de Mapas<br/>Provedor a definir"]
+
+    U --> UI
+
+    APP -->|"Autenticação"| AUTH
+    AUTH -->|"Token / Sessão"| APP
+
+    APP -->|"HTTPS / API REST"| GO
+
+    GO -->|"Consulta / Persistência"| DB
+    DB -->|"Dados"| GO
+
+    APP -.->|"Visualização geográfica"| MAP
+    GEO -.->|"Posição autorizada pelo usuário"| APP
+
+    GO -->|"Resposta da API"| APP
+```
+---
+
+## Componentes da Solução
+
+| Camada / Componente | Tecnologia | Responsabilidade |
+|---|---|---|
+| **Aplicação Mobile** | React Native + Expo | Disponibilizar as telas, navegação e interação do usuário com o sistema em dispositivos Android e iOS. |
+| **Lógica do Aplicativo** | TypeScript | Implementar comportamentos da interface, validações iniciais, tratamento de dados e integração com os serviços externos e com a API. |
+| **Backend / API** | Go (Golang) | Implementar regras de negócio, validações de servidor, processamento de dados, controle das operações e comunicação com a camada de persistência. |
+| **API de Comunicação** | REST / HTTPS | Realizar a comunicação entre o aplicativo mobile e o backend de maneira estruturada e segura. |
+| **Autenticação** | Supabase Auth | Realizar cadastro, confirmação, autenticação das contas e gerenciamento das sessões dos usuários. |
+| **Banco de Dados** | PostgreSQL / Supabase | Persistir os dados relacionados a usuários, endereços, publicações, itens, doações, conversas, avaliações, denúncias e demais entidades da aplicação. |
+| **Dados Geoespaciais** | PostGIS | Dar suporte ao armazenamento e às consultas envolvendo localização, distância e proximidade entre usuários, instituições e publicações. |
+| **Geolocalização** | Recursos do dispositivo | Obter a localização atual do usuário somente após sua autorização. |
+| **Mapas** | A definir | Exibir visualmente instituições, necessidades, ofertas e outras informações georreferenciadas. |
+| **Hospedagem do Backend** | A definir | Disponibilizar a API desenvolvida em Go em ambiente acessível ao aplicativo. |
+| **Distribuição Mobile** | Expo / estratégia a definir | Disponibilizar versões do aplicativo para testes e posterior publicação nas plataformas Android e iOS. |
+
+---
+
+## Fluxo de Comunicação
+
+O funcionamento geral da solução ocorre da seguinte forma:
+
+1. O usuário acessa o **Bem Próximo** pelo aplicativo instalado em seu dispositivo móvel.
+
+2. A interface desenvolvida em **React Native** recebe as ações realizadas pelo usuário.
+
+3. A lógica do aplicativo, desenvolvida em **TypeScript**, realiza os tratamentos necessários no lado cliente e determina as operações que deverão ser executadas.
+
+4. Quando necessário, o aplicativo utiliza o **Supabase Auth** para cadastro, confirmação de conta, autenticação e gerenciamento da sessão do usuário.
+
+5. Após a autenticação, o aplicativo pode utilizar o token associado à sessão para realizar requisições autenticadas à API.
+
+6. As operações relacionadas às funcionalidades do sistema são encaminhadas por meio de requisições **HTTPS** para a API desenvolvida em **Go (Golang)**.
+
+7. O backend valida a solicitação, verifica as permissões necessárias e executa as regras de negócio correspondentes.
+
+8. Quando necessário, o backend consulta, cria, atualiza ou remove informações armazenadas no **PostgreSQL**.
+
+9. Funcionalidades relacionadas a localização, distância e proximidade utilizam recursos do **PostGIS**.
+
+10. A localização atual do dispositivo somente é obtida após autorização explícita do usuário.
+
+11. Após o processamento da operação, o backend retorna uma resposta para o aplicativo.
+
+12. O aplicativo trata a resposta recebida e atualiza a interface apresentada ao usuário.
+
+---
+
+## Organização em Camadas
+
+A arquitetura pode ser compreendida em cinco grupos principais de responsabilidade.
+
+### 1. Camada de Apresentação
+
+Responsável pelas telas, componentes visuais, formulários, navegação e mensagens apresentadas ao usuário.
+
+Essa camada contempla, entre outras funcionalidades:
+
+- cadastro e autenticação;
+- gerenciamento de conta;
+- criação e edição de publicações;
+- consulta de necessidades, ofertas e campanhas;
+- pesquisa e filtros;
+- visualização de detalhes;
+- acompanhamento de doações;
+- comunicação entre usuários;
+- avaliações;
+- denúncias;
+- visualização de informações geográficas.
+
+A camada de apresentação será implementada utilizando **React Native + Expo**.
+
+---
+
+### 2. Camada do Aplicativo
+
+Responsável por coordenar as ações realizadas no dispositivo móvel antes da comunicação com os serviços externos.
+
+Será desenvolvida principalmente em **TypeScript**.
+
+Entre suas responsabilidades estão:
+
+- controle da navegação;
+- gerenciamento do estado das telas;
+- validações básicas de formulários;
+- preparação dos dados para envio;
+- tratamento das respostas da API;
+- tratamento de erros;
+- gerenciamento da sessão do usuário;
+- comunicação com o backend;
+- integração com recursos do dispositivo;
+- integração com serviços de mapas;
+- solicitação de permissões de localização.
+
+As validações realizadas nesta camada têm como objetivo melhorar a experiência do usuário, mas não substituem as validações realizadas pelo backend.
+
+---
+
+### 3. Camada de Backend
+
+Responsável por disponibilizar os serviços utilizados pelo aplicativo e centralizar as principais regras de negócio do sistema.
+
+O backend será desenvolvido utilizando **Go (Golang)**.
+
+O aplicativo realizará a comunicação com o backend por meio de uma **API REST utilizando HTTPS**.
+
+Entre suas responsabilidades estão:
+
+- receber as requisições do aplicativo;
+- validar os dados recebidos;
+- validar autenticação e autorização;
+- aplicar regras de negócio;
+- controlar permissões de acesso;
+- consultar informações;
+- criar registros;
+- atualizar registros;
+- remover ou cancelar registros quando permitido;
+- processar operações relacionadas às doações;
+- processar consultas e filtros;
+- controlar estados das operações;
+- executar consultas geoespaciais quando necessário;
+- comunicar-se com o banco de dados;
+- estruturar as respostas enviadas ao aplicativo;
+- tratar erros de processamento.
+
+Essa separação permite impedir que regras importantes do sistema dependam exclusivamente do código executado no dispositivo do usuário.
+
+---
+
+### 4. Camada de Autenticação
+
+Responsável pelo processo de identificação e autenticação dos usuários.
+
+Será utilizado o **Supabase Auth**.
+
+Entre suas responsabilidades estão:
+
+- criação da identidade de autenticação;
+- confirmação da conta;
+- autenticação do usuário;
+- encerramento da sessão;
+- recuperação de acesso;
+- emissão de tokens de autenticação;
+- gerenciamento da sessão.
+
+Após a autenticação, o aplicativo poderá utilizar as informações da sessão para realizar requisições autenticadas ao backend.
+
+O backend deverá verificar a autenticidade e as permissões associadas às requisições protegidas antes da execução das operações.
+
+---
+
+### 5. Camada de Dados
+
+Responsável pela persistência e organização das informações utilizadas pelo sistema.
+
+O **PostgreSQL** será utilizado como banco de dados relacional e poderá ser disponibilizado por meio da infraestrutura do **Supabase**.
+
+O **PostGIS** será utilizado nas funcionalidades que envolvem informações geográficas.
+
+Entre os principais grupos de dados da aplicação estão:
+
+- usuários;
+- perfis;
+- tipos de conta;
+- organizações;
+- responsáveis por organizações;
+- endereços;
+- necessidades;
+- ofertas;
+- campanhas;
+- publicações;
+- itens;
+- categorias;
+- doações;
+- histórico de doações;
+- conversas;
+- mensagens;
+- avaliações;
+- denúncias;
+- estados das operações;
+- históricos;
+- informações geográficas.
+
+---
+
+## Backend em Go
+
+O backend do **Bem Próximo** será desenvolvido em **Go (Golang)**.
+
+Go será utilizado para implementar a API responsável pela comunicação entre o aplicativo e a camada de dados.
+
+A escolha permite que as regras de negócio permaneçam centralizadas no servidor e independentes da aplicação mobile.
+
+A estrutura geral de comunicação será:
+
+```text
+Aplicativo Mobile
+React Native + TypeScript
+        │
+        │ HTTPS
+        ▼
+Backend / API
+Go (Golang)
+        │
+        ├──────────────► Supabase Auth
+        │
+        ▼
+PostgreSQL
+        │
+        ▼
+PostGIS
+```
+
+Entre as funções executadas pelo backend estarão:
+
+- validação das requisições;
+- autenticação e autorização das operações;
+- implementação das regras de negócio;
+- gerenciamento das operações de usuários e organizações;
+- gerenciamento das publicações;
+- gerenciamento das necessidades e ofertas;
+- gerenciamento das doações;
+- gerenciamento das conversas e mensagens;
+- gerenciamento de avaliações;
+- gerenciamento de denúncias;
+- execução de filtros;
+- consultas geoespaciais;
+- comunicação com o banco de dados;
+- tratamento centralizado de erros;
+- retorno de respostas padronizadas para o aplicativo.
+
+---
+
+## Comunicação entre Mobile e Backend
+
+A comunicação entre o aplicativo e o backend deverá ocorrer utilizando **HTTPS**.
+
+O backend deverá disponibilizar endpoints da API para as funcionalidades do sistema.
+
+Exemplo conceitual:
+
+```text
+GET    /usuarios
+GET    /usuarios/{id}
+
+POST   /publicacoes
+GET    /publicacoes
+GET    /publicacoes/{id}
+PUT    /publicacoes/{id}
+DELETE /publicacoes/{id}
+
+POST   /doacoes
+GET    /doacoes/{id}
+PUT    /doacoes/{id}
+
+GET    /mensagens
+POST   /mensagens
+
+POST   /avaliacoes
+POST   /denuncias
+```
+
+Os endpoints definitivos deverão ser definidos durante a implementação da API.
+
+---
+
+## Fluxo de Autenticação
+
+O fluxo de autenticação poderá ocorrer da seguinte maneira:
+
+```mermaid
+sequenceDiagram
+    participant U as Usuário
+    participant APP as Aplicativo
+    participant AUTH as Supabase Auth
+    participant API as Backend Go
+    participant DB as PostgreSQL
+
+    U->>APP: Informa credenciais
+    APP->>AUTH: Solicita autenticação
+    AUTH-->>APP: Retorna sessão / token
+
+    APP->>API: Requisição + token
+    API->>API: Valida autenticação
+
+    API->>DB: Consulta / operação
+    DB-->>API: Dados
+
+    API-->>APP: Resposta
+    APP-->>U: Atualiza interface
+```
+
+Dessa forma, a autenticação permanece sob responsabilidade do **Supabase Auth**, enquanto as operações e regras de negócio são executadas pelo backend desenvolvido em **Go**.
+
+---
+
+## Fluxo de Dados
+
+O fluxo principal de dados da aplicação pode ser representado da seguinte maneira:
+
+```text
+┌───────────────────────────────┐
+│           USUÁRIO             │
+│       Android / iOS           │
+└──────────────┬────────────────┘
+               │
+               ▼
+┌───────────────────────────────┐
+│        APLICATIVO MOBILE      │
+│                               │
+│ React Native                  │
+│ Expo                          │
+│ TypeScript                    │
+└──────────────┬────────────────┘
+               │
+               │ HTTPS / REST
+               ▼
+┌───────────────────────────────┐
+│          BACKEND API          │
+│                               │
+│          Go / Golang          │
+│                               │
+│ • Regras de negócio           │
+│ • Validações                  │
+│ • Autorização                 │
+│ • Processamento               │
+└──────────────┬────────────────┘
+               │
+               ▼
+┌───────────────────────────────┐
+│           SUPABASE            │
+│                               │
+│ Supabase Auth                 │
+│ PostgreSQL                    │
+│ PostGIS                       │
+└───────────────────────────────┘
+```
+
+---
+
+## Segurança da Arquitetura
+
+A arquitetura deverá considerar mecanismos de segurança tanto no aplicativo quanto no backend.
+
+Entre os principais cuidados estão:
+
+- utilização de **HTTPS** na comunicação entre aplicativo e API;
+- autenticação utilizando **Supabase Auth**;
+- envio de tokens somente por conexões seguras;
+- validação dos tokens no backend;
+- controle de autorização de acordo com o usuário e o tipo de conta;
+- validação dos dados recebidos pelo backend;
+- proteção das credenciais e variáveis de ambiente;
+- prevenção contra acesso indevido a registros;
+- princípio do menor privilégio;
+- tratamento adequado de dados pessoais;
+- controle de acesso às funcionalidades protegidas;
+- registro e tratamento adequado de erros.
+
+As regras de segurança críticas não deverão depender exclusivamente das validações realizadas no aplicativo.
+
+---
+
 
 ## Diagrama de Classes
 
-O diagrama de classes ilustra graficamente como será a estrutura do software, e como cada uma das classes da sua estrutura estarão interligadas. Essas classes servem de modelo para materializar os objetos que executarão na memória.
+O diagrama de classes ilustra graficamente a estrutura do software e como as classes que compõem o sistema se relacionam entre si. Essas classes representam os modelos utilizados para materializar os objetos durante a execução da aplicação.
 
-As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de Classes”.
+No **Bem Próximo**, o diagrama representa os principais elementos do domínio da aplicação, incluindo usuários, contas, publicações, itens, doações, comunicação, avaliações e denúncias.
 
-> - [Diagramas de Classes - Documentação da IBM](https://www.ibm.com/docs/pt-br/rational-soft-arch/9.6.1?topic=diagrams-class)
-> - [O que é um diagrama de classe UML? | Lucidchart](https://www.lucidchart.com/pages/pt/o-que-e-diagrama-de-classe-uml)
+Doador e donatário não são considerados tipos específicos de usuário. Esses termos representam papéis assumidos pelos usuários durante o processo de doação. Dessa forma, uma mesma conta poderá publicar uma necessidade, disponibilizar itens ou participar de uma doação conforme a ação realizada na plataforma.
+
+
+### Diagrama
+
+```mermaid
+classDiagram
+direction LR
+
+%% =========================================================
+%% USUÁRIOS E CONTAS
+%% Doador e donatário são papéis na doação.
+%% =========================================================
+
+class Usuario {
+    +UUID id
+    +String email
+    +String senhaHash
+    +String telefone
+    +Boolean emailConfirmado
+    +StatusConta status
+    +DateTime criadoEm
+    +DateTime atualizadoEm
+    +DateTime excluidoEm
+
+    +confirmarEmail()
+    +autenticar()
+    +editarPerfil()
+    +alterarSenha()
+    +solicitarExclusao()
+}
+
+class UsuarioCPF {
+    +String nomeCompleto
+    +String cpf
+}
+
+class UsuarioCNPJ {
+    +String razaoSocial
+    +String nomeFantasia
+    +String cnpj
+}
+
+
+
+class Instituicao {
+    +TipoInstituicao tipoInstituicao
+}
+
+Usuario <|-- UsuarioCPF
+Usuario <|-- UsuarioCNPJ
+UsuarioCNPJ <|-- Instituicao
+
+
+class Endereco {
+    +UUID id
+    +String cep
+    +String logradouro
+    +String numero
+    +String complemento
+    +String bairro
+    +String cidade
+    +String estado
+    +Decimal latitude
+    +Decimal longitude
+}
+
+Usuario "1" --> "0..*" Endereco : possui
+
+
+%% =========================================================
+%% PUBLICAÇÕES
+%% =========================================================
+
+class Publicacao {
+    <<abstract>>
+    +UUID id
+    +String titulo
+    +String descricao
+    +StatusPublicacao status
+    +DateTime criadoEm
+    +DateTime atualizadoEm
+
+    +editar()
+    +cancelar()
+}
+
+class Necessidade {
+    +Boolean recorrente
+}
+
+class Oferta {
+    +DateTime validade
+}
+
+class Campanha {
+    +Date inicio
+    +Date fim
+    +String formaEntrega
+}
+
+Publicacao <|-- Necessidade
+Publicacao <|-- Oferta
+Publicacao <|-- Campanha
+
+Usuario "1" --> "0..*" Publicacao : publica
+
+Publicacao "0..*" --> "0..1" Endereco : localizada_em
+
+
+%% =========================================================
+%% ITENS
+%% =========================================================
+
+class Categoria {
+    +UUID id
+    +String nome
+    +String descricao
+}
+
+class Item {
+    +UUID id
+    +String nome
+    +String descricao
+}
+
+Categoria "1" --> "0..*" Item : classifica
+
+
+class ItemPublicacao {
+    +UUID id
+    +Int quantidade
+    +String unidade
+    +String tamanho
+    +Prioridade prioridade
+    +CondicaoItem condicao
+}
+
+Publicacao "1" *-- "1..*" ItemPublicacao : possui
+
+Item "1" --> "0..*" ItemPublicacao : referencia
+
+
+%% =========================================================
+%% DOAÇÃO
+%% =========================================================
+
+class Doacao {
+    +UUID id
+    +StatusDoacao status
+    +DateTime iniciadaEm
+    +DateTime confirmadaEm
+    +DateTime concluidaEm
+
+    +confirmar()
+    +cancelar()
+}
+
+Usuario "1" --> "0..*" Doacao : doador
+
+Usuario "1" --> "0..*" Doacao : donatario
+
+Publicacao "1" --> "0..*" Doacao : origina
+
+
+class ItemDoacao {
+    +UUID id
+    +Int quantidade
+}
+
+Doacao "1" *-- "1..*" ItemDoacao : contem
+
+ItemPublicacao "1" --> "0..*" ItemDoacao : corresponde
+
+
+%% =========================================================
+%% COMUNICAÇÃO
+%% =========================================================
+
+class Conversa {
+    +UUID id
+    +DateTime criadaEm
+}
+
+class Mensagem {
+    +UUID id
+    +String conteudo
+    +DateTime enviadaEm
+    +Boolean lida
+}
+
+Conversa "1" *-- "1..*" Mensagem : contem
+
+Usuario "1" --> "0..*" Mensagem : envia
+
+Usuario "2" -- "0..*" Conversa : participa
+
+Publicacao "1" --> "0..*" Conversa : origina
+
+Conversa "0..1" -- "0..1" Doacao : resulta_em
+
+
+%% =========================================================
+%% AVALIAÇÕES
+%% =========================================================
+
+class Avaliacao {
+    +UUID id
+    +Int nota
+    +String comentario
+    +DateTime criadaEm
+}
+
+Usuario "1" --> "0..*" Avaliacao : realiza
+
+Usuario "1" <-- "0..*" Avaliacao : avaliado
+
+Doacao "0..1" --> "0..*" Avaliacao : relacionada_a
+
+
+%% =========================================================
+%% DENÚNCIAS
+%% =========================================================
+
+class Denuncia {
+    +UUID id
+    +String motivo
+    +String descricao
+    +StatusDenuncia status
+    +DateTime criadaEm
+}
+
+Usuario "1" --> "0..*" Denuncia : registra
+
+Publicacao "1" --> "0..*" Denuncia : recebe
+
+
+%% =========================================================
+%% ENUMERAÇÕES
+%% =========================================================
+
+class StatusConta {
+    <<enumeration>>
+    ATIVA
+    EXCLUSAO_SOLICITADA
+    EXCLUIDA
+}
+
+class TipoInstituicao {
+    <<enumeration>>
+    RELIGIOSA
+    GOVERNAMENTAL
+    BANCO_DE_ALIMENTOS
+    EMPRESARIAL
+    ONG
+    OUTRAS
+}
+
+class CondicaoItem {
+    <<enumeration>>
+    NOVO
+    SEMINOVO
+    USADO_BOM_ESTADO
+}
+
+class StatusPublicacao {
+    <<enumeration>>
+    ATIVA
+    PAUSADA
+    CONCLUIDA
+    CANCELADA
+    EXPIRADA
+}
+
+class StatusDoacao {
+    <<enumeration>>
+    EM_NEGOCIACAO
+    AGUARDANDO_ENTREGA
+    AGUARDANDO_CONFIRMACAO
+    CONCLUIDA
+    CANCELADA
+}
+
+class Prioridade {
+    <<enumeration>>
+    BAIXA
+    MEDIA
+    ALTA
+    URGENTE
+}
+
+class StatusDenuncia {
+    <<enumeration>>
+    PENDENTE
+    EM_ANALISE
+    RESOLVIDA
+    REJEITADA
+}
+```
+
+### Descrição das principais classes
+
+A classe **Usuario** representa qualquer pessoa ou organização cadastrada no Bem Próximo e concentra informações comuns relacionadas à conta, autenticação e gerenciamento do perfil.
+
+As classes **UsuarioCPF** e **UsuarioCNPJ** especializam a classe `Usuario`, permitindo representar respectivamente pessoas físicas e pessoas jurídicas. As classes **ONG** e **Instituicao** são especializações de `UsuarioCNPJ`.
+
+A classe abstrata **Publicacao** representa os conteúdos disponibilizados pelos usuários na plataforma. Ela é especializada pelas classes **Necessidade**, **Oferta** e **Campanha**, permitindo tratar diferentes formas de publicação mantendo características comuns.
+
+A classe **Item** representa os tipos de itens que podem ser solicitados ou disponibilizados. A classe **ItemPublicacao** estabelece a relação entre um item e uma publicação, registrando informações específicas daquela publicação, como quantidade, unidade, tamanho, prioridade e condição.
+
+A classe **Doacao** representa a interação efetiva entre um usuário que atua como doador e outro que atua como donatário. Uma doação pode conter um ou mais registros de **ItemDoacao**, indicando quais itens de uma publicação participaram da operação e suas respectivas quantidades.
+
+As classes **Conversa** e **Mensagem** representam a comunicação entre os participantes interessados em uma publicação. Uma conversa pode estar relacionada a uma publicação e posteriormente resultar em uma doação.
+
+A classe **Avaliacao** permite registrar a avaliação de usuários após uma interação ou doação, enquanto a classe **Denuncia** permite reportar publicações consideradas suspeitas, inadequadas ou irregulares.
+
+As enumerações presentes no modelo representam conjuntos controlados de valores utilizados para definir estados, prioridades, condições e tipos utilizados pelas classes do sistema.
+
+### Relacionamentos principais
+
+Os principais relacionamentos representados no diagrama são:
+
+- um usuário pode possuir nenhum ou vários endereços;
+- um usuário pode criar várias publicações;
+- cada publicação pode representar uma necessidade, oferta ou campanha;
+- uma publicação possui um ou mais itens associados;
+- um item pode ser utilizado em diversas publicações;
+- uma publicação pode originar diversas negociações ou doações;
+- uma doação possui um usuário no papel de doador e outro no papel de donatário;
+- uma doação contém um ou mais itens;
+- uma publicação pode originar conversas entre usuários;
+- cada conversa contém mensagens;
+- usuários podem realizar e receber avaliações;
+- usuários podem registrar denúncias relacionadas às publicações.
+
+Essa estrutura permite representar os principais elementos necessários ao funcionamento do **Bem Próximo**, mantendo separadas as responsabilidades de cada classe e permitindo a evolução do sistema durante o desenvolvimento.
 
 ## Modelo ER
 
-O Modelo ER representa através de um diagrama como as entidades (coisas, objetos) se relacionam entre si na aplicação interativa.]
 
-As referências abaixo irão auxiliá-lo na geração do artefato “Modelo ER”.
+O Modelo Entidade-Relacionamento (MER) do **Bem Próximo** representa a estrutura lógica dos dados utilizados pela aplicação e demonstra como as principais entidades do sistema se relacionam entre si. O modelo foi elaborado a partir das classes e regras de negócio definidas para o projeto, transformando os elementos do domínio em entidades persistentes, seus atributos, chaves primárias, chaves estrangeiras e respectivos relacionamentos.
 
-> - [Como fazer um diagrama entidade relacionamento | Lucidchart](https://www.lucidchart.com/pages/pt/como-fazer-um-diagrama-entidade-relacionamento)
+A modelagem está organizada em grupos funcionais que representam os principais domínios da aplicação: **Usuários e Contas**, **Publicações**, **Itens e Categorias**, **Doações**, **Comunicação** e **Avaliações e Denúncias**. Essa divisão facilita a compreensão da estrutura de dados e evidencia as responsabilidades de cada conjunto de entidades dentro do sistema.
+
+No núcleo do modelo encontra-se a entidade `USUARIO`, responsável por representar as informações comuns das contas cadastradas. A partir dela são especializadas as entidades `USUARIO_CPF` e `USUARIO_CNPJ`, permitindo armazenar informações específicas de pessoas físicas e jurídicas. Contas CNPJ também podem ser representadas como `INSTITUICAO`, de acordo com o tipo de organização cadastrada.
+
+As publicações realizadas pelos usuários são representadas pela entidade `PUBLICACAO`, que funciona como estrutura principal para diferentes tipos de conteúdo disponibilizados na plataforma. Uma publicação pode assumir características específicas por meio das entidades `NECESSIDADE`, `OFERTA` ou `CAMPANHA`, além de possuir um ou mais itens associados por intermédio da entidade `ITEM_PUBLICACAO`.
+
+O processo de doação é representado pela entidade `DOACAO`, responsável por relacionar os usuários que participam da operação nos papéis de doador e donatário, a publicação que originou a interação e os itens efetivamente envolvidos na doação. Dessa forma, uma mesma publicação pode gerar diferentes interações e doações ao longo de seu ciclo de vida.
+
+A comunicação entre os usuários é estruturada pelas entidades `CONVERSA`, `CONVERSA_PARTICIPANTE` e `MENSAGEM`. Uma publicação pode originar diferentes conversas independentes, permitindo que vários usuários entrem em contato com o responsável pela publicação sem compartilhar entre si o conteúdo das negociações.
+
+O modelo também contempla mecanismos de confiança e acompanhamento das interações por meio das entidades `AVALIACAO` e `DENUNCIA`, permitindo registrar avaliações relacionadas aos usuários e às doações, além de denúncias vinculadas às publicações.
+
+A utilização de chaves primárias e estrangeiras permite garantir a integridade dos relacionamentos entre as entidades e prepara a estrutura para sua posterior transformação em um **Esquema Relacional** e, posteriormente, no **Modelo Físico do banco de dados PostgreSQL** utilizado pelo Bem Próximo.
+
+A figura a seguir apresenta o Diagrama Entidade-Relacionamento da solução.
+
+### Diagrama Entidade-Relacionamento
+
+
+
+![Modelo Entidade-Relacionamento do Bem Próximo](img/modelo-er-bem-proximo.png)
+
+
+### Decisões de Modelagem
+
+A construção do Modelo Entidade-Relacionamento do **Bem Próximo** considerou as regras de negócio definidas para a aplicação e a necessidade de transformar os elementos apresentados no Diagrama de Classes em uma estrutura adequada para persistência em banco de dados relacional.
+
+As principais decisões adotadas na modelagem são apresentadas a seguir.
+
+#### Especialização dos usuários
+
+A entidade `USUARIO` concentra os atributos comuns a todas as contas cadastradas na plataforma, como e-mail, telefone, status da conta e informações de controle.
+
+Os dados específicos de pessoas físicas e jurídicas foram separados nas entidades:
+
+- `USUARIO_CPF`;
+- `USUARIO_CNPJ`.
+
+Essas entidades utilizam o identificador do usuário como chave primária e, simultaneamente, como chave estrangeira para `USUARIO`, estabelecendo uma relação de especialização.
+
+A entidade `INSTITUICAO` representa uma especialização adicional de `USUARIO_CNPJ`, permitindo identificar contas institucionais e armazenar seu respectivo tipo por meio do atributo `tipo_instituicao`.
+
+Essa estratégia evita a repetição dos atributos comuns e permite manter separadas as informações específicas de cada tipo de conta.
+
+---
+
+#### Doador e donatário como papéis do usuário
+
+O modelo não possui entidades específicas denominadas `DOADOR` ou `DONATARIO`.
+
+No **Bem Próximo**, esses conceitos representam papéis assumidos por um usuário durante uma determinada operação de doação. Uma mesma conta pode disponibilizar itens em uma situação e receber itens em outra.
+
+Por esse motivo, a entidade `DOACAO` possui duas referências para `USUARIO`:
+
+- `doador_id`, identificando o usuário que realiza a doação;
+- `donatario_id`, identificando o usuário que recebe a doação.
+
+Essa abordagem mantém o modelo flexível e evita classificar permanentemente uma conta como exclusivamente doadora ou donatária.
+
+---
+
+#### Especialização das publicações
+
+A entidade `PUBLICACAO` reúne os atributos comuns aos conteúdos publicados na plataforma, como título, descrição, status, usuário responsável e datas de criação e atualização.
+
+As características específicas de cada tipo de publicação são representadas pelas entidades:
+
+- `NECESSIDADE`;
+- `OFERTA`;
+- `CAMPANHA`.
+
+Cada uma dessas entidades utiliza `publicacao_id` como chave primária e, simultaneamente, como chave estrangeira para `PUBLICACAO`.
+
+Dessa forma, informações comuns permanecem centralizadas em `PUBLICACAO`, enquanto características próprias de cada modalidade são mantidas apenas em sua respectiva entidade.
+
+Uma publicação deve assumir apenas um dos tipos definidos pelo domínio, evitando que a mesma publicação seja simultaneamente necessidade, oferta e campanha.
+
+---
+
+#### Associação entre usuários e endereços
+
+A entidade `ENDERECO` foi separada de `USUARIO` para permitir que uma mesma conta possa possuir diferentes endereços ao longo da utilização da plataforma.
+
+Cada endereço pertence a um usuário, enquanto um usuário pode possuir nenhum ou vários endereços cadastrados.
+
+Além dos dados convencionais de endereço, a entidade pode armazenar latitude e longitude, permitindo o suporte às funcionalidades de localização, distância e proximidade previstas para o aplicativo.
+
+---
+
+#### Associação entre publicações e endereços
+
+Uma publicação pode possuir uma localização associada por meio de `endereco_id`.
+
+A associação é opcional, pois a utilização de localização depende da necessidade da publicação e das permissões concedidas pelo usuário.
+
+Quando informada, a publicação referencia um registro existente em `ENDERECO`, permitindo reutilizar uma localização cadastrada pelo usuário e evitando a duplicação dos mesmos dados de endereço em diferentes publicações.
+
+Essa estrutura também possibilita utilizar as coordenadas geográficas do endereço nas consultas de proximidade realizadas com suporte do PostGIS.
+
+---
+
+#### Separação entre categoria e item
+
+A entidade `CATEGORIA` representa uma classificação geral para os itens cadastrados na plataforma.
+
+Uma categoria pode classificar diversos registros de `ITEM`, enquanto cada item pertence a uma categoria.
+
+Essa separação permite organizar o catálogo de itens de forma estruturada e oferece suporte às funcionalidades de pesquisa e filtragem por categoria.
+
+Por exemplo, categorias como alimentos, roupas ou materiais escolares podem reunir diferentes itens utilizados posteriormente nas publicações.
+
+---
+
+#### Separação entre item e item da publicação
+
+A entidade `ITEM` representa o tipo de item existente no domínio da aplicação, enquanto `ITEM_PUBLICACAO` representa a utilização daquele item dentro de uma publicação específica.
+
+Essa separação é necessária porque determinadas informações não pertencem ao item de forma geral, mas à situação em que ele foi publicado.
+
+Entre essas informações estão:
+
+- quantidade;
+- unidade;
+- tamanho;
+- prioridade;
+- condição.
+
+Por exemplo, o item `Arroz` pode ser utilizado em várias publicações diferentes, com quantidades, unidades e prioridades distintas.
+
+Com essa estrutura, `ITEM` pode ser reutilizado sem duplicação, enquanto `ITEM_PUBLICACAO` mantém os dados específicos de cada publicação.
+
+---
+
+#### Publicações com múltiplos itens
+
+Uma publicação pode possuir um ou mais registros em `ITEM_PUBLICACAO`.
+
+Essa decisão permite que uma única necessidade, oferta ou campanha envolva vários itens diferentes.
+
+Por exemplo, uma campanha pode solicitar simultaneamente alimentos, produtos de higiene e roupas, mantendo cada item com sua própria quantidade e demais características.
+
+A entidade `ITEM_PUBLICACAO` funciona, portanto, como associação entre `PUBLICACAO` e `ITEM`, acrescentando atributos próprios dessa relação.
+
+---
+
+#### Representação da doação
+
+A entidade `DOACAO` representa a operação realizada entre os usuários da plataforma.
+
+Cada doação registra:
+
+- a publicação que originou a operação;
+- o usuário que atua como doador;
+- o usuário que atua como donatário;
+- seu estado atual;
+- as datas relacionadas ao andamento da operação;
+- quando aplicável, a conversa que originou a negociação.
+
+Uma publicação pode originar várias doações independentes.
+
+Essa decisão permite, por exemplo, que uma necessidade com grande quantidade de itens seja atendida parcialmente por diferentes usuários.
+
+---
+
+#### Registro dos itens efetivamente doados
+
+A entidade `ITEM_DOACAO` foi criada para representar quais itens de uma publicação participaram efetivamente de uma determinada doação.
+
+Ela estabelece a relação entre:
+
+- `DOACAO`;
+- `ITEM_PUBLICACAO`.
+
+Além disso, armazena a quantidade efetivamente envolvida naquela operação.
+
+Essa separação é necessária porque a quantidade registrada originalmente em uma publicação pode ser atendida de maneira parcial por diferentes doações.
+
+Exemplo:
+
+```text
+Publicação:
+20 cestas básicas necessárias
+
+Doação 1:
+5 cestas
+
+Doação 2:
+10 cestas
+
+Quantidade ainda necessária:
+5 cestas
+```
+
+Dessa forma, o sistema preserva a quantidade original da publicação e registra separadamente o que foi efetivamente destinado em cada doação.
+
+---
+
+#### Conversas vinculadas às publicações
+
+A entidade `CONVERSA` está associada a `PUBLICACAO`.
+
+Uma publicação pode originar várias conversas independentes, permitindo que diferentes usuários interessados entrem em contato com o responsável pela publicação.
+
+As conversas permanecem separadas entre si. Dessa maneira, um usuário interessado não possui acesso às negociações realizadas por outro usuário com o responsável pela mesma publicação.
+
+Essa estrutura permite que uma publicação receba vários contatos sem misturar mensagens ou negociações.
+
+---
+
+#### Participantes das conversas
+
+A associação entre usuários e conversas é representada pela entidade `CONVERSA_PARTICIPANTE`.
+
+A utilização de uma entidade associativa evita armazenar diretamente participantes em colunas fixas dentro de `CONVERSA` e mantém explícita a relação entre usuários e conversas.
+
+No fluxo atual do **Bem Próximo**, a conversa representa a comunicação entre o responsável pela publicação e o usuário interessado.
+
+A entidade associativa também permite que a estrutura permaneça extensível caso as regras de comunicação sejam ampliadas futuramente.
+
+---
+
+#### Separação entre conversa e mensagem
+
+A entidade `MENSAGEM` representa cada mensagem individual enviada dentro de uma conversa.
+
+Cada mensagem referencia:
+
+- a conversa à qual pertence;
+- o usuário remetente;
+- o conteúdo enviado;
+- a data e hora do envio;
+- sua situação de leitura.
+
+Dessa forma, a entidade `CONVERSA` representa o agrupamento da comunicação, enquanto `MENSAGEM` mantém o histórico individual das interações ocorridas naquele contexto.
+
+---
+
+#### Relação entre conversa e doação
+
+Uma conversa pode resultar em uma doação, mas nem toda conversa necessariamente resultará em uma operação concluída.
+
+Da mesma forma, uma doação pode existir associada a uma conversa quando sua negociação tiver sido iniciada por meio da comunicação da plataforma.
+
+Por esse motivo, `DOACAO` possui a referência opcional `conversa_id`.
+
+A regra definida para o modelo estabelece que:
+
+- uma conversa pode resultar em no máximo uma doação;
+- uma doação pode estar relacionada a no máximo uma conversa.
+
+No modelo relacional, essa regra poderá ser implementada utilizando `DOACAO.conversa_id` como chave estrangeira opcional e com restrição de unicidade (`UNIQUE`).
+
+Assim, várias conversas podem ser iniciadas a partir de uma mesma publicação, mas cada negociação permanece independente.
+
+---
+
+#### Avaliações com identificação de avaliador e avaliado
+
+A entidade `AVALIACAO` possui duas referências para `USUARIO`:
+
+- `avaliador_id`;
+- `avaliado_id`.
+
+Essa decisão permite representar explicitamente quem realizou a avaliação e quem recebeu a avaliação.
+
+Uma avaliação também pode estar associada a uma doação por meio de `doacao_id`, permitindo relacionar o feedback a uma interação efetivamente realizada na plataforma.
+
+Com essa estrutura, um mesmo usuário pode realizar diferentes avaliações e também receber avaliações de outros participantes.
+
+---
+
+#### Denúncias vinculadas às publicações
+
+A entidade `DENUNCIA` registra situações consideradas suspeitas, inadequadas ou incompatíveis com as regras da plataforma.
+
+Cada denúncia identifica:
+
+- o usuário responsável pelo registro;
+- a publicação denunciada;
+- o motivo;
+- a descrição;
+- o status da análise;
+- a data de criação.
+
+Uma mesma publicação pode receber mais de uma denúncia, permitindo que diferentes usuários reportem independentemente um mesmo conteúdo.
+
+A separação da denúncia da própria publicação também possibilita preservar o histórico dos registros realizados e acompanhar seu processo de análise.
+
+---
+
+#### Utilização de identificadores UUID
+
+As principais entidades do modelo utilizam identificadores do tipo `UUID` como chave primária.
+
+A adoção de um padrão único de identificação simplifica os relacionamentos entre as entidades e evita a dependência de identificadores sequenciais entre diferentes componentes da solução.
+
+As chaves estrangeiras seguem o mesmo tipo do identificador da entidade referenciada, mantendo consistência entre os relacionamentos.
+
+---
+
+#### Controle dos estados das entidades
+
+Algumas entidades possuem atributos de estado utilizados para representar seu ciclo de vida, como:
+
+- status da conta;
+- status da publicação;
+- status da doação;
+- status da denúncia;
+- prioridade;
+- condição do item;
+- tipo de instituição.
+
+Esses valores representam conjuntos controlados definidos pelas regras do domínio.
+
+A implementação definitiva desses conjuntos no PostgreSQL poderá utilizar mecanismos apropriados, como tipos enumerados ou restrições de domínio, a serem definidos durante a elaboração do Modelo Físico.
+
+---
+
+#### Manutenção do histórico das operações
+
+O modelo utiliza atributos de data e hora em entidades cujo histórico é relevante para o funcionamento da aplicação.
+
+Entre os exemplos estão:
+
+- criação e atualização de usuários;
+- criação e atualização de publicações;
+- início, confirmação e conclusão de doações;
+- criação de conversas;
+- envio de mensagens;
+- criação de avaliações;
+- criação de denúncias.
+
+Essas informações permitem acompanhar a evolução das operações e dão suporte às funcionalidades de histórico e aos indicadores de desempenho definidos para o projeto.
+
+---
+
+#### Exclusão lógica de usuários
+
+A entidade `USUARIO` possui o atributo `excluido_em`, permitindo registrar quando uma conta foi excluída logicamente.
+
+Essa decisão possibilita preservar relacionamentos históricos importantes, como doações, mensagens, avaliações e denúncias, sem exigir a remoção imediata dos registros relacionados.
+
+A situação da conta também pode ser representada pelo atributo `status`, permitindo diferenciar contas ativas, contas em processo de exclusão e contas excluídas.
+
+---
+
+#### Integridade referencial
+
+Os relacionamentos entre as entidades são representados por chaves estrangeiras, garantindo que registros dependentes estejam associados a entidades existentes.
+
+Entidades associativas ou especializadas utilizam chaves estrangeiras para preservar a integridade dos relacionamentos definidos pelo domínio.
+
+Regras adicionais de integridade, como unicidade, obrigatoriedade, exclusividade entre especializações e comportamento de exclusão ou atualização, deverão ser detalhadas no **Esquema Relacional** e posteriormente implementadas no **Modelo Físico do PostgreSQL**.
+
+
+### Entidades
+
+As entidades do Modelo Entidade-Relacionamento do **Bem Próximo** representam os principais elementos persistidos pela aplicação. Elas foram organizadas de acordo com os diferentes domínios do sistema, contemplando usuários, publicações, itens, doações, comunicação, avaliações e denúncias.
+
+| Grupo | Entidade | Descrição |
+|---|---|---|
+| **Usuários e Contas** | `USUARIO` | Representa a conta principal cadastrada na plataforma e concentra os dados comuns dos usuários, como e-mail, telefone, confirmação de e-mail, status da conta e informações de controle. |
+| **Usuários e Contas** | `USUARIO_CPF` | Especialização de `USUARIO` destinada às contas de pessoa física, armazenando informações específicas como nome completo e CPF. |
+| **Usuários e Contas** | `USUARIO_CNPJ` | Especialização de `USUARIO` destinada às contas de pessoa jurídica, armazenando dados como razão social, nome fantasia e CNPJ. |
+| **Usuários e Contas** | `INSTITUICAO` | Especialização de `USUARIO_CNPJ` utilizada para representar organizações e instituições cadastradas na plataforma, incluindo seu tipo de instituição. |
+| **Usuários e Contas** | `ENDERECO` | Representa os endereços vinculados aos usuários, incluindo informações de localização e coordenadas geográficas utilizadas nas funcionalidades de proximidade. |
+| **Publicações** | `PUBLICACAO` | Representa a estrutura principal dos conteúdos publicados pelos usuários, armazenando informações comuns como título, descrição, status, responsável e localização. |
+| **Publicações** | `NECESSIDADE` | Especialização de `PUBLICACAO` utilizada para representar solicitações de itens necessários, incluindo a indicação de recorrência da necessidade. |
+| **Publicações** | `OFERTA` | Especialização de `PUBLICACAO` utilizada para representar itens disponibilizados para doação, podendo possuir uma data de validade. |
+| **Publicações** | `CAMPANHA` | Especialização de `PUBLICACAO` utilizada para representar campanhas de arrecadação, incluindo período de realização e forma de entrega. |
+| **Itens e Categorias** | `CATEGORIA` | Representa as categorias utilizadas para organizar e classificar os diferentes tipos de itens disponíveis na plataforma. |
+| **Itens e Categorias** | `ITEM` | Representa um tipo de item que pode ser solicitado ou disponibilizado em uma publicação, como alimentos, roupas ou materiais escolares. |
+| **Itens e Categorias** | `ITEM_PUBLICACAO` | Representa a associação entre um item e uma publicação, armazenando informações específicas como quantidade, unidade, tamanho, prioridade e condição. |
+| **Doações** | `DOACAO` | Representa uma operação de doação entre dois usuários, identificando o doador, o donatário, a publicação relacionada, seu status e as datas do processo. |
+| **Doações** | `ITEM_DOACAO` | Representa os itens efetivamente envolvidos em uma doação, associando a doação ao item da publicação e registrando a quantidade destinada naquela operação. |
+| **Comunicação** | `CONVERSA` | Representa uma conversa iniciada entre usuários a partir de uma publicação e utilizada durante a negociação de uma possível doação. |
+| **Comunicação** | `CONVERSA_PARTICIPANTE` | Entidade associativa responsável por registrar quais usuários participam de cada conversa. |
+| **Comunicação** | `MENSAGEM` | Representa as mensagens enviadas dentro de uma conversa, armazenando remetente, conteúdo, data de envio e situação de leitura. |
+| **Avaliações e Denúncias** | `AVALIACAO` | Representa a avaliação realizada por um usuário sobre outro usuário, podendo estar relacionada a uma doação realizada na plataforma. |
+| **Avaliações e Denúncias** | `DENUNCIA` | Representa o registro de uma denúncia realizada por um usuário sobre uma publicação, armazenando motivo, descrição, status e data de criação. |
+
+Ao todo, o modelo apresenta **19 entidades**, distribuídas entre seis grupos funcionais: **Usuários e Contas**, **Publicações**, **Itens e Categorias**, **Doações**, **Comunicação** e **Avaliações e Denúncias**.
+
+## Principais Cardinalidades
+
+As cardinalidades representam a quantidade de ocorrências de uma entidade que pode estar associada às ocorrências de outra entidade. No Modelo Entidade-Relacionamento do **Bem Próximo**, elas foram definidas de acordo com as regras de negócio da aplicação.
+
+| Entidade A | Cardinalidade | Entidade B | Regra representada |
+|---|---:|---|---|
+| `USUARIO` | `1 : 0..1` | `USUARIO_CPF` | Um usuário pode possuir, no máximo, um registro correspondente a pessoa física. |
+| `USUARIO` | `1 : 0..1` | `USUARIO_CNPJ` | Um usuário pode possuir, no máximo, um registro correspondente a pessoa jurídica. |
+| `USUARIO_CNPJ` | `1 : 0..1` | `INSTITUICAO` | Uma conta CNPJ pode ser classificada como instituição, mantendo seus dados institucionais específicos. |
+| `USUARIO` | `1 : 0..*` | `ENDERECO` | Um usuário pode possuir nenhum, um ou vários endereços cadastrados. Cada endereço pertence a um único usuário. |
+| `USUARIO` | `1 : 0..*` | `PUBLICACAO` | Um usuário pode criar várias publicações. Cada publicação possui um único usuário responsável. |
+| `ENDERECO` | `1 : 0..*` | `PUBLICACAO` | Um endereço pode ser utilizado por várias publicações. Cada publicação pode possuir, no máximo, um endereço associado. |
+| `PUBLICACAO` | `1 : 0..1` | `NECESSIDADE` | Uma publicação pode possuir uma especialização do tipo necessidade. |
+| `PUBLICACAO` | `1 : 0..1` | `OFERTA` | Uma publicação pode possuir uma especialização do tipo oferta. |
+| `PUBLICACAO` | `1 : 0..1` | `CAMPANHA` | Uma publicação pode possuir uma especialização do tipo campanha. |
+| `CATEGORIA` | `1 : 0..*` | `ITEM` | Uma categoria pode classificar vários itens. Cada item pertence a uma única categoria. |
+| `PUBLICACAO` | `1 : 1..*` | `ITEM_PUBLICACAO` | Uma publicação possui um ou mais itens associados. Cada item de publicação pertence a uma única publicação. |
+| `ITEM` | `1 : 0..*` | `ITEM_PUBLICACAO` | Um item pode aparecer em várias publicações diferentes. Cada `ITEM_PUBLICACAO` referencia um único item. |
+| `PUBLICACAO` | `1 : 0..*` | `DOACAO` | Uma publicação pode originar nenhuma, uma ou várias doações. Cada doação está associada a uma única publicação. |
+| `USUARIO` | `1 : 0..*` | `DOACAO` — doador | Um usuário pode participar de várias doações no papel de doador. Cada doação possui um único doador. |
+| `USUARIO` | `1 : 0..*` | `DOACAO` — donatário | Um usuário pode participar de várias doações no papel de donatário. Cada doação possui um único donatário. |
+| `DOACAO` | `1 : 1..*` | `ITEM_DOACAO` | Uma doação contém um ou mais itens efetivamente envolvidos na operação. |
+| `ITEM_PUBLICACAO` | `1 : 0..*` | `ITEM_DOACAO` | Um item de publicação pode participar de diferentes doações, inclusive de forma parcial. Cada `ITEM_DOACAO` referencia um único item da publicação. |
+| `PUBLICACAO` | `1 : 0..*` | `CONVERSA` | Uma publicação pode originar várias conversas independentes. Cada conversa está associada a uma única publicação. |
+| `CONVERSA` | `1 : 1..*` | `CONVERSA_PARTICIPANTE` | Uma conversa possui participantes registrados pela entidade associativa `CONVERSA_PARTICIPANTE`. |
+| `USUARIO` | `1 : 0..*` | `CONVERSA_PARTICIPANTE` | Um usuário pode participar de várias conversas. Cada registro de participação referencia um único usuário. |
+| `CONVERSA` | `1 : 1..*` | `MENSAGEM` | Uma conversa contém uma ou mais mensagens ao longo de sua utilização. Cada mensagem pertence a uma única conversa. |
+| `USUARIO` | `1 : 0..*` | `MENSAGEM` | Um usuário pode enviar várias mensagens. Cada mensagem possui um único remetente. |
+| `CONVERSA` | `0..1 : 0..1` | `DOACAO` | Uma conversa pode resultar em, no máximo, uma doação, e uma doação pode estar associada a, no máximo, uma conversa. |
+| `USUARIO` | `1 : 0..*` | `AVALIACAO` — avaliador | Um usuário pode realizar várias avaliações. Cada avaliação possui um único avaliador. |
+| `USUARIO` | `1 : 0..*` | `AVALIACAO` — avaliado | Um usuário pode receber várias avaliações. Cada avaliação possui um único usuário avaliado. |
+| `DOACAO` | `0..1 : 0..*` | `AVALIACAO` | Uma avaliação pode estar associada a uma doação, enquanto uma doação pode possuir avaliações relacionadas. |
+| `USUARIO` | `1 : 0..*` | `DENUNCIA` | Um usuário pode registrar várias denúncias. Cada denúncia é registrada por um único usuário. |
+| `PUBLICACAO` | `1 : 0..*` | `DENUNCIA` | Uma publicação pode receber nenhuma, uma ou várias denúncias. Cada denúncia está relacionada a uma única publicação. |
+
+
+## Valores dos Domínios
+
+Alguns atributos do Modelo Entidade-Relacionamento do **Bem Próximo** utilizam conjuntos controlados de valores. Esses domínios restringem os valores permitidos para determinados campos, contribuindo para a consistência dos dados e evitando o armazenamento de estados ou classificações não previstos pelas regras de negócio.
+
+Os principais domínios definidos para o modelo são apresentados a seguir.
+
+| Domínio | Utilizado em | Valores permitidos |
+|---|---|---|
+| `StatusConta` | `USUARIO.status` | `ATIVA`, `EXCLUSAO_SOLICITADA`, `EXCLUIDA` |
+| `TipoInstituicao` | `INSTITUICAO.tipo_instituicao` | `RELIGIOSA`, `GOVERNAMENTAL`, `BANCO_DE_ALIMENTOS`, `EMPRESARIAL`, `ONG`, `OUTRAS` |
+| `CondicaoItem` | `ITEM_PUBLICACAO.condicao` | `NOVO`, `SEMINOVO`, `USADO_BOM_ESTADO` |
+| `StatusPublicacao` | `PUBLICACAO.status` | `ATIVA`, `PAUSADA`, `CONCLUIDA`, `CANCELADA`, `EXPIRADA` |
+| `StatusDoacao` | `DOACAO.status` | `EM_NEGOCIACAO`, `AGUARDANDO_ENTREGA`, `AGUARDANDO_CONFIRMACAO`, `CONCLUIDA`, `CANCELADA` |
+| `Prioridade` | `ITEM_PUBLICACAO.prioridade` | `BAIXA`, `MEDIA`, `ALTA`, `URGENTE` |
+| `StatusDenuncia` | `DENUNCIA.status` | `PENDENTE`, `EM_ANALISE`, `RESOLVIDA`, `REJEITADA` |
+
+### Descrição dos Domínios
+
+#### `StatusConta`
+
+Representa a situação atual de uma conta cadastrada na plataforma.
+
+| Valor | Significado |
+|---|---|
+| `ATIVA` | Conta disponível para utilização normal da plataforma. |
+| `EXCLUSAO_SOLICITADA` | Conta para a qual foi solicitada a exclusão. |
+| `EXCLUIDA` | Conta marcada como excluída no sistema. |
+
+---
+
+#### `TipoInstituicao`
+
+Identifica a classificação da instituição associada a uma conta CNPJ.
+
+| Valor | Significado |
+|---|---|
+| `RELIGIOSA` | Instituição de natureza religiosa. |
+| `GOVERNAMENTAL` | Instituição ou organização vinculada ao poder público. |
+| `BANCO_DE_ALIMENTOS` | Instituição destinada à arrecadação e distribuição de alimentos. |
+| `EMPRESARIAL` | Organização de natureza empresarial. |
+| `ONG` | Organização não governamental. |
+| `OUTRAS` | Instituição que não se enquadra nas classificações anteriores. |
+
+---
+
+#### `CondicaoItem`
+
+Representa a condição do item disponibilizado em uma publicação.
+
+| Valor | Significado |
+|---|---|
+| `NOVO` | Item novo, ainda não utilizado. |
+| `SEMINOVO` | Item já utilizado, porém com pouco uso e em boas condições. |
+| `USADO_BOM_ESTADO` | Item usado que permanece em condições adequadas para utilização. |
+
+---
+
+#### `StatusPublicacao`
+
+Representa o estado atual de uma publicação durante seu ciclo de vida.
+
+| Valor | Significado |
+|---|---|
+| `ATIVA` | Publicação disponível para consulta e interação pelos usuários. |
+| `PAUSADA` | Publicação temporariamente indisponível para novas interações. |
+| `CONCLUIDA` | Publicação cujo objetivo foi atendido ou encerrado com sucesso. |
+| `CANCELADA` | Publicação encerrada por decisão do responsável ou por regra do sistema. |
+| `EXPIRADA` | Publicação que ultrapassou seu período de validade. |
+
+---
+
+#### `StatusDoacao`
+
+Representa as diferentes etapas pelas quais uma doação pode passar.
+
+| Valor | Significado |
+|---|---|
+| `EM_NEGOCIACAO` | Os participantes estão combinando as condições para realização da doação. |
+| `AGUARDANDO_ENTREGA` | A negociação foi encaminhada e a entrega ou retirada do item ainda deve ocorrer. |
+| `AGUARDANDO_CONFIRMACAO` | A entrega foi encaminhada e a operação aguarda confirmação. |
+| `CONCLUIDA` | A doação foi finalizada e registrada como concluída. |
+| `CANCELADA` | A operação de doação foi cancelada antes de sua conclusão. |
+
+---
+
+#### `Prioridade`
+
+Representa o nível de prioridade atribuído a um item dentro de uma publicação.
+
+| Valor | Significado |
+|---|---|
+| `BAIXA` | Item com baixa prioridade de atendimento. |
+| `MEDIA` | Item com prioridade intermediária. |
+| `ALTA` | Item considerado importante e com maior necessidade de atendimento. |
+| `URGENTE` | Item cuja necessidade demanda atendimento prioritário. |
+
+---
+
+#### `StatusDenuncia`
+
+Representa o estado de uma denúncia registrada na plataforma.
+
+| Valor | Significado |
+|---|---|
+| `PENDENTE` | Denúncia registrada e ainda não analisada. |
+| `EM_ANALISE` | Denúncia em processo de avaliação. |
+| `RESOLVIDA` | Denúncia analisada e tratada. |
+| `REJEITADA` | Denúncia analisada e considerada não procedente. |
+
+---
+
+### Domínios Booleanos
+
+Além dos conjuntos enumerados, o modelo possui atributos booleanos, cujo domínio é composto pelos valores `TRUE` e `FALSE`.
+
+| Entidade | Atributo | Domínio | Finalidade |
+|---|---|---|---|
+| `USUARIO` | `email_confirmado` | `TRUE` / `FALSE` | Indica se o endereço de e-mail da conta foi confirmado. |
+| `NECESSIDADE` | `recorrente` | `TRUE` / `FALSE` | Indica se a necessidade ocorre de maneira recorrente. |
+| `MENSAGEM` | `lida` | `TRUE` / `FALSE` | Indica se a mensagem já foi marcada como lida. |
+
+Os demais atributos, como textos, datas, quantidades e identificadores, utilizam seus respectivos tipos de dados e não possuem, no modelo atual, um conjunto fechado de valores equivalente às enumerações apresentadas acima.
+
+Regras adicionais, como limites numéricos, obrigatoriedade, valores padrão e restrições `CHECK`, deverão ser especificadas posteriormente no **Esquema Relacional** e no **Modelo Físico** do banco de dados.
+
+## Diagrama de Modelo ER em Crow's Foot
+
+O diagrama a seguir apresenta o Modelo Entidade-Relacionamento do **Bem Próximo** utilizando a notação **Crow's Foot**. A representação evidencia as entidades persistentes, suas principais chaves e os relacionamentos definidos pelas regras de negócio da aplicação.
+
+```mermaid
+erDiagram
+    direction LR
+
+    %% =========================================================
+    %% USUÁRIOS E CONTAS
+    %% =========================================================
+
+    USUARIO {
+        UUID id PK
+        VARCHAR email UK
+        VARCHAR senha_hash
+        VARCHAR telefone
+        BOOLEAN email_confirmado
+        StatusConta status
+        DATETIME criado_em
+        DATETIME atualizado_em
+        DATETIME excluido_em "opcional"
+    }
+
+    USUARIO_CPF {
+        UUID usuario_id PK, FK
+        VARCHAR nome_completo
+        VARCHAR cpf UK
+    }
+
+    USUARIO_CNPJ {
+        UUID usuario_id PK, FK
+        VARCHAR razao_social
+        VARCHAR nome_fantasia
+        VARCHAR cnpj UK
+    }
+
+    INSTITUICAO {
+        UUID usuario_cnpj_id PK, FK
+        TipoInstituicao tipo_instituicao
+    }
+
+    ENDERECO {
+        UUID id PK
+        UUID usuario_id FK
+        VARCHAR cep
+        VARCHAR logradouro
+        VARCHAR numero
+        VARCHAR complemento "opcional"
+        VARCHAR bairro
+        VARCHAR cidade
+        VARCHAR estado
+        DECIMAL latitude "opcional"
+        DECIMAL longitude "opcional"
+    }
+
+
+    %% =========================================================
+    %% PUBLICAÇÕES
+    %% =========================================================
+
+    PUBLICACAO {
+        UUID id PK
+        UUID usuario_id FK
+        UUID endereco_id FK "opcional"
+        VARCHAR titulo
+        TEXT descricao
+        StatusPublicacao status
+        DATETIME criado_em
+        DATETIME atualizado_em
+    }
+
+    NECESSIDADE {
+        UUID publicacao_id PK, FK
+        BOOLEAN recorrente
+    }
+
+    OFERTA {
+        UUID publicacao_id PK, FK
+        DATETIME validade "opcional"
+    }
+
+    CAMPANHA {
+        UUID publicacao_id PK, FK
+        DATE inicio
+        DATE fim
+        VARCHAR forma_entrega
+    }
+
+
+    %% =========================================================
+    %% ITENS E CATEGORIAS
+    %% =========================================================
+
+    CATEGORIA {
+        UUID id PK
+        VARCHAR nome
+        TEXT descricao "opcional"
+    }
+
+    ITEM {
+        UUID id PK
+        UUID categoria_id FK
+        VARCHAR nome
+        TEXT descricao "opcional"
+    }
+
+    ITEM_PUBLICACAO {
+        UUID id PK
+        UUID publicacao_id FK
+        UUID item_id FK
+        INT quantidade
+        VARCHAR unidade
+        VARCHAR tamanho "opcional"
+        Prioridade prioridade "opcional"
+        CondicaoItem condicao "opcional"
+    }
+
+
+    %% =========================================================
+    %% DOAÇÕES
+    %% =========================================================
+
+    DOACAO {
+        UUID id PK
+        UUID publicacao_id FK
+        UUID doador_id FK
+        UUID donatario_id FK
+        UUID conversa_id FK "opcional e UNIQUE"
+        StatusDoacao status
+        DATETIME iniciada_em
+        DATETIME confirmada_em "opcional"
+        DATETIME concluida_em "opcional"
+    }
+
+    ITEM_DOACAO {
+        UUID id PK
+        UUID doacao_id FK
+        UUID item_publicacao_id FK
+        INT quantidade
+    }
+
+
+    %% =========================================================
+    %% COMUNICAÇÃO
+    %% =========================================================
+
+    CONVERSA {
+        UUID id PK
+        UUID publicacao_id FK
+        DATETIME criada_em
+    }
+
+    CONVERSA_PARTICIPANTE {
+        UUID conversa_id PK, FK
+        UUID usuario_id PK, FK
+    }
+
+    MENSAGEM {
+        UUID id PK
+        UUID conversa_id FK
+        UUID usuario_remetente_id FK
+        TEXT conteudo
+        DATETIME enviada_em
+        BOOLEAN lida
+    }
+
+
+    %% =========================================================
+    %% AVALIAÇÕES E DENÚNCIAS
+    %% =========================================================
+
+    AVALIACAO {
+        UUID id PK
+        UUID avaliador_id FK
+        UUID avaliado_id FK
+        UUID doacao_id FK "opcional"
+        INT nota
+        TEXT comentario "opcional"
+        DATETIME criada_em
+    }
+
+    DENUNCIA {
+        UUID id PK
+        UUID usuario_id FK
+        UUID publicacao_id FK
+        VARCHAR motivo
+        TEXT descricao
+        StatusDenuncia status
+        DATETIME criada_em
+    }
+
+
+    %% =========================================================
+    %% RELACIONAMENTOS — USUÁRIOS E CONTAS
+    %% =========================================================
+
+    USUARIO ||--o| USUARIO_CPF : "especializa"
+    USUARIO ||--o| USUARIO_CNPJ : "especializa"
+    USUARIO_CNPJ ||--o| INSTITUICAO : "pode ser"
+
+    USUARIO ||--o{ ENDERECO : "possui"
+
+
+    %% =========================================================
+    %% RELACIONAMENTOS — PUBLICAÇÕES
+    %% =========================================================
+
+    USUARIO ||--o{ PUBLICACAO : "publica"
+
+    ENDERECO o|--o{ PUBLICACAO : "localiza"
+
+    PUBLICACAO ||--o| NECESSIDADE : "pode ser"
+    PUBLICACAO ||--o| OFERTA : "pode ser"
+    PUBLICACAO ||--o| CAMPANHA : "pode ser"
+
+
+    %% =========================================================
+    %% RELACIONAMENTOS — ITENS
+    %% =========================================================
+
+    CATEGORIA ||--o{ ITEM : "classifica"
+
+    PUBLICACAO ||--|{ ITEM_PUBLICACAO : "possui"
+
+    ITEM ||--o{ ITEM_PUBLICACAO : "referencia"
+
+
+    %% =========================================================
+    %% RELACIONAMENTOS — DOAÇÕES
+    %% =========================================================
+
+    PUBLICACAO ||--o{ DOACAO : "origina"
+
+    USUARIO ||--o{ DOACAO : "atua como doador"
+
+    USUARIO ||--o{ DOACAO : "atua como donatario"
+
+    DOACAO ||--|{ ITEM_DOACAO : "contem"
+
+    ITEM_PUBLICACAO ||--o{ ITEM_DOACAO : "corresponde"
+
+
+    %% =========================================================
+    %% RELACIONAMENTOS — COMUNICAÇÃO
+    %% =========================================================
+
+    PUBLICACAO ||--o{ CONVERSA : "origina"
+
+    CONVERSA ||--|{ CONVERSA_PARTICIPANTE : "possui participantes"
+
+    USUARIO ||--o{ CONVERSA_PARTICIPANTE : "participa"
+
+    CONVERSA ||--|{ MENSAGEM : "contem"
+
+    USUARIO ||--o{ MENSAGEM : "envia"
+
+    CONVERSA o|--o| DOACAO : "pode resultar em"
+
+
+    %% =========================================================
+    %% RELACIONAMENTOS — AVALIAÇÕES
+    %% =========================================================
+
+    USUARIO ||--o{ AVALIACAO : "realiza"
+
+    USUARIO ||--o{ AVALIACAO : "e avaliado"
+
+    DOACAO o|--o{ AVALIACAO : "relacionada a"
+
+
+    %% =========================================================
+    %% RELACIONAMENTOS — DENÚNCIAS
+    %% =========================================================
+
+    USUARIO ||--o{ DENUNCIA : "registra"
+
+    PUBLICACAO ||--o{ DENUNCIA : "recebe"
+```
+
+### Como interpretar as cardinalidades
+
+O diagrama utiliza a notação **Crow's Foot** para representar a participação mínima e máxima entre as entidades.
+
+#### Símbolos utilizados
+
+- `||` → **exatamente um**
+- `o|` → **zero ou um**
+- `|{` → **um ou muitos**
+- `o{` → **zero ou muitos**
+
+Em cada relacionamento, os símbolos posicionados próximos às entidades indicam quantas ocorrências podem participar daquela associação.
+
+#### Exemplos no modelo
+
+`USUARIO ||--o{ PUBLICACAO`
+
+Um `USUARIO` pode possuir **zero ou várias publicações**, enquanto cada `PUBLICACAO` pertence a **exatamente um usuário**.
+
+---
+
+`PUBLICACAO ||--|{ ITEM_PUBLICACAO`
+
+Uma `PUBLICACAO` deve possuir **um ou vários itens associados**, enquanto cada `ITEM_PUBLICACAO` pertence a **exatamente uma publicação**.
+
+---
+
+`PUBLICACAO ||--o{ CONVERSA`
+
+Uma `PUBLICACAO` pode não possuir nenhuma conversa ou pode originar **várias conversas independentes**. Cada `CONVERSA` está associada a **uma única publicação**.
+
+---
+
+`PUBLICACAO ||--o{ DOACAO`
+
+Uma `PUBLICACAO` pode originar **zero ou várias doações**. Essa estrutura permite que os itens de uma publicação sejam atendidos ou distribuídos por meio de diferentes operações.
+
+---
+
+`CONVERSA o|--o| DOACAO`
+
+A associação entre `CONVERSA` e `DOACAO` é opcional nos dois sentidos:
+
+- uma conversa pode não resultar em uma doação;
+- uma conversa pode resultar em, no máximo, uma doação;
+- uma doação pode não possuir conversa associada;
+- quando associada, uma doação referencia, no máximo, uma conversa.
+
+### Regras complementares
+
+> **Especialização de publicações**
+>
+> As entidades `NECESSIDADE`, `OFERTA` e `CAMPANHA` representam especializações de `PUBLICACAO`.
+>
+> Embora cada relacionamento seja representado individualmente como opcional (`0..1`), uma publicação deve assumir **somente um desses tipos**.
+
+> **Participantes de uma conversa**
+>
+> A entidade `CONVERSA_PARTICIPANTE` representa a associação entre `USUARIO` e `CONVERSA`.
+>
+> A quantidade exata de participantes é uma regra de negócio da aplicação. Essa restrição deverá ser validada pelo backend, pois a notação Crow's Foot do Mermaid não representa diretamente uma cardinalidade exata igual a dois.
+
+> **Conversa e doação**
+>
+> A regra de que uma conversa pode originar, no máximo, uma doação deverá ser garantida no modelo relacional por meio de uma restrição `UNIQUE` aplicada a `DOACAO.conversa_id`.
 
 ## Esquema Relacional
 
-O Esquema Relacional corresponde à representação dos dados em tabelas juntamente com as restrições de integridade e chave primária.
- 
-As referências abaixo irão auxiliá-lo na geração do artefato “Esquema Relacional”.
+O Esquema Relacional do **Bem Próximo** representa a transformação do Modelo Entidade-Relacionamento em relações estruturadas para implementação em um banco de dados relacional.
 
-> - [Criando um modelo relacional - Documentação da IBM](https://www.ibm.com/docs/pt-br/cognos-analytics/10.2.2?topic=designer-creating-relational-model)
+Cada entidade definida no DER é representada por uma relação, contendo seus atributos, chaves primárias, chaves estrangeiras e restrições de unicidade. As relações preservam as cardinalidades e as regras de negócio definidas durante a modelagem.
+
+Para facilitar a leitura do esquema, são utilizadas as seguintes identificações:
+
+- `PK` — Chave Primária (*Primary Key*);
+- `FK` — Chave Estrangeira (*Foreign Key*);
+- `UK` — Restrição de Unicidade (*Unique Key*);
+- `NULL` — atributo opcional.
+
+---
+
+### Usuários e Contas
+
+#### `USUARIO`
+
+```text
+USUARIO (
+    id                  PK,
+    email               UK,
+    senha_hash,
+    telefone,
+    email_confirmado,
+    status,
+    criado_em,
+    atualizado_em,
+    excluido_em         NULL
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Restrições**
+
+- `email` deve possuir valor único;
+- `status` utiliza o domínio `StatusConta`;
+- `excluido_em` é opcional.
+
+---
+
+#### `USUARIO_CPF`
+
+```text
+USUARIO_CPF (
+    usuario_id          PK, FK -> USUARIO.id,
+    nome_completo,
+    cpf                 UK
+)
+```
+
+**Chave primária**
+
+- `usuario_id`
+
+**Chave estrangeira**
+
+- `usuario_id` → `USUARIO.id`
+
+**Restrições**
+
+- `cpf` deve possuir valor único;
+- cada registro de `USUARIO_CPF` corresponde a exatamente um registro de `USUARIO`.
+
+---
+
+#### `USUARIO_CNPJ`
+
+```text
+USUARIO_CNPJ (
+    usuario_id          PK, FK -> USUARIO.id,
+    razao_social,
+    nome_fantasia,
+    cnpj                UK
+)
+```
+
+**Chave primária**
+
+- `usuario_id`
+
+**Chave estrangeira**
+
+- `usuario_id` → `USUARIO.id`
+
+**Restrições**
+
+- `cnpj` deve possuir valor único;
+- cada registro de `USUARIO_CNPJ` corresponde a exatamente um registro de `USUARIO`.
+
+---
+
+#### `INSTITUICAO`
+
+```text
+INSTITUICAO (
+    usuario_cnpj_id     PK, FK -> USUARIO_CNPJ.usuario_id,
+    tipo_instituicao
+)
+```
+
+**Chave primária**
+
+- `usuario_cnpj_id`
+
+**Chave estrangeira**
+
+- `usuario_cnpj_id` → `USUARIO_CNPJ.usuario_id`
+
+**Restrições**
+
+- `tipo_instituicao` utiliza o domínio `TipoInstituicao`;
+- somente uma conta existente em `USUARIO_CNPJ` pode possuir registro em `INSTITUICAO`.
+
+---
+
+#### `ENDERECO`
+
+```text
+ENDERECO (
+    id                  PK,
+    usuario_id          FK -> USUARIO.id,
+    cep,
+    logradouro,
+    numero,
+    complemento         NULL,
+    bairro,
+    cidade,
+    estado,
+    latitude            NULL,
+    longitude           NULL
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chave estrangeira**
+
+- `usuario_id` → `USUARIO.id`
+
+**Restrições**
+
+- cada endereço pertence a um único usuário;
+- um usuário pode possuir vários endereços;
+- `complemento`, `latitude` e `longitude` são opcionais.
+
+---
+
+### Publicações
+
+#### `PUBLICACAO`
+
+```text
+PUBLICACAO (
+    id                  PK,
+    usuario_id          FK -> USUARIO.id,
+    endereco_id         FK -> ENDERECO.id NULL,
+    titulo,
+    descricao,
+    status,
+    criado_em,
+    atualizado_em
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chaves estrangeiras**
+
+- `usuario_id` → `USUARIO.id`;
+- `endereco_id` → `ENDERECO.id`.
+
+**Restrições**
+
+- cada publicação possui um único usuário responsável;
+- `endereco_id` é opcional;
+- `status` utiliza o domínio `StatusPublicacao`.
+
+---
+
+#### `NECESSIDADE`
+
+```text
+NECESSIDADE (
+    publicacao_id       PK, FK -> PUBLICACAO.id,
+    recorrente
+)
+```
+
+**Chave primária**
+
+- `publicacao_id`
+
+**Chave estrangeira**
+
+- `publicacao_id` → `PUBLICACAO.id`
+
+**Restrições**
+
+- representa uma especialização de `PUBLICACAO`;
+- uma publicação pode possuir, no máximo, um registro em `NECESSIDADE`;
+- `recorrente` possui domínio booleano.
+
+---
+
+#### `OFERTA`
+
+```text
+OFERTA (
+    publicacao_id       PK, FK -> PUBLICACAO.id,
+    validade            NULL
+)
+```
+
+**Chave primária**
+
+- `publicacao_id`
+
+**Chave estrangeira**
+
+- `publicacao_id` → `PUBLICACAO.id`
+
+**Restrições**
+
+- representa uma especialização de `PUBLICACAO`;
+- uma publicação pode possuir, no máximo, um registro em `OFERTA`;
+- `validade` é opcional.
+
+---
+
+#### `CAMPANHA`
+
+```text
+CAMPANHA (
+    publicacao_id       PK, FK -> PUBLICACAO.id,
+    inicio,
+    fim,
+    forma_entrega
+)
+```
+
+**Chave primária**
+
+- `publicacao_id`
+
+**Chave estrangeira**
+
+- `publicacao_id` → `PUBLICACAO.id`
+
+**Restrições**
+
+- representa uma especialização de `PUBLICACAO`;
+- uma publicação pode possuir, no máximo, um registro em `CAMPANHA`.
+
+---
+
+### Itens e Categorias
+
+#### `CATEGORIA`
+
+```text
+CATEGORIA (
+    id                  PK,
+    nome,
+    descricao           NULL
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Restrições**
+
+- uma categoria pode classificar vários itens;
+- `descricao` é opcional.
+
+---
+
+#### `ITEM`
+
+```text
+ITEM (
+    id                  PK,
+    categoria_id        FK -> CATEGORIA.id,
+    nome,
+    descricao           NULL
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chave estrangeira**
+
+- `categoria_id` → `CATEGORIA.id`
+
+**Restrições**
+
+- cada item pertence a uma única categoria;
+- uma categoria pode classificar vários itens;
+- `descricao` é opcional.
+
+---
+
+#### `ITEM_PUBLICACAO`
+
+```text
+ITEM_PUBLICACAO (
+    id                  PK,
+    publicacao_id       FK -> PUBLICACAO.id,
+    item_id             FK -> ITEM.id,
+    quantidade,
+    unidade,
+    tamanho             NULL,
+    prioridade          NULL,
+    condicao            NULL
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chaves estrangeiras**
+
+- `publicacao_id` → `PUBLICACAO.id`;
+- `item_id` → `ITEM.id`.
+
+**Restrições**
+
+- cada registro pertence a uma única publicação;
+- cada registro referencia um único item;
+- uma publicação pode possuir vários itens;
+- um item pode ser utilizado em várias publicações;
+- `prioridade` utiliza o domínio `Prioridade`;
+- `condicao` utiliza o domínio `CondicaoItem`;
+- `tamanho`, `prioridade` e `condicao` podem ser opcionais.
+
+---
+
+### Doações
+
+#### `DOACAO`
+
+```text
+DOACAO (
+    id                  PK,
+    publicacao_id       FK -> PUBLICACAO.id,
+    doador_id           FK -> USUARIO.id,
+    donatario_id        FK -> USUARIO.id,
+    conversa_id         FK -> CONVERSA.id NULL UK,
+    status,
+    iniciada_em,
+    confirmada_em       NULL,
+    concluida_em        NULL
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chaves estrangeiras**
+
+- `publicacao_id` → `PUBLICACAO.id`;
+- `doador_id` → `USUARIO.id`;
+- `donatario_id` → `USUARIO.id`;
+- `conversa_id` → `CONVERSA.id`.
+
+**Restrições**
+
+- cada doação está associada a uma publicação;
+- cada doação possui um usuário no papel de doador;
+- cada doação possui um usuário no papel de donatário;
+- `conversa_id` é opcional;
+- `conversa_id` deve possuir restrição `UNIQUE` quando informado;
+- `status` utiliza o domínio `StatusDoacao`;
+- `confirmada_em` e `concluida_em` são opcionais.
+
+A restrição de unicidade sobre `conversa_id` garante que uma mesma conversa não possa originar mais de uma doação.
+
+---
+
+#### `ITEM_DOACAO`
+
+```text
+ITEM_DOACAO (
+    id                      PK,
+    doacao_id               FK -> DOACAO.id,
+    item_publicacao_id      FK -> ITEM_PUBLICACAO.id,
+    quantidade
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chaves estrangeiras**
+
+- `doacao_id` → `DOACAO.id`;
+- `item_publicacao_id` → `ITEM_PUBLICACAO.id`.
+
+**Restrições**
+
+- cada registro pertence a uma única doação;
+- cada registro referencia um item existente na publicação;
+- uma doação pode possuir vários itens;
+- um mesmo `ITEM_PUBLICACAO` pode participar de diferentes doações.
+
+---
+
+### Comunicação
+
+#### `CONVERSA`
+
+```text
+CONVERSA (
+    id                  PK,
+    publicacao_id       FK -> PUBLICACAO.id,
+    criada_em
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chave estrangeira**
+
+- `publicacao_id` → `PUBLICACAO.id`
+
+**Restrições**
+
+- cada conversa está vinculada a uma única publicação;
+- uma publicação pode originar várias conversas independentes.
+
+---
+
+#### `CONVERSA_PARTICIPANTE`
+
+```text
+CONVERSA_PARTICIPANTE (
+    conversa_id         PK, FK -> CONVERSA.id,
+    usuario_id          PK, FK -> USUARIO.id
+)
+```
+
+**Chave primária composta**
+
+- (`conversa_id`, `usuario_id`)
+
+**Chaves estrangeiras**
+
+- `conversa_id` → `CONVERSA.id`;
+- `usuario_id` → `USUARIO.id`.
+
+**Restrições**
+
+- impede que o mesmo usuário seja inserido mais de uma vez na mesma conversa;
+- um usuário pode participar de várias conversas;
+- uma conversa pode possuir vários registros de participantes;
+- a quantidade exata de participantes deverá ser controlada pelas regras de negócio da aplicação.
+
+---
+
+#### `MENSAGEM`
+
+```text
+MENSAGEM (
+    id                      PK,
+    conversa_id             FK -> CONVERSA.id,
+    usuario_remetente_id    FK -> USUARIO.id,
+    conteudo,
+    enviada_em,
+    lida
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chaves estrangeiras**
+
+- `conversa_id` → `CONVERSA.id`;
+- `usuario_remetente_id` → `USUARIO.id`.
+
+**Restrições**
+
+- cada mensagem pertence a uma única conversa;
+- cada mensagem possui um único usuário remetente;
+- `lida` possui domínio booleano.
+
+---
+
+### Avaliações e Denúncias
+
+#### `AVALIACAO`
+
+```text
+AVALIACAO (
+    id                  PK,
+    avaliador_id        FK -> USUARIO.id,
+    avaliado_id         FK -> USUARIO.id,
+    doacao_id           FK -> DOACAO.id NULL,
+    nota,
+    comentario          NULL,
+    criada_em
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chaves estrangeiras**
+
+- `avaliador_id` → `USUARIO.id`;
+- `avaliado_id` → `USUARIO.id`;
+- `doacao_id` → `DOACAO.id`.
+
+**Restrições**
+
+- cada avaliação possui um usuário avaliador;
+- cada avaliação possui um usuário avaliado;
+- `doacao_id` é opcional;
+- uma doação pode possuir avaliações associadas;
+- `comentario` é opcional.
+
+---
+
+#### `DENUNCIA`
+
+```text
+DENUNCIA (
+    id                  PK,
+    usuario_id          FK -> USUARIO.id,
+    publicacao_id       FK -> PUBLICACAO.id,
+    motivo,
+    descricao,
+    status,
+    criada_em
+)
+```
+
+**Chave primária**
+
+- `id`
+
+**Chaves estrangeiras**
+
+- `usuario_id` → `USUARIO.id`;
+- `publicacao_id` → `PUBLICACAO.id`.
+
+**Restrições**
+
+- cada denúncia é registrada por um único usuário;
+- cada denúncia está relacionada a uma única publicação;
+- uma publicação pode receber várias denúncias;
+- `status` utiliza o domínio `StatusDenuncia`.
+
+---
+
+### Resumo das Relações
+
+| Relação | Chave Primária | Principais Chaves Estrangeiras |
+|---|---|---|
+| `USUARIO` | `id` | — |
+| `USUARIO_CPF` | `usuario_id` | `usuario_id → USUARIO.id` |
+| `USUARIO_CNPJ` | `usuario_id` | `usuario_id → USUARIO.id` |
+| `INSTITUICAO` | `usuario_cnpj_id` | `usuario_cnpj_id → USUARIO_CNPJ.usuario_id` |
+| `ENDERECO` | `id` | `usuario_id → USUARIO.id` |
+| `PUBLICACAO` | `id` | `usuario_id → USUARIO.id`, `endereco_id → ENDERECO.id` |
+| `NECESSIDADE` | `publicacao_id` | `publicacao_id → PUBLICACAO.id` |
+| `OFERTA` | `publicacao_id` | `publicacao_id → PUBLICACAO.id` |
+| `CAMPANHA` | `publicacao_id` | `publicacao_id → PUBLICACAO.id` |
+| `CATEGORIA` | `id` | — |
+| `ITEM` | `id` | `categoria_id → CATEGORIA.id` |
+| `ITEM_PUBLICACAO` | `id` | `publicacao_id → PUBLICACAO.id`, `item_id → ITEM.id` |
+| `DOACAO` | `id` | `publicacao_id`, `doador_id`, `donatario_id`, `conversa_id` |
+| `ITEM_DOACAO` | `id` | `doacao_id`, `item_publicacao_id` |
+| `CONVERSA` | `id` | `publicacao_id → PUBLICACAO.id` |
+| `CONVERSA_PARTICIPANTE` | (`conversa_id`, `usuario_id`) | `conversa_id`, `usuario_id` |
+| `MENSAGEM` | `id` | `conversa_id`, `usuario_remetente_id` |
+| `AVALIACAO` | `id` | `avaliador_id`, `avaliado_id`, `doacao_id` |
+| `DENUNCIA` | `id` | `usuario_id`, `publicacao_id` |
+
+---
+
+### Restrições de Integridade
+
+O esquema utiliza diferentes mecanismos para preservar a consistência dos dados.
+
+#### Integridade de entidade
+
+Todas as relações possuem uma chave primária responsável por identificar unicamente cada registro.
+
+Nas especializações `USUARIO_CPF`, `USUARIO_CNPJ`, `INSTITUICAO`, `NECESSIDADE`, `OFERTA` e `CAMPANHA`, a chave primária também funciona como chave estrangeira para a entidade da qual ocorre a especialização.
+
+---
+
+#### Integridade referencial
+
+As chaves estrangeiras garantem que os relacionamentos somente possam utilizar registros existentes nas tabelas referenciadas.
+
+Por exemplo:
+
+- uma `PUBLICACAO` somente pode referenciar um `USUARIO` existente;
+- um `ITEM_PUBLICACAO` somente pode referenciar uma `PUBLICACAO` e um `ITEM` existentes;
+- uma `DOACAO` somente pode referenciar usuários existentes nos papéis de doador e donatário;
+- uma `MENSAGEM` somente pode pertencer a uma `CONVERSA` existente.
+
+---
+
+#### Restrições de unicidade
+
+O esquema estabelece unicidade para atributos que não podem se repetir entre diferentes registros.
+
+Entre eles estão:
+
+- `USUARIO.email`;
+- `USUARIO_CPF.cpf`;
+- `USUARIO_CNPJ.cnpj`;
+- `DOACAO.conversa_id`, quando informado;
+- a combinação (`conversa_id`, `usuario_id`) em `CONVERSA_PARTICIPANTE`.
+
+---
+
+#### Especialização de usuários
+
+Uma conta pode possuir dados específicos em `USUARIO_CPF` ou `USUARIO_CNPJ`.
+
+A modelagem estabelece que uma conta representa pessoa física ou pessoa jurídica, portanto a aplicação deverá impedir que um mesmo `USUARIO` seja simultaneamente especializado como `USUARIO_CPF` e `USUARIO_CNPJ`.
+
+A entidade `INSTITUICAO` somente pode existir quando houver previamente um registro correspondente em `USUARIO_CNPJ`.
+
+---
+
+#### Especialização das publicações
+
+Uma `PUBLICACAO` deve assumir um único tipo entre:
+
+- `NECESSIDADE`;
+- `OFERTA`;
+- `CAMPANHA`.
+
+Dessa forma, um mesmo `publicacao_id` não deverá existir simultaneamente em mais de uma dessas relações.
+
+Essa regra poderá ser garantida por mecanismos adicionais no modelo físico e pelas regras de negócio do backend.
+
+---
+
+#### Integridade das doações
+
+Uma `DOACAO` deve sempre possuir:
+
+- uma publicação de origem;
+- um doador;
+- um donatário;
+- pelo menos um item associado por meio de `ITEM_DOACAO`.
+
+O usuário identificado como `doador_id` e aquele identificado como `donatario_id` representam papéis assumidos durante a operação e continuam sendo registros da entidade `USUARIO`.
+
+---
+
+#### Integridade dos itens doados
+
+Todo `ITEM_DOACAO` deve referenciar um registro existente em `ITEM_PUBLICACAO`.
+
+Além da integridade referencial, a aplicação deverá validar que o item utilizado pertence à mesma publicação associada à `DOACAO`.
+
+Também deverá ser validado que a quantidade efetivamente doada não ultrapasse a quantidade disponível ou necessária definida pela regra de negócio da publicação.
+
+---
+
+#### Integridade das conversas
+
+Toda `CONVERSA` deve estar associada a uma `PUBLICACAO`.
+
+Os participantes são registrados em `CONVERSA_PARTICIPANTE`, cuja chave primária composta impede a repetição do mesmo usuário dentro da mesma conversa.
+
+Quando uma conversa resultar em uma doação, `DOACAO.conversa_id` poderá armazenar essa associação.
+
+Como `conversa_id` é opcional e único em `DOACAO`, uma conversa pode:
+
+- não resultar em doação; ou
+- resultar em apenas uma doação.
+
+---
+
+#### Integridade das avaliações
+
+Uma avaliação identifica separadamente:
+
+- quem realizou a avaliação (`avaliador_id`);
+- quem recebeu a avaliação (`avaliado_id`).
+
+Quando `doacao_id` for informado, a avaliação estará vinculada a uma operação existente.
+
+Regras adicionais sobre quem pode avaliar quem e em qual momento do processo deverão ser controladas pelas regras de negócio do backend.
+
+---
+
+#### Integridade dos domínios
+
+Os atributos que representam estados ou classificações deverão aceitar somente os valores previamente definidos em seus respectivos domínios:
+
+- `StatusConta`;
+- `TipoInstituicao`;
+- `CondicaoItem`;
+- `StatusPublicacao`;
+- `StatusDoacao`;
+- `Prioridade`;
+- `StatusDenuncia`.
+
+No modelo físico PostgreSQL, essas restrições poderão ser implementadas utilizando tipos apropriados, `ENUM`, `CHECK` ou outra estratégia definida durante a implementação.
+
+---
+
+### Representação Consolidada
+
+De forma resumida, o Esquema Relacional do **Bem Próximo** pode ser representado da seguinte maneira:
+
+```text
+USUARIO(
+    id PK,
+    email UK,
+    senha_hash,
+    telefone,
+    email_confirmado,
+    status,
+    criado_em,
+    atualizado_em,
+    excluido_em
+)
+
+USUARIO_CPF(
+    usuario_id PK FK -> USUARIO.id,
+    nome_completo,
+    cpf UK
+)
+
+USUARIO_CNPJ(
+    usuario_id PK FK -> USUARIO.id,
+    razao_social,
+    nome_fantasia,
+    cnpj UK
+)
+
+INSTITUICAO(
+    usuario_cnpj_id PK FK -> USUARIO_CNPJ.usuario_id,
+    tipo_instituicao
+)
+
+ENDERECO(
+    id PK,
+    usuario_id FK -> USUARIO.id,
+    cep,
+    logradouro,
+    numero,
+    complemento,
+    bairro,
+    cidade,
+    estado,
+    latitude,
+    longitude
+)
+
+PUBLICACAO(
+    id PK,
+    usuario_id FK -> USUARIO.id,
+    endereco_id FK -> ENDERECO.id,
+    titulo,
+    descricao,
+    status,
+    criado_em,
+    atualizado_em
+)
+
+NECESSIDADE(
+    publicacao_id PK FK -> PUBLICACAO.id,
+    recorrente
+)
+
+OFERTA(
+    publicacao_id PK FK -> PUBLICACAO.id,
+    validade
+)
+
+CAMPANHA(
+    publicacao_id PK FK -> PUBLICACAO.id,
+    inicio,
+    fim,
+    forma_entrega
+)
+
+CATEGORIA(
+    id PK,
+    nome,
+    descricao
+)
+
+ITEM(
+    id PK,
+    categoria_id FK -> CATEGORIA.id,
+    nome,
+    descricao
+)
+
+ITEM_PUBLICACAO(
+    id PK,
+    publicacao_id FK -> PUBLICACAO.id,
+    item_id FK -> ITEM.id,
+    quantidade,
+    unidade,
+    tamanho,
+    prioridade,
+    condicao
+)
+
+CONVERSA(
+    id PK,
+    publicacao_id FK -> PUBLICACAO.id,
+    criada_em
+)
+
+CONVERSA_PARTICIPANTE(
+    conversa_id PK FK -> CONVERSA.id,
+    usuario_id PK FK -> USUARIO.id
+)
+
+MENSAGEM(
+    id PK,
+    conversa_id FK -> CONVERSA.id,
+    usuario_remetente_id FK -> USUARIO.id,
+    conteudo,
+    enviada_em,
+    lida
+)
+
+DOACAO(
+    id PK,
+    publicacao_id FK -> PUBLICACAO.id,
+    doador_id FK -> USUARIO.id,
+    donatario_id FK -> USUARIO.id,
+    conversa_id FK UK -> CONVERSA.id,
+    status,
+    iniciada_em,
+    confirmada_em,
+    concluida_em
+)
+
+ITEM_DOACAO(
+    id PK,
+    doacao_id FK -> DOACAO.id,
+    item_publicacao_id FK -> ITEM_PUBLICACAO.id,
+    quantidade
+)
+
+AVALIACAO(
+    id PK,
+    avaliador_id FK -> USUARIO.id,
+    avaliado_id FK -> USUARIO.id,
+    doacao_id FK -> DOACAO.id,
+    nota,
+    comentario,
+    criada_em
+)
+
+DENUNCIA(
+    id PK,
+    usuario_id FK -> USUARIO.id,
+    publicacao_id FK -> PUBLICACAO.id,
+    motivo,
+    descricao,
+    status,
+    criada_em
+)
+```
+
+Essa estrutura transforma o DER em um conjunto de relações adequado à implementação posterior no **PostgreSQL**, mantendo as especializações, associações, cardinalidades e regras de integridade definidas para o **Bem Próximo**.
+
+
 
 # Modelo Físico do Banco de Dados — Bem Próximo
 
@@ -448,7 +2979,7 @@ O backend deverá controlar o saldo disponível em transação para impedir quan
 CHECK (avaliador_id <> avaliado_id);
 ```
 
-> A faixa da nota ainda deverá ser definida pela equipe antes da implementação final.
+> A faixa da nota foi definida de 1 a 5.
 
 ---
 
@@ -647,78 +3178,6 @@ USING GIST(localizacao);
 
 ---
 
-# Estrutura do arquivo
-
-```text
-src/
-└── bd/
-    └── banco.sql
-```
-
-Estrutura sugerida:
-
-```sql
-BEGIN;
-
--- EXTENSÕES
--- ENUMS
--- FUNÇÕES
--- USUÁRIOS E CONTAS
--- ENDEREÇOS
--- CATEGORIAS E ITENS
--- PUBLICAÇÕES
--- CONVERSAS E MENSAGENS
--- DOAÇÕES
--- AVALIAÇÕES E DENÚNCIAS
--- ÍNDICES
--- TRIGGERS
-
-COMMIT;
-```
-
----
-
-# Pontos pendentes
-
-Antes da versão definitiva do `banco.sql`, a equipe deverá confirmar:
-
-- escala da avaliação;
-- se `categoria.nome` será único;
-- se `(categoria_id, nome)` será único em `item`;
-- se haverá apenas uma avaliação por usuário em cada doação;
-- se exclusividade CPF/CNPJ será reforçada também no banco;
-- se exclusividade necessidade/oferta/campanha será reforçada também no banco.
-
----
-
-# Checklist final
-
-- [ ] `src/bd/banco.sql` criado;
-- [ ] PostGIS habilitado;
-- [ ] ENUMs criados;
-- [ ] 19 tabelas criadas;
-- [ ] PKs e FKs declaradas;
-- [ ] `UNIQUE` e `CHECK` aplicados;
-- [ ] campos obrigatórios com `NOT NULL`;
-- [ ] índices principais criados;
-- [ ] índice `GIST` criado;
-- [ ] integração com `auth.users` validada;
-- [ ] nenhuma senha armazenada na tabela `usuario`;
-- [ ] script executado em banco limpo sem erros;
-- [ ] regras pendentes definidas pela equipe.
-
----
-
-## Resultado esperado
-
-O Modelo Físico deve transformar o DER e o Esquema Relacional em uma estrutura PostgreSQL pronta para ser utilizada pelo backend em Go, preservando integridade, segurança e suporte às funcionalidades de autenticação, publicações, doações, comunicação, avaliações, denúncias e geolocalização.
-
-A implementação final deverá ser entregue em:
-
-```text
-src/bd/banco.sql
-```
-
 
 
 ## Tecnologias Utilizadas
@@ -740,15 +3199,64 @@ Explique como a hospedagem e o lançamento da plataforma foi feita.
 
 ## Qualidade de Software
 
-Conceituar qualidade de fato é uma tarefa complexa, mas ela pode ser vista como um método gerencial que através de procedimentos disseminados por toda a organização, busca garantir um produto final que satisfaça às expectativas dos stakeholders.
+A qualidade de software pode ser definida como um conjunto de características que garantem que um produto atenda às expectativas dos usuários e stakeholders. Para assegurar um alto nível de qualidade no desenvolvimento do Bem Próximo, um aplicativo móvel de intermediação de doações, utilizamos como base a norma internacional *ISO/IEC 25010*, que define características e subcaracterísticas essenciais para um software confiável, eficiente e intuitivo. As subcaracterísticas selecionadas e suas respectivas justificativas são apresentadas a seguir:
 
-No contexto de desenvolvimento de software, qualidade pode ser entendida como um conjunto de características a serem satisfeitas, de modo que o produto de software atenda às necessidades de seus usuários. Entretanto, tal nível de satisfação nem sempre é alcançado de forma espontânea, devendo ser continuamente construído. Assim, a qualidade do produto depende fortemente do seu respectivo processo de desenvolvimento.
+*1. Funcionalidade*
 
-A norma internacional ISO/IEC 25010, que é uma atualização da ISO/IEC 9126, define oito características e 30 subcaracterísticas de qualidade para produtos de software.
-Com base nessas características e nas respectivas sub-características, identifique as sub-características que sua equipe utilizará como base para nortear o desenvolvimento do projeto de software considerando-se alguns aspectos simples de qualidade. Justifique as subcaracterísticas escolhidas pelo time e elenque as métricas que permitirão a equipe avaliar os objetos de interesse.
+- *Completes Funcional:* O Bem Próximo deve atender plenamente às necessidades de doadores e donatários, garantindo que todas as funcionalidades de cadastro, oferta, solicitação e confirmação de doações sejam implementadas corretamente.
 
-> **Links Úteis**:
->
-> - [ISO/IEC 25010:2011 - Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — System and software quality models](https://www.iso.org/standard/35733.html/)
-> - [Análise sobre a ISO 9126 – NBR 13596](https://www.tiespecialistas.com.br/analise-sobre-iso-9126-nbr-13596/)
-> - [Qualidade de Software - Engenharia de Software 29](https://www.devmedia.com.br/qualidade-de-software-engenharia-de-software-29/18209/)
+- *Correção Funcional:* As informações sobre o status dos itens, contatos e pontos no mapa devem ser exibidas de forma exata, evitando erros que possam comprometer a entrega e a confiabilidade da doação.
+
+- *Segurança:* Como o aplicativo lida com dados pessoais e geolocalização dos usuários, é essencial garantir proteção contra acessos não autorizados e vazamento de informações.
+
+*2. Confiabilidade*
+
+- *Maturidade:* O Bem Próximo deve ser testado continuamente para minimizar falhas e evitar interrupções no serviço durante o uso da plataforma.
+
+- *Disponibilidade:* O aplicativo precisa garantir um tempo de atividade elevado para que doadores e instituições possam publicar e consultar itens sempre que necessário.
+
+- *Tolerância a Falhas:* Em caso de oscilações de rede no dispositivo móvel, o sistema deve ser capaz de se recuperar rapidamente, prevenindo a perda de dados durante o preenchimento de formulários.
+
+*3. Usabilidade*
+
+- *Apreensibilidade:* A interface do Bem Próximo deve ser intuitiva, facilitando a navegação direta para usuários com diferentes níveis de experiência digital logo no primeiro uso.
+
+- *Operacionalidade:* O aplicativo deve proporcionar uma experiência fluida no celular, com botões acessíveis, busca rápida e navegação simples entre as telas.
+
+- *Acessibilidade:* Deve-se garantir que o app seja utilizável por pessoas com diferentes necessidades, incluindo suporte para acessibilidade digital.
+
+*4. Eficiência de Desempenho*
+
+- *Tempo de Resposta:* O Bem Próximo deve apresentar respostas rápidas na busca de itens e no carregamento do mapa por proximidade, evitando lentidões que desmotivem a doação.
+
+- *Utilização de Recursos:* A aplicação deve ser otimizada no React Native e na consulta ao banco de dados (PostGIS) para consumir o mínimo de bateria e dados móveis do dispositivo.
+
+*5. Manutenibilidade*
+
+- *Modularidade:* A estrutura do código deve ser organizada em componentes e camadas independentes, permitindo a atualização de telas ou regras sem comprometer o restante do sistema.
+
+- *Reusabilidade:* O código frontend e os serviços de integração devem ser escritos de maneira reutilizável, facilitando a expansão futura do aplicativo.
+
+- *Analisabilidade:* O sistema deve permitir diagnósticos simples para identificar rapidamente a origem de eventuais erros em requisições ou validações.
+
+*6. Portabilidade*
+
+- *Adaptabilidade:* O Bem Próximo deve ser compatível com diferentes dispositivos móveis e sistemas operacionais (Android e iOS), mantendo um comportamento consistente.
+
+- *Instalabilidade:* A distribuição e atualização do aplicativo por meio do ecossistema Expo/stores devem ser simples e diretas para os usuários.
+
+*Métricas para Avaliação da Qualidade*
+
+Para garantir que as subcaracterísticas selecionadas sejam atendidas, algumas métricas serão utilizadas:
+
+- Índice de satisfação do usuário: Coletado por meio de avaliações e pesquisas de experiência após a conclusão de uma doação.
+- Taxa de erros funcionais e falhas: Avalia a frequência de falhas em cadastros, atualizações de status ou carregamento de páginas.
+- Tempo médio de resposta: Mede o tempo necessário para carregar o mapa, aplicar filtros por raio e processar ações dos usuários.
+- Taxa de sucesso no primeiro uso: Percentual de usuários que conseguem publicar ou solicitar um item na primeira tentativa sem auxílio.
+- Índice de acessibilidade visual: Percentual de conformidade das telas com o contraste mínimo de cores (4.5:1) e diretrizes WCAG 2.1 AA.
+- Número de incidentes de segurança: Registra tentativas de acesso não autorizado a dados de terceiros ou falhas de autenticação.
+- Tempo médio de recuperação: Mede o tempo necessário para restaurar a conexão e o estado das requisições após uma queda de sinal.
+- Consumo de Recursos: Monitoramento da memória e do consumo de dados durante o uso do mapa e upload de imagens.
+- Taxa de compatibilidade operacional: Percentual de execução estável do aplicativo nas versões suportadas do Android e iOS.
+
+Ao adotar essas práticas e acompanhar continuamente essas métricas, o Bem Próximo garantirá um alto padrão de qualidade, proporcionando aos usuários uma experiência confiável, segura e eficiente no apoio a causas sociais.

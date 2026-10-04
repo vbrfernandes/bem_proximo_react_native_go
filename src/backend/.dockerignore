@@ -1,0 +1,21 @@
+# Variáveis de ambiente
+.env
+.env.*
+
+# Git
+.git
+.gitignore
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Arquivos de IDE
+.vscode/
+.idea/
+
+# Binários gerados
+bin/
+tmp/

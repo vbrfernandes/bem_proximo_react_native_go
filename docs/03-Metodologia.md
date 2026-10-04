@@ -112,6 +112,96 @@ Para o acompanhamento do desenvolvimento do projeto, a equipe utilizou a metodol
 
 - `Done`: reúne as tarefas concluídas, revisadas e aprovadas pela equipe após os testes e controles de qualidade necessários.
 
+
+### Acompanhamento das Atividades e Contribuições da Equipe
+
+O acompanhamento do Bem Próximo é realizado por meio do GitHub Projects, que permite organizar as atividades, distribuir responsabilidades e acompanhar o progresso das entregas. As issues são utilizadas para registrar as tarefas, enquanto os pull requests permitem acompanhar as alterações realizadas pelos integrantes e sua integração ao repositório.
+
+Os registros apresentados a seguir documentam o andamento do projeto durante a Etapa 2, a distribuição das atividades e as contribuições da equipe.
+
+#### Acompanhamento das atividades
+
+O GitHub Projects é utilizado como quadro de acompanhamento, permitindo visualizar as atividades de acordo com seu estágio de desenvolvimento. As tarefas são organizadas entre as colunas Backlog, To Do, Doing, Review e Done, conforme o fluxo de trabalho estabelecido pela equipe.
+
+A figura a seguir apresenta o quadro do projeto, registrando a distribuição das atividades no momento da captura. Esse registro permite identificar as tarefas pendentes, aquelas que estão em desenvolvimento, as que aguardam revisão e as que já foram concluídas.
+
+![Quadro de acompanhamento do projeto](img/DOC-ACOMP01/quadro-github-projects-etapa-2.png)
+
+*Figura – Quadro de acompanhamento do Bem Próximo no GitHub Projects.*
+
+#### Distribuição das responsabilidades
+
+As atividades são distribuídas entre os integrantes e registradas nas issues do GitHub. Cada tarefa possui informações sobre seu objetivo, as atividades previstas, os responsáveis e seu estágio de desenvolvimento.
+
+Para documentar essa distribuição, foram realizados registros individuais das atividades atribuídas a cada integrante no GitHub Projects.
+
+As figuras a seguir apresentam as responsabilidades registradas para cada participante durante a Etapa 2.
+
+**Anna Flávia**
+
+![Responsabilidades de Anna Flávia](img/DOC-ACOMP01/responsabilidades-equipe-etapa-2-anna.png)
+
+*Figura – Atividades atribuídas a Anna Flávia.*
+
+**Arthur Vieira**
+
+![Responsabilidades de Arthur Vieira](img/DOC-ACOMP01/responsabilidades-equipe-etapa-2-arthur.png)
+
+*Figura – Atividades atribuídas a Arthur Vieira.*
+
+**Diego Alencar**
+
+![Responsabilidades de Diego Alencar](img/DOC-ACOMP01/responsabilidades-equipe-etapa-2-diego.png)
+
+*Figura – Atividades atribuídas a Diego Alencar.*
+
+**Helena Bretas**
+
+![Responsabilidades de Helena Bretas](img/DOC-ACOMP01/responsabilidades-equipe-etapa-2-helena.png)
+
+*Figura – Atividades atribuídas a Helena Bretas.*
+
+**Rodrigo Duarte**
+
+![Responsabilidades de Rodrigo Duarte](img/DOC-ACOMP01/responsabilidades-equipe-etapa-2-rodrigo.png)
+
+*Figura – Atividades atribuídas a Rodrigo Duarte.*
+
+**Vitor de Barros**
+
+![Responsabilidades de Vitor de Barros](img/DOC-ACOMP01/responsabilidades-equipe-etapa-2-vitor.png)
+
+*Figura – Atividades atribuídas a Vitor de Barros.*
+
+Os registros apresentados permitem identificar as atividades atribuídas a cada integrante, documentando a distribuição das responsabilidades da equipe durante a Etapa 2.
+
+#### Registro das contribuições no GitHub
+
+As contribuições da equipe são registradas no repositório por meio de commits e pull requests. Esse processo permite acompanhar as alterações realizadas na documentação e no código-fonte, além de identificar seus respectivos autores.
+
+A figura a seguir apresenta o histórico de pull requests do projeto, incluindo entregas realizadas pelos integrantes durante o desenvolvimento.
+
+![Pull requests da equipe](img/DOC-ACOMP01/pull-requests-equipe-etapa-2.png)
+
+*Figura – Registro das contribuições da equipe por meio dos pull requests.*
+
+Os pull requests permitem verificar as alterações propostas e identificar quais entregas foram integradas ao projeto. Dessa forma, complementam os registros de responsabilidades apresentados anteriormente, distinguindo as atividades atribuídas das contribuições efetivamente realizadas.
+
+#### Evidências de comunicação e colaboração
+
+Além do acompanhamento das atividades no GitHub, a equipe realiza reuniões para discutir decisões, esclarecer dúvidas e desenvolver atividades em conjunto.
+
+Como evidência dessa colaboração, foi registrada uma reunião de implementação da atividade BASE-T02. A captura apresentada a seguir documenta a participação da equipe durante essa atividade.
+
+![Reunião de implementação da BASE-T02](img/DOC-ACOMP01/evidencia-reuniao-implementacao-base-t02.png)
+
+*Figura – Registro da reunião de implementação da BASE-T02.*
+
+A gravação da reunião constitui uma evidência complementar do trabalho colaborativo e poderá ser consultada por meio da referência disponibilizada pela equipe.
+
+Os registros de acompanhamento, responsabilidades e contribuições serão revisados antes da entrega da Etapa 2, de modo que a documentação represente o andamento do projeto nesse período.
+
+
 ### Etiquetas
 
 As tarefas são etiquetadas de acordo com a natureza da atividade, permitindo identificar rapidamente o tipo de trabalho relacionado a cada issue ou pull request. O projeto adota as seguintes etiquetas:

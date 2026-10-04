@@ -1,24 +1,53 @@
 # Projeto de Interface
 
-<span style="color:red">Pré-requisitos: <a href="2-Especificação do Projeto.md"> Documentação de Especificação</a></span>
+Este documento apresenta a visão geral da interação do usuário pelas telas do Bem Próximo e o protótipo interativo (wireframes) das funcionalidades do sistema. As telas foram elaboradas a partir dos requisitos funcionais (RF-01 a RF-17) e dos requisitos não funcionais descritos na <a href="./02-Especificação do Projeto.md">Especificação do Projeto</a>.
 
-Visão geral da interação do usuário pelas telas do sistema e protótipo interativo das telas com as funcionalidades que fazem parte do sistema (wireframes).
+O Bem Próximo conecta quem tem itens para doar a quem precisa deles. Por isso a navegação se organiza em torno de seis áreas: acesso e cadastro, descoberta de oportunidades, publicação de pedidos, ofertas e campanhas, gerenciamento do que foi publicado, contato e acompanhamento de doações, e conta e perfil. Os estados de erro e de lista vazia completam o conjunto. A barra inferior (Início, Explorar, Mapa, Mensagens e Perfil) dá acesso às áreas principais a partir de qualquer tela.
 
-Apresente as principais interfaces da plataforma. Discuta como ela foi elaborada de forma a atender os requisitos funcionais, não funcionais e histórias de usuário abordados nas <a href="2-Especificação do Projeto.md"> Documentação de Especificação</a>.
+O protótipo tem **49 telas** e segue o seguinte padrão visual: fonte Plus Jakarta Sans, cor de destaque âmbar, azul-petróleo para textos e botões secundários e fundo creme.
+
+**Protótipo interativo:** <a href="https://claude.ai/artifact/JcWTBiPkGR2enDTi8Ro83c">➤ Clique aqui</a> para visualizar o wireframe interativo clicável ou assista ao vídeo abaixo com o fluxo completo.
+
+<video controls width="100%" aria-label="Vídeo do fluxo completo do wireframe interativo do Bem Próximo">
+  <source src="img/interface/bem-proximo-wireframe-interativo.mp4" type="video/mp4">
+  <a href="img/interface/bem-proximo-wireframe-interativo.mp4">Assistir ao fluxo completo do wireframe interativo</a>
+</video>
+
+[➤ Caso não consiga visualizar, clique aqui.](img/interface/bem-proximo-wireframe-interativo.mp4)
 
 ## Diagrama de Fluxo
 
-O diagrama apresenta o estudo do fluxo de interação do usuário com o sistema interativo e muitas vezes sem a necessidade do desenho do design das telas da interface. Isso permite que o design das interações seja bem planejado e gere impacto na qualidade no design do wireframe interativo que será desenvolvido logo em seguida.
+O diagrama mostra o caminho do usuário entre as telas. Cada caixa é uma tela do wireframe e usa a mesma numeração do protótipo. Setas sólidas navegam dentro de uma área; caixas tracejadas são atalhos para outra área. Os estados de erro e de lista vazia (telas 44 a 48) aparecem com borda vermelha, nos fluxos em que ocorrem.
 
-O diagrama de fluxo pode ser desenvolvido com “boxes” que possuem internamente a indicação dos principais elementos de interface - tais como menus e acessos - e funcionalidades, tais como editar, pesquisar, filtrar, configurar - e a conexão entre esses boxes a partir do processo de interação. Você pode ver mais explicações e exemplos https://www.lucidchart.com/blog/how-to-make-a-user-flow-diagram.
+### A · Acesso e cadastro
 
-![Exemplo de Diagrama de Fluxo](img/diagramafluxo2.jpg)
+<img src="img/interface/fluxo-A1-login.png" alt="Fluxo A1 - Entrar" width="100%">
+<img src="img/interface/fluxo-A2-cadastro.png" alt="Fluxo A2 - Cadastro de conta" width="100%">
 
-As referências abaixo irão auxiliá-lo na geração do artefato “Diagramas de Fluxo”.
+### B · Descobrir
 
-> **Links Úteis**:
->
-> - [Fluxograma online: seis sites para fazer gráfico sem instalar nada | Produtividade | TechTudo](https://www.techtudo.com.br/listas/2019/03/fluxograma-online-seis-sites-para-fazer-grafico-sem-instalar-nada.ghtml)
+<img src="img/interface/fluxo-B1-explorar.png" alt="Fluxo B1 - Explorar" width="100%">
+<img src="img/interface/fluxo-B2-detalhes.png" alt="Fluxo B2 - Detalhes" width="100%">
+
+### C · Publicar
+
+<img src="img/interface/fluxo-C-publicar.png" alt="Fluxo C - Publicar" width="100%">
+
+### D · Gerenciar publicações
+
+<img src="img/interface/fluxo-D-gerenciar.png" alt="Fluxo D - Gerenciar" width="100%">
+
+O cancelamento também pode ser iniciado direto nos detalhes (25, 40 e 41).
+
+### E · Contato e doação
+
+<img src="img/interface/fluxo-E1-contato.png" alt="Fluxo E1 - Contato" width="100%">
+<img src="img/interface/fluxo-E2-doacao.png" alt="Fluxo E2 - Doação" width="100%">
+<img src="img/interface/fluxo-E3-reportar-avaliar.png" alt="Fluxo E3 - Reportar/Avaliar" width="100%">
+
+### F · Conta e perfil
+
+<img src="img/interface/fluxo-F-conta.png" alt="Fluxo F - Conta" width="100%">
 
 ## Wireframes
 

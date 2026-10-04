@@ -14,10 +14,6 @@ No **Bem Próximo**, o diagrama representa os principais elementos do domínio d
 
 Doador e donatário não são considerados tipos específicos de usuário. Esses termos representam papéis assumidos pelos usuários durante o processo de doação. Dessa forma, uma mesma conta poderá publicar uma necessidade, disponibilizar itens ou participar de uma doação conforme a ação realizada na plataforma.
 
-As referências abaixo auxiliam na compreensão e elaboração do artefato **Diagrama de Classes**:
-
-> - [Diagramas de Classes - Documentação da IBM](https://www.ibm.com/docs/pt-br/rational-soft-arch/9.6.1?topic=diagrams-class)
-> - [O que é um diagrama de classe UML? | Lucidchart](https://www.lucidchart.com/pages/pt/o-que-e-diagrama-de-classe-uml)
 
 ### Diagrama
 
@@ -69,7 +65,6 @@ class Instituicao {
 
 Usuario <|-- UsuarioCPF
 Usuario <|-- UsuarioCNPJ
-UsuarioCNPJ <|-- ONG
 UsuarioCNPJ <|-- Instituicao
 
 
@@ -272,7 +267,9 @@ class TipoInstituicao {
     RELIGIOSA
     GOVERNAMENTAL
     BANCO_DE_ALIMENTOS
-    OUTRA
+    EMPRESARIAL
+    ONG
+    OUTRAS
 }
 
 class CondicaoItem {

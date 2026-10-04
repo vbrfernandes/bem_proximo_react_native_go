@@ -187,20 +187,6 @@ A figura a seguir apresenta o histórico de pull requests do projeto, incluindo 
 
 Os pull requests permitem verificar as alterações propostas e identificar quais entregas foram integradas ao projeto. Dessa forma, complementam os registros de responsabilidades apresentados anteriormente, distinguindo as atividades atribuídas das contribuições efetivamente realizadas.
 
-#### Evidências de comunicação e colaboração
-
-Além do acompanhamento das atividades no GitHub, a equipe realiza reuniões para discutir decisões, esclarecer dúvidas e desenvolver atividades em conjunto.
-
-Como evidência dessa colaboração, foi registrada uma reunião de implementação da atividade BASE-T02. A captura apresentada a seguir documenta a participação da equipe durante essa atividade.
-
-![Reunião de implementação da BASE-T02](img/DOC-ACOMP01/evidencia-reuniao-implementacao-base-t02.png)
-
-*Figura – Registro da reunião de implementação da BASE-T02.*
-
-A gravação da reunião constitui uma evidência complementar do trabalho colaborativo e poderá ser consultada por meio da referência disponibilizada pela equipe.
-
-Os registros de acompanhamento, responsabilidades e contribuições serão revisados antes da entrega da Etapa 2, de modo que a documentação represente o andamento do projeto nesse período.
-
 
 ### Etiquetas
 

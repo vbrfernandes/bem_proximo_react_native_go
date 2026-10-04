@@ -55,9 +55,7 @@ class UsuarioCNPJ {
     +String cnpj
 }
 
-class ONG {
-    +String publicoAtendido
-}
+
 
 class Instituicao {
     +TipoInstituicao tipoInstituicao

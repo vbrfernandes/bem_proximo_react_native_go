@@ -1321,7 +1321,7 @@ Os demais atributos, como textos, datas, quantidades e identificadores, utilizam
 
 Regras adicionais, como limites numéricos, obrigatoriedade, valores padrão e restrições `CHECK`, deverão ser especificadas posteriormente no **Esquema Relacional** e no **Modelo Físico** do banco de dados.
 
-## DER / ERD em Mermaid — Crow's Foot
+## Diagrama de Modelo ER em Crow's Foot
 
 O diagrama a seguir apresenta o Modelo Entidade-Relacionamento do **Bem Próximo** utilizando a notação **Crow's Foot**. A representação evidencia as entidades persistentes, suas principais chaves e os relacionamentos definidos pelas regras de negócio da aplicação.
 

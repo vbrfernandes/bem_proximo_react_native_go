@@ -8,12 +8,6 @@ O protótipo tem **49 telas** e segue o seguinte padrão visual: fonte Plus Jaka
 
 **Protótipo interativo:** <a href="https://claude.ai/artifact/JcWTBiPkGR2enDTi8Ro83c">➤ Clique aqui</a> para visualizar o wireframe interativo clicável ou assista ao vídeo abaixo com o fluxo completo.
 
-<video controls width="100%" aria-label="Vídeo do fluxo completo do wireframe interativo do Bem Próximo">
-  <source src="img/interface/bem-proximo-wireframe-interativo.mp4" type="video/mp4">
-  <a href="img/interface/bem-proximo-wireframe-interativo.mp4">Assistir ao fluxo completo do wireframe interativo</a>
-</video>
-
-
 
 https://github.com/user-attachments/assets/d50d22c5-6819-41f0-a857-c05929d58cab
 

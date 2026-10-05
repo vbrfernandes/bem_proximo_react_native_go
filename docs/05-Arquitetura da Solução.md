@@ -46,7 +46,7 @@ flowchart LR
         POSTGIS --- DB
     end
 
-    MAP["🗺️ Serviço de Mapas<br/>Provedor a definir"]
+    MAP["🗺️ Serviço de Mapas<br/>(A confirmar) Mapbox"]
 
     U --> UI
 
@@ -77,9 +77,9 @@ flowchart LR
 | **Banco de Dados** | PostgreSQL / Supabase | Persistir os dados relacionados a usuários, endereços, publicações, itens, doações, conversas, avaliações, denúncias e demais entidades da aplicação. |
 | **Dados Geoespaciais** | PostGIS | Dar suporte ao armazenamento e às consultas envolvendo localização, distância e proximidade entre usuários, instituições e publicações. |
 | **Geolocalização** | Recursos do dispositivo | Obter a localização atual do usuário somente após sua autorização. |
-| **Mapas** | A definir | Exibir visualmente instituições, necessidades, ofertas e outras informações georreferenciadas. |
-| **Hospedagem do Backend** | A definir | Disponibilizar a API desenvolvida em Go em ambiente acessível ao aplicativo. |
-| **Distribuição Mobile** | Expo / estratégia a definir | Disponibilizar versões do aplicativo para testes e posterior publicação nas plataformas Android e iOS. |
+| **Mapas** | (A confirmar) Mapbox | Exibir visualmente instituições, necessidades, ofertas e outras informações georreferenciadas. |
+| **Hospedagem do Backend** | (A confirmar) Render Web Service | Disponibilizar a API desenvolvida em Go por HTTPS durante a fase de testes. |
+| **Distribuição Mobile** | Expo Go e EAS Build (planejados) | Executar o aplicativo em desenvolvimento e gerar versões instaláveis para testes; a publicação nas lojas será avaliada depois. |
 
 ---
 
@@ -3182,20 +3182,42 @@ USING GIST(localizacao);
 
 ## Tecnologias Utilizadas
 
-Descreva aqui qual(is) tecnologias você vai usar para resolver o seu problema, ou seja, implementar a sua solução. Liste todas as tecnologias envolvidas, linguagens a serem utilizadas, serviços web, frameworks, bibliotecas, IDEs de desenvolvimento, e ferramentas.
+O **Bem Próximo** será um aplicativo móvel para Android e iOS. A arquitetura prevista combina o aplicativo em React Native, uma API REST em Go e os serviços de autenticação e banco de dados do Supabase. O backend já possui uma estrutura inicial e um endpoint de verificação de funcionamento (`/health`); as demais funcionalidades ainda serão implementadas.
 
-Apresente também uma figura explicando como as tecnologias estão relacionadas ou como uma interação do usuário com o sistema vai ser conduzida, por onde ela passa até retornar uma resposta ao usuário.
+| Categoria                     | Tecnologia                                        | Utilização no projeto                                                                                                  |
+| ----------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Aplicativo móvel              | React Native, Expo e TypeScript                   | Construção das telas e da lógica executada em Android e iOS.                                                           |
+| Navegação                     | Expo Router                                       | Organização das rotas e navegação entre as telas do aplicativo.                                                        |
+| API                           | Go (Golang) e Gin                                 | Implementação dos endpoints REST, validações e regras de negócio no servidor.                                          |
+| Comunicação                   | HTTP/JSON sobre HTTPS                             | Troca de requisições e respostas entre o aplicativo e a API.                                                           |
+| Autenticação                  | Supabase Auth                                     | Cadastro, login, gerenciamento de sessão e emissão de tokens; a API deverá validar os tokens nas operações protegidas. |
+| Persistência                  | PostgreSQL no Supabase                            | Armazenamento de usuários, publicações, doações, conversas e demais dados da aplicação.                                |
+| Localização                   | PostGIS e geolocalização do dispositivo           | Consultas por distância e proximidade; a localização do aparelho depende da permissão do usuário.                      |
+| Mapas                         | Mapbox (A confirmar)                              | Exibição de publicações e instituições em um mapa.                                                                     |
+| Desenvolvimento e colaboração | Visual Studio Code, Git, GitHub e GitHub Projects | Edição do código, controle de versão, revisão e acompanhamento das tarefas.                                            |
+| Interface                     | Figma                                             | Planejamento e prototipação das telas, conforme a metodologia do projeto.                                              |
+| Ambiente local                | Docker e Docker Compose                           | Construção e execução local do backend em contêiner.                                                                   |
+| Hospedagem da API             | Render Web Service, plano Free (A confirmar)      | Hospedagem futura do backend em Go, com endereço HTTPS acessível pelo aplicativo.                                      |
+| Serviços de dados hospedados  | Supabase Cloud (plano Free)                       | Infraestrutura planejada para Supabase Auth, PostgreSQL e PostGIS.                                                     |
+| Armazenamento de arquivos     | Supabase Storage (a avaliar)                      | Possível armazenamento das imagens das publicações; a integração ainda não foi definida.                               |
+| Testes e distribuição mobile  | Expo Go e EAS Build                               | Expo Go para desenvolvimento; EAS Build para gerar versões instaláveis de teste, como APK no Android.                  |
+| Integração e entrega          | GitHub e, se necessário, GitHub Actions           | Versionamento; o Render poderá implantar a API a partir da branch escolhida. Actions poderá executar verificações.     |
+
+Os planos gratuitos atendem à fase de desenvolvimento e demonstração, mas possuem limites de uso e disponibilidade. A publicação nas lojas de aplicativos será avaliada separadamente.
 
 ## Hospedagem
 
-Explique como a hospedagem e o lançamento da plataforma foi feita.
+**A hospedagem e o lançamento ainda estão em planejamento.** O aplicativo está em desenvolvimento e não há, nesta etapa, uma API de produção ou uma versão publicada nas lojas. O GitHub hospeda o código-fonte e a documentação, mas não executa os serviços do aplicativo.
 
-> **Links Úteis**:
->
-> - [Website com GitHub Pages](https://pages.github.com/)
-> - [Programação colaborativa com Repl.it](https://repl.it/)
-> - [Getting Started with Heroku](https://devcenter.heroku.com/start)
-> - [Publicando Seu Site No Heroku](http://pythonclub.com.br/publicando-seu-hello-world-no-heroku.html)
+Para a API em Go, a opção planejada para a fase de testes é um [Render Web Service](https://render.com/docs/web-services) no plano gratuito. O serviço poderá ser conectado ao repositório GitHub, com `src/backend` como diretório raiz, compilação do programa Go e implantação automática a partir da branch selecionada. O Render fornecerá um endereço HTTPS para o aplicativo acessar a API. Antes da implantação, o servidor deverá ser ajustado para escutar a porta informada pela variável de ambiente `PORT`; atualmente o código usa a porta fixa `8080`. O endpoint `/health` poderá ser usado na verificação do serviço. O `Dockerfile` e o Docker Compose existentes continuam úteis para o ambiente local, sem serem obrigatórios para esse modelo de deploy. Credenciais de acesso ao Supabase deverão ser configuradas como variáveis de ambiente protegidas no Render, fora do repositório.
+
+O **Supabase Cloud**, inicialmente no plano gratuito, deverá fornecer [Supabase Auth](https://supabase.com/docs/guides/auth) e **PostgreSQL**, com a extensão [PostGIS](https://supabase.com/docs/guides/database/extensions/postgis) para consultas geográficas. Caso as publicações armazenem imagens, o uso do **Supabase Storage** será avaliado na implementação. Assim, o Render hospedará a API, enquanto autenticação, banco e eventual armazenamento de arquivos ficarão no Supabase.
+
+O aplicativo móvel não será hospedado como um site: durante o desenvolvimento, poderá ser executado com **Expo Go**, respeitando as bibliotecas nativas disponíveis nesse ambiente. Para testes em aparelhos, o [EAS Build](https://docs.expo.dev/build/internal-distribution/) poderá gerar versões instaláveis, inclusive APK para distribuição interna no Android. Uma futura publicação na Google Play e na App Store exigirá etapas e contas próprias das respectivas plataformas.
+
+O plano gratuito do [Render](https://render.com/docs/free) pode suspender a API após um período sem requisições, tornando a primeira resposta mais lenta. O [Supabase Free](https://supabase.com/pricing) também possui limites de banco, arquivos e tráfego e pode pausar projetos inativos. Por isso, essa combinação é adequada para desenvolvimento e demonstração; a escolha para uso contínuo deverá ser reavaliada conforme a carga e os requisitos de disponibilidade.
+
+A escolha definitiva da hospedagem, os custos e a data de lançamento serão confirmados quando a API e os testes de integração estiverem concluídos.
 
 ## Qualidade de Software
 

@@ -131,19 +131,71 @@ npx supabase migration new nome_da_migration
 
 Migrations já aplicadas não devem ser modificadas para representar novas alterações no banco. Novas alterações devem ser registradas em novas migrations.
 
-## Estrutura inicial de autenticação
+## Responsabilidades dos componentes
 
-O Supabase Auth mantém as identidades dos usuários em `auth.users`.
+A arquitetura separa autenticação, regras de negócio e persistência de dados.
 
-Os dados adicionais do perfil são armazenados em:
+### Supabase Auth
 
-```text
-public.profiles
+O Supabase Auth é responsável por:
+
+- cadastro e autenticação dos usuários;
+- confirmação de e-mail;
+- recuperação de acesso;
+- gerenciamento das sessões;
+- emissão dos tokens de autenticação.
+
+As senhas dos usuários não devem ser armazenadas nas tabelas públicas da aplicação.
+
+### Backend Go
+
+O backend em Go é responsável por:
+
+- receber as requisições do aplicativo;
+- validar os dados recebidos;
+- validar autenticação e autorização;
+- aplicar as regras de negócio;
+- controlar as operações de leitura e escrita;
+- acessar o PostgreSQL;
+- executar consultas geoespaciais quando necessário;
+- retornar respostas para o aplicativo.
+
+As regras de negócio e operações de persistência não devem depender exclusivamente do aplicativo mobile.
+
+### PostgreSQL / PostGIS
+
+O PostgreSQL, disponibilizado pelo Supabase, é responsável pela persistência dos dados da aplicação.
+
+O PostGIS complementa o PostgreSQL com recursos geoespaciais utilizados nas funcionalidades de localização, distância e proximidade.
+
+O modelo físico e as migrations do banco devem seguir a arquitetura e a modelagem definidas na documentação do projeto.
+
+## Conexão do backend Go com PostgreSQL
+
+O backend em Go será responsável por realizar as operações de persistência da aplicação no PostgreSQL disponibilizado pelo Supabase.
+
+A conexão deverá ser realizada no backend utilizando a string de conexão do PostgreSQL fornecida pelo projeto Supabase. Essa credencial deve permanecer somente no ambiente do backend e nunca deve ser exposta no aplicativo mobile.
+
+A variável prevista para essa conexão é:
+
+```env
+DATABASE_URL=postgresql://usuario:senha@host:porta/banco
 ```
 
-O identificador `profiles.id` referencia `auth.users.id`.
+## Validação dos tokens do Supabase Auth
 
-A tabela possui Row Level Security (RLS) habilitado e políticas para que usuários autenticados possam consultar, criar e atualizar o próprio perfil.
+A autenticação dos usuários é realizada pelo Supabase Auth.
+
+Após uma autenticação bem-sucedida, o Supabase fornece uma sessão ao aplicativo contendo um token de acesso. Nas requisições para endpoints protegidos do backend, o aplicativo deverá enviar esse token no cabeçalho HTTP:
+
+```text
+Authorization: Bearer <access_token>
+```
+O backend Go deverá validar o token recebido antes de executar operações protegidas. Após a validação, o identificador do usuário autenticado poderá ser utilizado para aplicar regras de autorização e executar as operações correspondentes no PostgreSQL.
+
+Tokens de acesso não devem ser armazenados no repositório, incluídos em arquivos de exemplo ou registrados em logs.
+
+> A validação dos tokens será implementada no backend quando forem desenvolvidos os endpoints protegidos. Esta seção documenta o fluxo de autenticação previsto pela arquitetura do projeto.
 
 ## Executando o backend com Docker
 

@@ -33,10 +33,15 @@ Nesta etapa acadêmica, os dados da aplicação serão disponibilizados por meio
 
 ## Tecnologias
 
-- React Native — desenvolvimento da aplicação mobile
-- JavaScript ou TypeScript — linguagem de desenvolvimento
-- Fake API — simulação do fornecimento e da persistência de dados
-- Git e GitHub — versionamento e colaboração entre os integrantes
+- React Native — desenvolvimento da aplicação mobile para Android e iOS
+- Expo — ambiente de desenvolvimento, execução e testes da aplicação mobile
+- TypeScript — linguagem utilizada no desenvolvimento da aplicação mobile
+- Go (Golang) — desenvolvimento da API e implementação das regras de negócio do backend
+- REST/HTTPS — comunicação entre a aplicação mobile e o backend
+- Supabase Auth — autenticação e gerenciamento das sessões dos usuários
+- PostgreSQL — persistência e gerenciamento dos dados da aplicação
+- PostGIS — suporte ao armazenamento e às consultas de dados geoespaciais
+- Git e GitHub — versionamento, colaboração e gerenciamento do código-fonte
 - Docker — padronização do ambiente e execução dos serviços do projeto
 
 

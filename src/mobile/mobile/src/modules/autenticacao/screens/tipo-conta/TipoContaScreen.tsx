@@ -58,20 +58,19 @@ export default function TipoContaScreen() {
     }
 
 
+
     function selecionarTipo(tipo: TipoConta) {
         if (tipo === 'pessoa-fisica') {
             router.push('/autenticacao/cadastro-pessoa-fisica');
             return;
         }
 
-        const nome = OPCOES.find(
-            (opcao) => opcao.tipo === tipo,
-        )?.titulo;
-
-        Alert.alert(
-            nome ?? 'Tipo de conta',
-            'O formulário específico deste tipo de conta será implementado em uma próxima etapa.',
-        );
+        router.push({
+            pathname: '/autenticacao/cadastro-organizacao',
+            params: {
+                tipo,
+            },
+        });
     }
 
 

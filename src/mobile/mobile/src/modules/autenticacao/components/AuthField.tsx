@@ -6,27 +6,102 @@ import {
   Text,
   TextInput,
   View,
+  type KeyboardTypeOptions,
 } from 'react-native';
 
 import { UI } from '@/styles/tokens';
 
 import { styles } from './AuthField.styles';
 
+export type AuthFieldKind =
+  | 'name'
+  | 'email'
+  | 'phone'
+  | 'document'
+  | 'password'
+  | 'confirm-password';
+
+
 type AuthFieldProps = {
-  kind: 'email' | 'password';
+  kind: AuthFieldKind;
   value: string;
   onChangeText: (value: string) => void;
   error?: string;
+  passwordAutoComplete?: 'current-password' | 'new-password';
 };
+
+
+const CAMPOS = {
+  name: {
+    placeholder: 'Nome completo',
+    ios: 'person',
+    android: 'person',
+    keyboard: 'default',
+    maxLength: 120,
+  },
+  email: {
+    placeholder: 'E-mail',
+    ios: 'envelope',
+    android: 'mail',
+    keyboard: 'email-address',
+    maxLength: 254,
+  },
+  phone: {
+    placeholder: 'Telefone',
+    ios: 'phone',
+    android: 'call',
+    keyboard: 'phone-pad',
+    maxLength: 15,
+  },
+  document: {
+    placeholder: 'CPF ou documento',
+    ios: 'person.text.rectangle',
+    android: 'badge',
+    keyboard: 'number-pad',
+    maxLength: 14,
+  },
+  password: {
+    placeholder: 'Senha',
+    ios: 'lock',
+    android: 'lock',
+    keyboard: 'default',
+    maxLength: 128,
+  },
+  'confirm-password': {
+    placeholder: 'Confirmar senha',
+    ios: 'lock',
+    android: 'lock',
+    keyboard: 'default',
+    maxLength: 128,
+  },
+} as const;
+
 
 export function AuthField({
   kind,
   value,
   onChangeText,
   error,
+  passwordAutoComplete = 'current-password',
 }: AuthFieldProps) {
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const isPassword = kind === 'password';
+
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+
+  const config = CAMPOS[kind];
+  const campoSenha =
+    kind === 'password' || kind === 'confirm-password';
+
+  
+const autoComplete =
+  kind === 'email'
+    ? 'email'
+    : kind === 'name'
+      ? 'name'
+      : kind === 'phone'
+        ? 'tel'
+        : campoSenha
+          ? passwordAutoComplete
+          : 'off';
 
   return (
     <View style={styles.wrapper}>
@@ -37,41 +112,43 @@ export function AuthField({
         ]}
       >
         <SymbolView
-          name={
-            isPassword
-              ? { ios: 'lock', android: 'lock', web: 'lock' }
-              : { ios: 'envelope', android: 'mail', web: 'mail' }
-          }
+          name={{
+            ios: config.ios,
+            android: config.android,
+            web: config.android,
+          }}
           size={23}
           tintColor={UI.muted}
         />
 
         <TextInput
           style={styles.input}
-          accessibilityLabel={isPassword ? 'Senha' : 'E-mail'}
-          placeholder={isPassword ? 'Senha' : 'E-mail'}
+          placeholder={config.placeholder}
           placeholderTextColor={UI.muted}
+          accessibilityLabel={config.placeholder}
           value={value}
           onChangeText={onChangeText}
-          secureTextEntry={isPassword && !passwordVisible}
-          keyboardType={isPassword ? 'default' : 'email-address'}
-          autoCapitalize="none"
+          keyboardType={config.keyboard as KeyboardTypeOptions}
+          maxLength={config.maxLength}
+          secureTextEntry={campoSenha && !mostrarSenha}
+          autoCapitalize={kind === 'name' ? 'words' : 'none'}
           autoCorrect={false}
-          autoComplete={isPassword ? 'current-password' : 'email'}
+          autoComplete={autoComplete}
         />
 
-        {isPassword && (
+        {campoSenha && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              passwordVisible ? 'Ocultar senha' : 'Mostrar senha'
+              mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'
             }
-            onPress={() => setPasswordVisible((previous) => !previous)}
+            hitSlop={8}
+            onPress={() => setMostrarSenha((anterior) => !anterior)}
             style={styles.visibilityButton}
           >
             <SymbolView
               name={
-                passwordVisible
+                mostrarSenha
                   ? {
                       ios: 'eye.slash',
                       android: 'visibility_off',

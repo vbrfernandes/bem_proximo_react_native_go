@@ -13,13 +13,18 @@ import { UI } from '@/styles/tokens';
 
 import { styles } from './AuthField.styles';
 
+
 export type AuthFieldKind =
   | 'name'
   | 'email'
   | 'phone'
   | 'document'
   | 'password'
-  | 'confirm-password';
+  | 'confirm-password'
+  | 'organization-name'
+  | 'cnpj'
+  | 'responsible-name';
+
 
 
 type AuthFieldProps = {
@@ -74,6 +79,29 @@ const CAMPOS = {
     keyboard: 'default',
     maxLength: 128,
   },
+
+  'organization-name': {
+    placeholder: 'Razão social ou nome da organização',
+    ios: 'building.2',
+    android: 'business',
+    keyboard: 'default',
+    maxLength: 150,
+  },
+  cnpj: {
+    placeholder: 'CNPJ',
+    ios: 'person.text.rectangle',
+    android: 'badge',
+    keyboard: 'default',
+    maxLength: 18,
+  },
+  'responsible-name': {
+    placeholder: 'Nome do responsável',
+    ios: 'person',
+    android: 'person',
+    keyboard: 'default',
+    maxLength: 120,
+  },
+
 } as const;
 
 
@@ -91,17 +119,17 @@ export function AuthField({
   const campoSenha =
     kind === 'password' || kind === 'confirm-password';
 
-  
-const autoComplete =
-  kind === 'email'
-    ? 'email'
-    : kind === 'name'
-      ? 'name'
-      : kind === 'phone'
-        ? 'tel'
-        : campoSenha
-          ? passwordAutoComplete
-          : 'off';
+
+  const autoComplete =
+    kind === 'email'
+      ? 'email'
+      : kind === 'name'
+        ? 'name'
+        : kind === 'phone'
+          ? 'tel'
+          : campoSenha
+            ? passwordAutoComplete
+            : 'off';
 
   return (
     <View style={styles.wrapper}>
@@ -131,7 +159,17 @@ const autoComplete =
           keyboardType={config.keyboard as KeyboardTypeOptions}
           maxLength={config.maxLength}
           secureTextEntry={campoSenha && !mostrarSenha}
-          autoCapitalize={kind === 'name' ? 'words' : 'none'}
+
+          autoCapitalize={
+            kind === 'cnpj'
+              ? 'characters'
+              : kind === 'name' ||
+                kind === 'organization-name' ||
+                kind === 'responsible-name'
+                ? 'words'
+                : 'none'
+          }
+
           autoCorrect={false}
           autoComplete={autoComplete}
         />
@@ -150,15 +188,15 @@ const autoComplete =
               name={
                 mostrarSenha
                   ? {
-                      ios: 'eye.slash',
-                      android: 'visibility_off',
-                      web: 'visibility_off',
-                    }
+                    ios: 'eye.slash',
+                    android: 'visibility_off',
+                    web: 'visibility_off',
+                  }
                   : {
-                      ios: 'eye',
-                      android: 'visibility',
-                      web: 'visibility',
-                    }
+                    ios: 'eye',
+                    android: 'visibility',
+                    web: 'visibility',
+                  }
               }
               size={24}
               tintColor={UI.muted}

@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     borderRadius: radius.button,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
   },
   primary: {
     backgroundColor: UI.orange,

@@ -1,10 +1,10 @@
 
 export const UI = {
-  background: '#F8F7F1',
+  background: '#FAF9F3',
   surface: '#FFFFFF',
-  navy: '#081C33',
+  navy: '#05182C',
   teal: '#0A415C',
-  orange: '#FFAA00',
+  orange: '#FEAA01',
   muted: '#5B6F80',
   border: '#E8E2D4',
   softBackground: '#F7F1E3',
@@ -22,6 +22,6 @@ export const spacing = {
 
 export const radius = {
   input: 15,
-  button: 16,
+  button: 12,
   card: 22,
 } as const;

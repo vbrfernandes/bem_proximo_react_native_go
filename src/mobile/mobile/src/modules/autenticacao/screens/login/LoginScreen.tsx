@@ -55,12 +55,11 @@ export default function LoginScreen() {
     );
   }
 
+
   function handleEsqueciSenha() {
-    Alert.alert(
-      'Recuperação de senha',
-      'O fluxo de recuperação será implementado em uma próxima etapa.',
-    );
+    router.push('/autenticacao/recuperar-senha');
   }
+
 
   function handleGoogle() {
     Alert.alert(

@@ -821,6 +821,37 @@ A entidade `INSTITUICAO` representa uma especialização adicional de `USUARIO_C
 
 Essa estratégia evita a repetição dos atributos comuns e permite manter separadas as informações específicas de cada tipo de conta.
 
+#### Tipos de conta e dados cadastrais
+
+Este documento descreve os dados necessários para o cadastro de pessoas físicas, pessoas jurídicas e instituições no Bem Próximo, indicando quais informações são obrigatórias e onde ficam armazenadas.
+
+##### Pessoa física
+
+| Informação | Obrigatória? | Onde fica armazenada |
+|---|---|---|
+| Nome completo | Sim | `usuario_cpf.nome_completo` |
+| CPF | Sim | `usuario_cpf.cpf` |
+| E-mail | Sim | Supabase Auth e `usuario.email` |
+| Telefone | Não | `usuario.telefone` |
+| Senha | Sim para criar a conta | Supabase Auth |
+| Confirmar senha | Sim no formulário | Não é armazenada |
+| Endereço | Não | `endereco`, relacionado ao usuário |
+
+##### Pessoa jurídica
+
+| Informação | Obrigatória? | Onde fica armazenada |
+|---|---|---|
+| CNPJ | Sim | `usuario_cnpj.cnpj` |
+| Razão social | Sim | `usuario_cnpj.razao_social` |
+| Nome fantasia | Sim, conforme o modelo atual | `usuario_cnpj.nome_fantasia` |
+| E-mail de acesso | Sim | Supabase Auth e `usuario.email` |
+| Telefone | Não | `usuario.telefone` |
+| Senha | Sim para criar a conta | Supabase Auth |
+| Confirmar senha | Sim no formulário | Não é armazenada |
+| Endereço | Não | `endereco`, relacionado ao usuário |
+| Tipo da instituição | Para contas institucionais | `instituicao.tipo_instituicao` |
+
+
 ---
 
 #### Doador e donatário como papéis do usuário

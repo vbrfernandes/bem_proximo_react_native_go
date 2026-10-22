@@ -21,11 +21,33 @@ export interface DadosCpf {
 export interface DadosCnpj {
   razao_social: string;
   nome_fantasia: string;
+  /** 14 caracteres normalizados; 12 primeiros alfanuméricos e 2 dígitos verificadores. */
   cnpj: string;
 }
 
 export interface Instituicao {
   tipo_instituicao: TipoInstituicao;
+}
+
+/** Classificações oferecidas pelas opções atuais da interface. */
+export type TipoInstituicaoOrganizacao = Extract<
+  TipoInstituicao,
+  'EMPRESARIAL' | 'ONG' | 'RELIGIOSA'
+>;
+
+export interface InstituicaoOrganizacao extends Instituicao {
+  tipo_instituicao: TipoInstituicaoOrganizacao;
+}
+
+/** Endereço inicial; complemento ausente significa não informado. */
+export interface EnderecoInicial {
+  cep: string;
+  logradouro: string;
+  numero: string;
+  bairro: string;
+  cidade: string;
+  estado: string;
+  complemento?: string;
 }
 
 interface PerfilBase {
@@ -36,6 +58,7 @@ interface PerfilBase {
   criado_em: string;
   atualizado_em: string;
   excluido_em: string | null;
+  endereco: EnderecoInicial;
 }
 
 export interface PerfilCpf extends PerfilBase {
@@ -59,32 +82,58 @@ export interface CriarPerfilCpfRequest {
   nome_completo: string;
   cpf: string;
   telefone?: string | null;
+  endereco: EnderecoInicial;
 }
 
-export interface CriarPerfilCnpjRequest {
+interface CriarPerfilCnpjBaseRequest {
   tipo_conta: 'CNPJ';
   razao_social: string;
   nome_fantasia: string;
+  /** CNPJ validado e normalizado: 14 caracteres, letras maiúsculas. */
   cnpj: string;
   telefone?: string | null;
-  instituicao?: Instituicao;
+  endereco: EnderecoInicial;
 }
+
+/** Empresa, ONG ou instituição religiosa selecionada na interface. */
+export interface CriarPerfilOrganizacaoRequest extends CriarPerfilCnpjBaseRequest {
+  instituicao: InstituicaoOrganizacao;
+}
+
+/** Contrato institucional geral da API, inclusive classificações futuras da interface. */
+export interface CriarPerfilCnpjInstitucionalRequest extends CriarPerfilCnpjBaseRequest {
+  instituicao: Instituicao;
+}
+
+/** Possibilidade do modelo físico; não representa a opção Empresa da interface. */
+export interface CriarPerfilCnpjGeralRequest extends CriarPerfilCnpjBaseRequest {
+  instituicao?: never;
+}
+
+export type CriarPerfilCnpjRequest =
+  | CriarPerfilCnpjInstitucionalRequest
+  | CriarPerfilCnpjGeralRequest;
 
 export type CriarPerfilRequest =
   | CriarPerfilCpfRequest
   | CriarPerfilCnpjRequest;
 
-export interface AtualizarPerfilCpfRequest {
-  nome_completo?: string;
-  telefone?: string | null;
-}
+/** Exige pelo menos um campo editável; o servidor também rejeita PATCH vazio. */
+type PeloMenosUm<T> = {
+  [K in keyof T]-?: Required<Pick<T, K>> & Partial<Omit<T, K>>;
+}[keyof T];
 
-export interface AtualizarPerfilCnpjRequest {
-  razao_social?: string;
-  nome_fantasia?: string;
-  telefone?: string | null;
-  instituicao?: Instituicao;
-}
+export type AtualizarPerfilCpfRequest = PeloMenosUm<{
+  nome_completo: string;
+  telefone: string | null;
+}>;
+
+export type AtualizarPerfilCnpjRequest = PeloMenosUm<{
+  razao_social: string;
+  nome_fantasia: string;
+  telefone: string | null;
+  instituicao: Instituicao;
+}>;
 
 export type ApiErrorCode =
   | 'BAD_REQUEST'

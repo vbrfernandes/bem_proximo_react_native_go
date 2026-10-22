@@ -2,7 +2,7 @@
 
 ## 1. Escopo e fontes
 
-Este documento fixa os formatos compartilhados entre o mobile e a futura API Go para criar, consultar e editar o **próprio perfil** (RF-01 a RF-03), além de exemplos para os futuros mocks. Não afirma que esses endpoints já estejam implementados: na branch de base, o backend possui somente GET /health e o mobile ainda é um template Expo.
+Este documento fixa os formatos compartilhados entre o mobile e a futura API Go para criar, consultar e editar o **próprio perfil** (RF-01 a RF-03), com tipos e mocks em `src/mobile/mobile/src/types/api.ts` e `src/mobile/mobile/src/mocks/usuarios.ts`. Esses endpoints ainda não estão implementados: o backend possui somente GET /health, enquanto o mobile já possui telas e estrutura de cadastro/autenticação, ainda sem integração de cadastro real.
 
 Fontes: [especificação do projeto](02-Especificação%20do%20Projeto.md) (RF-01 a RF-03; RNF-05, RNF-08 a RNF-11) e [arquitetura da solução](05-Arquitetura%20da%20Solução.md), especialmente o fluxo de autenticação e a seção **Modelo Físico do Banco de Dados**. Os GET /usuarios e GET /usuarios/{id} da arquitetura são exemplos conceituais, não rotas implementadas. Para operações sobre a própria conta, este contrato adota /usuarios/me.
 
@@ -13,17 +13,24 @@ Há divergências entre documentos: a metodologia chama Supabase de “backend�
 1. O mobile cadastra a identidade, confirma o e-mail, faz login, recupera/altera senha e gerencia a sessão diretamente no **Supabase Auth**. Este contrato não reproduz a estrutura interna de resposta do SDK.
 2. Quando possuir sessão com access_token válido, o mobile chama a API Go por HTTPS com Authorization: Bearer <access_token>.
 3. A API valida o token e extrai o UUID de auth.users.id e o e-mail autenticado. Esse UUID é usuario.id e a chave das especializações. A API **não aceita usuario_id, id ou email do cliente** para criar, consultar ou editar o próprio perfil.
-4. A API cria usuario e exatamente uma especialização (usuario_cpf ou usuario_cnpj), mais instituicao quando informada para CNPJ. A operação é atômica. Senha, confirmação, recuperação e emissão de tokens continuam no Auth.
+4. A API cria usuario, exatamente uma especialização (usuario_cpf ou usuario_cnpj), instituicao quando aplicável e o endereco inicial na mesma transação. Se qualquer etapa falhar, nenhum dado de domínio dessa criação permanece parcialmente persistido. Senha, confirmação, recuperação e emissão de tokens continuam no Auth.
 
 Se a confirmação de e-mail ainda não disponibilizar sessão, o mobile espera a confirmação/login antes de chamar POST /usuarios/perfil. Token ausente, inválido ou expirado resulta em 401; o mobile obtém sessão válida pelo fluxo Auth antes de repetir a requisição. **Não há POST /auth/login nem POST /auth/register na API Go.** O contrato com a API depende apenas da disponibilidade do access_token e seu envio como Bearer.
+
+### Retomada após interrupção
+
+Se a identidade for criada no Supabase Auth, mas o POST de perfil falhar ou for interrompido, o mobile, ao recuperar uma sessão válida, consulta **GET /usuarios/me**. `200` indica perfil concluído; `404 PROFILE_NOT_FOUND` indica que a identidade Auth existe, mas o perfil da aplicação ainda precisa ser criado. Nesse caso, o mobile pode reenviar os dados pendentes a POST /usuarios/perfil **sem criar uma segunda identidade Auth**. Se o servidor concluiu o POST mas a resposta se perdeu, GET /usuarios/me confirma o resultado antes de novas tentativas. `409 PROFILE_ALREADY_EXISTS` no POST exige consultar GET /usuarios/me: `200` confirma o cadastro existente; não se deve repetir o POST indefinidamente. Outros `409`, como `DOCUMENT_ALREADY_EXISTS`, exigem correção do conflito.
+
+O mobile poderá manter um **rascunho temporário de cadastro** apenas com dados estritamente necessários para retomar o POST. Ele nunca deve guardar senha, access token, refresh token nem outras credenciais. O rascunho deve receber proteção apropriada no dispositivo, ser removido após sucesso, poder ser descartado pelo usuário e ter política de expiração/limpeza. A persistência desse rascunho pertence à integração futura. A transação do backend cobre usuario, especialização, instituicao quando aplicável e endereco inicial; a identidade Auth, criada separadamente, pode existir sem perfil até a retomada.
 
 ## 3. Convenções
 
 - Requisições com corpo e respostas usam JSON e Content-Type: application/json; a API deve ser acessada por HTTPS. GET /usuarios/me não tem corpo.
 - UUID é string textual canônica, por exemplo `550e8400-e29b-41d4-a716-446655440001`. Datas TIMESTAMPTZ são strings ISO 8601 com fuso, preferencialmente UTC, por exemplo `2026-10-20T22:30:00Z`. A API gera horários; o cliente não os envia nesses payloads.
-- Campo obrigatório não pode faltar ou ser null. Em POST, telefone omitido ou null significa não informado. Em resposta, telefone e excluido_em sempre aparecem, com null se não houver valor. Os objetos condicionais dados_cpf, dados_cnpj e instituicao também sempre aparecem, como objeto ou null.
+- Campo obrigatório não pode faltar nem ser null. Em POST, telefone omitido ou null significa não informado. Em resposta, telefone e excluido_em sempre aparecem, com null se não houver valor. Os objetos condicionais dados_cpf, dados_cnpj e instituicao também sempre aparecem, como objeto ou null. `endereco` sempre aparece como objeto no perfil; `complemento` é omitido quando não informado, tanto no POST quanto na resposta, e não aceita null.
 - Em PATCH, campo omitido significa **não alterar**; telefone: null limpa o telefone. Outros campos editáveis não aceitam null. Um corpo PATCH vazio é inválido.
-- CPF tem exatamente 11 dígitos e CNPJ 14, sem pontuação, como no modelo físico. telefone tem até 20 caracteres; email até 320; nome_completo até 150; razao_social e nome_fantasia até 200. Nomes/documentos obrigatórios não podem ser vazios. A validação algorítmica dos dígitos verificadores não está especificada nas fontes e deve ser alinhada antes do validador; comprimento, caracteres e unicidade já fazem parte deste contrato.
+- CPF tem exatamente 11 dígitos, sem pontuação, e exige dígitos verificadores válidos. CNPJ normalizado tem exatamente 14 caracteres: os 12 primeiros podem ser letras A-Z ou dígitos, e os 2 últimos são dígitos verificadores. O mobile remove pontuação/formatação e converte letras para maiúsculas antes do envio; o backend valida o formato, os dígitos verificadores e a unicidade antes da persistência. Uma sequência arbitrária de 14 caracteres não é válida. A regra acompanha `normalizarCNPJ` e `validarCNPJ` de RF01-T03, sem reproduzir o algoritmo neste contrato. `telefone` tem até 20 caracteres; `email` até 320; `nome_completo` até 150; `razao_social` e `nome_fantasia` até 200. Nomes/documentos obrigatórios não podem ser vazios.
+- Endereço inicial usa `cep` com 8 dígitos sem máscara, `logradouro` até 200 caracteres, `numero` até 20, `bairro` e `cidade` até 100, `estado` com 2 letras maiúsculas de UF e `complemento` opcional até 100. Campos textuais obrigatórios não podem ser vazios. Latitude, longitude e `localizacao` existem no modelo físico, mas não são necessários nem aceitos neste POST para concluir o cadastro inicial.
 - Campos não previstos, inclusive senha, usuario_id, id, email, status e timestamps no corpo da API Go, recebem 422 VALIDATION_ERROR. JSON malformado ou corpo que não seja objeto JSON recebe 400 BAD_REQUEST.
 
 ## 4. Tipos de conta, instituição e enums
@@ -38,7 +45,19 @@ Se a confirmação de e-mail ainda não disponibilizar sessão, o mobile espera 
 
 O modelo físico também define condicao_item (NOVO, SEMINOVO, USADO_BOM_ESTADO), status_publicacao (ATIVA, PAUSADA, CONCLUIDA, CANCELADA, EXPIRADA), status_doacao (EM_NEGOCIACAO, AGUARDANDO_ENTREGA, AGUARDANDO_CONFIRMACAO, CONCLUIDA, CANCELADA), prioridade (BAIXA, MEDIA, ALTA, URGENTE) e status_denuncia (PENDENTE, EM_ANALISE, RESOLVIDA, REJEITADA). São referência ao modelo, sem ampliar os endpoints desta task.
 
-`instituicao` é especialização opcional de usuario_cnpj (cardinalidade 1:0..1). CNPJ sem objeto instituicao é pessoa jurídica geral; CNPJ com instituicao.tipo_instituicao cria a especialização. ONG é valor de tipo_instituicao, não outro tipo_conta. O modelo não fornece regra automática para classificar todo CNPJ como instituição; a escolha é explícita no cadastro. CPF não aceita instituicao.
+`instituicao` é especialização opcional de usuario_cnpj (cardinalidade 1:0..1) no modelo físico. CNPJ sem instituicao representa uma pessoa jurídica geral **fora das três opções atuais da interface**; o modelo não autoriza concluir que todo CNPJ possível é institucional. As opções de organização atuais sempre enviam instituicao. CPF não aceita instituicao.
+
+| Opção da interface (`tipo`) | `instituicao.tipo_instituicao` |
+|---|---|
+| `empresa` | `EMPRESARIAL` |
+| `ong` | `ONG` |
+| `instituicao-religiosa` | `RELIGIOSA` |
+
+Esses identificadores constam em `utils/organizacao.ts` e na tela de seleção de conta. **Empresa comum** é, portanto, CNPJ institucional `EMPRESARIAL`; ONG e instituição religiosa seguem as outras duas classificações. `CriarPerfilOrganizacaoRequest` limita a interface a esses três valores; `TipoInstituicao` e `CriarPerfilCnpjInstitucionalRequest` preservam todos os valores do contrato geral da API para outros fluxos.
+
+### Responsável pela organização — dependência de RF01-T01
+
+A tela `CadastroOrganizacaoScreen.tsx` já coleta e valida `responsavel` como nome completo. A decisão de incluir dados do responsável no modelo precisa ser conciliada em **RF01-T01 — Modelar os tipos de conta** e **DOC-ARQ05 — Modelo Físico**: a versão atual do modelo não define campos, obrigatoriedade nem relacionamento para esse responsável. Por isso, esta versão do payload não inventa uma estrutura definitiva. **O cadastro real de organização permanece dependente dessa definição; os exemplos abaixo não autorizam concluir a integração ignorando `responsavel`.** Antes de integrar o POST real, RF01-T01/DOC-ARQ05 devem definir os dados e o relacionamento, e o modelo e este contrato devem ser atualizados para transportá-los e persisti-los. O valor coletado não pode ser descartado.
 
 ## 5. Perfil canônico
 
@@ -52,6 +71,7 @@ POST, GET e PATCH retornam, quando aplicável, **o mesmo objeto de perfil**, sem
 | status | status_conta. |
 | criado_em, atualizado_em | Data/hora ISO 8601 com fuso. |
 | excluido_em | Data/hora ISO 8601 com fuso ou null. |
+| endereco | Objeto do endereço inicial com cep, logradouro, numero, bairro, cidade, estado e complemento opcional; não inclui coordenadas. |
 | tipo_conta | CPF ou CNPJ. |
 | dados_cpf | Objeto { nome_completo: string, cpf: string } para CPF; senão null. |
 | dados_cnpj | Objeto { razao_social: string, nome_fantasia: string, cnpj: string } para CNPJ; senão null. |
@@ -65,36 +85,54 @@ Todos exigem Bearer token. Nenhum recebe UUID na rota ou no corpo. A API usa som
 
 | Método e rota | Responsabilidade | Sucesso |
 |---|---|---|
-| POST /usuarios/perfil | Criar usuario e especialização da identidade Auth; criar instituicao se informada. | 201 Created + perfil canônico. |
+| POST /usuarios/perfil | Criar usuario, especialização, instituicao quando aplicável e endereço inicial de forma atômica. | 201 Created + perfil canônico. |
 | GET /usuarios/me | Consultar perfil da identidade autenticada. | 200 OK + perfil canônico. |
 | PATCH /usuarios/me | Editar campos permitidos do perfil existente. | 200 OK + perfil canônico atualizado. |
 
 ### 6.1 POST /usuarios/perfil
 
-CPF: tipo_conta, nome_completo e cpf obrigatórios; telefone opcional.
+CPF: tipo_conta, nome_completo, cpf e endereco completos obrigatórios; telefone opcional.
 
 ```json
 {
   "tipo_conta": "CPF",
   "nome_completo": "Ana Costa",
   "cpf": "52998224725",
-  "telefone": "+5531999998888"
+  "telefone": "+5531999998888",
+  "endereco": {
+    "cep": "30140071",
+    "logradouro": "Rua dos Timbiras",
+    "numero": "120",
+    "bairro": "Funcionários",
+    "cidade": "Belo Horizonte",
+    "estado": "MG",
+    "complemento": "Apto 202"
+  }
 }
 ```
 
-CNPJ geral: tipo_conta, razao_social, nome_fantasia e cnpj obrigatórios; telefone opcional.
+Empresa (`empresa`): tipo_conta, razao_social, nome_fantasia, cnpj, instituicao `EMPRESARIAL` e endereco completos obrigatórios; telefone opcional. O CNPJ do exemplo é alfanumérico válido e já normalizado.
 
 ```json
 {
   "tipo_conta": "CNPJ",
   "razao_social": "Exemplo Comércio Ltda",
   "nome_fantasia": "Exemplo Comércio",
-  "cnpj": "11222333000181",
-  "telefone": null
+  "cnpj": "AB123456000110",
+  "telefone": null,
+  "instituicao": { "tipo_instituicao": "EMPRESARIAL" },
+  "endereco": {
+    "cep": "30130009",
+    "logradouro": "Avenida Afonso Pena",
+    "numero": "500",
+    "bairro": "Centro",
+    "cidade": "Belo Horizonte",
+    "estado": "MG"
+  }
 }
 ```
 
-CNPJ institucional: mesmos campos, mais objeto instituicao com somente tipo_instituicao.
+ONG (`ong`): mesma estrutura de organização, com `instituicao.tipo_instituicao` igual a `ONG`.
 
 ```json
 {
@@ -103,11 +141,21 @@ CNPJ institucional: mesmos campos, mais objeto instituicao com somente tipo_inst
   "nome_fantasia": "Rede Exemplo",
   "cnpj": "11444777000161",
   "telefone": "+553133332222",
-  "instituicao": { "tipo_instituicao": "ONG" }
+  "instituicao": { "tipo_instituicao": "ONG" },
+  "endereco": {
+    "cep": "30110000",
+    "logradouro": "Rua da Bahia",
+    "numero": "80",
+    "bairro": "Centro",
+    "cidade": "Belo Horizonte",
+    "estado": "MG"
+  }
 }
 ```
 
-Para CNPJ geral, instituicao é omitida; instituicao: null não é aceito no cadastro. instituicao em CPF ou valor fora do enum é inválido. O e-mail é derivado do token. POST repetido após criação retorna 409 PROFILE_ALREADY_EXISTS sem sobrescrever dados. A persistência deve garantir exatamente uma especialização por identidade.
+Para CNPJ geral, se um fluxo futuro o oferecer, `instituicao` é omitida; `instituicao: null` não é aceito no cadastro. Nenhuma das três opções atuais da interface usa esse caso. `instituicao` em CPF ou valor fora do enum é inválido. O e-mail é derivado do token. POST repetido após criação retorna 409 PROFILE_ALREADY_EXISTS sem sobrescrever dados. A persistência deve garantir exatamente uma especialização e o endereço inicial por identidade, na mesma transação.
+
+`endereco` ausente, null, incompleto, com campo obrigatório vazio, CEP/UF inválidos ou campo fora dos limites retorna **422 VALIDATION_ERROR**, com `fields` apontando o caminho afetado, por exemplo `endereco.cep`. O servidor valida o objeto inteiro e desfaz a criação de usuario, especialização, instituicao e endereço se qualquer parte falhar. A tela atual coleta somente cidade e bairro; antes da integração real, o mobile terá de obter os demais campos exigidos por esta decisão de produto.
 
 Resposta 201 CPF:
 
@@ -120,6 +168,15 @@ Resposta 201 CPF:
   "criado_em": "2026-10-20T22:30:00Z",
   "atualizado_em": "2026-10-20T22:30:00Z",
   "excluido_em": null,
+  "endereco": {
+    "cep": "30140071",
+    "logradouro": "Rua dos Timbiras",
+    "numero": "120",
+    "bairro": "Funcionários",
+    "cidade": "Belo Horizonte",
+    "estado": "MG",
+    "complemento": "Apto 202"
+  },
   "tipo_conta": "CPF",
   "dados_cpf": { "nome_completo": "Ana Costa", "cpf": "52998224725" },
   "dados_cnpj": null,
@@ -133,7 +190,7 @@ Sem corpo. 200 retorna o perfil canônico; o exemplo CPF acima é uma resposta v
 
 ### 6.3 PATCH /usuarios/me
 
-Corpo não vazio; somente os seguintes campos são editáveis:
+Corpo com pelo menos um campo editável; `{}` retorna **422 VALIDATION_ERROR**. A tipagem TypeScript representa essa regra, mas o servidor também deve validá-la em tempo de execução. Somente os seguintes campos são editáveis:
 
 | Conta existente | Campos aceitos |
 |---|---|
@@ -160,6 +217,15 @@ Resposta 200:
   "criado_em": "2026-10-20T22:30:00Z",
   "atualizado_em": "2026-10-21T10:00:00Z",
   "excluido_em": null,
+  "endereco": {
+    "cep": "30140071",
+    "logradouro": "Rua dos Timbiras",
+    "numero": "120",
+    "bairro": "Funcionários",
+    "cidade": "Belo Horizonte",
+    "estado": "MG",
+    "complemento": "Apto 202"
+  },
   "tipo_conta": "CPF",
   "dados_cpf": { "nome_completo": "Ana Maria Costa", "cpf": "52998224725" },
   "dados_cnpj": null,
@@ -192,7 +258,7 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | 403 Forbidden | FORBIDDEN | Conta autenticada em estado EXCLUIDA tenta operar; a política para EXCLUSAO_SOLICITADA requer decisão no futuro fluxo de exclusão. |
 | 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH sem perfil de aplicação para o token. |
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. |
-| 422 Unprocessable Entity | VALIDATION_ERROR | JSON válido com campos ausentes, inesperados, incompatíveis, formato/comprimento inválido ou PATCH vazio. |
+| 422 Unprocessable Entity | VALIDATION_ERROR | JSON válido com campos ausentes (inclusive endereco), inesperados, incompatíveis, formato/comprimento/dígitos verificadores inválidos ou PATCH vazio. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
 
 Exemplo 401:
@@ -211,17 +277,33 @@ Exemplos 409:
 { "error": { "code": "PROFILE_ALREADY_EXISTS", "message": "Perfil já cadastrado." } }
 ```
 
+Exemplo 404 após Auth criado sem perfil:
+
+```json
+{ "error": { "code": "PROFILE_NOT_FOUND", "message": "Perfil ainda não cadastrado." } }
+```
+
+Exemplos 422 para endereço inválido e PATCH vazio:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Dados inválidos.", "fields": { "endereco.cep": "CEP deve conter 8 dígitos." } } }
+```
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Informe ao menos um campo para atualização." } }
+```
+
 ## 8. Limites de RF-03 e requisitos não funcionais
 
 RF-03 também prevê alterar senha e solicitar exclusão da conta. Alteração de senha pertence ao **Supabase Auth**, não ao PATCH de perfil. Pedido de exclusão, mudança de e-mail e política de acesso para EXCLUSAO_SOLICITADA exigem fluxos/contratos próprios; o cliente não pode alterar status nem excluido_em neste endpoint.
 
-RNF-09/RNF-11 exigem autorização e integridade no servidor, inclusive unicidade de documento e criação atômica das especializações. RNF-08 exige proteção de credenciais e dados pessoais. RNF-10 trata de privacidade/localização, mas estes endpoints não solicitam nem expõem localização; isso caberá a contrato específico.
+RNF-09/RNF-11 exigem autorização e integridade no servidor, inclusive unicidade de documento e criação atômica de perfil, especialização, instituicao quando aplicável e endereço inicial. RNF-08 exige proteção de credenciais e dados pessoais. RNF-10 trata de privacidade/localização: o cadastro requer endereço textual, sem exigir coordenadas ou permissão de localização do dispositivo; geolocalização e sua exposição em publicações caberão a contrato específico.
 
-## 9. Exemplos canônicos para futuros mocks
+## 9. Exemplos canônicos dos mocks
 
-Os exemplos são **somente documentação**. Perfil CPF e sua edição constam em 6.1/6.3; erro 422, 401 e 409 constam em 7. O HTTP acompanha o objeto mockado, sem propriedade extra no JSON.
+Os exemplos correspondem aos tipos e aos mocks TypeScript da BASE-T04. Perfil CPF e sua edição constam em 6.1/6.3; erros 422, 401, 404 e 409 constam em 7. O HTTP acompanha o objeto mockado, sem propriedade extra no JSON.
 
-### Perfil CNPJ geral — resposta 200 ou 201
+### Perfil Empresa (CNPJ institucional EMPRESARIAL) — resposta 200 ou 201
 
 ```json
 {
@@ -232,10 +314,18 @@ Os exemplos são **somente documentação**. Perfil CPF e sua edição constam e
   "criado_em": "2026-10-20T22:35:00Z",
   "atualizado_em": "2026-10-20T22:35:00Z",
   "excluido_em": null,
+  "endereco": {
+    "cep": "30130009",
+    "logradouro": "Avenida Afonso Pena",
+    "numero": "500",
+    "bairro": "Centro",
+    "cidade": "Belo Horizonte",
+    "estado": "MG"
+  },
   "tipo_conta": "CNPJ",
   "dados_cpf": null,
-  "dados_cnpj": { "razao_social": "Exemplo Comércio Ltda", "nome_fantasia": "Exemplo Comércio", "cnpj": "11222333000181" },
-  "instituicao": null
+  "dados_cnpj": { "razao_social": "Exemplo Comércio Ltda", "nome_fantasia": "Exemplo Comércio", "cnpj": "AB123456000110" },
+  "instituicao": { "tipo_instituicao": "EMPRESARIAL" }
 }
 ```
 
@@ -250,6 +340,14 @@ Os exemplos são **somente documentação**. Perfil CPF e sua edição constam e
   "criado_em": "2026-10-20T22:40:00Z",
   "atualizado_em": "2026-10-20T22:40:00Z",
   "excluido_em": null,
+  "endereco": {
+    "cep": "30110000",
+    "logradouro": "Rua da Bahia",
+    "numero": "80",
+    "bairro": "Centro",
+    "cidade": "Belo Horizonte",
+    "estado": "MG"
+  },
   "tipo_conta": "CNPJ",
   "dados_cpf": null,
   "dados_cnpj": { "razao_social": "Associação Exemplo", "nome_fantasia": "Rede Exemplo", "cnpj": "11444777000161" },
@@ -257,4 +355,4 @@ Os exemplos são **somente documentação**. Perfil CPF e sua edição constam e
 }
 ```
 
-Na etapa futura de implementação mobile, a estrutura atual de src/mobile/mobile/src/ permite colocar types/interfaces em src/mobile/mobile/src/types/api.ts e fixtures em src/mobile/mobile/src/mocks/usuarios.ts, fora de src/app/ (usado pelo Expo Router para telas). **Nenhum arquivo TypeScript é criado nesta etapa.**
+Os tipos estão em `src/mobile/mobile/src/types/api.ts` e os mocks em `src/mobile/mobile/src/mocks/usuarios.ts`, fora de `src/app/` (reservado pelo Expo Router para telas). São contratos e fixtures; não realizam chamadas HTTP nem persistência.

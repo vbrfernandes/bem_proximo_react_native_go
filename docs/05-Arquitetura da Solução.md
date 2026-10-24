@@ -835,7 +835,7 @@ Este documento descreve os dados necessários para o cadastro de pessoas física
 | Telefone | Não | `usuario.telefone` |
 | Senha | Sim para criar a conta | Supabase Auth |
 | Confirmar senha | Sim no formulário | Não é armazenada |
-| Endereço | Não | `endereco`, relacionado ao usuário |
+| Endereço | Sim | `endereco`, relacionado ao usuário |
 
 ##### Pessoa jurídica
 
@@ -848,7 +848,7 @@ Este documento descreve os dados necessários para o cadastro de pessoas física
 | Telefone | Não | `usuario.telefone` |
 | Senha | Sim para criar a conta | Supabase Auth |
 | Confirmar senha | Sim no formulário | Não é armazenada |
-| Endereço | Não | `endereco`, relacionado ao usuário |
+| Endereço | Sim | `endereco`, relacionado ao usuário |
 | Tipo da instituição | Para contas institucionais | `instituicao.tipo_instituicao` |
 
 

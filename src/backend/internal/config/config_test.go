@@ -18,6 +18,9 @@ func TestLoadUsesConfiguredPort(t *testing.T) {
 	if cfg.DatabaseURL != "postgresql://user:password@localhost:5432/database" {
 		t.Fatal("DATABASE_URL não foi carregada")
 	}
+	if cfg.SupabaseURL != "https://example.supabase.co" || cfg.SupabasePublishableKey != "example" {
+		t.Fatal("configuração do Supabase Auth não foi carregada")
+	}
 }
 
 func TestLoadRejectsInvalidPort(t *testing.T) {

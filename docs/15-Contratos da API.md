@@ -261,11 +261,11 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. |
 | 422 Unprocessable Entity | VALIDATION_ERROR | JSON válido com campos ausentes (inclusive endereco), inesperados, incompatíveis, formato/comprimento/dígitos verificadores inválidos ou PATCH vazio. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
-| 503 Service Unavailable | SERVICE_UNAVAILABLE | GET /health quando o PostgreSQL não responde. |
+| 503 Service Unavailable | SERVICE_UNAVAILABLE | GET /health quando a verificação do PostgreSQL ou do Supabase Auth falha. |
 
 ### Diagnóstico público `GET /health`
 
-O `/health` informa quais partes da API foram carregadas e testa a conexão com o PostgreSQL a cada chamada (prazo máximo de 3 segundos). A resposta 200 indica que a API está em execução, a configuração foi carregada, o pool foi inicializado e o PostgreSQL respondeu. `supabase_auth.status = configured` indica apenas que as variáveis de configuração foram carregadas; `connectivity_not_checked` deixa explícito que o endpoint não testou um login nem consultou o Supabase Auth.
+O `/health` informa quais partes da API foram carregadas e testa o PostgreSQL e o endpoint de saúde do Supabase Auth em paralelo a cada chamada (prazo máximo compartilhado de 3 segundos). A resposta 200 indica que a API está em execução, a configuração foi carregada, o pool foi inicializado e os dois serviços responderam. A chamada ao Auth usa a chave publicável, sem token de usuário: verifica a disponibilidade do serviço e a aceitação da chave, mas não valida um login.
 
 ```json
 {
@@ -274,13 +274,13 @@ O `/health` informa quais partes da API foram carregadas e testa a conexão com 
     "api": { "status": "running" },
     "configuration": { "status": "loaded" },
     "database_pool": { "status": "initialized" },
-    "supabase_auth": { "status": "configured", "note": "connectivity_not_checked" },
+    "supabase_auth": { "status": "connected" },
     "postgresql": { "status": "connected" }
   }
 }
 ```
 
-Se o PostgreSQL não responder, `/health` retorna HTTP 503 com o mesmo mapa de componentes e o erro `SERVICE_UNAVAILABLE`. `postgresql.reason` pode ser `timeout`, `authentication_failed`, `database_not_found` ou `connection_failed`. `error.message` explica a categoria em português. A resposta não inclui mensagem bruta do driver, URL, host, usuário ou senha.
+Se qualquer verificação falhar, `/health` retorna HTTP 503 com o mesmo mapa de componentes e o erro `SERVICE_UNAVAILABLE`. O mapa mostra `connected` para o serviço que respondeu e `unavailable` para o que falhou. `postgresql.reason` pode ser `timeout`, `authentication_failed`, `database_not_found` ou `connection_failed`. `supabase_auth.reason` pode ser `timeout`, `invalid_api_key`, `service_unavailable`, `unexpected_response` ou `connection_failed`. `error.message` explica a falha em português; quando ambos falham, informa a indisponibilidade dos dois. A resposta não inclui mensagem bruta do driver ou do serviço, URL, host, usuário, senha ou chave.
 
 ```json
 {
@@ -289,7 +289,7 @@ Se o PostgreSQL não responder, `/health` retorna HTTP 503 com o mesmo mapa de c
     "api": { "status": "running" },
     "configuration": { "status": "loaded" },
     "database_pool": { "status": "initialized" },
-    "supabase_auth": { "status": "configured", "note": "connectivity_not_checked" },
+    "supabase_auth": { "status": "connected" },
     "postgresql": { "status": "unavailable", "reason": "timeout" }
   },
   "error": { "code": "SERVICE_UNAVAILABLE", "message": "Tempo esgotado ao conectar ao PostgreSQL." }

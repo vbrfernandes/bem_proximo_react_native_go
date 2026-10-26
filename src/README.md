@@ -234,7 +234,7 @@ go run .
 
 O comando Go não carrega `backend/.env` automaticamente. A variável `PORT` é opcional nessa execução: se não for definida, o servidor utiliza `8080`. O valor deve ser um número entre 1 e 65535.
 
-Nesta etapa, a consulta ao PostgreSQL é utilizada apenas no `/health`; operações de perfil ainda não foram implementadas. A validação de token está pronta para uso nas futuras rotas protegidas.
+Nesta etapa, o `/health` consulta o PostgreSQL e o endpoint de saúde do Supabase Auth; operações de perfil ainda não foram implementadas. A validação de token está pronta para uso nas futuras rotas protegidas.
 
 ## Verificação
 
@@ -250,21 +250,38 @@ Ou execute:
 curl http://localhost:8080/health
 ```
 
-Com o PostgreSQL disponível, a resposta esperada é HTTP 200:
+Com PostgreSQL e Supabase Auth disponíveis, a resposta esperada é HTTP 200:
 
 ```json
 {
-  "status": "ok"
+  "status": "ok",
+  "components": {
+    "api": { "status": "running" },
+    "configuration": { "status": "loaded" },
+    "database_pool": { "status": "initialized" },
+    "postgresql": { "status": "connected" },
+    "supabase_auth": { "status": "connected" }
+  }
 }
 ```
 
-Se o PostgreSQL estiver indisponível, a API continua no ar e o `/health` retorna HTTP 503:
+Se qualquer um dos dois serviços estiver indisponível, a API continua no ar e o `/health` retorna HTTP 503, mostrando qual falhou. Por exemplo, quando o PostgreSQL não conecta:
 
 ```json
-{ "error": { "code": "SERVICE_UNAVAILABLE", "message": "Serviço indisponível." } }
+{
+  "status": "unavailable",
+  "components": {
+    "api": { "status": "running" },
+    "configuration": { "status": "loaded" },
+    "database_pool": { "status": "initialized" },
+    "postgresql": { "status": "unavailable", "reason": "connection_failed" },
+    "supabase_auth": { "status": "connected" }
+  },
+  "error": { "code": "SERVICE_UNAVAILABLE", "message": "Não foi possível conectar ao PostgreSQL." }
+}
 ```
 
-Quando a conexão volta, o `/health` retorna HTTP 200 novamente. A resposta não expõe dados da conexão.
+Quando os dois serviços voltam a responder, o `/health` retorna HTTP 200 novamente. O teste do Auth confirma a disponibilidade do serviço e a aceitação da chave publicável, sem validar o login de um usuário. As respostas não expõem dados da conexão nem a chave. Os demais cenários e motivos de falha estão no contrato em `docs/15-Contratos da API.md`.
 
 ## Encerrando o ambiente
 

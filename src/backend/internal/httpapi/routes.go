@@ -6,19 +6,20 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"sync"
 	"time"
 
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/auth"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-type databasePinger interface {
+type healthPinger interface {
 	Ping(context.Context) error
 }
 
 type healthComponent struct {
 	Status string `json:"status"`
-	Note   string `json:"note,omitempty"`
 	Reason string `json:"reason,omitempty"`
 }
 
@@ -28,9 +29,9 @@ type healthResponse struct {
 	Error      *errorDetail               `json:"error,omitempty"`
 }
 
-func NewRouter(database databasePinger) *gin.Engine {
-	if database == nil {
-		panic("database is required for the health route")
+func NewRouter(database, authService healthPinger) *gin.Engine {
+	if database == nil || authService == nil {
+		panic("database and auth service are required for the health route")
 	}
 	router := gin.New()
 	router.Use(gin.Logger(), recoverErrors())
@@ -38,7 +39,7 @@ func NewRouter(database databasePinger) *gin.Engine {
 		WriteError(c, http.StatusNotFound, "NOT_FOUND", "Recurso não encontrado.", nil)
 	})
 	public := router.Group("/")
-	public.GET("/health", health(database))
+	public.GET("/health", health(database, authService))
 	return router
 }
 
@@ -51,7 +52,7 @@ func ProtectedRoutes(router *gin.Engine, authenticate gin.HandlerFunc) *gin.Rout
 	return router.Group("/", authenticate)
 }
 
-func health(database databasePinger) gin.HandlerFunc {
+func health(database, authService healthPinger) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		response := healthResponse{
 			Status: "ok",
@@ -59,22 +60,68 @@ func health(database databasePinger) gin.HandlerFunc {
 				"api":           {Status: "running"},
 				"configuration": {Status: "loaded"},
 				"database_pool": {Status: "initialized"},
-				"supabase_auth": {Status: "configured", Note: "connectivity_not_checked"},
+				"supabase_auth": {Status: "connected"},
 				"postgresql":    {Status: "connected"},
 			},
 		}
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 3*time.Second)
 		defer cancel()
-		if err := database.Ping(ctx); err != nil {
-			reason, message := databaseFailure(err)
+		var databaseErr, authErr error
+		var checks sync.WaitGroup
+		checks.Add(2)
+		go func() {
+			defer checks.Done()
+			databaseErr = database.Ping(ctx)
+		}()
+		go func() {
+			defer checks.Done()
+			authErr = authService.Ping(ctx)
+		}()
+		checks.Wait()
+
+		if databaseErr != nil {
+			reason, _ := databaseFailure(databaseErr)
 			response.Status = "unavailable"
 			response.Components["postgresql"] = healthComponent{Status: "unavailable", Reason: reason}
+		}
+		if authErr != nil {
+			reason, _ := authFailure(authErr)
+			response.Status = "unavailable"
+			response.Components["supabase_auth"] = healthComponent{Status: "unavailable", Reason: reason}
+		}
+		if response.Status == "unavailable" {
+			message := "PostgreSQL e Supabase Auth indisponíveis."
+			if databaseErr == nil {
+				_, message = authFailure(authErr)
+			} else if authErr == nil {
+				_, message = databaseFailure(databaseErr)
+			}
 			response.Error = &errorDetail{Code: "SERVICE_UNAVAILABLE", Message: message}
 			c.JSON(http.StatusServiceUnavailable, response)
 			return
 		}
 		c.JSON(http.StatusOK, response)
 	}
+}
+
+func authFailure(err error) (reason, message string) {
+	if errors.Is(err, auth.ErrInvalidAPIKey) {
+		return "invalid_api_key", "Chave publicável do Supabase Auth rejeitada."
+	}
+	if errors.Is(err, auth.ErrAuthUnavailable) {
+		return "service_unavailable", "Supabase Auth indisponível."
+	}
+	if errors.Is(err, auth.ErrUnexpectedAuthResponse) {
+		return "unexpected_response", "Supabase Auth retornou uma resposta inesperada."
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		return "timeout", "Tempo esgotado ao consultar o Supabase Auth."
+	}
+	var networkError net.Error
+	if errors.As(err, &networkError) && networkError.Timeout() {
+		return "timeout", "Tempo esgotado ao consultar o Supabase Auth."
+	}
+	return "connection_failed", "Não foi possível consultar o Supabase Auth."
 }
 
 func databaseFailure(err error) (reason, message string) {

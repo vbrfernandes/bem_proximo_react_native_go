@@ -440,7 +440,7 @@ O período principal de construção está concentrado entre **08/09/2026 e 04/1
 | **A** | Planejamento técnico e organização do backlog | 08/09 a 11/09 | — |
 | **B** | Refinamento dos requisitos e definição de critérios de aceite | 14/09 a 18/09 | A |
 | **C** | Prototipação e validação das principais interfaces | 21/09 a 02/10 | B |
-| **D** | Definição da arquitetura, ambiente de desenvolvimento e Fake API | 21/09 a 02/10 | B |
+| **D** | Definição da arquitetura, ambiente de desenvolvimento e contratos da API com mocks | 21/09 a 02/10 | B |
 | **E** | Construção da estrutura inicial do aplicativo, navegação e integração básica de dados | 28/09 a 02/10 | B |
 | **F** | Desenvolvimento das funcionalidades principais | 05/10 a 30/10 | C, D e E |
 | **G** | Desenvolvimento das funcionalidades complementares e integração dos módulos | 03/11 a 20/11 | F |
@@ -465,7 +465,7 @@ flowchart LR
 
     C["C · Prototipação<br/>e validação da interface"]
 
-    D["D · Arquitetura, ambiente<br/>e Fake API"]
+    D["D · Arquitetura, ambiente<br/>e contratos com mocks"]
 
     E["E · Estrutura inicial<br/>do aplicativo"]
 
@@ -555,6 +555,6 @@ O orçamento do projeto Bem Próximo foi elaborado considerando os principais re
 
 O maior custo estimado corresponde aos recursos humanos, considerando a atuação dos seis integrantes da equipe durante o período de desenvolvimento. Os custos de hardware abrangem equipamentos para desenvolvimento e testes da aplicação em dispositivos móveis, enquanto infraestrutura e serviços incluem recursos necessários para execução, testes e futura disponibilização da solução.
 
-O projeto utiliza tecnologias como React Native, JavaScript/TypeScript, Git, GitHub e Docker, que possuem opções gratuitas e reduzem os gastos com licenciamento. Nesta etapa, também é utilizada uma Fake API, dispensando inicialmente a contratação de uma infraestrutura de backend definitiva.
+O projeto utiliza tecnologias como React Native, JavaScript/TypeScript, Go, Git, GitHub e Docker, que possuem opções gratuitas e reduzem os gastos com licenciamento. Os contratos da API e os mocks permitem desenvolver as telas antes da integração com o backend Go. A autenticação e o banco de dados utilizam o ambiente compartilhado do Supabase Cloud.
 
 Observação: Os valores apresentados representam uma estimativa comercial do desenvolvimento do Bem Próximo. Como se trata de um projeto acadêmico desenvolvido pela própria equipe, utilizando ferramentas gratuitas e recursos já disponíveis, os custos efetivamente envolvidos são mínimos. O orçamento busca representar quanto a solução poderia custar em um cenário profissional.

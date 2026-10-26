@@ -6,7 +6,7 @@ Este documento fixa os formatos compartilhados entre o mobile e a futura API Go 
 
 Fontes: [especificação do projeto](02-Especificação%20do%20Projeto.md) (RF-01 a RF-03; RNF-05, RNF-08 a RNF-11) e [arquitetura da solução](05-Arquitetura%20da%20Solução.md), especialmente o fluxo de autenticação e a seção **Modelo Físico do Banco de Dados**. Os GET /usuarios e GET /usuarios/{id} da arquitetura são exemplos conceituais, não rotas implementadas. Para operações sobre a própria conta, este contrato adota /usuarios/me.
 
-Há divergências entre documentos: a metodologia chama Supabase de “backend”, enquanto a arquitetura detalhada atribui a API e as regras de negócio ao Go; diagramas/esquema relacional anteriores incluem senha_hash, enquanto a seção física posterior determina que senha pertence exclusivamente ao Supabase Auth. Este contrato segue o fluxo Go + Supabase Auth e a decisão explícita da seção física: **nenhuma senha ou hash integra o perfil público**. A tabela histórica profiles não é o modelo atual.
+A metodologia e a arquitetura atribuem a API e as regras de negócio ao Go, com autenticação no Supabase Auth e persistência no PostgreSQL do Supabase. Ainda há uma divergência histórica na modelagem: diagramas/esquema relacional anteriores incluem senha_hash, enquanto a seção física posterior determina que senha pertence exclusivamente ao Supabase Auth. Este contrato segue a decisão explícita da seção física: **nenhuma senha ou hash integra o perfil público**. A tabela histórica profiles não é o modelo atual.
 
 ## 2. Autenticação e fluxo de cadastro
 

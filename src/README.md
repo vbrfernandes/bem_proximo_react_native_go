@@ -191,11 +191,11 @@ Após uma autenticação bem-sucedida, o Supabase fornece uma sessão ao aplicat
 ```text
 Authorization: Bearer <access_token>
 ```
-O backend Go deverá validar o token recebido antes de executar operações protegidas. Após a validação, o identificador do usuário autenticado poderá ser utilizado para aplicar regras de autorização e executar as operações correspondentes no PostgreSQL.
+O backend Go consulta `GET /auth/v1/user` do Supabase Auth com a chave publicável e o token recebido. Quando o serviço confirma a sessão, o backend disponibiliza o UUID e o e-mail autenticados à rota protegida. Bearer ausente, inválido ou expirado resulta em `401 UNAUTHENTICATED`; falha na consulta ao serviço resulta em `500 INTERNAL_ERROR`.
 
 Tokens de acesso não devem ser armazenados no repositório, incluídos em arquivos de exemplo ou registrados em logs.
 
-> A validação dos tokens será implementada no backend quando forem desenvolvidos os endpoints protegidos. Esta seção documenta o fluxo de autenticação previsto pela arquitetura do projeto.
+> O middleware de autenticação está implementado e testado localmente. Os endpoints de perfil ainda não foram implementados, portanto não há uma rota funcional protegida para testar uma sessão real nesta etapa.
 
 ## Executando o backend com Docker
 
@@ -231,7 +231,7 @@ go run .
 
 O comando Go não carrega `backend/.env` automaticamente. A variável `PORT` é opcional nessa execução: se não for definida, o servidor utiliza `8080`. O valor deve ser um número entre 1 e 65535.
 
-Nesta etapa, o backend ainda não realiza consultas ao PostgreSQL nem valida tokens de usuário. `DATABASE_URL` está documentada para a próxima etapa de conexão com o banco.
+Nesta etapa, o backend ainda não realiza consultas ao PostgreSQL. A validação de token está pronta para uso nas futuras rotas protegidas; `DATABASE_URL` está documentada para a próxima etapa de conexão com o banco.
 
 ## Verificação
 

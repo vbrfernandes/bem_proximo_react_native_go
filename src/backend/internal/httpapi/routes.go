@@ -1,13 +1,15 @@
 package httpapi
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
 func NewRouter() *gin.Engine {
-	router := gin.Default()
+	router := gin.New()
+	router.Use(gin.Logger(), recoverErrors())
 	public := router.Group("/")
 	public.GET("/health", health)
 	return router
@@ -24,4 +26,16 @@ func ProtectedRoutes(router *gin.Engine, authenticate gin.HandlerFunc) *gin.Rout
 
 func health(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
+}
+
+func recoverErrors() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				log.Print("falha interna ao processar requisição HTTP")
+				WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Erro interno do servidor.", nil)
+			}
+		}()
+		c.Next()
+	}
 }

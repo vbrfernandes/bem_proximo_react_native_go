@@ -1,27 +1,53 @@
 package main
 
 import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
 	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
-	"github.com/gin-gonic/gin"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/config"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/httpapi"
 )
 
 func main() {
-	supabaseURL := os.Getenv("SUPABASE_URL")
-	supabasePublishableKey := os.Getenv("SUPABASE_PUBLISHABLE_KEY")
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
 
-	if supabaseURL == "" || supabasePublishableKey == "" {
-		panic("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be set in the environment variables")
+func run() error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
 	}
 
-	router := gin.Default()
+	server := httpapi.NewServer(cfg.Port)
+	serverErrors := make(chan error, 1)
+	go func() {
+		serverErrors <- server.ListenAndServe()
+	}()
 
-	router.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"status": "ok",
-		})
-	})
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
-	router.Run(":8080")
+	select {
+	case err := <-serverErrors:
+		if !errors.Is(err, http.ErrServerClosed) {
+			return fmt.Errorf("iniciar servidor HTTP: %w", err)
+		}
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := server.Shutdown(shutdownCtx); err != nil {
+			return fmt.Errorf("encerrar servidor HTTP: %w", err)
+		}
+	}
+
+	return nil
 }

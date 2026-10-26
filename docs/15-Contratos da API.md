@@ -6,7 +6,7 @@ Este documento fixa os formatos compartilhados entre o mobile e a futura API Go 
 
 Fontes: [especificação do projeto](02-Especificação%20do%20Projeto.md) (RF-01 a RF-03; RNF-05, RNF-08 a RNF-11) e [arquitetura da solução](05-Arquitetura%20da%20Solução.md), especialmente o fluxo de autenticação e a seção **Modelo Físico do Banco de Dados**. Os GET /usuarios e GET /usuarios/{id} da arquitetura são exemplos conceituais, não rotas implementadas. Para operações sobre a própria conta, este contrato adota /usuarios/me.
 
-A metodologia e a arquitetura atribuem a API e as regras de negócio ao Go, com autenticação no Supabase Auth e persistência no PostgreSQL do Supabase. Ainda há uma divergência histórica na modelagem: diagramas/esquema relacional anteriores incluem senha_hash, enquanto a seção física posterior determina que senha pertence exclusivamente ao Supabase Auth. Este contrato segue a decisão explícita da seção física: **nenhuma senha ou hash integra o perfil público**.
+A metodologia e a arquitetura atribuem a API e as regras de negócio ao Go, com autenticação no Supabase Auth e persistência no PostgreSQL do Supabase. A senha pertence exclusivamente ao Supabase Auth: **nenhuma senha ou hash integra o perfil público**.
 
 ## 2. Autenticação e fluxo de cadastro
 
@@ -261,6 +261,42 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. |
 | 422 Unprocessable Entity | VALIDATION_ERROR | JSON válido com campos ausentes (inclusive endereco), inesperados, incompatíveis, formato/comprimento/dígitos verificadores inválidos ou PATCH vazio. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
+| 503 Service Unavailable | SERVICE_UNAVAILABLE | GET /health quando a verificação do PostgreSQL ou do Supabase Auth falha. |
+
+### Diagnóstico público `GET /health`
+
+O `/health` informa quais partes da API foram carregadas e testa o PostgreSQL e o endpoint de saúde do Supabase Auth em paralelo a cada chamada (prazo máximo compartilhado de 3 segundos). A resposta 200 indica que a API está em execução, a configuração foi carregada, o pool foi inicializado e os dois serviços responderam. A chamada ao Auth usa a chave publicável, sem token de usuário: verifica a disponibilidade do serviço e a aceitação da chave, mas não valida um login.
+
+```json
+{
+  "status": "ok",
+  "components": {
+    "api": { "status": "running" },
+    "configuration": { "status": "loaded" },
+    "database_pool": { "status": "initialized" },
+    "supabase_auth": { "status": "connected" },
+    "postgresql": { "status": "connected" }
+  }
+}
+```
+
+Se qualquer verificação falhar, `/health` retorna HTTP 503 com o mesmo mapa de componentes e o erro `SERVICE_UNAVAILABLE`. O mapa mostra `connected` para o serviço que respondeu e `unavailable` para o que falhou. `postgresql.reason` pode ser `timeout`, `authentication_failed`, `database_not_found` ou `connection_failed`. `supabase_auth.reason` pode ser `timeout`, `invalid_api_key`, `service_unavailable`, `unexpected_response` ou `connection_failed`. `error.message` explica a falha em português; quando ambos falham, informa a indisponibilidade dos dois. A resposta não inclui mensagem bruta do driver ou do serviço, URL, host, usuário, senha ou chave.
+
+```json
+{
+  "status": "unavailable",
+  "components": {
+    "api": { "status": "running" },
+    "configuration": { "status": "loaded" },
+    "database_pool": { "status": "initialized" },
+    "supabase_auth": { "status": "connected" },
+    "postgresql": { "status": "unavailable", "reason": "timeout" }
+  },
+  "error": { "code": "SERVICE_UNAVAILABLE", "message": "Tempo esgotado ao conectar ao PostgreSQL." }
+}
+```
+
+O `/health` é a única resposta de erro que acrescenta `status` e `components` ao envelope `error` comum. A ausência de resposta desse endpoint indica que o processo HTTP não está atendendo; falhas de configuração inválida podem impedir sua inicialização.
 
 Exemplo 401:
 

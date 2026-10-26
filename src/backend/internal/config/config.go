@@ -8,12 +8,21 @@ import (
 )
 
 type Config struct {
-	Port string
+	Port                   string
+	DatabaseURL            string
+	SupabaseURL            string
+	SupabasePublishableKey string
 }
 
 func Load() (Config, error) {
-	if strings.TrimSpace(os.Getenv("SUPABASE_URL")) == "" || strings.TrimSpace(os.Getenv("SUPABASE_PUBLISHABLE_KEY")) == "" {
+	supabaseURL := strings.TrimSpace(os.Getenv("SUPABASE_URL"))
+	publishableKey := strings.TrimSpace(os.Getenv("SUPABASE_PUBLISHABLE_KEY"))
+	if supabaseURL == "" || publishableKey == "" {
 		return Config{}, errors.New("SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY devem estar configuradas")
+	}
+	databaseURL := strings.TrimSpace(os.Getenv("DATABASE_URL"))
+	if databaseURL == "" {
+		return Config{}, errors.New("DATABASE_URL deve estar configurada")
 	}
 
 	port := strings.TrimSpace(os.Getenv("PORT"))
@@ -26,5 +35,10 @@ func Load() (Config, error) {
 		return Config{}, errors.New("PORT deve ser um número entre 1 e 65535")
 	}
 
-	return Config{Port: port}, nil
+	return Config{
+		Port:                   port,
+		DatabaseURL:            databaseURL,
+		SupabaseURL:            supabaseURL,
+		SupabasePublishableKey: publishableKey,
+	}, nil
 }

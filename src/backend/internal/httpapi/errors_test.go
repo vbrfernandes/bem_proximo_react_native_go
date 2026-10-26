@@ -12,7 +12,7 @@ import (
 
 func TestWriteErrorUsesAPIContract(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	router := NewRouter()
+	router := NewRouter(testPinger{}, testPinger{})
 	router.GET("/erro", func(c *gin.Context) {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Dados inválidos.", map[string]string{"cpf": "CPF inválido."})
 	})
@@ -35,7 +35,7 @@ func TestWriteErrorUsesAPIContract(t *testing.T) {
 
 func TestRecoveryDoesNotExposePanic(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	router := NewRouter()
+	router := NewRouter(testPinger{}, testPinger{})
 	router.GET("/falha", func(c *gin.Context) {
 		panic("segredo interno")
 	})
@@ -53,7 +53,7 @@ func TestRecoveryDoesNotExposePanic(t *testing.T) {
 func TestUnknownRouteUsesNotFoundError(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	response := httptest.NewRecorder()
-	NewRouter().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/rota-inexistente", nil))
+	NewRouter(testPinger{}, testPinger{}).ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/rota-inexistente", nil))
 
 	if response.Code != http.StatusNotFound || !strings.Contains(response.Body.String(), `"code":"NOT_FOUND"`) {
 		t.Fatalf("erro 404 fora do contrato: %d %s", response.Code, response.Body.String())

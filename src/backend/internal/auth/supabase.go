@@ -15,8 +15,13 @@ import (
 
 var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
+var ErrInvalidAPIKey = errors.New("chave de API do Supabase Auth rejeitada")
+var ErrAuthUnavailable = errors.New("Supabase Auth indisponível")
+var ErrUnexpectedAuthResponse = errors.New("resposta inesperada do Supabase Auth")
+
 type SupabaseVerifier struct {
 	userURL        string
+	healthURL      string
 	publishableKey string
 	client         *http.Client
 }
@@ -40,9 +45,36 @@ func NewSupabaseVerifier(rawURL, publishableKey string, client *http.Client) (*S
 
 	return &SupabaseVerifier{
 		userURL:        baseURL.JoinPath("auth", "v1", "user").String(),
+		healthURL:      baseURL.JoinPath("auth", "v1", "health").String(),
 		publishableKey: strings.TrimSpace(publishableKey),
 		client:         &clientCopy,
 	}, nil
+}
+
+// Ping checks the Auth service without a user token. It does not validate a login.
+func (v *SupabaseVerifier) Ping(ctx context.Context) error {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, v.healthURL, nil)
+	if err != nil {
+		return fmt.Errorf("preparar verificação do Supabase Auth: %w", err)
+	}
+	request.Header.Set("apikey", v.publishableKey)
+
+	response, err := v.client.Do(request)
+	if err != nil {
+		return fmt.Errorf("consultar saúde do Supabase Auth: %w", err)
+	}
+	defer response.Body.Close()
+
+	switch {
+	case response.StatusCode == http.StatusOK:
+		return nil
+	case response.StatusCode == http.StatusUnauthorized || response.StatusCode == http.StatusForbidden:
+		return ErrInvalidAPIKey
+	case response.StatusCode >= http.StatusInternalServerError:
+		return ErrAuthUnavailable
+	default:
+		return fmt.Errorf("%w: HTTP %d", ErrUnexpectedAuthResponse, response.StatusCode)
+	}
 }
 
 func (v *SupabaseVerifier) Verify(ctx context.Context, token string) (Identity, error) {

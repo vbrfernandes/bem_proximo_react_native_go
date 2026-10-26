@@ -66,3 +66,36 @@ func TestSupabaseVerifierRejectsInsecureURL(t *testing.T) {
 		t.Fatal("URL sem HTTPS deveria ser rejeitada")
 	}
 }
+
+func TestSupabaseVerifierHealthChecksAuthWithPublishableKey(t *testing.T) {
+	status := http.StatusOK
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != "/auth/v1/health" {
+			t.Errorf("requisição inesperada: %s %s", r.Method, r.URL.Path)
+		}
+		if r.Header.Get("apikey") != "public-key" || r.Header.Get("Authorization") != "" {
+			t.Error("health deve usar apenas a chave publicável, sem token de usuário")
+		}
+		w.WriteHeader(status)
+	}))
+	defer server.Close()
+	verifier, err := NewSupabaseVerifier(server.URL, "public-key", server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := verifier.Ping(context.Background()); err != nil {
+		t.Fatalf("health do Auth falhou: %v", err)
+	}
+	status = http.StatusUnauthorized
+	if err := verifier.Ping(context.Background()); !errors.Is(err, ErrInvalidAPIKey) {
+		t.Fatalf("401 deveria indicar chave rejeitada: %v", err)
+	}
+	status = http.StatusServiceUnavailable
+	if err := verifier.Ping(context.Background()); !errors.Is(err, ErrAuthUnavailable) {
+		t.Fatalf("503 deveria indicar serviço indisponível: %v", err)
+	}
+	status = http.StatusNotFound
+	if err := verifier.Ping(context.Background()); !errors.Is(err, ErrUnexpectedAuthResponse) {
+		t.Fatalf("404 deveria indicar resposta inesperada: %v", err)
+	}
+}

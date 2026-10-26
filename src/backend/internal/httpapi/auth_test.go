@@ -26,7 +26,7 @@ func (v *fakeVerifier) Verify(_ context.Context, token string) (auth.Identity, e
 func TestAuthenticateProtectsRouteAndSharesIdentity(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	verifier := &fakeVerifier{identity: auth.Identity{UserID: "user-id", Email: "pessoa@example.com"}}
-	router := NewRouter()
+	router := NewRouter(testPinger{})
 	ProtectedRoutes(router, Authenticate(verifier)).GET("/teste", func(c *gin.Context) {
 		identity, ok := auth.IdentityFromContext(c.Request.Context())
 		if !ok || identity.UserID != "user-id" || identity.Email != "pessoa@example.com" {
@@ -66,7 +66,7 @@ func TestAuthenticateReturnsContractErrors(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			verifier := &fakeVerifier{err: test.err}
-			router := NewRouter()
+			router := NewRouter(testPinger{})
 			ProtectedRoutes(router, Authenticate(verifier)).GET("/teste", func(c *gin.Context) {
 				c.Status(http.StatusNoContent)
 			})

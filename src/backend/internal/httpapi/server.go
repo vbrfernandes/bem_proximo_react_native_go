@@ -5,10 +5,10 @@ import (
 	"time"
 )
 
-func NewServer(port string) *http.Server {
+func NewServer(port string, database databasePinger) *http.Server {
 	return &http.Server{
 		Addr:              ":" + port,
-		Handler:           NewRouter(),
+		Handler:           NewRouter(database),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 }

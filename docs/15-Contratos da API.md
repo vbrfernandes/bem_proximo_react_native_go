@@ -261,6 +261,7 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. |
 | 422 Unprocessable Entity | VALIDATION_ERROR | JSON válido com campos ausentes (inclusive endereco), inesperados, incompatíveis, formato/comprimento/dígitos verificadores inválidos ou PATCH vazio. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
+| 503 Service Unavailable | SERVICE_UNAVAILABLE | GET /health quando o PostgreSQL não responde. |
 
 Exemplo 401:
 

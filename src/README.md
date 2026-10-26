@@ -81,9 +81,10 @@ PORT=8080
 
 SUPABASE_URL=https://gfysqhlxzamqmylhohgj.supabase.co
 SUPABASE_PUBLISHABLE_KEY=SUPABASE_PUBLISHABLE_KEY
+DATABASE_URL=postgresql://usuario:senha@host:5432/banco?sslmode=require
 ```
 
-A chave publicável pode ser obtida no painel do projeto Supabase em **Settings > API Keys**.
+A chave publicável pode ser obtida no painel do projeto Supabase em **Settings > API Keys**. Copie a string PostgreSQL em **Connect** no painel do mesmo projeto; use a conexão direta se sua rede aceitar IPv6 ou o **Session pooler** se ela depender de IPv4. Substitua a senha de exemplo pela senha do banco e mantenha `sslmode=require`. Caracteres especiais da senha precisam ser codificados para uso na URL.
 
 Não utilize a Secret Key no aplicativo cliente e não versione senhas, tokens, arquivos `.env` ou outras credenciais.
 
@@ -176,11 +177,13 @@ O backend em Go será responsável por realizar as operações de persistência 
 
 A conexão deverá ser realizada no backend utilizando a string de conexão do PostgreSQL fornecida pelo projeto Supabase. Essa credencial deve permanecer somente no ambiente do backend e nunca deve ser exposta no aplicativo mobile.
 
-A variável prevista para essa conexão é:
+A variável utilizada para essa conexão é:
 
 ```env
-DATABASE_URL=postgresql://usuario:senha@host:porta/banco
+DATABASE_URL=postgresql://usuario:senha@host:porta/banco?sslmode=require
 ```
+
+O backend cria um pool PostgreSQL ao iniciar. A conexão é verificada pelo `GET /health`; uma falha temporária no banco não impede a API de subir. O pool é encerrado junto com o servidor. A string de conexão não deve aparecer em logs nem ser versionada.
 
 ## Validação dos tokens do Supabase Auth
 
@@ -223,7 +226,7 @@ http://localhost:8080
 
 ## Executando o backend sem Docker
 
-Na pasta `src/backend`, configure `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` como variáveis de ambiente do processo e execute:
+Na pasta `src/backend`, configure `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `DATABASE_URL` como variáveis de ambiente do processo e execute:
 
 ```bash
 go run .
@@ -231,7 +234,7 @@ go run .
 
 O comando Go não carrega `backend/.env` automaticamente. A variável `PORT` é opcional nessa execução: se não for definida, o servidor utiliza `8080`. O valor deve ser um número entre 1 e 65535.
 
-Nesta etapa, o backend ainda não realiza consultas ao PostgreSQL. A validação de token está pronta para uso nas futuras rotas protegidas; `DATABASE_URL` está documentada para a próxima etapa de conexão com o banco.
+Nesta etapa, a consulta ao PostgreSQL é utilizada apenas no `/health`; operações de perfil ainda não foram implementadas. A validação de token está pronta para uso nas futuras rotas protegidas.
 
 ## Verificação
 
@@ -247,13 +250,21 @@ Ou execute:
 curl http://localhost:8080/health
 ```
 
-Resposta esperada:
+Com o PostgreSQL disponível, a resposta esperada é HTTP 200:
 
 ```json
 {
   "status": "ok"
 }
 ```
+
+Se o PostgreSQL estiver indisponível, a API continua no ar e o `/health` retorna HTTP 503:
+
+```json
+{ "error": { "code": "SERVICE_UNAVAILABLE", "message": "Serviço indisponível." } }
+```
+
+Quando a conexão volta, o `/health` retorna HTTP 200 novamente. A resposta não expõe dados da conexão.
 
 ## Encerrando o ambiente
 

@@ -263,6 +263,41 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
 | 503 Service Unavailable | SERVICE_UNAVAILABLE | GET /health quando o PostgreSQL não responde. |
 
+### Diagnóstico público `GET /health`
+
+O `/health` informa quais partes da API foram carregadas e testa a conexão com o PostgreSQL a cada chamada (prazo máximo de 3 segundos). A resposta 200 indica que a API está em execução, a configuração foi carregada, o pool foi inicializado e o PostgreSQL respondeu. `supabase_auth.status = configured` indica apenas que as variáveis de configuração foram carregadas; `connectivity_not_checked` deixa explícito que o endpoint não testou um login nem consultou o Supabase Auth.
+
+```json
+{
+  "status": "ok",
+  "components": {
+    "api": { "status": "running" },
+    "configuration": { "status": "loaded" },
+    "database_pool": { "status": "initialized" },
+    "supabase_auth": { "status": "configured", "note": "connectivity_not_checked" },
+    "postgresql": { "status": "connected" }
+  }
+}
+```
+
+Se o PostgreSQL não responder, `/health` retorna HTTP 503 com o mesmo mapa de componentes e o erro `SERVICE_UNAVAILABLE`. `postgresql.reason` pode ser `timeout`, `authentication_failed`, `database_not_found` ou `connection_failed`. `error.message` explica a categoria em português. A resposta não inclui mensagem bruta do driver, URL, host, usuário ou senha.
+
+```json
+{
+  "status": "unavailable",
+  "components": {
+    "api": { "status": "running" },
+    "configuration": { "status": "loaded" },
+    "database_pool": { "status": "initialized" },
+    "supabase_auth": { "status": "configured", "note": "connectivity_not_checked" },
+    "postgresql": { "status": "unavailable", "reason": "timeout" }
+  },
+  "error": { "code": "SERVICE_UNAVAILABLE", "message": "Tempo esgotado ao conectar ao PostgreSQL." }
+}
+```
+
+O `/health` é a única resposta de erro que acrescenta `status` e `components` ao envelope `error` comum. A ausência de resposta desse endpoint indica que o processo HTTP não está atendendo; falhas de configuração inválida podem impedir sua inicialização.
+
 Exemplo 401:
 
 ```json

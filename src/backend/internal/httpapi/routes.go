@@ -10,6 +10,9 @@ import (
 func NewRouter() *gin.Engine {
 	router := gin.New()
 	router.Use(gin.Logger(), recoverErrors())
+	router.NoRoute(func(c *gin.Context) {
+		WriteError(c, http.StatusNotFound, "NOT_FOUND", "Recurso não encontrado.", nil)
+	})
 	public := router.Group("/")
 	public.GET("/health", health)
 	return router

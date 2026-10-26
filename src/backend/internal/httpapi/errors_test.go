@@ -49,3 +49,13 @@ func TestRecoveryDoesNotExposePanic(t *testing.T) {
 		t.Fatalf("resposta interna inadequada: %s", response.Body.String())
 	}
 }
+
+func TestUnknownRouteUsesNotFoundError(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	response := httptest.NewRecorder()
+	NewRouter().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/rota-inexistente", nil))
+
+	if response.Code != http.StatusNotFound || !strings.Contains(response.Body.String(), `"code":"NOT_FOUND"`) {
+		t.Fatalf("erro 404 fora do contrato: %d %s", response.Code, response.Body.String())
+	}
+}

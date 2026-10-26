@@ -213,11 +213,25 @@ O Compose carrega automaticamente as variáveis definidas em:
 backend/.env
 ```
 
+Com o Compose atual, mantenha `PORT=8080` em `backend/.env`, pois a porta publicada pelo contêiner é `8080`.
+
 O backend será disponibilizado em:
 
 ```text
 http://localhost:8080
 ```
+
+## Executando o backend sem Docker
+
+Na pasta `src/backend`, configure `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` como variáveis de ambiente do processo e execute:
+
+```bash
+go run .
+```
+
+O comando Go não carrega `backend/.env` automaticamente. A variável `PORT` é opcional nessa execução: se não for definida, o servidor utiliza `8080`. O valor deve ser um número entre 1 e 65535.
+
+Nesta etapa, o backend ainda não realiza consultas ao PostgreSQL nem valida tokens de usuário. `DATABASE_URL` está documentada para a próxima etapa de conexão com o banco.
 
 ## Verificação
 
@@ -268,6 +282,9 @@ src/
 ├── backend/
 │   ├── .env.example
 │   ├── Dockerfile
+│   ├── internal/
+│   │   ├── config/
+│   │   └── httpapi/
 │   └── main.go
 ├── supabase/
 │   ├── migrations/

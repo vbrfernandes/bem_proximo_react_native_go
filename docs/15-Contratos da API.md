@@ -257,6 +257,7 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em qualquer endpoint. |
 | 403 Forbidden | FORBIDDEN | Conta autenticada em estado EXCLUIDA tenta operar; a política para EXCLUSAO_SOLICITADA requer decisão no futuro fluxo de exclusão. |
 | 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH sem perfil de aplicação para o token. |
+| 404 Not Found | NOT_FOUND | Caminho de API inexistente. |
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. |
 | 422 Unprocessable Entity | VALIDATION_ERROR | JSON válido com campos ausentes (inclusive endereco), inesperados, incompatíveis, formato/comprimento/dígitos verificadores inválidos ou PATCH vazio. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |

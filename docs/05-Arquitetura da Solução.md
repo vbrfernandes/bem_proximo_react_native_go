@@ -452,7 +452,6 @@ direction LR
 class Usuario {
     +UUID id
     +String email
-    +String senhaHash
     +String telefone
     +Boolean emailConfirmado
     +StatusConta status

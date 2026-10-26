@@ -1336,7 +1336,6 @@ erDiagram
     USUARIO {
         UUID id PK
         VARCHAR email UK
-        VARCHAR senha_hash
         VARCHAR telefone
         BOOLEAN email_confirmado
         StatusConta status
@@ -1690,7 +1689,6 @@ Para facilitar a leitura do esquema, são utilizadas as seguintes identificaçõ
 USUARIO (
     id                  PK,
     email               UK,
-    senha_hash,
     telefone,
     email_confirmado,
     status,
@@ -2405,7 +2403,6 @@ De forma resumida, o Esquema Relacional do **Bem Próximo** pode ser representad
 USUARIO(
     id PK,
     email UK,
-    senha_hash,
     telefone,
     email_confirmado,
     status,

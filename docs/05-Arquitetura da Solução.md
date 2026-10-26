@@ -791,14 +791,11 @@ O modelo também contempla mecanismos de confiança e acompanhamento das intera�
 
 A utilização de chaves primárias e estrangeiras permite garantir a integridade dos relacionamentos entre as entidades e prepara a estrutura para sua posterior transformação em um **Esquema Relacional** e, posteriormente, no **Modelo Físico do banco de dados PostgreSQL** utilizado pelo Bem Próximo.
 
-A figura a seguir apresenta o Diagrama Entidade-Relacionamento da solução.
-
 ### Diagrama Entidade-Relacionamento
 
-
+A figura abaixo apresenta o DER atualizado. A [versão editável em Mermaid](#diagrama-de-modelo-er-em-crows-foot) está disponível mais adiante neste documento.
 
 ![Modelo Entidade-Relacionamento do Bem Próximo](img/modelo-er-bem-proximo.png)
-
 
 ### Decisões de Modelagem
 

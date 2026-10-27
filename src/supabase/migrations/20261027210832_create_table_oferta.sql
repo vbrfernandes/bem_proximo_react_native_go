@@ -1,0 +1,11 @@
+BEGIN;
+
+CREATE TABLE oferta (
+  publicacao_id UUID PRIMARY KEY REFERENCES publicacao(id) ON DELETE CASCADE,
+  validade TIMESTAMPTZ
+);
+
+ALTER TABLE public.oferta
+ENABLE ROW LEVEL SECURITY;
+
+COMMIT;

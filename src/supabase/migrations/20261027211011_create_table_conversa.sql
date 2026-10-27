@@ -1,0 +1,13 @@
+BEGIN;
+
+CREATE TABLE conversa (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  publicacao_id UUID NOT NULL REFERENCES publicacao(id) ON DELETE RESTRICT,
+  criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+
+ALTER TABLE public.conversa
+ENABLE ROW LEVEL SECURITY;
+
+COMMIT;

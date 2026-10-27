@@ -2,7 +2,7 @@ BEGIN;
 
 CREATE TABLE oferta (
   publicacao_id UUID PRIMARY KEY REFERENCES publicacao(id) ON DELETE CASCADE,
-  validade DATE
+  validade TIMESTAMPTZ
 );
 
 ALTER TABLE public.oferta

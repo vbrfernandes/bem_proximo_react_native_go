@@ -22,6 +22,7 @@ export type AuthFieldKind =
   | 'password'
   | 'confirm-password'
   | 'organization-name'
+  | 'fantasy-name'
   | 'cnpj'
   | 'responsible-name';
 
@@ -42,14 +43,14 @@ const CAMPOS = {
     ios: 'person',
     android: 'person',
     keyboard: 'default',
-    maxLength: 120,
+    maxLength: 150,
   },
   email: {
     placeholder: 'E-mail',
     ios: 'envelope',
     android: 'mail',
     keyboard: 'email-address',
-    maxLength: 254,
+    maxLength: 320,
   },
   phone: {
     placeholder: 'Telefone',
@@ -81,11 +82,18 @@ const CAMPOS = {
   },
 
   'organization-name': {
-    placeholder: 'Razão social ou nome da organização',
+    placeholder: 'Razão social',
     ios: 'building.2',
     android: 'business',
     keyboard: 'default',
-    maxLength: 150,
+    maxLength: 200,
+  },
+  'fantasy-name': {
+    placeholder: 'Nome fantasia',
+    ios: 'building.2',
+    android: 'business',
+    keyboard: 'default',
+    maxLength: 200,
   },
   cnpj: {
     placeholder: 'CNPJ',

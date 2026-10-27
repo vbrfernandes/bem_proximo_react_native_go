@@ -102,11 +102,6 @@ export const LIMITES = {
   telefone: 20,
   razaoSocial: 200,
   nomeFantasia: 200,
-  logradouro: 200,
-  numero: 20,
-  bairro: 100,
-  cidade: 100,
-  complemento: 100,
 } as const;
 
 export function validarNomeCompleto(valor: string): boolean {
@@ -125,74 +120,6 @@ export function validarTexto(valor: string, maximo: number): boolean {
   const texto = valor.trim();
 
   return texto.length > 0 && texto.length <= maximo;
-}
-
-export function validarCEP(valor: string): boolean {
-  return somenteNumeros(valor).length === 8;
-}
-
-const UFS = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
-  'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
-  'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-];
-
-export function validarUF(valor: string): boolean {
-  return UFS.includes(valor);
-}
-
-export type EnderecoParaValidar = {
-  cep: string;
-  logradouro: string;
-  numero: string;
-  bairro: string;
-  cidade: string;
-  estado: string;
-  complemento?: string;
-};
-
-export type ErrosEndereco = Partial<
-  Record<keyof EnderecoParaValidar, string>
->;
-
-// Valida o endereço inicial inteiro, como exige o contrato (endereco obrigatório).
-export function validarEndereco(
-  endereco: EnderecoParaValidar,
-): ErrosEndereco {
-  const erros: ErrosEndereco = {};
-
-  if (!validarCEP(endereco.cep)) {
-    erros.cep = 'Informe um CEP com 8 dígitos.';
-  }
-
-  if (!validarTexto(endereco.logradouro, LIMITES.logradouro)) {
-    erros.logradouro = 'Informe o logradouro.';
-  }
-
-  if (!validarTexto(endereco.numero, LIMITES.numero)) {
-    erros.numero = 'Informe o número.';
-  }
-
-  if (!validarTexto(endereco.bairro, LIMITES.bairro)) {
-    erros.bairro = 'Informe o bairro.';
-  }
-
-  if (!validarTexto(endereco.cidade, LIMITES.cidade)) {
-    erros.cidade = 'Informe a cidade.';
-  }
-
-  if (!validarUF(endereco.estado)) {
-    erros.estado = 'Informe a UF com 2 letras maiúsculas.';
-  }
-
-  if (
-    endereco.complemento !== undefined &&
-    endereco.complemento.trim().length > LIMITES.complemento
-  ) {
-    erros.complemento = 'O complemento deve ter até 100 caracteres.';
-  }
-
-  return erros;
 }
 
 export const MENSAGEM_SENHA_INVALIDA =

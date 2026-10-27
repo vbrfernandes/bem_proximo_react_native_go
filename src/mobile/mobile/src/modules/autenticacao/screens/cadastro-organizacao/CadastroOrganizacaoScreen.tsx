@@ -44,6 +44,7 @@ import { styles } from './cadastro-organizacao.styles';
 
 const INICIAL = {
   organizacao: '',
+  nomeFantasia: '',
   cnpj: '',
   responsavel: '',
   email: '',
@@ -148,7 +149,12 @@ export default function CadastroOrganizacaoScreen() {
       !validarTexto(dados.organizacao, LIMITES.razaoSocial)
     ) {
       novosErros.organizacao =
-        'Informe o nome ou razão social da organização, com até 200 caracteres.';
+        'Informe a razão social da organização, com até 200 caracteres.';
+    }
+
+    if (!validarTexto(dados.nomeFantasia, LIMITES.nomeFantasia)) {
+      novosErros.nomeFantasia =
+        'Informe o nome fantasia, com até 200 caracteres.';
     }
 
     if (!validarCNPJ(dados.cnpj)) {
@@ -278,6 +284,15 @@ export default function CadastroOrganizacaoScreen() {
                     atualizarCampo('organizacao', valor)
                   }
                   error={erros.organizacao}
+                />
+
+                <AuthField
+                  kind="fantasy-name"
+                  value={dados.nomeFantasia}
+                  onChangeText={(valor) =>
+                    atualizarCampo('nomeFantasia', valor)
+                  }
+                  error={erros.nomeFantasia}
                 />
 
                 <AuthField

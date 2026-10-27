@@ -6,7 +6,7 @@ CREATE TABLE mensagem (
   usuario_remetente_id UUID NOT NULL REFERENCES usuario(id) ON DELETE RESTRICT,
   conteudo TEXT NOT NULL CHECK (LENGTH(TRIM(conteudo)) > 0),
   lida BOOLEAN NOT NULL DEFAULT FALSE,
-  criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  enviada_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE public.mensagem

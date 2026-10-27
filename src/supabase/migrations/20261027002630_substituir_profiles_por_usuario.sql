@@ -97,7 +97,7 @@ FOR EACH ROW
 WHEN (OLD.email IS DISTINCT FROM NEW.email)
 EXECUTE FUNCTION public.sincronizar_email_usuario();
 
-ALTER TABLE public.endereco
+ALTER TABLE public.usuario
 ENABLE ROW LEVEL SECURITY;
 
 COMMIT;

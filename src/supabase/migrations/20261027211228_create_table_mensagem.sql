@@ -1,0 +1,15 @@
+BEGIN;
+
+CREATE TABLE mensagem (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversa_id UUID NOT NULL REFERENCES conversa(id) ON DELETE CASCADE,
+  usuario_remetente_id UUID NOT NULL REFERENCES usuario(id) ON DELETE RESTRICT,
+  conteudo TEXT NOT NULL CHECK (LENGTH(TRIM(conteudo)) > 0),
+  lida BOOLEAN NOT NULL DEFAULT FALSE,
+  criada_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.mensagem
+ENABLE ROW LEVEL SECURITY;
+
+COMMIT;

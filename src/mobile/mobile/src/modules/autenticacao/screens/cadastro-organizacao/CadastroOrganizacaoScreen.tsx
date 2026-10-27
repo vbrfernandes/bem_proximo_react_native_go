@@ -28,10 +28,14 @@ import {
 import {
   formatarCNPJ,
   formatarTelefone,
+  LIMITES,
+  MENSAGEM_SENHA_INVALIDA,
   validarCNPJ,
   validarEmail,
+  validarNomeCompleto,
   validarSenha,
   validarTelefone,
+  validarTexto,
 } from '@/modules/autenticacao/utils/validacoes';
 
 import { UI } from '@/styles/tokens';
@@ -139,9 +143,12 @@ export default function CadastroOrganizacaoScreen() {
   function criarConta() {
     const novosErros: Erros = {};
 
-    if (dados.organizacao.trim().length < 2) {
+    if (
+      dados.organizacao.trim().length < 2 ||
+      !validarTexto(dados.organizacao, LIMITES.razaoSocial)
+    ) {
       novosErros.organizacao =
-        'Informe o nome ou razão social da organização.';
+        'Informe o nome ou razão social da organização, com até 200 caracteres.';
     }
 
     if (!validarCNPJ(dados.cnpj)) {
@@ -152,7 +159,7 @@ export default function CadastroOrganizacaoScreen() {
       novosErros.tipo = 'Selecione o tipo de organização.';
     }
 
-    if (dados.responsavel.trim().split(/\s+/).length < 2) {
+    if (!validarNomeCompleto(dados.responsavel)) {
       novosErros.responsavel =
         'Informe o nome completo do responsável.';
     }
@@ -167,8 +174,7 @@ export default function CadastroOrganizacaoScreen() {
     }
 
     if (!validarSenha(dados.senha)) {
-      novosErros.senha =
-        'A senha deve ter pelo menos 8 caracteres.';
+      novosErros.senha = MENSAGEM_SENHA_INVALIDA;
     }
 
     if (

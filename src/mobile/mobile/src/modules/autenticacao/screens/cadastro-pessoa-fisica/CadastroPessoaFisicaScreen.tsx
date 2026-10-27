@@ -21,8 +21,10 @@ import { AuthField } from '@/modules/autenticacao/components/AuthField';
 import {
     formatarCPF,
     formatarTelefone,
+    MENSAGEM_SENHA_INVALIDA,
     validarCPF,
     validarEmail,
+    validarNomeCompleto,
     validarSenha,
     validarTelefone,
 } from '@/modules/autenticacao/utils/validacoes';
@@ -118,8 +120,8 @@ export default function CadastroPessoaFisicaScreen() {
     function validarFormulario(): Erros {
         const novosErros: Erros = {};
 
-        if (dados.nome.trim().split(/\s+/).length < 2) {
-            novosErros.nome = 'Informe seu nome completo.';
+        if (!validarNomeCompleto(dados.nome)) {
+            novosErros.nome = 'Informe seu nome completo, com até 150 caracteres.';
         }
 
         if (!validarEmail(dados.email)) {
@@ -135,7 +137,7 @@ export default function CadastroPessoaFisicaScreen() {
         }
 
         if (!validarSenha(dados.senha)) {
-            novosErros.senha = 'A senha deve ter pelo menos 8 caracteres.';
+            novosErros.senha = MENSAGEM_SENHA_INVALIDA;
         }
 
         if (

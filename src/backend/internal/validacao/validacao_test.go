@@ -32,6 +32,7 @@ func TestValidarCNPJ(t *testing.T) {
 		esperado bool
 	}{
 		{"numerico valido", "11444777000161", true},
+		{"alfanumerico valido", "AB123456000110", true},
 		{"digito verificador errado", "11444777000162", false},
 		{"todos iguais", "11111111111111", false},
 		{"com pontuacao", "11.444.777/0001-61", false},

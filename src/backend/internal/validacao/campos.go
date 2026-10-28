@@ -15,7 +15,10 @@ const (
 	LimiteNomeFantasia = 200
 )
 
-var regexEmail = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
+var (
+	regexEmail    = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
+	regexTelefone = regexp.MustCompile(`^\+?[0-9]{10,13}$`)
+)
 
 // ValidarNomeCompleto exige pelo menos duas partes preenchidas e até o limite de caracteres.
 func ValidarNomeCompleto(nome string) bool {
@@ -43,7 +46,13 @@ func ValidarEmail(email string) bool {
 	return utf8.RuneCountInString(email) <= LimiteEmail && regexEmail.MatchString(email)
 }
 
-// ValidarTelefone aceita até o limite de caracteres. O formato é conferido pelo mobile.
+// ValidarTelefone aceita telefone vazio, pois o campo é opcional no contrato.
+// Quando preenchido, exige até o limite de caracteres e o formato de número
+// com DDD, com + opcional no início (ex.: +5531999998888).
 func ValidarTelefone(telefone string) bool {
-	return utf8.RuneCountInString(telefone) <= LimiteTelefone
+	if telefone == "" {
+		return true
+	}
+
+	return utf8.RuneCountInString(telefone) <= LimiteTelefone && regexTelefone.MatchString(telefone)
 }

@@ -107,7 +107,7 @@ const CAMPOS = {
     ios: 'person',
     android: 'person',
     keyboard: 'default',
-    maxLength: 120,
+    maxLength: 150,
   },
 
 } as const;

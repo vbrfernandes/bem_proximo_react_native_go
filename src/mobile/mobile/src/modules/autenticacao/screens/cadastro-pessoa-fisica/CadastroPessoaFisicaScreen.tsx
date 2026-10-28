@@ -128,7 +128,11 @@ export default function CadastroPessoaFisicaScreen() {
             novosErros.email = 'Informe um e-mail válido.';
         }
 
-        if (!validarTelefone(dados.telefone)) {
+        // Telefone é opcional no contrato; só valida quando preenchido.
+        if (
+            dados.telefone.trim() !== '' &&
+            !validarTelefone(dados.telefone)
+        ) {
             novosErros.telefone = 'Informe um telefone válido com DDD.';
         }
 

@@ -209,7 +209,7 @@ As tarefas são etiquetadas de acordo com a natureza da atividade, permitindo id
 
 As ferramentas e tecnologias utilizadas no desenvolvimento do projeto foram definidas de acordo com as necessidades de desenvolvimento, colaboração, prototipação, gerenciamento e implementação da aplicação mobile. O GitHub é utilizado como plataforma central para hospedagem do repositório, armazenamento do código-fonte e manutenção da documentação do projeto. O GitHub Projects é utilizado para o gerenciamento e acompanhamento das atividades da equipe por meio de um quadro Kanban. O desenvolvimento e a edição do código são realizados no Visual Studio Code, utilizando o Git para controle de versão e o GitHub como repositório remoto.
 
-Para o desenvolvimento da aplicação mobile, a equipe utiliza o Expo em conjunto com TypeScript. O Expo fornece o ambiente e as ferramentas necessárias para desenvolvimento e execução da aplicação, enquanto o TypeScript é utilizado como linguagem de programação do projeto. Os serviços de backend são fornecidos pelo Supabase. A persistência dos dados utiliza PostgreSQL, com a extensão PostGIS para suporte aos recursos geoespaciais necessários à aplicação. O processo de autenticação e gerenciamento de acesso dos usuários utiliza o Supabase Auth.
+Para o desenvolvimento da aplicação mobile, a equipe utiliza o Expo em conjunto com TypeScript. O Expo fornece o ambiente e as ferramentas necessárias para desenvolvimento e execução da aplicação, enquanto o TypeScript é utilizado como linguagem de programação do projeto. A API e as regras de negócio são desenvolvidas em Go. O Supabase fornece a infraestrutura de PostgreSQL, com PostGIS para recursos geoespaciais, e o Supabase Auth para autenticação e gerenciamento das sessões.
 
 A plataforma destinada à hospedagem da aplicação será definida posteriormente, de acordo com os requisitos técnicos e as necessidades do projeto.
 
@@ -230,7 +230,8 @@ Para o design e a prototipação das interfaces, a equipe utiliza o Figma. A com
 | Banco de dados              | PostgreSQL              | Persistência, organização e gerenciamento dos dados da aplicação | A definir |
 | Desenvolvimento mobile      | Expo                    | Desenvolvimento, execução e testes da aplicação mobile | Local |
 | Linguagem de programação    | TypeScript              | Desenvolvimento do código-fonte da aplicação | Local |
-| Backend                     | Supabase                | Disponibilização dos serviços de backend utilizados pela aplicação | A definir |
+| Backend / API               | Go                      | Implementação da API e das regras de negócio | Local; hospedagem a definir |
+| Autenticação e dados        | Supabase                | Supabase Auth e PostgreSQL | Supabase Cloud |
 
 ### Ferramentas Utilizadas
 
@@ -240,7 +241,8 @@ Para o design e a prototipação das interfaces, a equipe utiliza o Figma. A com
 - `GitHub Projects`: ferramenta utilizada para organização e acompanhamento das atividades do projeto em formato de quadro Kanban.
 - `Expo`: plataforma utilizada para desenvolvimento e execução da aplicação mobile.
 - `TypeScript`: linguagem utilizada no desenvolvimento da aplicação.
-- `Supabase`: plataforma utilizada para fornecimento dos serviços de backend.
+- `Go`: linguagem utilizada para desenvolver a API e as regras de negócio do backend.
+- `Supabase`: plataforma utilizada para autenticação e infraestrutura de dados.
 - `PostgreSQL`: sistema de banco de dados relacional utilizado para persistência dos dados da aplicação.
 - `PostGIS`: extensão do PostgreSQL utilizada para suporte aos recursos e dados geoespaciais.
 - `Supabase Auth`: serviço utilizado para autenticação e gerenciamento de acesso dos usuários.

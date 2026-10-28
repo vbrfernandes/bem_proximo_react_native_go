@@ -29,7 +29,7 @@ A proposta busca ampliar a visibilidade das organizações sociais, incentivar a
 
 Desenvolver uma aplicação mobile, acessível e intuitiva que facilite a conexão entre pessoas interessadas em doar e organizações que precisam receber doações.
 
-Nesta etapa acadêmica, os dados da aplicação serão disponibilizados por meio de uma API simulada (Fake API), permitindo o desenvolvimento e a validação das funcionalidades do aplicativo sem a necessidade inicial de um backend definitivo.
+O aplicativo pode utilizar dados simulados durante o desenvolvimento das telas. A API própria em Go está em construção e será responsável pelas regras de negócio e pelo acesso aos dados; o Supabase fornece autenticação e PostgreSQL.
 
 ## Tecnologias
 

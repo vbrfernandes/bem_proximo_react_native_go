@@ -81,9 +81,10 @@ PORT=8080
 
 SUPABASE_URL=https://gfysqhlxzamqmylhohgj.supabase.co
 SUPABASE_PUBLISHABLE_KEY=SUPABASE_PUBLISHABLE_KEY
+DATABASE_URL=postgresql://usuario:senha@host:5432/banco?sslmode=require
 ```
 
-A chave publicável pode ser obtida no painel do projeto Supabase em **Settings > API Keys**.
+A chave publicável pode ser obtida no painel do projeto Supabase em **Settings > API Keys**. Copie a string PostgreSQL em **Connect** no painel do mesmo projeto; use a conexão direta se sua rede aceitar IPv6 ou o **Session pooler** se ela depender de IPv4. Substitua a senha de exemplo pela senha do banco e mantenha `sslmode=require`. Caracteres especiais da senha precisam ser codificados para uso na URL.
 
 Não utilize a Secret Key no aplicativo cliente e não versione senhas, tokens, arquivos `.env` ou outras credenciais.
 
@@ -176,11 +177,13 @@ O backend em Go será responsável por realizar as operações de persistência 
 
 A conexão deverá ser realizada no backend utilizando a string de conexão do PostgreSQL fornecida pelo projeto Supabase. Essa credencial deve permanecer somente no ambiente do backend e nunca deve ser exposta no aplicativo mobile.
 
-A variável prevista para essa conexão é:
+A variável utilizada para essa conexão é:
 
 ```env
-DATABASE_URL=postgresql://usuario:senha@host:porta/banco
+DATABASE_URL=postgresql://usuario:senha@host:porta/banco?sslmode=require
 ```
+
+O backend cria um pool PostgreSQL ao iniciar. A conexão é verificada pelo `GET /health`; uma falha temporária no banco não impede a API de subir. O pool é encerrado junto com o servidor. A string de conexão não deve aparecer em logs nem ser versionada.
 
 ## Validação dos tokens do Supabase Auth
 
@@ -191,11 +194,11 @@ Após uma autenticação bem-sucedida, o Supabase fornece uma sessão ao aplicat
 ```text
 Authorization: Bearer <access_token>
 ```
-O backend Go deverá validar o token recebido antes de executar operações protegidas. Após a validação, o identificador do usuário autenticado poderá ser utilizado para aplicar regras de autorização e executar as operações correspondentes no PostgreSQL.
+O backend Go consulta `GET /auth/v1/user` do Supabase Auth com a chave publicável e o token recebido. Quando o serviço confirma a sessão, o backend disponibiliza o UUID e o e-mail autenticados à rota protegida. Bearer ausente, inválido ou expirado resulta em `401 UNAUTHENTICATED`; falha na consulta ao serviço resulta em `500 INTERNAL_ERROR`.
 
 Tokens de acesso não devem ser armazenados no repositório, incluídos em arquivos de exemplo ou registrados em logs.
 
-> A validação dos tokens será implementada no backend quando forem desenvolvidos os endpoints protegidos. Esta seção documenta o fluxo de autenticação previsto pela arquitetura do projeto.
+> O middleware de autenticação está implementado e testado localmente. Os endpoints de perfil ainda não foram implementados, portanto não há uma rota funcional protegida para testar uma sessão real nesta etapa.
 
 ## Executando o backend com Docker
 
@@ -213,11 +216,25 @@ O Compose carrega automaticamente as variáveis definidas em:
 backend/.env
 ```
 
+Com o Compose atual, mantenha `PORT=8080` em `backend/.env`, pois a porta publicada pelo contêiner é `8080`.
+
 O backend será disponibilizado em:
 
 ```text
 http://localhost:8080
 ```
+
+## Executando o backend sem Docker
+
+Na pasta `src/backend`, configure `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `DATABASE_URL` como variáveis de ambiente do processo e execute:
+
+```bash
+go run .
+```
+
+O comando Go não carrega `backend/.env` automaticamente. A variável `PORT` é opcional nessa execução: se não for definida, o servidor utiliza `8080`. O valor deve ser um número entre 1 e 65535.
+
+Nesta etapa, o `/health` consulta o PostgreSQL e o endpoint de saúde do Supabase Auth; operações de perfil ainda não foram implementadas. A validação de token está pronta para uso nas futuras rotas protegidas.
 
 ## Verificação
 
@@ -233,13 +250,38 @@ Ou execute:
 curl http://localhost:8080/health
 ```
 
-Resposta esperada:
+Com PostgreSQL e Supabase Auth disponíveis, a resposta esperada é HTTP 200:
 
 ```json
 {
-  "status": "ok"
+  "status": "ok",
+  "components": {
+    "api": { "status": "running" },
+    "configuration": { "status": "loaded" },
+    "database_pool": { "status": "initialized" },
+    "postgresql": { "status": "connected" },
+    "supabase_auth": { "status": "connected" }
+  }
 }
 ```
+
+Se qualquer um dos dois serviços estiver indisponível, a API continua no ar e o `/health` retorna HTTP 503, mostrando qual falhou. Por exemplo, quando o PostgreSQL não conecta:
+
+```json
+{
+  "status": "unavailable",
+  "components": {
+    "api": { "status": "running" },
+    "configuration": { "status": "loaded" },
+    "database_pool": { "status": "initialized" },
+    "postgresql": { "status": "unavailable", "reason": "connection_failed" },
+    "supabase_auth": { "status": "connected" }
+  },
+  "error": { "code": "SERVICE_UNAVAILABLE", "message": "Não foi possível conectar ao PostgreSQL." }
+}
+```
+
+Quando os dois serviços voltam a responder, o `/health` retorna HTTP 200 novamente. O teste do Auth confirma a disponibilidade do serviço e a aceitação da chave publicável, sem validar o login de um usuário. As respostas não expõem dados da conexão nem a chave. Os demais cenários e motivos de falha estão no contrato em `docs/15-Contratos da API.md`.
 
 ## Encerrando o ambiente
 
@@ -268,6 +310,9 @@ src/
 ├── backend/
 │   ├── .env.example
 │   ├── Dockerfile
+│   ├── internal/
+│   │   ├── config/
+│   │   └── httpapi/
 │   └── main.go
 ├── supabase/
 │   ├── migrations/

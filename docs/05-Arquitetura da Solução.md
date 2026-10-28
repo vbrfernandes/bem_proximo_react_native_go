@@ -452,7 +452,6 @@ direction LR
 class Usuario {
     +UUID id
     +String email
-    +String senhaHash
     +String telefone
     +Boolean emailConfirmado
     +StatusConta status
@@ -791,14 +790,11 @@ O modelo também contempla mecanismos de confiança e acompanhamento das intera�
 
 A utilização de chaves primárias e estrangeiras permite garantir a integridade dos relacionamentos entre as entidades e prepara a estrutura para sua posterior transformação em um **Esquema Relacional** e, posteriormente, no **Modelo Físico do banco de dados PostgreSQL** utilizado pelo Bem Próximo.
 
-A figura a seguir apresenta o Diagrama Entidade-Relacionamento da solução.
-
 ### Diagrama Entidade-Relacionamento
 
-
+A figura abaixo apresenta o DER atualizado. A [versão editável em Mermaid](#diagrama-de-modelo-er-em-crows-foot) está disponível mais adiante neste documento.
 
 ![Modelo Entidade-Relacionamento do Bem Próximo](img/modelo-er-bem-proximo.png)
-
 
 ### Decisões de Modelagem
 
@@ -820,6 +816,37 @@ Essas entidades utilizam o identificador do usuário como chave primária e, sim
 A entidade `INSTITUICAO` representa uma especialização adicional de `USUARIO_CNPJ`, permitindo identificar contas institucionais e armazenar seu respectivo tipo por meio do atributo `tipo_instituicao`.
 
 Essa estratégia evita a repetição dos atributos comuns e permite manter separadas as informações específicas de cada tipo de conta.
+
+#### Tipos de conta e dados cadastrais
+
+Este documento descreve os dados necessários para o cadastro de pessoas físicas, pessoas jurídicas e instituições no Bem Próximo, indicando quais informações são obrigatórias e onde ficam armazenadas.
+
+##### Pessoa física
+
+| Informação | Obrigatória? | Onde fica armazenada |
+|---|---|---|
+| Nome completo | Sim | `usuario_cpf.nome_completo` |
+| CPF | Sim | `usuario_cpf.cpf` |
+| E-mail | Sim | Supabase Auth e `usuario.email` |
+| Telefone | Não | `usuario.telefone` |
+| Senha | Sim para criar a conta | Supabase Auth |
+| Confirmar senha | Sim no formulário | Não é armazenada |
+| Endereço | Sim | `endereco`, relacionado ao usuário |
+
+##### Pessoa jurídica
+
+| Informação | Obrigatória? | Onde fica armazenada |
+|---|---|---|
+| CNPJ | Sim | `usuario_cnpj.cnpj` |
+| Razão social | Sim | `usuario_cnpj.razao_social` |
+| Nome fantasia | Sim, conforme o modelo atual | `usuario_cnpj.nome_fantasia` |
+| E-mail de acesso | Sim | Supabase Auth e `usuario.email` |
+| Telefone | Não | `usuario.telefone` |
+| Senha | Sim para criar a conta | Supabase Auth |
+| Confirmar senha | Sim no formulário | Não é armazenada |
+| Endereço | Sim | `endereco`, relacionado ao usuário |
+| Tipo da instituição | Para contas institucionais | `instituicao.tipo_instituicao` |
+
 
 ---
 
@@ -1336,7 +1363,6 @@ erDiagram
     USUARIO {
         UUID id PK
         VARCHAR email UK
-        VARCHAR senha_hash
         VARCHAR telefone
         BOOLEAN email_confirmado
         StatusConta status
@@ -1690,7 +1716,6 @@ Para facilitar a leitura do esquema, são utilizadas as seguintes identificaçõ
 USUARIO (
     id                  PK,
     email               UK,
-    senha_hash,
     telefone,
     email_confirmado,
     status,
@@ -2405,7 +2430,6 @@ De forma resumida, o Esquema Relacional do **Bem Próximo** pode ser representad
 USUARIO(
     id PK,
     email UK,
-    senha_hash,
     telefone,
     email_confirmado,
     status,
@@ -3209,7 +3233,7 @@ Os planos gratuitos atendem à fase de desenvolvimento e demonstração, mas pos
 
 **A hospedagem e o lançamento ainda estão em planejamento.** O aplicativo está em desenvolvimento e não há, nesta etapa, uma API de produção ou uma versão publicada nas lojas. O GitHub hospeda o código-fonte e a documentação, mas não executa os serviços do aplicativo.
 
-Para a API em Go, a opção planejada para a fase de testes é um [Render Web Service](https://render.com/docs/web-services) no plano gratuito. O serviço poderá ser conectado ao repositório GitHub, com `src/backend` como diretório raiz, compilação do programa Go e implantação automática a partir da branch selecionada. O Render fornecerá um endereço HTTPS para o aplicativo acessar a API. Antes da implantação, o servidor deverá ser ajustado para escutar a porta informada pela variável de ambiente `PORT`; atualmente o código usa a porta fixa `8080`. O endpoint `/health` poderá ser usado na verificação do serviço. O `Dockerfile` e o Docker Compose existentes continuam úteis para o ambiente local, sem serem obrigatórios para esse modelo de deploy. Credenciais de acesso ao Supabase deverão ser configuradas como variáveis de ambiente protegidas no Render, fora do repositório.
+Para a API em Go, a opção planejada para a fase de testes é um [Render Web Service](https://render.com/docs/web-services) no plano gratuito. O serviço poderá ser conectado ao repositório GitHub, com `src/backend` como diretório raiz, compilação do programa Go e implantação automática a partir da branch selecionada. O Render fornecerá um endereço HTTPS para o aplicativo acessar a API. O servidor escuta a porta informada pela variável de ambiente `PORT`, utilizando `8080` quando ela não estiver definida. O endpoint `/health` poderá ser usado na verificação do serviço. O `Dockerfile` e o Docker Compose existentes continuam úteis para o ambiente local, sem serem obrigatórios para esse modelo de deploy. Credenciais de acesso ao Supabase deverão ser configuradas como variáveis de ambiente protegidas no Render, fora do repositório.
 
 O **Supabase Cloud**, inicialmente no plano gratuito, deverá fornecer [Supabase Auth](https://supabase.com/docs/guides/auth) e **PostgreSQL**, com a extensão [PostGIS](https://supabase.com/docs/guides/database/extensions/postgis) para consultas geográficas. Caso as publicações armazenem imagens, o uso do **Supabase Storage** será avaliado na implementação. Assim, o Render hospedará a API, enquanto autenticação, banco e eventual armazenamento de arquivos ficarão no Supabase.
 

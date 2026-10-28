@@ -144,9 +144,32 @@ O Supabase Auth é responsável por:
 - confirmação de e-mail;
 - recuperação de acesso;
 - gerenciamento das sessões;
-- emissão dos tokens de autenticação.
+- emissão dos tokens de autenticação;
+- aplicação da política de senha.
 
 As senhas dos usuários não devem ser armazenadas nas tabelas públicas da aplicação.
+
+
+#### Política de senha
+
+A política de senha é definida e aplicada pelo Supabase Auth (RF02-T01).
+
+| Regra | Valor |
+|---|---|
+| Tamanho mínimo | 8 caracteres |
+| Caracteres obrigatórios | pelo menos uma letra minúscula, uma letra maiúscula e um número |
+| Caracteres especiais | permitidos, mas não obrigatórios |
+| Proteção contra senhas vazadas | não utilizada (disponível apenas no plano Pro do Supabase) |
+
+A configuração está no painel do Supabase (**Authentication > Sign In / Providers > Email**) e é refletida em `supabase/config.toml` (`minimum_password_length` e `password_requirements`). As duas devem ser mantidas iguais.
+
+O aplicativo mobile repete essas validações no cadastro para orientar o usuário antes do envio, mas a regra válida é a do Supabase Auth.
+
+Cuidados com credenciais:
+
+- senhas não são armazenadas nas tabelas públicas nem como `senha_hash`;
+- senhas, tokens e códigos de confirmação não devem aparecer em logs nem em respostas da API;
+- as configurações do Auth só podem ser alteradas por membros com papel de administrador no projeto Supabase.
 
 ### Backend Go
 

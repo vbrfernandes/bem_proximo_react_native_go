@@ -200,6 +200,37 @@ Tokens de acesso não devem ser armazenados no repositório, incluídos em arqui
 
 > O middleware de autenticação está implementado e testado localmente. Os endpoints de perfil ainda não foram implementados, portanto não há uma rota funcional protegida para testar uma sessão real nesta etapa.
 
+## Confirmação de e-mail por código
+
+Ao se cadastrar, o usuário recebe um código de 6 dígitos no e-mail e precisa digitá-lo no app para confirmar a conta. A verificação do código é feita pelo próprio Supabase Auth; o código não é salvo nas tabelas da aplicação.
+
+| Configuração | Valor |
+|---|---|
+| Confirmação de e-mail obrigatória | Ligada |
+| Tamanho do código | 6 dígitos |
+| Validade do código | 1 hora (3600 segundos) |
+| Envio | SMTP do Gmail do projeto |
+| Limite de envio | 30 e-mails por hora (Supabase Cloud) |
+
+### Onde configurar no painel do Supabase
+
+- **Authentication → Sign In / Providers → Email**: confirmação de e-mail, tamanho e validade do código.
+- **Authentication → Emails → SMTP Settings**: servidor de envio (Gmail do projeto).
+- **Authentication → Emails → Templates → Confirm sign up**: modelo do e-mail com o código (`{{ .Token }}`).
+
+### Ambiente local
+
+O `supabase/config.toml` repete essas regras (`enable_confirmations`, `otp_length`, `otp_expiry`) e aponta para o modelo em `supabase/templates/confirmation.html`. Ao alterar o painel, mantenha esses arquivos iguais.
+
+No ambiente local, os e-mails não são enviados de verdade: eles ficam no servidor de testes do Supabase CLI, acessível em `http://127.0.0.1:54324`.
+
+O limite de envio também está em `[auth.rate_limit]` do `config.toml` (`email_sent = 30`), igual ao painel. Localmente ele só tem efeito se um SMTP próprio for configurado em `[auth.email.smtp]`; com o servidor de testes padrão, os e-mails ficam retidos e não são enviados.
+
+### Cuidados
+
+- O usuário e a senha de app do SMTP ficam **somente no painel do Supabase**. Não coloque essas credenciais no `config.toml`, no `.env` versionado nem no GitHub.
+- Se a senha de app for exposta, apague-a na Conta Google (Segurança → Senhas de app) e gere outra.
+
 ## Executando o backend com Docker
 
 Certifique-se de que o Docker Desktop esteja em execução.

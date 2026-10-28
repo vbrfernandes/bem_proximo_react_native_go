@@ -210,7 +210,7 @@ Ao se cadastrar, o usuário recebe um código de 6 dígitos no e-mail e precisa 
 | Tamanho do código | 6 dígitos |
 | Validade do código | 1 hora (3600 segundos) |
 | Envio | SMTP do Gmail do projeto |
-| Limite de envio | 30 e-mails por hora |
+| Limite de envio | 30 e-mails por hora (Supabase Cloud) |
 
 ### Onde configurar no painel do Supabase
 
@@ -223,6 +223,8 @@ Ao se cadastrar, o usuário recebe um código de 6 dígitos no e-mail e precisa 
 O `supabase/config.toml` repete essas regras (`enable_confirmations`, `otp_length`, `otp_expiry`) e aponta para o modelo em `supabase/templates/confirmation.html`. Ao alterar o painel, mantenha esses arquivos iguais.
 
 No ambiente local, os e-mails não são enviados de verdade: eles ficam no servidor de testes do Supabase CLI, acessível em `http://127.0.0.1:54324`.
+
+O limite de envio também está em `[auth.rate_limit]` do `config.toml` (`email_sent = 30`), igual ao painel. Localmente ele só tem efeito se um SMTP próprio for configurado em `[auth.email.smtp]`; com o servidor de testes padrão, os e-mails ficam retidos e não são enviados.
 
 ### Cuidados
 

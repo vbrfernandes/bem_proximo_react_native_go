@@ -1,0 +1,11 @@
+BEGIN;
+
+CREATE TABLE necessidade (
+  publicacao_id UUID PRIMARY KEY REFERENCES publicacao(id) ON DELETE CASCADE,
+  recorrente BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+ALTER TABLE public.necessidade
+ENABLE ROW LEVEL SECURITY;
+
+COMMIT;

@@ -28,10 +28,14 @@ import {
 import {
   formatarCNPJ,
   formatarTelefone,
+  LIMITES,
+  MENSAGEM_SENHA_INVALIDA,
   validarCNPJ,
   validarEmail,
+  validarNomeCompleto,
   validarSenha,
   validarTelefone,
+  validarTexto,
 } from '@/modules/autenticacao/utils/validacoes';
 
 import { UI } from '@/styles/tokens';
@@ -40,6 +44,7 @@ import { styles } from './cadastro-organizacao.styles';
 
 const INICIAL = {
   organizacao: '',
+  nomeFantasia: '',
   cnpj: '',
   responsavel: '',
   email: '',
@@ -139,9 +144,17 @@ export default function CadastroOrganizacaoScreen() {
   function criarConta() {
     const novosErros: Erros = {};
 
-    if (dados.organizacao.trim().length < 2) {
+    if (
+      dados.organizacao.trim().length < 2 ||
+      !validarTexto(dados.organizacao, LIMITES.razaoSocial)
+    ) {
       novosErros.organizacao =
-        'Informe o nome ou razão social da organização.';
+        'Informe a razão social da organização, com até 200 caracteres.';
+    }
+
+    if (!validarTexto(dados.nomeFantasia, LIMITES.nomeFantasia)) {
+      novosErros.nomeFantasia =
+        'Informe o nome fantasia, com até 200 caracteres.';
     }
 
     if (!validarCNPJ(dados.cnpj)) {
@@ -152,7 +165,7 @@ export default function CadastroOrganizacaoScreen() {
       novosErros.tipo = 'Selecione o tipo de organização.';
     }
 
-    if (dados.responsavel.trim().split(/\s+/).length < 2) {
+    if (!validarNomeCompleto(dados.responsavel)) {
       novosErros.responsavel =
         'Informe o nome completo do responsável.';
     }
@@ -161,14 +174,17 @@ export default function CadastroOrganizacaoScreen() {
       novosErros.email = 'Informe um e-mail válido.';
     }
 
-    if (!validarTelefone(dados.telefone)) {
+    // Telefone é opcional no contrato; só valida quando preenchido.
+    if (
+      dados.telefone.trim() !== '' &&
+      !validarTelefone(dados.telefone)
+    ) {
       novosErros.telefone =
         'Informe um telefone válido com DDD.';
     }
 
     if (!validarSenha(dados.senha)) {
-      novosErros.senha =
-        'A senha deve ter pelo menos 8 caracteres.';
+      novosErros.senha = MENSAGEM_SENHA_INVALIDA;
     }
 
     if (
@@ -272,6 +288,15 @@ export default function CadastroOrganizacaoScreen() {
                     atualizarCampo('organizacao', valor)
                   }
                   error={erros.organizacao}
+                />
+
+                <AuthField
+                  kind="fantasy-name"
+                  value={dados.nomeFantasia}
+                  onChangeText={(valor) =>
+                    atualizarCampo('nomeFantasia', valor)
+                  }
+                  error={erros.nomeFantasia}
                 />
 
                 <AuthField

@@ -3,6 +3,10 @@ export function somenteNumeros(valor: string): string {
   return valor.replace(/\D/g, '');
 }
 
+export function normalizarCPF(valor: string): string {
+  return somenteNumeros(valor).slice(0, 11);
+}
+
 export function formatarCPF(valor: string): string {
   const numeros = somenteNumeros(valor).slice(0, 11);
 
@@ -83,11 +87,52 @@ export function validarTelefone(valor: string): boolean {
 }
 
 export function validarEmail(valor: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim());
+  const email = valor.trim();
+
+  return (
+    email.length <= LIMITES.email &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  );
 }
 
+// Limites conforme docs/15-Contratos da API.md (seção 3).
+export const LIMITES = {
+  nomeCompleto: 150,
+  email: 320,
+  telefone: 20,
+  razaoSocial: 200,
+  nomeFantasia: 200,
+} as const;
+
+export function validarNomeCompleto(valor: string): boolean {
+  const nome = valor.trim();
+  const partes = nome.split(/\s+/);
+
+  return (
+    partes.length >= 2 &&
+    partes.every((parte) => parte.length > 0) &&
+    nome.length <= LIMITES.nomeCompleto
+  );
+}
+
+// Texto obrigatório: não pode ser vazio após o trim e respeita o limite.
+export function validarTexto(valor: string, maximo: number): boolean {
+  const texto = valor.trim();
+
+  return texto.length > 0 && texto.length <= maximo;
+}
+
+export const MENSAGEM_SENHA_INVALIDA =
+  'A senha deve ter pelo menos 8 caracteres, com letra maiúscula, letra minúscula e número.';
+
+// Mesma regra configurada no Supabase Auth (RF02-T01).
 export function validarSenha(valor: string): boolean {
-  return valor.length >= 8;
+  return (
+    valor.length >= 8 &&
+    /[a-z]/.test(valor) &&
+    /[A-Z]/.test(valor) &&
+    /\d/.test(valor)
+  );
 }
 
 

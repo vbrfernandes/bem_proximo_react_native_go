@@ -27,6 +27,8 @@ export interface DadosCnpj {
 
 export interface Instituicao {
   tipo_instituicao: TipoInstituicao;
+  /** Nome completo do responsável pela organização, até 150 caracteres. */
+  nome_responsavel: string;
 }
 
 /** Classificações oferecidas pelas opções atuais da interface. */

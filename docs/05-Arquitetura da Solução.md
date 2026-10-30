@@ -453,7 +453,6 @@ class Usuario {
     +UUID id
     +String email
     +String telefone
-    +Boolean emailConfirmado
     +StatusConta status
     +DateTime criadoEm
     +DateTime atualizadoEm
@@ -481,6 +480,7 @@ class UsuarioCNPJ {
 
 class Instituicao {
     +TipoInstituicao tipoInstituicao
+    +String nomeResponsavel
 }
 
 Usuario <|-- UsuarioCPF
@@ -813,7 +813,7 @@ Os dados específicos de pessoas físicas e jurídicas foram separados nas entid
 
 Essas entidades utilizam o identificador do usuário como chave primária e, simultaneamente, como chave estrangeira para `USUARIO`, estabelecendo uma relação de especialização.
 
-A entidade `INSTITUICAO` representa uma especialização adicional de `USUARIO_CNPJ`, permitindo identificar contas institucionais e armazenar seu respectivo tipo por meio do atributo `tipo_instituicao`.
+A entidade `INSTITUICAO` representa uma especialização adicional de `USUARIO_CNPJ`, permitindo identificar contas institucionais, sua classificação por meio de `tipo_instituicao` e o nome completo do responsável em `nome_responsavel` (até 150 caracteres).
 
 Essa estratégia evita a repetição dos atributos comuns e permite manter separadas as informações específicas de cada tipo de conta.
 
@@ -846,6 +846,7 @@ Este documento descreve os dados necessários para o cadastro de pessoas física
 | Confirmar senha | Sim no formulário | Não é armazenada |
 | Endereço | Sim | `endereco`, relacionado ao usuário |
 | Tipo da instituição | Para contas institucionais | `instituicao.tipo_instituicao` |
+| Nome completo do responsável | Sim, para contas institucionais; até 150 caracteres | `instituicao.nome_responsavel` |
 
 
 ---
@@ -1165,10 +1166,10 @@ As entidades do Modelo Entidade-Relacionamento do **Bem Próximo** representam o
 
 | Grupo | Entidade | Descrição |
 |---|---|---|
-| **Usuários e Contas** | `USUARIO` | Representa a conta principal cadastrada na plataforma e concentra os dados comuns dos usuários, como e-mail, telefone, confirmação de e-mail, status da conta e informações de controle. |
+| **Usuários e Contas** | `USUARIO` | Representa a conta principal cadastrada na plataforma e concentra os dados comuns dos usuários, como e-mail, telefone, status da conta e informações de controle. |
 | **Usuários e Contas** | `USUARIO_CPF` | Especialização de `USUARIO` destinada às contas de pessoa física, armazenando informações específicas como nome completo e CPF. |
 | **Usuários e Contas** | `USUARIO_CNPJ` | Especialização de `USUARIO` destinada às contas de pessoa jurídica, armazenando dados como razão social, nome fantasia e CNPJ. |
-| **Usuários e Contas** | `INSTITUICAO` | Especialização de `USUARIO_CNPJ` utilizada para representar organizações e instituições cadastradas na plataforma, incluindo seu tipo de instituição. |
+| **Usuários e Contas** | `INSTITUICAO` | Especialização de `USUARIO_CNPJ` utilizada para representar organizações e instituições cadastradas na plataforma, incluindo seu tipo de instituição e nome do responsável. |
 | **Usuários e Contas** | `ENDERECO` | Representa os endereços vinculados aos usuários, incluindo informações de localização e coordenadas geográficas utilizadas nas funcionalidades de proximidade. |
 | **Publicações** | `PUBLICACAO` | Representa a estrutura principal dos conteúdos publicados pelos usuários, armazenando informações comuns como título, descrição, status, responsável e localização. |
 | **Publicações** | `NECESSIDADE` | Especialização de `PUBLICACAO` utilizada para representar solicitações de itens necessários, incluindo a indicação de recorrência da necessidade. |
@@ -1340,7 +1341,6 @@ Além dos conjuntos enumerados, o modelo possui atributos booleanos, cujo domín
 
 | Entidade | Atributo | Domínio | Finalidade |
 |---|---|---|---|
-| `USUARIO` | `email_confirmado` | `TRUE` / `FALSE` | Indica se o endereço de e-mail da conta foi confirmado. |
 | `NECESSIDADE` | `recorrente` | `TRUE` / `FALSE` | Indica se a necessidade ocorre de maneira recorrente. |
 | `MENSAGEM` | `lida` | `TRUE` / `FALSE` | Indica se a mensagem já foi marcada como lida. |
 
@@ -1364,7 +1364,6 @@ erDiagram
         UUID id PK
         VARCHAR email UK
         VARCHAR telefone
-        BOOLEAN email_confirmado
         StatusConta status
         DATETIME criado_em
         DATETIME atualizado_em
@@ -1387,6 +1386,7 @@ erDiagram
     INSTITUICAO {
         UUID usuario_cnpj_id PK, FK
         TipoInstituicao tipo_instituicao
+        VARCHAR nome_responsavel
     }
 
     ENDERECO {
@@ -1717,7 +1717,6 @@ USUARIO (
     id                  PK,
     email               UK,
     telefone,
-    email_confirmado,
     status,
     criado_em,
     atualizado_em,
@@ -1793,7 +1792,8 @@ USUARIO_CNPJ (
 ```text
 INSTITUICAO (
     usuario_cnpj_id     PK, FK -> USUARIO_CNPJ.usuario_id,
-    tipo_instituicao
+    tipo_instituicao,
+    nome_responsavel
 )
 ```
 
@@ -1808,6 +1808,7 @@ INSTITUICAO (
 **Restrições**
 
 - `tipo_instituicao` utiliza o domínio `TipoInstituicao`;
+- `nome_responsavel` é obrigatório e possui limite de 150 caracteres;
 - somente uma conta existente em `USUARIO_CNPJ` pode possuir registro em `INSTITUICAO`.
 
 ---
@@ -2431,7 +2432,6 @@ USUARIO(
     id PK,
     email UK,
     telefone,
-    email_confirmado,
     status,
     criado_em,
     atualizado_em,
@@ -2453,7 +2453,8 @@ USUARIO_CNPJ(
 
 INSTITUICAO(
     usuario_cnpj_id PK FK -> USUARIO_CNPJ.usuario_id,
-    tipo_instituicao
+    tipo_instituicao,
+    nome_responsavel
 )
 
 ENDERECO(
@@ -2593,14 +2594,14 @@ Essa estrutura transforma o DER em um conjunto de relações adequado à impleme
 Este documento define o **Modelo Físico do banco de dados do Bem Próximo** e orienta a criação do arquivo:
 
 ```text
-src/bd/banco.sql
+src/supabase/migrations/
 ```
 
 O modelo será implementado em **PostgreSQL**, utilizando a infraestrutura do **Supabase**, autenticação pelo **Supabase Auth** e recursos geoespaciais do **PostGIS**.
 
 Além de documentar tabelas e tipos, este documento registra decisões de implementação, restrições, índices, regras de integridade, ordem de criação dos objetos e pontos que deverão ser validados pelo backend desenvolvido em **Go (Golang)**.
 
-> Este documento deve ser utilizado como fonte de referência durante a implementação do `banco.sql`, das estruturas de acesso a dados do backend e das futuras migrations do projeto.
+> Este documento deve ser utilizado como fonte de referência durante a manutenção das migrations SQL, das estruturas de acesso a dados do backend e das futuras migrations do projeto.
 
 ---
 
@@ -2781,7 +2782,7 @@ TIMESTAMPTZ NOT NULL DEFAULT NOW()
 | `usuario_id` | `UUID` | PK, FK → `usuario.id` |
 | `razao_social` | `VARCHAR(200)` | `NOT NULL` |
 | `nome_fantasia` | `VARCHAR(200)` | `NOT NULL` |
-| `cnpj` | `VARCHAR(14)` | `NOT NULL`, `UNIQUE` |
+| `cnpj` | `VARCHAR(14)` | `NOT NULL`, `UNIQUE`, 12 caracteres alfanuméricos maiúsculos e 2 dígitos verificadores |
 
 ---
 
@@ -2791,6 +2792,7 @@ TIMESTAMPTZ NOT NULL DEFAULT NOW()
 |---|---|---|
 | `usuario_cnpj_id` | `UUID` | PK, FK → `usuario_cnpj.usuario_id` |
 | `tipo_instituicao` | `tipo_instituicao` | `NOT NULL` |
+| `nome_responsavel` | `VARCHAR(150)` | `NOT NULL` |
 
 ---
 
@@ -3023,7 +3025,7 @@ CHECK (avaliador_id <> avaliado_id);
 
 # Índices principais
 
-O `banco.sql` deverá criar índices principalmente para FKs e campos de busca frequente.
+As migrations SQL deverão criar índices principalmente para FKs e campos de busca frequente.
 
 ```sql
 CREATE INDEX idx_endereco_usuario_id
@@ -3171,7 +3173,7 @@ USING GIST(localizacao);
 
 ---
 
-# Ordem de criação do `banco.sql`
+# Ordem de criação nas migrations SQL
 
 ```text
 01. Extensões

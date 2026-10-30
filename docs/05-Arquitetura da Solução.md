@@ -1350,7 +1350,7 @@ Regras adicionais, como limites numéricos, obrigatoriedade, valores padrão e r
 
 ## Diagrama de Modelo ER em Crow's Foot
 
-O diagrama a seguir apresenta o Modelo Entidade-Relacionamento do **Bem Próximo** utilizando a notação **Crow's Foot**. A representação evidencia as entidades persistentes, suas principais chaves e os relacionamentos definidos pelas regras de negócio da aplicação.
+O diagrama a seguir apresenta o Modelo Entidade-Relacionamento do **Bem Próximo** utilizando a notação **Crow's Foot**. A representação evidencia as entidades persistentes, suas principais chaves e os relacionamentos definidos pelas regras de negócio da aplicação. Os campos com data e hora no DER utilizam `TIMESTAMPTZ` (PostgreSQL, com fuso horário); campos exclusivamente de data, como o período de campanhas, utilizam `DATE`. No diagrama de classes, `DateTime` permanece apenas como tipo conceitual.
 
 ```mermaid
 erDiagram
@@ -1365,9 +1365,9 @@ erDiagram
         VARCHAR email UK
         VARCHAR telefone
         StatusConta status
-        DATETIME criado_em
-        DATETIME atualizado_em
-        DATETIME excluido_em "opcional"
+        TIMESTAMPTZ criado_em
+        TIMESTAMPTZ atualizado_em
+        TIMESTAMPTZ excluido_em "opcional"
     }
 
     USUARIO_CPF {
@@ -1401,6 +1401,7 @@ erDiagram
         VARCHAR estado
         DECIMAL latitude "opcional"
         DECIMAL longitude "opcional"
+        GEOGRAPHY localizacao "gerada automaticamente"
     }
 
 
@@ -1415,8 +1416,8 @@ erDiagram
         VARCHAR titulo
         TEXT descricao
         StatusPublicacao status
-        DATETIME criado_em
-        DATETIME atualizado_em
+        TIMESTAMPTZ criado_em
+        TIMESTAMPTZ atualizado_em
     }
 
     NECESSIDADE {
@@ -1426,7 +1427,7 @@ erDiagram
 
     OFERTA {
         UUID publicacao_id PK, FK
-        DATETIME validade "opcional"
+        TIMESTAMPTZ validade "opcional"
     }
 
     CAMPANHA {
@@ -1477,9 +1478,9 @@ erDiagram
         UUID donatario_id FK
         UUID conversa_id FK "opcional e UNIQUE"
         StatusDoacao status
-        DATETIME iniciada_em
-        DATETIME confirmada_em "opcional"
-        DATETIME concluida_em "opcional"
+        TIMESTAMPTZ iniciada_em
+        TIMESTAMPTZ confirmada_em "opcional"
+        TIMESTAMPTZ concluida_em "opcional"
     }
 
     ITEM_DOACAO {
@@ -1497,12 +1498,13 @@ erDiagram
     CONVERSA {
         UUID id PK
         UUID publicacao_id FK
-        DATETIME criada_em
+        TIMESTAMPTZ criada_em
     }
 
     CONVERSA_PARTICIPANTE {
         UUID conversa_id PK, FK
         UUID usuario_id PK, FK
+        TIMESTAMPTZ entrou_em
     }
 
     MENSAGEM {
@@ -1510,7 +1512,7 @@ erDiagram
         UUID conversa_id FK
         UUID usuario_remetente_id FK
         TEXT conteudo
-        DATETIME enviada_em
+        TIMESTAMPTZ enviada_em
         BOOLEAN lida
     }
 
@@ -1526,7 +1528,7 @@ erDiagram
         UUID doacao_id FK "opcional"
         INT nota
         TEXT comentario "opcional"
-        DATETIME criada_em
+        TIMESTAMPTZ criada_em
     }
 
     DENUNCIA {
@@ -1536,7 +1538,7 @@ erDiagram
         VARCHAR motivo
         TEXT descricao
         StatusDenuncia status
-        DATETIME criada_em
+        TIMESTAMPTZ criada_em
     }
 
 
@@ -1827,7 +1829,8 @@ ENDERECO (
     cidade,
     estado,
     latitude            NULL,
-    longitude           NULL
+    longitude           NULL,
+    localizacao          GERADA
 )
 ```
 
@@ -1843,7 +1846,8 @@ ENDERECO (
 
 - cada endereço pertence a um único usuário;
 - um usuário pode possuir vários endereços;
-- `complemento`, `latitude` e `longitude` são opcionais.
+- `complemento`, `latitude` e `longitude` são opcionais;
+- `localizacao` é gerada pelo PostGIS quando latitude e longitude são informadas.
 
 ---
 
@@ -2147,7 +2151,8 @@ CONVERSA (
 ```text
 CONVERSA_PARTICIPANTE (
     conversa_id         PK, FK -> CONVERSA.id,
-    usuario_id          PK, FK -> USUARIO.id
+    usuario_id          PK, FK -> USUARIO.id,
+    entrou_em
 )
 ```
 
@@ -2165,6 +2170,7 @@ CONVERSA_PARTICIPANTE (
 - impede que o mesmo usuário seja inserido mais de uma vez na mesma conversa;
 - um usuário pode participar de várias conversas;
 - uma conversa pode possuir vários registros de participantes;
+- `entrou_em` registra o momento da entrada (`TIMESTAMPTZ NOT NULL DEFAULT NOW()`);
 - a quantidade exata de participantes deverá ser controlada pelas regras de negócio da aplicação.
 
 ---
@@ -2468,7 +2474,8 @@ ENDERECO(
     cidade,
     estado,
     latitude,
-    longitude
+    longitude,
+    localizacao
 )
 
 PUBLICACAO(
@@ -2531,7 +2538,8 @@ CONVERSA(
 
 CONVERSA_PARTICIPANTE(
     conversa_id PK FK -> CONVERSA.id,
-    usuario_id PK FK -> USUARIO.id
+    usuario_id PK FK -> USUARIO.id,
+    entrou_em
 )
 
 MENSAGEM(
@@ -2751,6 +2759,8 @@ TIMESTAMPTZ NOT NULL DEFAULT NOW()
 
 # Estrutura das tabelas
 
+As tabelas `campanha` e `denuncia` são criadas pela migration `20261030161542_create_table_campanha_denuncia.sql`. Os ajustes de limite e obrigatoriedade de `publicacao` estão na migration `20261030161517_ajustar_publicacao.sql`.
+
 ## `usuario`
 
 | Coluna | Tipo | Regra |
@@ -2811,7 +2821,7 @@ TIMESTAMPTZ NOT NULL DEFAULT NOW()
 | `estado` | `CHAR(2)` | `NOT NULL` |
 | `latitude` | `NUMERIC(9,6)` | opcional |
 | `longitude` | `NUMERIC(9,6)` | opcional |
-| `localizacao` | `GEOGRAPHY(POINT,4326)` | opcional |
+| `localizacao` | `GEOGRAPHY(POINT,4326)` | gerada automaticamente a partir de latitude e longitude quando ambas estão informadas |
 
 ### Restrições
 
@@ -2866,6 +2876,7 @@ CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180);
 
 ```sql
 CHECK (fim >= inicio);
+CHECK (LENGTH(TRIM(forma_entrega)) > 0);
 ```
 
 ---
@@ -2926,6 +2937,7 @@ CHECK (quantidade > 0);
 |---|---|---|
 | `conversa_id` | `UUID` | PK, FK → `conversa.id` |
 | `usuario_id` | `UUID` | PK, FK → `usuario.id` |
+| `entrou_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
 
 ```sql
 PRIMARY KEY (conversa_id, usuario_id)
@@ -3021,55 +3033,36 @@ CHECK (avaliador_id <> avaliado_id);
 | `status` | `status_denuncia` | `DEFAULT 'PENDENTE'` |
 | `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 
+Os textos de `motivo` e `descricao` não podem estar vazios após remover espaços nas extremidades (`CHECK` com `TRIM`). A tabela usa RLS habilitada, com políticas específicas a definir quando implementarmos os fluxos.
+
 ---
 
 # Índices principais
 
-As migrations SQL deverão criar índices principalmente para FKs e campos de busca frequente.
+Esta relação apresenta **os índices efetivamente criados pelas migrations**, usando os nomes reais do banco (sem renomear índices existentes). Os índices de PK e de restrições `UNIQUE` são criados automaticamente pelo PostgreSQL e não estão repetidos aqui.
 
-```sql
-CREATE INDEX idx_endereco_usuario_id
-    ON endereco(usuario_id);
+| Índice | Tabela e coluna(s) | Método |
+|---|---|---|
+| `idx_endereco_usuario` | `endereco(usuario_id)` | BTREE |
+| `idx_endereco_localizacao` | `endereco(localizacao)` | GIST |
+| `idx_publicacao_usuario` | `publicacao(usuario_id)` | BTREE |
+| `idx_publicacao_endereco` | `publicacao(endereco_id)` | BTREE |
+| `idx_publicacao_status` | `publicacao(status)` | BTREE |
+| `idx_item_categoria_id` | `item(categoria_id)` | BTREE |
+| `idx_item_publicacao_publicacao_id` | `item_publicacao(publicacao_id)` | BTREE |
+| `idx_item_publicacao_item_id` | `item_publicacao(item_id)` | BTREE |
+| `idx_doacao_publicacao_id` | `doacao(publicacao_id)` | BTREE |
+| `idx_doacao_doador_id` | `doacao(doador_id)` | BTREE |
+| `idx_doacao_donatario_id` | `doacao(donatario_id)` | BTREE |
+| `idx_item_doacao_doacao_id` | `item_doacao(doacao_id)` | BTREE |
+| `idx_item_doacao_item_publicacao_id` | `item_doacao(item_publicacao_id)` | BTREE |
+| `idx_avaliacao_avaliado_id` | `avaliacao(avaliado_id)` | BTREE |
+| `idx_avaliacao_avaliador_id` | `avaliacao(avaliador_id)` | BTREE |
+| `idx_avaliacao_doacao_id` | `avaliacao(doacao_id)` | BTREE |
+| `idx_denuncia_usuario_id` | `denuncia(usuario_id)` | BTREE |
+| `idx_denuncia_publicacao_id` | `denuncia(publicacao_id)` | BTREE |
 
-CREATE INDEX idx_endereco_localizacao_gist
-    ON endereco USING GIST(localizacao);
-
-CREATE INDEX idx_publicacao_usuario_id
-    ON publicacao(usuario_id);
-
-CREATE INDEX idx_publicacao_status
-    ON publicacao(status);
-
-CREATE INDEX idx_item_categoria_id
-    ON item(categoria_id);
-
-CREATE INDEX idx_item_publicacao_publicacao_id
-    ON item_publicacao(publicacao_id);
-
-CREATE INDEX idx_conversa_publicacao_id
-    ON conversa(publicacao_id);
-
-CREATE INDEX idx_conversa_participante_usuario_id
-    ON conversa_participante(usuario_id);
-
-CREATE INDEX idx_mensagem_conversa_enviada_em
-    ON mensagem(conversa_id, enviada_em);
-
-CREATE INDEX idx_doacao_publicacao_id
-    ON doacao(publicacao_id);
-
-CREATE INDEX idx_doacao_doador_id
-    ON doacao(doador_id);
-
-CREATE INDEX idx_doacao_donatario_id
-    ON doacao(donatario_id);
-
-CREATE INDEX idx_avaliacao_avaliado_id
-    ON avaliacao(avaliado_id);
-
-CREATE INDEX idx_denuncia_publicacao_id
-    ON denuncia(publicacao_id);
-```
+Os índices `idx_conversa_publicacao_id`, `idx_conversa_participante_usuario_id` e `idx_mensagem_conversa_enviada_em` constavam na proposta anterior, mas **não estão criados nas migrations atuais**. Devem ser considerados somente em uma etapa de otimização, após avaliação das consultas reais.
 
 ---
 
@@ -3166,7 +3159,7 @@ ST_SetSRID(
 O índice geoespacial será:
 
 ```sql
-CREATE INDEX idx_endereco_localizacao_gist
+CREATE INDEX idx_endereco_localizacao
 ON endereco
 USING GIST(localizacao);
 ```

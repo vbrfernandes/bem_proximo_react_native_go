@@ -1,0 +1,48 @@
+name: Backend Go
+
+on:
+  pull_request:
+    branches: [release]
+    paths:
+      - "src/backend/**"
+      - ".github/workflows/backend-go.yml"
+  push:
+    branches: [release]
+    paths:
+      - "src/backend/**"
+      - ".github/workflows/backend-go.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Testes e analise Go
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Go do projeto
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: src/backend/go.mod
+          cache-dependency-path: src/backend/go.sum
+
+      - name: Verificar formatacao do pacote usuarios
+        run: |
+          arquivos="$(gofmt -l internal/usuarios)"
+          if [ -n "$arquivos" ]; then
+            echo "Arquivos Go sem formatacao:"
+            echo "$arquivos"
+            exit 1
+          fi
+
+      - name: Executar testes
+        run: go test ./... -count=1
+
+      - name: Verificar analise estatica
+        run: go vet ./...

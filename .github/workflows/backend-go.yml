@@ -32,7 +32,18 @@ jobs:
           go-version-file: src/backend/go.mod
           cache-dependency-path: src/backend/go.sum
 
+      - name: Mostrar diferencas de formatacao
+        run: gofmt -d internal/usuarios
+
+      - name: Executar testes
+        run: go test ./... -count=1
+
+      - name: Verificar analise estatica
+        if: success()
+        run: go vet ./...
+
       - name: Verificar formatacao do pacote usuarios
+        if: always()
         run: |
           arquivos="$(gofmt -l internal/usuarios)"
           if [ -n "$arquivos" ]; then
@@ -40,9 +51,3 @@ jobs:
             echo "$arquivos"
             exit 1
           fi
-
-      - name: Executar testes
-        run: go test ./... -count=1
-
-      - name: Verificar analise estatica
-        run: go vet ./...

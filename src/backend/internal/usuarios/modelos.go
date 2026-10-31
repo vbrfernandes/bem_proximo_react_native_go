@@ -55,12 +55,12 @@ type Cadastro struct {
 }
 
 var (
-	ErrIdentidadeInvalida  = errors.New("identidade do Supabase Auth inválida")
-	ErrIdentidadeSemAuth   = errors.New("identidade não existe no Supabase Auth")
-	ErrCadastroInvalido    = errors.New("dados de cadastro inválidos")
-	ErrPerfilJaExiste      = errors.New("perfil já cadastrado")
-	ErrEmailJaExiste       = errors.New("e-mail já cadastrado")
-	ErrDocumentoJaExiste   = errors.New("documento já cadastrado")
+	ErrIdentidadeInvalida   = errors.New("identidade do Supabase Auth inválida")
+	ErrIdentidadeSemAuth    = errors.New("identidade não existe no Supabase Auth")
+	ErrCadastroInvalido     = errors.New("dados de cadastro inválidos")
+	ErrPerfilJaExiste       = errors.New("perfil já cadastrado")
+	ErrEmailJaExiste        = errors.New("e-mail já cadastrado")
+	ErrDocumentoJaExiste    = errors.New("documento já cadastrado")
 	ErrConflitoPersistencia = errors.New("conflito na persistência do cadastro")
 )
 

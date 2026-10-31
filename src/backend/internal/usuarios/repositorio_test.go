@@ -75,8 +75,8 @@ func enderecoTeste() Endereco {
 func cadastroCPF() Cadastro {
 	return Cadastro{
 		TipoConta: ContaCPF,
-		DadosCPF: &DadosCPF{NomeCompleto: "Ana Costa", CPF: "52998224725"},
-		Endereco: enderecoTeste(),
+		DadosCPF:  &DadosCPF{NomeCompleto: "Ana Costa", CPF: "52998224725"},
+		Endereco:  enderecoTeste(),
 	}
 }
 
@@ -87,7 +87,7 @@ func cadastroONG() Cadastro {
 			RazaoSocial: "Empresa Exemplo", NomeFantasia: "Exemplo", CNPJ: "AB123456000110",
 		},
 		Instituicao: &Instituicao{TipoInstituicao: "ONG", NomeResponsavel: "Maria Silva"},
-		Endereco: enderecoTeste(),
+		Endereco:    enderecoTeste(),
 	}
 }
 
@@ -209,7 +209,7 @@ func TestCriarConflitosDeUnicidade(t *testing.T) {
 	for _, teste := range testes {
 		t.Run(teste.etapa, func(t *testing.T) {
 			tx := &transacaoFake{
-				falharNa: teste.posicao,
+				falharNa:     teste.posicao,
 				erroInsercao: &pgconn.PgError{Code: "23505", ConstraintName: teste.constraint},
 			}
 			repo := &RepositorioPostgres{pool: &poolFake{tx: tx}}
@@ -227,7 +227,7 @@ func TestCriarConflitosDeUnicidade(t *testing.T) {
 
 func TestCriarSemIdentidadePreviaNoAuth(t *testing.T) {
 	tx := &transacaoFake{
-		falharNa: 1,
+		falharNa:     1,
 		erroInsercao: &pgconn.PgError{Code: "23503", ConstraintName: "usuario_id_fkey"},
 	}
 	repo := &RepositorioPostgres{pool: &poolFake{tx: tx}}

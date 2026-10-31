@@ -34,7 +34,7 @@ export const criarPerfilCnpjMock: CriarPerfilOrganizacaoRequest = {
   nome_fantasia: 'Exemplo Comércio',
   cnpj: 'AB123456000110',
   telefone: null,
-  instituicao: { tipo_instituicao: 'EMPRESARIAL', nome_responsavel: 'Mariana Alves' },
+  instituicao: { tipo_instituicao: 'EMPRESARIAL', nome_responsavel: 'Carlos Lima' },
   endereco: {
     cep: '30130009',
     logradouro: 'Avenida Afonso Pena',
@@ -103,7 +103,7 @@ export const perfilCnpjMock: PerfilCnpj = {
     nome_fantasia: 'Exemplo Comércio',
     cnpj: 'AB123456000110',
   },
-  instituicao: { tipo_instituicao: 'EMPRESARIAL', nome_responsavel: 'Mariana Alves' },
+  instituicao: { tipo_instituicao: 'EMPRESARIAL', nome_responsavel: 'Carlos Lima' },
 };
 
 export const perfilInstituicaoMock: PerfilCnpj = {
@@ -144,7 +144,7 @@ export const atualizarPerfilCnpjMock: AtualizarPerfilCnpjRequest = {
 export const atualizarInstituicaoMock: AtualizarPerfilCnpjRequest = {
   instituicao: {
     tipo_instituicao: 'ONG',
-    nome_responsavel: 'Joana Ferreira',
+    nome_responsavel: 'Maria Souza',
   },
 };
 

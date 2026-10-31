@@ -52,9 +52,9 @@ func (f *transacaoFake) Rollback(context.Context) error {
 }
 
 type poolFake struct {
-	tx           *transacaoFake
-	inicios      int
-	erroInicio   error
+	tx         *transacaoFake
+	inicios    int
+	erroInicio error
 }
 
 func (f *poolFake) Begin(context.Context) (pgx.Tx, error) {

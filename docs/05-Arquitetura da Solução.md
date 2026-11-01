@@ -2652,6 +2652,16 @@ id UUID PRIMARY KEY REFERENCES auth.users(id)
 
 A tabela pública `usuario` será utilizada para os dados de perfil e regras de negócio da aplicação.
 
+### Segurança das funções internas do PostgreSQL
+
+As funções `public.atualizar_usuario_timestamp()`, `public.atualizar_publicacao_timestamp()` e `public.update_updated_at()` são auxiliares de triggers e possuem `search_path` fixado em `''` para não depender de schemas mutáveis. Isso não altera os campos, respostas da API nem os eventos de atualização.
+
+A função `public.sincronizar_email_usuario()` utiliza `SECURITY DEFINER` para refletir mudanças de e-mail de `auth.users` em `public.usuario`. O direito de execução direta é revogado de `PUBLIC`, `anon` e `authenticated`, preservando o trigger `trg_sincronizar_email_usuario`, seu proprietário e a lógica de sincronização.
+
+No projeto Supabase hospedado, `public.rls_auto_enable()` é utilizada pelo event trigger `ensure_rls` para habilitar RLS em tabelas recém-criadas. O direito de execução direta também é revogado desses papéis. Como essa função pode não existir em instalações PostgreSQL limpas, a migration é condicional. Isso não cria políticas RLS: a definição das políticas de cada fluxo permanece responsabilidade das funcionalidades correspondentes.
+
+Essas restrições são versionadas em `src/supabase/migrations/20261101001500_fix_seguranca_funcoes.sql` e verificadas em PostgreSQL descartável no GitHub Actions, incluindo regressão de timestamps, sincronização de e-mail e habilitação automática de RLS. Não há alteração nos contratos HTTP ou no modelo físico.
+
 ---
 
 ## Extensão necessária

@@ -8,6 +8,13 @@ on:
       - "src/supabase/tests/**"
       - ".github/workflows/supabase-security.yml"
 
+  push:
+    branches: [release]
+    paths:
+      - "src/supabase/migrations/**"
+      - "src/supabase/tests/**"
+      - ".github/workflows/supabase-security.yml"
+
 permissions:
   contents: read
 

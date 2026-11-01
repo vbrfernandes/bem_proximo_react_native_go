@@ -1,0 +1,90 @@
+name: Backend Go
+
+on:
+  pull_request:
+    branches: [release]
+    paths:
+      - "src/backend/**"
+      - ".github/workflows/backend-go.yml"
+  push:
+    branches: [release]
+    paths:
+      - "src/backend/**"
+      - ".github/workflows/backend-go.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Testes e analise Go
+    runs-on: ubuntu-latest
+    # Banco temporario do runner; nenhuma credencial/URI do Supabase remoto.
+    services:
+      postgres:
+        image: postgis/postgis:17-3.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bemproximo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d bemproximo_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    defaults:
+      run:
+        working-directory: src/backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Go do projeto
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: src/backend/go.mod
+          cache-dependency-path: src/backend/go.sum
+
+      - name: Mostrar diferencas de formatacao
+        run: gofmt -d internal/usuarios
+
+      - name: Preparar banco de teste e aplicar migrations versionadas
+        working-directory: .
+        env:
+          PSQL_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
+            < src/backend/internal/usuarios/testdata/bootstrap_ci.sql
+          for arquivo in src/supabase/migrations/*.sql; do
+            echo "Aplicando migration: $arquivo"
+            docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
+              < "$arquivo"
+          done
+
+      - name: Executar testes
+        run: go test ./... -count=1
+
+      - name: Testar persistencia em PostgreSQL efemero
+        env:
+          BEMPROXIMO_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bemproximo_ci?sslmode=disable
+          BEMPROXIMO_TEST_AUTH_UUID: 550e8400-e29b-41d4-a716-446655440001
+          BEMPROXIMO_TEST_AUTH_EMAIL: ana@example.org
+          BEMPROXIMO_TEST_DB_CONFIRM: sim
+        run: go test ./internal/usuarios -run TestIntegracaoPostgresPersistencia -count=1 -v
+
+      - name: Verificar analise estatica
+        if: success()
+        run: go vet ./...
+
+      - name: Verificar formatacao do pacote usuarios
+        if: always()
+        run: |
+          arquivos="$(gofmt -l internal/usuarios)"
+          if [ -n "$arquivos" ]; then
+            echo "Arquivos Go sem formatacao:"
+            echo "$arquivos"
+            exit 1
+          fi

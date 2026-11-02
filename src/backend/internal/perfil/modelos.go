@@ -38,6 +38,11 @@ type Endereco struct {
 	Estado      string  `json:"estado"`
 }
 
+type EnderecoCadastrado struct {
+	ID string `json:"id"`
+	Endereco
+}
+
 type DadosCPF struct {
 	NomeCompleto string `json:"nome_completo"`
 	CPF          string `json:"cpf"`
@@ -55,16 +60,17 @@ type Instituicao struct {
 }
 
 type Perfil struct {
-	ID           string       `json:"id"`
-	Email        string       `json:"email"`
-	Telefone     *string      `json:"telefone"`
-	Status       StatusConta  `json:"status"`
-	CriadoEm     time.Time    `json:"criado_em"`
-	AtualizadoEm time.Time    `json:"atualizado_em"`
-	ExcluidoEm   *time.Time   `json:"excluido_em"`
-	Endereco     Endereco     `json:"endereco"`
-	TipoConta    TipoConta    `json:"tipo_conta"`
-	DadosCPF     *DadosCPF    `json:"dados_cpf"`
-	DadosCNPJ    *DadosCNPJ   `json:"dados_cnpj"`
-	Instituicao  *Instituicao `json:"instituicao"`
+	ID           string               `json:"id"`
+	Email        string               `json:"email"`
+	Telefone     *string              `json:"telefone"`
+	Status       StatusConta          `json:"status"`
+	CriadoEm     time.Time            `json:"criado_em"`
+	AtualizadoEm time.Time            `json:"atualizado_em"`
+	ExcluidoEm   *time.Time           `json:"excluido_em"`
+	Endereco     Endereco             `json:"endereco"`
+	Enderecos    []EnderecoCadastrado `json:"enderecos"`
+	TipoConta    TipoConta            `json:"tipo_conta"`
+	DadosCPF     *DadosCPF            `json:"dados_cpf"`
+	DadosCNPJ    *DadosCNPJ           `json:"dados_cnpj"`
+	Instituicao  *Instituicao         `json:"instituicao"`
 }

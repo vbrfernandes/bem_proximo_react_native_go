@@ -166,89 +166,105 @@ func consultarPerfil(
 		}
 	}
 
-	endereco, err := consultarEndereco(ctx, db, usuarioID)
+	// Recupera todos os endereços vinculados ao usuário.
+	enderecos, err := consultarEnderecos(ctx, db, usuarioID)
 	if err != nil {
 		return Perfil{}, err
 	}
-	resultado.Endereco = endereco
+
+	// Lista completa para clientes que suportam vários endereços.
+	resultado.Enderecos = enderecos
+
+	// Compatibilidade com o contrato atual do aplicativo.
+	// A consulta define uma ordem estável, mas não identifica
+	// um endereço principal cadastrado pelo usuário.
+	resultado.Endereco = enderecos[0].Endereco
 
 	return resultado, nil
 }
 
-// O contrato atual retorna o endereço inicial.
-// Enquanto não existir identificador de endereço inicial,
-// exigimos um único endereço para evitar seleção arbitrária.
-func consultarEndereco(
+// consultarEnderecos recupera todos os endereços de um usuário.
+// A ordenação é determinística e prioriza endereços completos.
+// Não existe ainda indicador de endereço principal no banco.
+func consultarEnderecos(
 	ctx context.Context,
 	db consultadorSQL,
 	usuarioID string,
-) (Endereco, error) {
+) ([]EnderecoCadastrado, error) {
 	const consulta = `
 		SELECT
-			cep, logradouro, numero, complemento,
-			bairro, cidade, estado
+			id::text,
+			cep,
+			logradouro,
+			numero,
+			complemento,
+			bairro,
+			cidade,
+			estado
 		FROM public.endereco
 		WHERE usuario_id = $1::uuid
-		LIMIT 2
+		ORDER BY (cep IS NULL) ASC, id ASC
 	`
 
 	rows, err := db.Query(ctx, consulta, usuarioID)
 	if err != nil {
-		return Endereco{}, fmt.Errorf("consultar endereço: %w", err)
+		return nil, fmt.Errorf("consultar endereços: %w", err)
 	}
 	defer rows.Close()
 
-	var resultado Endereco
-	quantidade := 0
+	enderecos := make([]EnderecoCadastrado, 0)
 
 	for rows.Next() {
-		quantidade++
+		var endereco EnderecoCadastrado
 
-		if quantidade > 1 {
-			return Endereco{}, errors.New(
-				"mais de um endereço sem definição do endereço inicial",
-			)
-		}
+		var cep sql.NullString
+		var logradouro sql.NullString
+		var numero sql.NullString
+		var complemento sql.NullString
 
-		var cep, logradouro, numero, complemento sql.NullString
-
-		err = rows.Scan(
+		err := rows.Scan(
+			&endereco.ID,
 			&cep,
 			&logradouro,
 			&numero,
 			&complemento,
-			&resultado.Bairro,
-			&resultado.Cidade,
-			&resultado.Estado,
+			&endereco.Bairro,
+			&endereco.Cidade,
+			&endereco.Estado,
 		)
-		if err != nil {
-			return Endereco{}, fmt.Errorf("ler endereço: %w", err)
-		}
 
-		if !cep.Valid || !logradouro.Valid || !numero.Valid {
-			return Endereco{}, errors.New(
-				"endereço inicial incompleto",
+		if err != nil {
+			return nil, fmt.Errorf(
+				"ler endereço do perfil: %w", err,
 			)
 		}
 
-		resultado.CEP = cep.String
-		resultado.Logradouro = logradouro.String
-		resultado.Numero = numero.String
+		// O banco permite endereços apenas com
+		// bairro, cidade e estado.
+		// Campos opcionais ausentes ficam vazios.
+		endereco.CEP = cep.String
+		endereco.Logradouro = logradouro.String
+		endereco.Numero = numero.String
 
 		if complemento.Valid {
-			resultado.Complemento = &complemento.String
+			valor := complemento.String
+			endereco.Complemento = &valor
 		}
+
+		enderecos = append(enderecos, endereco)
 	}
 
 	if err := rows.Err(); err != nil {
-		return Endereco{}, fmt.Errorf("percorrer endereços: %w", err)
-	}
-
-	if quantidade != 1 {
-		return Endereco{}, errors.New(
-			"perfil sem endereço inicial",
+		return nil, fmt.Errorf(
+			"percorrer endereços: %w", err,
 		)
 	}
 
-	return resultado, nil
+	if len(enderecos) == 0 {
+		return nil, errors.New(
+			"perfil sem endereço cadastrado",
+		)
+	}
+
+	return enderecos, nil
 }

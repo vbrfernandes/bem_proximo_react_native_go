@@ -33,6 +33,19 @@ Na pasta `src`, instale as dependências utilizadas pelas ferramentas do projeto
 npm install
 ```
 
+## Executando o aplicativo mobile
+
+O aplicativo Expo tem dependências próprias. Além do `npm install` acima (ferramentas da pasta `src`), instale e inicie o mobile **em sua pasta específica**, a partir da raiz do repositório:
+
+```bash
+cd src/mobile/mobile
+npm ci
+npm start
+```
+
+Para executar a versão web quando compatível com o ambiente: `npm run web`. Para conferir tipos TypeScript: `npx tsc --noEmit`. Essas verificações devem ser executadas e registradas; comandos documentados não constituem evidência de teste realizado.
+
+Consulte o [README do aplicativo mobile](mobile/mobile/README.md) para estrutura, navegação e limitações da versão em desenvolvimento. A conexão com o backend Go e o Supabase real deve ser homologada separadamente.
 ## Configuração do Supabase
 
 O projeto utiliza um ambiente Supabase Cloud compartilhado.

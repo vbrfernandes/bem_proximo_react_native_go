@@ -259,6 +259,7 @@ Todos os artefatos relacionados à **implementação e ao desenvolvimento da apl
 O código-fonte será desenvolvido utilizando o **Visual Studio Code**, com o **Git** para controle de versão e o **GitHub** para armazenamento, versionamento e compartilhamento do projeto entre os integrantes da equipe.
 
 A equipe deverá manter uma estrutura organizada de diretórios e arquivos, seguindo um padrão comum de desenvolvimento, de forma a facilitar a manutenção do código, a identificação dos componentes do sistema e a colaboração entre os integrantes durante a implementação do projeto.
+
 #### Organização do código por camada
 
 Na Etapa 3, a implementação está concentrada em `src/`, separando responsabilidades:

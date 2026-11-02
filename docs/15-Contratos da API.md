@@ -29,7 +29,7 @@ O mobile poderá manter um **rascunho temporário de cadastro** apenas com dados
 - UUID é string textual canônica, por exemplo `550e8400-e29b-41d4-a716-446655440001`. Datas TIMESTAMPTZ são strings ISO 8601 com fuso, preferencialmente UTC, por exemplo `2026-10-20T22:30:00Z`. A API gera horários; o cliente não os envia nesses payloads.
 - Campo obrigatório não pode faltar nem ser null. Em POST, telefone omitido ou null significa não informado. Em resposta, telefone e excluido_em sempre aparecem, com null se não houver valor. Os objetos condicionais dados_cpf, dados_cnpj e instituicao também sempre aparecem, como objeto ou null. `endereco` sempre aparece como objeto no perfil; `complemento` é omitido quando não informado, tanto no POST quanto na resposta, e não aceita null.
 - Em PATCH, campo omitido significa **não alterar**; telefone: null limpa o telefone. Outros campos editáveis não aceitam null. Um corpo PATCH vazio é inválido.
-- CPF tem exatamente 11 dígitos, sem pontuação, e exige dígitos verificadores válidos. CNPJ normalizado tem exatamente 14 caracteres: os 12 primeiros podem ser letras A-Z ou dígitos, e os 2 últimos são dígitos verificadores. O mobile remove pontuação/formatação e converte letras para maiúsculas antes do envio; o backend valida o formato, os dígitos verificadores e a unicidade antes da persistência. Uma sequência arbitrária de 14 caracteres não é válida. A regra acompanha `normalizarCNPJ` e `validarCNPJ` de RF01-T03, sem reproduzir o algoritmo neste contrato. `telefone` tem até 20 caracteres; `email` até 320; `nome_completo` até 150; `razao_social` e `nome_fantasia` até 200. Nomes/documentos obrigatórios não podem ser vazios.
+- CPF tem exatamente 11 dígitos, sem pontuação, e exige dígitos verificadores válidos. CNPJ normalizado tem exatamente 14 caracteres: os 12 primeiros podem ser letras A-Z ou dígitos, e os 2 últimos são dígitos verificadores. O mobile remove pontuação/formatação e converte letras para maiúsculas antes do envio; o backend valida o formato, os dígitos verificadores e a unicidade antes da persistência. Uma sequência arbitrária de 14 caracteres não é válida. A regra acompanha `normalizarCNPJ` e `validarCNPJ` de RF01-T03, sem reproduzir o algoritmo neste contrato. `telefone` tem até 20 caracteres; `email` até 320; `nome_completo` e `instituicao.nome_responsavel` até 150; `razao_social` e `nome_fantasia` até 200. Nomes/documentos obrigatórios não podem ser vazios.
 - Endereço inicial usa `cep` com 8 dígitos sem máscara, `logradouro` até 200 caracteres, `numero` até 20, `bairro` e `cidade` até 100, `estado` com 2 letras maiúsculas de UF e `complemento` opcional até 100. Campos textuais obrigatórios não podem ser vazios. Latitude, longitude e `localizacao` existem no modelo físico, mas não são necessários nem aceitos neste POST para concluir o cadastro inicial.
 - Campos não previstos, inclusive senha, usuario_id, id, email, status e timestamps no corpo da API Go, recebem 422 VALIDATION_ERROR. JSON malformado ou corpo que não seja objeto JSON recebe 400 BAD_REQUEST.
 
@@ -55,9 +55,9 @@ O modelo físico também define condicao_item (NOVO, SEMINOVO, USADO_BOM_ESTADO)
 
 Esses identificadores constam em `utils/organizacao.ts` e na tela de seleção de conta. **Empresa comum** é, portanto, CNPJ institucional `EMPRESARIAL`; ONG e instituição religiosa seguem as outras duas classificações. `CriarPerfilOrganizacaoRequest` limita a interface a esses três valores; `TipoInstituicao` e `CriarPerfilCnpjInstitucionalRequest` preservam todos os valores do contrato geral da API para outros fluxos.
 
-### Responsável pela organização — dependência de RF01-T01
+### Responsável pela organização
 
-A tela `CadastroOrganizacaoScreen.tsx` já coleta e valida `responsavel` como nome completo. A decisão de incluir dados do responsável no modelo precisa ser conciliada em **RF01-T01 — Modelar os tipos de conta** e **DOC-ARQ05 — Modelo Físico**: a versão atual do modelo não define campos, obrigatoriedade nem relacionamento para esse responsável. Por isso, esta versão do payload não inventa uma estrutura definitiva. **O cadastro real de organização permanece dependente dessa definição; os exemplos abaixo não autorizam concluir a integração ignorando `responsavel`.** Antes de integrar o POST real, RF01-T01/DOC-ARQ05 devem definir os dados e o relacionamento, e o modelo e este contrato devem ser atualizados para transportá-los e persisti-los. O valor coletado não pode ser descartado.
+No cadastro institucional (empresa, ONG ou instituição religiosa), o nome completo do responsável é obrigatório, com até **150 caracteres**, e é persistido em `public.instituicao.nome_responsavel` (`VARCHAR(150) NOT NULL`). A tela `CadastroOrganizacaoScreen.tsx` já coleta esse dado no campo `responsavel`; a integração com a API Go deve enviá-lo como `instituicao.nome_responsavel`. O campo não é exigido para pessoa física nem para CNPJ geral sem especialização institucional. Não criar uma nova coluna ou tabela para o responsável.
 
 ## 5. Perfil canônico
 
@@ -75,7 +75,7 @@ POST, GET e PATCH retornam, quando aplicável, **o mesmo objeto de perfil**, sem
 | tipo_conta | CPF ou CNPJ. |
 | dados_cpf | Objeto { nome_completo: string, cpf: string } para CPF; senão null. |
 | dados_cnpj | Objeto { razao_social: string, nome_fantasia: string, cnpj: string } para CNPJ; senão null. |
-| instituicao | Objeto { tipo_instituicao: tipo_instituicao } se houver linha institucional; senão null. |
+| instituicao | Objeto { tipo_instituicao: tipo_instituicao, nome_responsavel: string (até 150 caracteres) } se houver linha institucional; senão null. |
 
 CPF exige dados_cpf e dados_cnpj: null, instituicao: null. CNPJ exige dados_cnpj e dados_cpf: null; instituicao pode ser objeto ou null. Respostas nunca contêm senha, hash ou token. O access token é dado da sessão Auth, não do perfil.
 
@@ -111,7 +111,7 @@ CPF: tipo_conta, nome_completo, cpf e endereco completos obrigatórios; telefone
 }
 ```
 
-Empresa (`empresa`): tipo_conta, razao_social, nome_fantasia, cnpj, instituicao `EMPRESARIAL` e endereco completos obrigatórios; telefone opcional. O CNPJ do exemplo é alfanumérico válido e já normalizado.
+Empresa (`empresa`): tipo_conta, razao_social, nome_fantasia, cnpj, instituicao com `tipo_instituicao` `EMPRESARIAL` e `nome_responsavel` obrigatório, além de endereco completo; telefone opcional. O CNPJ do exemplo é alfanumérico válido e já normalizado.
 
 ```json
 {
@@ -120,7 +120,7 @@ Empresa (`empresa`): tipo_conta, razao_social, nome_fantasia, cnpj, instituicao 
   "nome_fantasia": "Exemplo Comércio",
   "cnpj": "AB123456000110",
   "telefone": null,
-  "instituicao": { "tipo_instituicao": "EMPRESARIAL" },
+  "instituicao": { "tipo_instituicao": "EMPRESARIAL", "nome_responsavel": "Mariana Alves" },
   "endereco": {
     "cep": "30130009",
     "logradouro": "Avenida Afonso Pena",
@@ -141,7 +141,7 @@ ONG (`ong`): mesma estrutura de organização, com `instituicao.tipo_instituicao
   "nome_fantasia": "Rede Exemplo",
   "cnpj": "11444777000161",
   "telefone": "+553133332222",
-  "instituicao": { "tipo_instituicao": "ONG" },
+  "instituicao": { "tipo_instituicao": "ONG", "nome_responsavel": "Joana Ferreira" },
   "endereco": {
     "cep": "30110000",
     "logradouro": "Rua da Bahia",
@@ -196,9 +196,9 @@ Corpo com pelo menos um campo editável; `{}` retorna **422 VALIDATION_ERROR**. 
 |---|---|
 | CPF | telefone (string ou null), nome_completo (string). |
 | CNPJ geral | telefone (string ou null), razao_social (string), nome_fantasia (string). |
-| CNPJ institucional | Campos de CNPJ geral mais instituicao: { tipo_instituicao: tipo_instituicao }. |
+| CNPJ institucional | Campos de CNPJ geral mais instituicao: { tipo_instituicao: tipo_instituicao, nome_responsavel: string }. |
 
-instituicao no PATCH só atualiza uma instituição **já existente**. Este endpoint não cria/remove essa especialização, não troca CPF/CNPJ nem altera identidade, e-mail, status ou datas. Campo editável incompatível com o tipo existente recebe 422.
+instituicao no PATCH exige `tipo_instituicao` e `nome_responsavel` e só atualiza uma instituição **já existente**. Este endpoint não cria/remove essa especialização, não troca CPF/CNPJ nem altera identidade, e-mail, status ou datas. Campo editável incompatível com o tipo existente recebe 422.
 
 Requisição CPF:
 
@@ -362,7 +362,7 @@ Os exemplos correspondem aos tipos e aos mocks TypeScript da BASE-T04. Perfil CP
   "tipo_conta": "CNPJ",
   "dados_cpf": null,
   "dados_cnpj": { "razao_social": "Exemplo Comércio Ltda", "nome_fantasia": "Exemplo Comércio", "cnpj": "AB123456000110" },
-  "instituicao": { "tipo_instituicao": "EMPRESARIAL" }
+  "instituicao": { "tipo_instituicao": "EMPRESARIAL", "nome_responsavel": "Mariana Alves" }
 }
 ```
 
@@ -388,7 +388,7 @@ Os exemplos correspondem aos tipos e aos mocks TypeScript da BASE-T04. Perfil CP
   "tipo_conta": "CNPJ",
   "dados_cpf": null,
   "dados_cnpj": { "razao_social": "Associação Exemplo", "nome_fantasia": "Rede Exemplo", "cnpj": "11444777000161" },
-  "instituicao": { "tipo_instituicao": "ONG" }
+  "instituicao": { "tipo_instituicao": "ONG", "nome_responsavel": "Joana Ferreira" }
 }
 ```
 

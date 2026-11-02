@@ -453,7 +453,6 @@ class Usuario {
     +UUID id
     +String email
     +String telefone
-    +Boolean emailConfirmado
     +StatusConta status
     +DateTime criadoEm
     +DateTime atualizadoEm
@@ -481,6 +480,7 @@ class UsuarioCNPJ {
 
 class Instituicao {
     +TipoInstituicao tipoInstituicao
+    +String nomeResponsavel
 }
 
 Usuario <|-- UsuarioCPF
@@ -813,7 +813,7 @@ Os dados específicos de pessoas físicas e jurídicas foram separados nas entid
 
 Essas entidades utilizam o identificador do usuário como chave primária e, simultaneamente, como chave estrangeira para `USUARIO`, estabelecendo uma relação de especialização.
 
-A entidade `INSTITUICAO` representa uma especialização adicional de `USUARIO_CNPJ`, permitindo identificar contas institucionais e armazenar seu respectivo tipo por meio do atributo `tipo_instituicao`.
+A entidade `INSTITUICAO` representa uma especialização adicional de `USUARIO_CNPJ`, permitindo identificar contas institucionais, sua classificação por meio de `tipo_instituicao` e o nome completo do responsável em `nome_responsavel` (até 150 caracteres).
 
 Essa estratégia evita a repetição dos atributos comuns e permite manter separadas as informações específicas de cada tipo de conta.
 
@@ -846,6 +846,7 @@ Este documento descreve os dados necessários para o cadastro de pessoas física
 | Confirmar senha | Sim no formulário | Não é armazenada |
 | Endereço | Sim | `endereco`, relacionado ao usuário |
 | Tipo da instituição | Para contas institucionais | `instituicao.tipo_instituicao` |
+| Nome completo do responsável | Sim, para contas institucionais; até 150 caracteres | `instituicao.nome_responsavel` |
 
 
 ---
@@ -1165,10 +1166,10 @@ As entidades do Modelo Entidade-Relacionamento do **Bem Próximo** representam o
 
 | Grupo | Entidade | Descrição |
 |---|---|---|
-| **Usuários e Contas** | `USUARIO` | Representa a conta principal cadastrada na plataforma e concentra os dados comuns dos usuários, como e-mail, telefone, confirmação de e-mail, status da conta e informações de controle. |
+| **Usuários e Contas** | `USUARIO` | Representa a conta principal cadastrada na plataforma e concentra os dados comuns dos usuários, como e-mail, telefone, status da conta e informações de controle. |
 | **Usuários e Contas** | `USUARIO_CPF` | Especialização de `USUARIO` destinada às contas de pessoa física, armazenando informações específicas como nome completo e CPF. |
 | **Usuários e Contas** | `USUARIO_CNPJ` | Especialização de `USUARIO` destinada às contas de pessoa jurídica, armazenando dados como razão social, nome fantasia e CNPJ. |
-| **Usuários e Contas** | `INSTITUICAO` | Especialização de `USUARIO_CNPJ` utilizada para representar organizações e instituições cadastradas na plataforma, incluindo seu tipo de instituição. |
+| **Usuários e Contas** | `INSTITUICAO` | Especialização de `USUARIO_CNPJ` utilizada para representar organizações e instituições cadastradas na plataforma, incluindo seu tipo de instituição e nome do responsável. |
 | **Usuários e Contas** | `ENDERECO` | Representa os endereços vinculados aos usuários, incluindo informações de localização e coordenadas geográficas utilizadas nas funcionalidades de proximidade. |
 | **Publicações** | `PUBLICACAO` | Representa a estrutura principal dos conteúdos publicados pelos usuários, armazenando informações comuns como título, descrição, status, responsável e localização. |
 | **Publicações** | `NECESSIDADE` | Especialização de `PUBLICACAO` utilizada para representar solicitações de itens necessários, incluindo a indicação de recorrência da necessidade. |
@@ -1340,7 +1341,6 @@ Além dos conjuntos enumerados, o modelo possui atributos booleanos, cujo domín
 
 | Entidade | Atributo | Domínio | Finalidade |
 |---|---|---|---|
-| `USUARIO` | `email_confirmado` | `TRUE` / `FALSE` | Indica se o endereço de e-mail da conta foi confirmado. |
 | `NECESSIDADE` | `recorrente` | `TRUE` / `FALSE` | Indica se a necessidade ocorre de maneira recorrente. |
 | `MENSAGEM` | `lida` | `TRUE` / `FALSE` | Indica se a mensagem já foi marcada como lida. |
 
@@ -1350,7 +1350,7 @@ Regras adicionais, como limites numéricos, obrigatoriedade, valores padrão e r
 
 ## Diagrama de Modelo ER em Crow's Foot
 
-O diagrama a seguir apresenta o Modelo Entidade-Relacionamento do **Bem Próximo** utilizando a notação **Crow's Foot**. A representação evidencia as entidades persistentes, suas principais chaves e os relacionamentos definidos pelas regras de negócio da aplicação.
+O diagrama a seguir apresenta o Modelo Entidade-Relacionamento do **Bem Próximo** utilizando a notação **Crow's Foot**. A representação evidencia as entidades persistentes, suas principais chaves e os relacionamentos definidos pelas regras de negócio da aplicação. Os campos com data e hora no DER utilizam `TIMESTAMPTZ` (PostgreSQL, com fuso horário); campos exclusivamente de data, como o período de campanhas, utilizam `DATE`. No diagrama de classes, `DateTime` permanece apenas como tipo conceitual.
 
 ```mermaid
 erDiagram
@@ -1364,11 +1364,10 @@ erDiagram
         UUID id PK
         VARCHAR email UK
         VARCHAR telefone
-        BOOLEAN email_confirmado
         StatusConta status
-        DATETIME criado_em
-        DATETIME atualizado_em
-        DATETIME excluido_em "opcional"
+        TIMESTAMPTZ criado_em
+        TIMESTAMPTZ atualizado_em
+        TIMESTAMPTZ excluido_em "opcional"
     }
 
     USUARIO_CPF {
@@ -1387,6 +1386,7 @@ erDiagram
     INSTITUICAO {
         UUID usuario_cnpj_id PK, FK
         TipoInstituicao tipo_instituicao
+        VARCHAR nome_responsavel
     }
 
     ENDERECO {
@@ -1401,6 +1401,7 @@ erDiagram
         VARCHAR estado
         DECIMAL latitude "opcional"
         DECIMAL longitude "opcional"
+        GEOGRAPHY localizacao "gerada automaticamente"
     }
 
 
@@ -1415,8 +1416,8 @@ erDiagram
         VARCHAR titulo
         TEXT descricao
         StatusPublicacao status
-        DATETIME criado_em
-        DATETIME atualizado_em
+        TIMESTAMPTZ criado_em
+        TIMESTAMPTZ atualizado_em
     }
 
     NECESSIDADE {
@@ -1426,7 +1427,7 @@ erDiagram
 
     OFERTA {
         UUID publicacao_id PK, FK
-        DATETIME validade "opcional"
+        TIMESTAMPTZ validade "opcional"
     }
 
     CAMPANHA {
@@ -1477,9 +1478,9 @@ erDiagram
         UUID donatario_id FK
         UUID conversa_id FK "opcional e UNIQUE"
         StatusDoacao status
-        DATETIME iniciada_em
-        DATETIME confirmada_em "opcional"
-        DATETIME concluida_em "opcional"
+        TIMESTAMPTZ iniciada_em
+        TIMESTAMPTZ confirmada_em "opcional"
+        TIMESTAMPTZ concluida_em "opcional"
     }
 
     ITEM_DOACAO {
@@ -1497,12 +1498,13 @@ erDiagram
     CONVERSA {
         UUID id PK
         UUID publicacao_id FK
-        DATETIME criada_em
+        TIMESTAMPTZ criada_em
     }
 
     CONVERSA_PARTICIPANTE {
         UUID conversa_id PK, FK
         UUID usuario_id PK, FK
+        TIMESTAMPTZ entrou_em
     }
 
     MENSAGEM {
@@ -1510,7 +1512,7 @@ erDiagram
         UUID conversa_id FK
         UUID usuario_remetente_id FK
         TEXT conteudo
-        DATETIME enviada_em
+        TIMESTAMPTZ enviada_em
         BOOLEAN lida
     }
 
@@ -1526,7 +1528,7 @@ erDiagram
         UUID doacao_id FK "opcional"
         INT nota
         TEXT comentario "opcional"
-        DATETIME criada_em
+        TIMESTAMPTZ criada_em
     }
 
     DENUNCIA {
@@ -1536,7 +1538,7 @@ erDiagram
         VARCHAR motivo
         TEXT descricao
         StatusDenuncia status
-        DATETIME criada_em
+        TIMESTAMPTZ criada_em
     }
 
 
@@ -1717,7 +1719,6 @@ USUARIO (
     id                  PK,
     email               UK,
     telefone,
-    email_confirmado,
     status,
     criado_em,
     atualizado_em,
@@ -1793,7 +1794,8 @@ USUARIO_CNPJ (
 ```text
 INSTITUICAO (
     usuario_cnpj_id     PK, FK -> USUARIO_CNPJ.usuario_id,
-    tipo_instituicao
+    tipo_instituicao,
+    nome_responsavel
 )
 ```
 
@@ -1808,6 +1810,7 @@ INSTITUICAO (
 **Restrições**
 
 - `tipo_instituicao` utiliza o domínio `TipoInstituicao`;
+- `nome_responsavel` é obrigatório e possui limite de 150 caracteres;
 - somente uma conta existente em `USUARIO_CNPJ` pode possuir registro em `INSTITUICAO`.
 
 ---
@@ -1826,7 +1829,8 @@ ENDERECO (
     cidade,
     estado,
     latitude            NULL,
-    longitude           NULL
+    longitude           NULL,
+    localizacao          GERADA
 )
 ```
 
@@ -1842,7 +1846,8 @@ ENDERECO (
 
 - cada endereço pertence a um único usuário;
 - um usuário pode possuir vários endereços;
-- `complemento`, `latitude` e `longitude` são opcionais.
+- `complemento`, `latitude` e `longitude` são opcionais;
+- `localizacao` é gerada pelo PostGIS quando latitude e longitude são informadas.
 
 ---
 
@@ -2146,7 +2151,8 @@ CONVERSA (
 ```text
 CONVERSA_PARTICIPANTE (
     conversa_id         PK, FK -> CONVERSA.id,
-    usuario_id          PK, FK -> USUARIO.id
+    usuario_id          PK, FK -> USUARIO.id,
+    entrou_em
 )
 ```
 
@@ -2164,6 +2170,7 @@ CONVERSA_PARTICIPANTE (
 - impede que o mesmo usuário seja inserido mais de uma vez na mesma conversa;
 - um usuário pode participar de várias conversas;
 - uma conversa pode possuir vários registros de participantes;
+- `entrou_em` registra o momento da entrada (`TIMESTAMPTZ NOT NULL DEFAULT NOW()`);
 - a quantidade exata de participantes deverá ser controlada pelas regras de negócio da aplicação.
 
 ---
@@ -2431,7 +2438,6 @@ USUARIO(
     id PK,
     email UK,
     telefone,
-    email_confirmado,
     status,
     criado_em,
     atualizado_em,
@@ -2453,7 +2459,8 @@ USUARIO_CNPJ(
 
 INSTITUICAO(
     usuario_cnpj_id PK FK -> USUARIO_CNPJ.usuario_id,
-    tipo_instituicao
+    tipo_instituicao,
+    nome_responsavel
 )
 
 ENDERECO(
@@ -2467,7 +2474,8 @@ ENDERECO(
     cidade,
     estado,
     latitude,
-    longitude
+    longitude,
+    localizacao
 )
 
 PUBLICACAO(
@@ -2530,7 +2538,8 @@ CONVERSA(
 
 CONVERSA_PARTICIPANTE(
     conversa_id PK FK -> CONVERSA.id,
-    usuario_id PK FK -> USUARIO.id
+    usuario_id PK FK -> USUARIO.id,
+    entrou_em
 )
 
 MENSAGEM(
@@ -2593,14 +2602,14 @@ Essa estrutura transforma o DER em um conjunto de relações adequado à impleme
 Este documento define o **Modelo Físico do banco de dados do Bem Próximo** e orienta a criação do arquivo:
 
 ```text
-src/bd/banco.sql
+src/supabase/migrations/
 ```
 
 O modelo será implementado em **PostgreSQL**, utilizando a infraestrutura do **Supabase**, autenticação pelo **Supabase Auth** e recursos geoespaciais do **PostGIS**.
 
 Além de documentar tabelas e tipos, este documento registra decisões de implementação, restrições, índices, regras de integridade, ordem de criação dos objetos e pontos que deverão ser validados pelo backend desenvolvido em **Go (Golang)**.
 
-> Este documento deve ser utilizado como fonte de referência durante a implementação do `banco.sql`, das estruturas de acesso a dados do backend e das futuras migrations do projeto.
+> Este documento deve ser utilizado como fonte de referência durante a manutenção das migrations SQL, das estruturas de acesso a dados do backend e das futuras migrations do projeto.
 
 ---
 
@@ -2750,6 +2759,8 @@ TIMESTAMPTZ NOT NULL DEFAULT NOW()
 
 # Estrutura das tabelas
 
+As tabelas `campanha` e `denuncia` são criadas pela migration `20261030161542_create_table_campanha_denuncia.sql`. Os ajustes de limite e obrigatoriedade de `publicacao` estão na migration `20261030161517_ajustar_publicacao.sql`.
+
 ## `usuario`
 
 | Coluna | Tipo | Regra |
@@ -2781,7 +2792,7 @@ TIMESTAMPTZ NOT NULL DEFAULT NOW()
 | `usuario_id` | `UUID` | PK, FK → `usuario.id` |
 | `razao_social` | `VARCHAR(200)` | `NOT NULL` |
 | `nome_fantasia` | `VARCHAR(200)` | `NOT NULL` |
-| `cnpj` | `VARCHAR(14)` | `NOT NULL`, `UNIQUE` |
+| `cnpj` | `VARCHAR(14)` | `NOT NULL`, `UNIQUE`, 12 caracteres alfanuméricos maiúsculos e 2 dígitos verificadores |
 
 ---
 
@@ -2791,6 +2802,7 @@ TIMESTAMPTZ NOT NULL DEFAULT NOW()
 |---|---|---|
 | `usuario_cnpj_id` | `UUID` | PK, FK → `usuario_cnpj.usuario_id` |
 | `tipo_instituicao` | `tipo_instituicao` | `NOT NULL` |
+| `nome_responsavel` | `VARCHAR(150)` | `NOT NULL` |
 
 ---
 
@@ -2809,7 +2821,7 @@ TIMESTAMPTZ NOT NULL DEFAULT NOW()
 | `estado` | `CHAR(2)` | `NOT NULL` |
 | `latitude` | `NUMERIC(9,6)` | opcional |
 | `longitude` | `NUMERIC(9,6)` | opcional |
-| `localizacao` | `GEOGRAPHY(POINT,4326)` | opcional |
+| `localizacao` | `GEOGRAPHY(POINT,4326)` | gerada automaticamente a partir de latitude e longitude quando ambas estão informadas |
 
 ### Restrições
 
@@ -2864,6 +2876,7 @@ CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180);
 
 ```sql
 CHECK (fim >= inicio);
+CHECK (LENGTH(TRIM(forma_entrega)) > 0);
 ```
 
 ---
@@ -2924,6 +2937,7 @@ CHECK (quantidade > 0);
 |---|---|---|
 | `conversa_id` | `UUID` | PK, FK → `conversa.id` |
 | `usuario_id` | `UUID` | PK, FK → `usuario.id` |
+| `entrou_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
 
 ```sql
 PRIMARY KEY (conversa_id, usuario_id)
@@ -3019,55 +3033,36 @@ CHECK (avaliador_id <> avaliado_id);
 | `status` | `status_denuncia` | `DEFAULT 'PENDENTE'` |
 | `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 
+Os textos de `motivo` e `descricao` não podem estar vazios após remover espaços nas extremidades (`CHECK` com `TRIM`). A tabela usa RLS habilitada, com políticas específicas a definir quando implementarmos os fluxos.
+
 ---
 
 # Índices principais
 
-O `banco.sql` deverá criar índices principalmente para FKs e campos de busca frequente.
+Esta relação apresenta **os índices efetivamente criados pelas migrations**, usando os nomes reais do banco (sem renomear índices existentes). Os índices de PK e de restrições `UNIQUE` são criados automaticamente pelo PostgreSQL e não estão repetidos aqui.
 
-```sql
-CREATE INDEX idx_endereco_usuario_id
-    ON endereco(usuario_id);
+| Índice | Tabela e coluna(s) | Método |
+|---|---|---|
+| `idx_endereco_usuario` | `endereco(usuario_id)` | BTREE |
+| `idx_endereco_localizacao` | `endereco(localizacao)` | GIST |
+| `idx_publicacao_usuario` | `publicacao(usuario_id)` | BTREE |
+| `idx_publicacao_endereco` | `publicacao(endereco_id)` | BTREE |
+| `idx_publicacao_status` | `publicacao(status)` | BTREE |
+| `idx_item_categoria_id` | `item(categoria_id)` | BTREE |
+| `idx_item_publicacao_publicacao_id` | `item_publicacao(publicacao_id)` | BTREE |
+| `idx_item_publicacao_item_id` | `item_publicacao(item_id)` | BTREE |
+| `idx_doacao_publicacao_id` | `doacao(publicacao_id)` | BTREE |
+| `idx_doacao_doador_id` | `doacao(doador_id)` | BTREE |
+| `idx_doacao_donatario_id` | `doacao(donatario_id)` | BTREE |
+| `idx_item_doacao_doacao_id` | `item_doacao(doacao_id)` | BTREE |
+| `idx_item_doacao_item_publicacao_id` | `item_doacao(item_publicacao_id)` | BTREE |
+| `idx_avaliacao_avaliado_id` | `avaliacao(avaliado_id)` | BTREE |
+| `idx_avaliacao_avaliador_id` | `avaliacao(avaliador_id)` | BTREE |
+| `idx_avaliacao_doacao_id` | `avaliacao(doacao_id)` | BTREE |
+| `idx_denuncia_usuario_id` | `denuncia(usuario_id)` | BTREE |
+| `idx_denuncia_publicacao_id` | `denuncia(publicacao_id)` | BTREE |
 
-CREATE INDEX idx_endereco_localizacao_gist
-    ON endereco USING GIST(localizacao);
-
-CREATE INDEX idx_publicacao_usuario_id
-    ON publicacao(usuario_id);
-
-CREATE INDEX idx_publicacao_status
-    ON publicacao(status);
-
-CREATE INDEX idx_item_categoria_id
-    ON item(categoria_id);
-
-CREATE INDEX idx_item_publicacao_publicacao_id
-    ON item_publicacao(publicacao_id);
-
-CREATE INDEX idx_conversa_publicacao_id
-    ON conversa(publicacao_id);
-
-CREATE INDEX idx_conversa_participante_usuario_id
-    ON conversa_participante(usuario_id);
-
-CREATE INDEX idx_mensagem_conversa_enviada_em
-    ON mensagem(conversa_id, enviada_em);
-
-CREATE INDEX idx_doacao_publicacao_id
-    ON doacao(publicacao_id);
-
-CREATE INDEX idx_doacao_doador_id
-    ON doacao(doador_id);
-
-CREATE INDEX idx_doacao_donatario_id
-    ON doacao(donatario_id);
-
-CREATE INDEX idx_avaliacao_avaliado_id
-    ON avaliacao(avaliado_id);
-
-CREATE INDEX idx_denuncia_publicacao_id
-    ON denuncia(publicacao_id);
-```
+Os índices `idx_conversa_publicacao_id`, `idx_conversa_participante_usuario_id` e `idx_mensagem_conversa_enviada_em` constavam na proposta anterior, mas **não estão criados nas migrations atuais**. Devem ser considerados somente em uma etapa de otimização, após avaliação das consultas reais.
 
 ---
 
@@ -3164,14 +3159,14 @@ ST_SetSRID(
 O índice geoespacial será:
 
 ```sql
-CREATE INDEX idx_endereco_localizacao_gist
+CREATE INDEX idx_endereco_localizacao
 ON endereco
 USING GIST(localizacao);
 ```
 
 ---
 
-# Ordem de criação do `banco.sql`
+# Ordem de criação nas migrations SQL
 
 ```text
 01. Extensões

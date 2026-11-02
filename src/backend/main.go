@@ -33,6 +33,11 @@ func run() error {
 		return err
 	}
 	defer pool.Close()
+	// A falha temporaria nao impede a API de subir; /health continua monitorando.
+	// Nao registrar o erro bruto para evitar vazamento da string de conexao.
+	if err := database.CheckConnection(context.Background(), pool); err != nil {
+		log.Print("aviso: PostgreSQL indisponível na inicialização; consulte /health")
+	}
 	verifier, err := auth.NewSupabaseVerifier(cfg.SupabaseURL, cfg.SupabasePublishableKey, nil)
 	if err != nil {
 		return err

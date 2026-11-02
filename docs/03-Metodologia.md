@@ -259,3 +259,51 @@ Todos os artefatos relacionados à **implementação e ao desenvolvimento da apl
 O código-fonte será desenvolvido utilizando o **Visual Studio Code**, com o **Git** para controle de versão e o **GitHub** para armazenamento, versionamento e compartilhamento do projeto entre os integrantes da equipe.
 
 A equipe deverá manter uma estrutura organizada de diretórios e arquivos, seguindo um padrão comum de desenvolvimento, de forma a facilitar a manutenção do código, a identificação dos componentes do sistema e a colaboração entre os integrantes durante a implementação do projeto.
+#### Organização do código por camada
+
+Na Etapa 3, a implementação está concentrada em `src/`, separando responsabilidades:
+
+- `src/mobile/mobile/src/app/`: rotas e pontos de entrada das telas do Expo Router;
+- `src/mobile/mobile/src/modules/`: funcionalidades organizadas por domínio, com telas e lógica específica;
+- `src/mobile/mobile/src/components/`, `types/`, `styles/` e `mocks/`: elementos compartilhados, contratos, estilos e dados de simulação;
+- `src/backend/main.go`: inicialização da aplicação Go;
+- `src/backend/internal/config/`, `auth/`, `httpapi/`, `usuarios/` e `database/`: configuração, autenticação, transporte HTTP, domínio/persistência de usuários e conexão ao banco;
+- `src/supabase/migrations/`: evolução versionada do esquema PostgreSQL.
+
+As responsabilidades de interface, regras de negócio, autenticação e persistência seguem a divisão definida em [Arquitetura da Solução](05-Arquitetura%20da%20Solu%C3%A7%C3%A3o.md). Novas funcionalidades devem aproveitar essas camadas, evitando concentrar validação de servidor e acesso ao banco nas telas.
+
+#### Convenções em Go (backend)
+
+- Usar nomes de pacotes e diretórios curtos, em minúsculas; identificadores exportados usam PascalCase e identificadores internos, camelCase, como já exemplificado nos pacotes `internal/`.
+- Usar `gofmt` para formatação e manter imports organizados. Os testes acompanham o código em arquivos `*_test.go`.
+- Receber e propagar `context.Context` nas operações de acesso a serviços ou banco quando aplicável; tratar erros explicitamente e preservar sua causa com `fmt.Errorf("contexto: %w", err)` quando necessário.
+- Separar validação e regras de negócio dos handlers HTTP. Padronizar respostas de erro com código, mensagem e, quando pertinente, campos, seguindo `internal/httpapi/errors.go` e os contratos documentados em `docs/15-Contratos da API.md`.
+- Usar consultas SQL parametrizadas (`$1`, `$2` etc.) com pgx; agrupar operações que precisam ser atômicas em transações com tratamento de `Commit`/`Rollback`. Evitar concatenar dados enviados pelo usuário em consultas.
+- Acrescentar testes para validações, cenários negativos e regras alteradas; não declarar que um endpoint foi homologado no Supabase real apenas porque os testes automatizados passaram.
+
+#### Convenções em TypeScript e React Native (mobile)
+
+- Manter a verificação estrita do TypeScript (`strict: true`, presente em `tsconfig.json`).
+- Usar PascalCase para componentes React, telas e tipos/interfaces, camelCase para funções e variáveis, e nomes descritivos para arquivos e rotas, respeitando o padrão da pasta em que o novo arquivo será colocado.
+- Deixar as rotas do Expo Router em `src/app/` e o conteúdo reutilizável das telas nos módulos/componentes. Preferir contratos tipados e componentes existentes, evitando duplicação de estilos, validações e modelos.
+- Aproveitar a identidade visual e os componentes do projeto; evitar introduzir novos padrões de interface sem necessidade.
+- Tratar estados de carregamento e erro nas chamadas externas; não depender somente da validação do cliente para proteger regras de negócio. Mocks devem ser identificados como simulação e não apresentados como persistência real.
+
+#### Configuração, dados e segurança
+
+- Segredos e credenciais ficam em variáveis de ambiente, nunca em commits, exemplos preenchidos com valores reais, logs ou no bundle do aplicativo. O exemplo de configuração do backend é `src/backend/.env.example`.
+- O Supabase Auth gerencia credenciais e sessões; rotas protegidas do backend validam o token antes de acessar dados particulares. Não registrar senhas, códigos de confirmação ou tokens.
+- Migrations ficam em `src/supabase/migrations/`. Alterações posteriores em estruturas já aplicadas devem utilizar novas migrations, sem reescrever o histórico que já foi executado.
+- Comentários devem explicar regras e decisões não evidentes, especialmente permissões, transações e tratamento de falhas; não substituir nomes claros por comentários redundantes.
+
+#### Versionamento e verificações
+
+Mantém-se o fluxo descrito em **Controle de Versão**: uma branch por tarefa, originada de `release`, com PR de revisão antes da integração e posterior promoção à `main`. Mensagens de commit utilizam prefixos já definidos nesta metodologia (`feat`, `fix`, `docs`, `test` e `enhancement`).
+
+As verificações já identificadas na branch `release` são:
+
+- **Backend:** workflow `.github/workflows/backend-go.yml` executa `go test ./... -count=1`, `go vet ./...`, integração com PostgreSQL/PostGIS temporário e verificação de formatação com `gofmt` para `internal/usuarios`. Isso não equivale a uma homologação no Supabase remoto.
+- **Mobile:** `src/mobile/mobile/package.json` contém o comando `npm run lint` (`expo lint`) e o TypeScript está configurado em modo estrito. A existência desses comandos não comprova que foram executados ou aprovados na CI; verificações complementares podem incluir `npx tsc --noEmit` a partir de `src/mobile/mobile/`.
+- **Documentação e revisão:** PRs devem explicar alterações, issue relacionada, evidências disponíveis e pendências; quando uma verificação depender de ambiente ou credenciais, registrar o impedimento em vez de informar aprovação.
+
+Este conjunto complementa os padrões de organização já descritos, refletindo a estrutura verificada em 02/11/2026. Novas ferramentas ou verificações somente deverão ser apresentadas como adotadas após sua inclusão e execução no projeto.

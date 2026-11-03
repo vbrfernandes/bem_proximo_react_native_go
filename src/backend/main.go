@@ -15,6 +15,7 @@ import (
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/config"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/database"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/httpapi"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/perfil"
 )
 
 func main() {
@@ -38,7 +39,25 @@ func run() error {
 		return err
 	}
 
-	server := httpapi.NewServer(cfg.Port, pool, verifier)
+	// Repositório responsável pelas operações no PostgreSQL.
+	repositorioPerfil := perfil.NewRepositorioPostgres(pool)
+
+	// Serviço responsável pelas regras de negócio.
+	servicoPerfil := perfil.NovoServico(repositorioPerfil)
+
+	// Cria o roteador Gin com o health check existente.
+	router := httpapi.NewRouter(pool, verifier)
+
+	// Registra as rotas protegidas de perfil.
+	httpapi.RegisterPerfilRoutes(
+		router,
+		verifier,
+		servicoPerfil,
+	)
+
+	// Cria o servidor utilizando o roteador configurado.
+	server := httpapi.NewServerWithHandler(cfg.Port, router)
+
 	serverErrors := make(chan error, 1)
 	go func() {
 		serverErrors <- server.ListenAndServe()

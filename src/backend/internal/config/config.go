@@ -12,11 +12,32 @@ type Config struct {
 	DatabaseURL            string
 	SupabaseURL            string
 	SupabasePublishableKey string
+	SupabaseSecretKey      string
+	AccountDeletionEnabled bool
 }
 
 func Load() (Config, error) {
 	supabaseURL := strings.TrimSpace(os.Getenv("SUPABASE_URL"))
 	publishableKey := strings.TrimSpace(os.Getenv("SUPABASE_PUBLISHABLE_KEY"))
+	secretKey := strings.TrimSpace(os.Getenv("SUPABASE_SECRET_KEY"))
+	deletionFlag := strings.TrimSpace(os.Getenv("ACCOUNT_DELETION_ENABLED"))
+
+	if deletionFlag != "" &&
+		deletionFlag != "true" &&
+		deletionFlag != "false" {
+		return Config{}, errors.New(
+			"ACCOUNT_DELETION_ENABLED deve ser true ou false",
+		)
+	}
+
+	deletionEnabled := deletionFlag == "true"
+
+	if deletionEnabled && secretKey == "" {
+		return Config{}, errors.New(
+			"SUPABASE_SECRET_KEY obrigatoria quando a exclusao estiver habilitada",
+		)
+	}
+
 	if supabaseURL == "" || publishableKey == "" {
 		return Config{}, errors.New("SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY devem estar configuradas")
 	}
@@ -40,5 +61,7 @@ func Load() (Config, error) {
 		DatabaseURL:            databaseURL,
 		SupabaseURL:            supabaseURL,
 		SupabasePublishableKey: publishableKey,
+		SupabaseSecretKey:      secretKey,
+		AccountDeletionEnabled: deletionEnabled,
 	}, nil
 }

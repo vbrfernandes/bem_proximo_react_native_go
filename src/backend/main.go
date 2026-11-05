@@ -55,6 +55,33 @@ func run() error {
 		servicoPerfil,
 	)
 
+	// A exclusao de contas permanece desativada por padrao.
+	// Somente registra a rota quando habilitada explicitamente.
+	if cfg.AccountDeletionEnabled {
+		administrador, err := auth.NewSupabaseAdmin(
+			cfg.SupabaseURL,
+			cfg.SupabaseSecretKey,
+			nil,
+		)
+		if err != nil {
+			return fmt.Errorf(
+				"configurar administrador de exclusao: %w",
+				err,
+			)
+		}
+
+		servicoExclusao := perfil.NovoServicoExclusao(
+			repositorioPerfil,
+			administrador,
+		)
+
+		httpapi.RegisterExclusaoRoutes(
+			router,
+			verifier,
+			servicoExclusao,
+		)
+	}
+
 	// Cria o servidor utilizando o roteador configurado.
 	server := httpapi.NewServerWithHandler(cfg.Port, router)
 

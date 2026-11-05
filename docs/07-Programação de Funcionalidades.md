@@ -13,3 +13,7 @@ Para cada requisito funcional, pode ser entregue um artefato desse tipo
 > - [JSON Data Set Sample](https://opensource.adobe.com/Spry/samples/data_region/JSONDataSetSample.html)
 > - [JSON - Introduction (W3Schools)](https://www.w3schools.com/js/js_json_intro.asp)
 > - [JSON Tutorial (TutorialsPoint)](https://www.tutorialspoint.com/json/index.htm)
+## Referência aos padrões de codificação
+
+Os padrões efetivamente utilizados e as convenções de organização, formatação, tratamento de erros, configuração e versionamento da Etapa 3 estão documentados na seção [Estratégia de Organização de Codificação](03-Metodologia.md#estratégia-de-organização-de-codificação). Esta referência deverá ser mantida durante o preenchimento completo deste documento na issue #121.
+

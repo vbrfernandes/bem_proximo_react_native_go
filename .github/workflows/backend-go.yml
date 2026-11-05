@@ -5,11 +5,13 @@ on:
     branches: [release]
     paths:
       - "src/backend/**"
+      - "src/supabase/migrations/**"
       - ".github/workflows/backend-go.yml"
   push:
     branches: [release]
     paths:
       - "src/backend/**"
+      - "src/supabase/migrations/**"
       - ".github/workflows/backend-go.yml"
 
 permissions:

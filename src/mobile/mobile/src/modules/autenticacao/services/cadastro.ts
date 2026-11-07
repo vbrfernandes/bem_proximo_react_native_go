@@ -111,25 +111,9 @@ function mensagemSignUp(codigo?: string): string {
   return 'Não foi possível criar a conta. Tente novamente.';
 }
 
-// Cria a identidade no Supabase Auth. Se a conta já existir, entra com a mesma
-// senha para retomar o cadastro sem criar outra identidade.
-async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
-  const { data, error } = await supabase.auth.signUp({
-    email: dados.email,
-    password: dados.senha,
-  });
-
-  if (!error) {
-    if (data.session) {
-      return { status: 'sessao', token: data.session.access_token };
-    }
-    return { status: 'confirmacao_pendente', email: dados.email };
-  }
-
-  if (error.code !== 'user_already_exists') {
-    return { status: 'erro', mensagem: mensagemSignUp(error.code) };
-  }
-
+// Permite retomar um cadastro anterior sem criar outra identidade Auth.
+// Só prossegue com a sessão obtida após validar a senha informada.
+async function entrarEmContaExistente(dados: DadosCadastro): Promise<SessaoObtida> {
   const login = await supabase.auth.signInWithPassword({
     email: dados.email,
     password: dados.senha,
@@ -141,11 +125,39 @@ async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
     }
     return {
       status: 'erro',
-      mensagem: 'Este e-mail já está cadastrado. Confira a senha ou faça login.',
+      mensagem: 'Não foi possível continuar. Confira os dados ou tente entrar e recuperar sua senha.',
     };
   }
 
   return { status: 'sessao', token: login.data.session.access_token };
+}
+
+// Cria a identidade no Supabase Auth. Com confirmação habilitada, um e-mail
+// já cadastrado pode retornar sucesso com um usuário ofuscado (sem identidades).
+// Não confundir esse retorno com uma conta recém-criada.
+async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
+  const { data, error } = await supabase.auth.signUp({
+    email: dados.email,
+    password: dados.senha,
+  });
+
+  if (error?.code === 'user_already_exists') {
+    return entrarEmContaExistente(dados);
+  }
+  if (error) {
+    return { status: 'erro', mensagem: mensagemSignUp(error.code) };
+  }
+  if (data.user?.identities?.length === 0) {
+    return entrarEmContaExistente(dados);
+  }
+  if (data.session) {
+    return { status: 'sessao', token: data.session.access_token };
+  }
+  if (data.user) {
+    return { status: 'confirmacao_pendente', email: dados.email };
+  }
+
+  return { status: 'erro', mensagem: MENSAGEM_ERRO_GENERICO };
 }
 
 const MENSAGEM_ERRO_GENERICO =
@@ -206,10 +218,17 @@ export async function cadastrarConta(
   const sessao = await obterSessao(dados);
 
   if (sessao.status === 'confirmacao_pendente') {
-    await salvarRascunho({
+    const salvo = await salvarRascunho({
       email: dados.email,
       corpo: montarCorpoPerfil(dados),
     });
+    if (!salvo) {
+      return {
+        status: 'erro',
+        mensagem:
+          'Não foi possível guardar os dados para finalizar o cadastro. Confirme seu e-mail e refaça o cadastro após entrar na conta.',
+      };
+    }
     return sessao;
   }
 
@@ -247,6 +266,21 @@ export async function concluirCadastroPendente(): Promise<ResultadoCadastro | nu
   const rascunho = await lerRascunho();
   if (!rascunho) {
     return null;
+  }
+
+  // Nunca aplicar dados salvos para uma identidade diferente da que os criou.
+  const { data: usuarioAtual, error: erroUsuario } = await supabase.auth.getUser();
+  if (erroUsuario || !usuarioAtual.user) {
+    return { status: 'confirmacao_pendente', email: rascunho.email };
+  }
+  if (
+    usuarioAtual.user.email?.trim().toLowerCase() !==
+    rascunho.email.trim().toLowerCase()
+  ) {
+    return {
+      status: 'erro',
+      mensagem: 'O cadastro pendente pertence a outro e-mail. Entre com a conta correspondente para continuar.',
+    };
   }
 
   const { data } = await supabase.auth.getSession();

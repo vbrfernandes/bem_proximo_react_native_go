@@ -67,4 +67,5 @@ var (
 // Repositorio e a dependencia consumida pelo servico de cadastro (RF01-T04).
 type Repositorio interface {
 	Criar(ctx context.Context, identidade auth.Identity, cadastro Cadastro) error
+	BuscarPerfil(ctx context.Context, id string) (Perfil, error)
 }

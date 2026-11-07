@@ -15,6 +15,7 @@ import (
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/config"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/database"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/httpapi"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/usuarios"
 )
 
 func main() {
@@ -38,7 +39,9 @@ func run() error {
 		return err
 	}
 
-	server := httpapi.NewServer(cfg.Port, pool, verifier)
+	cadastro := usuarios.NovoRepositorioPostgres(pool)
+
+	server := httpapi.NewServer(cfg.Port, pool, verifier, verifier, cadastro)
 	serverErrors := make(chan error, 1)
 	go func() {
 		serverErrors <- server.ListenAndServe()

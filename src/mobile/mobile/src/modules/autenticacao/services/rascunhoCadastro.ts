@@ -10,11 +10,14 @@ export type RascunhoCadastro = {
   corpo: object;
 };
 
-export async function salvarRascunho(rascunho: RascunhoCadastro): Promise<void> {
+// Informa falhas reais de gravação (inclusive no dispositivo móvel), para não
+// anunciar a retomada do cadastro quando os dados não foram preservados.
+export async function salvarRascunho(rascunho: RascunhoCadastro): Promise<boolean> {
   try {
     await SecureStore.setItemAsync(CHAVE, JSON.stringify(rascunho));
+    return true;
   } catch {
-    // Sem o rascunho, o cadastro precisa ser refeito após a confirmação.
+    return false;
   }
 }
 

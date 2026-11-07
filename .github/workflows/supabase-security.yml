@@ -6,6 +6,7 @@ on:
     paths:
       - "src/supabase/migrations/**"
       - "src/supabase/tests/**"
+      - "src/supabase/dml/**"
       - ".github/workflows/supabase-security.yml"
 
   push:
@@ -13,6 +14,7 @@ on:
     paths:
       - "src/supabase/migrations/**"
       - "src/supabase/tests/**"
+      - "src/supabase/dml/**"
       - ".github/workflows/supabase-security.yml"
 
 permissions:
@@ -61,6 +63,17 @@ jobs:
                 < src/supabase/tests/fixtures/ci_event_trigger.sql
             fi
             echo "Aplicando: $arquivo"
+            docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
+              < "$arquivo"
+          done
+
+      - name: Executar scripts DML com rollback no banco descartavel
+        env:
+          PSQL_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for arquivo in src/supabase/dml/*.sql; do
+            echo "Validando DML: $arquivo"
             docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
               < "$arquivo"
           done

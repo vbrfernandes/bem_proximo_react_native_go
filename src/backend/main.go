@@ -16,6 +16,7 @@ import (
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/database"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/httpapi"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/perfil"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/usuarios"
 )
 
 func main() {
@@ -57,6 +58,14 @@ func run() error {
 	httpapi.RegisterPerfilRoutes(
 		router,
 		verifier,
+		servicoPerfil,
+	)
+
+	// Registra o cadastro do perfil (POST /usuarios/perfil).
+	httpapi.RegisterCadastroPerfilRoute(
+		router,
+		verifier,
+		usuarios.NovoRepositorioPostgres(pool),
 		servicoPerfil,
 	)
 

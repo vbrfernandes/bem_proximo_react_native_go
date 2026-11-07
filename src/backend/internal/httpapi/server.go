@@ -3,18 +3,33 @@ package httpapi
 import (
 	"net/http"
 	"time"
-
-	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/auth"
-	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/usuarios"
 )
 
-func NewServer(port string, database, authService healthPinger, verifier auth.Verifier, cadastro usuarios.Repositorio) *http.Server {
-	router := NewRouter(database, authService)
-	RegisterPerfilRoutes(router, verifier, cadastro)
+// NewServer mantém o comportamento anterior.
+// Os testes e os demais consumidores continuam compatíveis.
+
+func NewServer(
+	port string,
+	database, authService healthPinger,
+) *http.Server {
+	return NewServerWithHandler(
+		port,
+		NewRouter(database, authService),
+	)
+}
+
+// NewServerWithHandler recebe um roteador já configurado.
+func NewServerWithHandler(
+	port string,
+	handler http.Handler,
+) *http.Server {
+	if handler == nil {
+		panic("handler HTTP é obrigatório")
+	}
 
 	return &http.Server{
 		Addr:              ":" + port,
-		Handler:           router,
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 }

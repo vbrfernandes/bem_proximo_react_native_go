@@ -35,6 +35,7 @@ type perfilRequest struct {
 
 type instituicaoJSON struct {
 	TipoInstituicao string `json:"tipo_instituicao"`
+	NomeResponsavel string `json:"nome_responsavel"`
 }
 
 type enderecoRequest struct {
@@ -144,9 +145,10 @@ func paraCadastro(r perfilRequest) usuarios.Cadastro {
 	}
 
 	if r.Instituicao != nil {
-		// O contrato ainda não define o responsável da instituição; o repositório
-		// exige esse campo, então o cadastro institucional fica bloqueado até a definição.
-		cadastro.Instituicao = &usuarios.Instituicao{TipoInstituicao: r.Instituicao.TipoInstituicao}
+		cadastro.Instituicao = &usuarios.Instituicao{
+			TipoInstituicao: r.Instituicao.TipoInstituicao,
+			NomeResponsavel: r.Instituicao.NomeResponsavel,
+		}
 	}
 
 	if r.Endereco != nil {

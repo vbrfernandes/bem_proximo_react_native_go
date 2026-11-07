@@ -169,19 +169,19 @@ func TestCadastroCampoInvalidoDevolveFields(t *testing.T) {
 	}
 }
 
-func TestCadastroInstituicaoEhEnviadaSemResponsavel(t *testing.T) {
+func TestCadastroInstituicaoEnviaResponsavel(t *testing.T) {
 	corpo := `{
 	  "tipo_conta": "CNPJ",
 	  "razao_social": "Associação Exemplo",
 	  "nome_fantasia": "Rede Exemplo",
 	  "cnpj": "11444777000161",
-	  "instituicao": {"tipo_instituicao": "ONG"},
+	  "instituicao": {"tipo_instituicao": "ONG", "nome_responsavel": "Maria Silva"},
 	  "endereco": {"cep": "30110000", "logradouro": "Rua da Bahia", "numero": "80", "bairro": "Centro", "cidade": "Belo Horizonte", "estado": "MG"}
 	}`
 	criador := &criadorFalso{}
 	postCadastro(cadastroRouter(novoVerificadorCadastro(), criador, &consultorFalso{}), corpo)
 
-	if criador.recebido.Instituicao == nil || criador.recebido.Instituicao.NomeResponsavel != "" {
+	if criador.recebido.Instituicao == nil || criador.recebido.Instituicao.NomeResponsavel != "Maria Silva" {
 		t.Fatalf("instituição deveria chegar ao criador sem responsável: %+v", criador.recebido.Instituicao)
 	}
 }

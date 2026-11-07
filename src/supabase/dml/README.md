@@ -34,3 +34,13 @@ done
 ```
 
 **Nao usar `supabase db push` para esses exemplos.** Eles sao scripts demonstrativos reversiveis, nao migrations ou seeds persistentes. Os logs do job GitHub Actions constituem evidencias de execução apos uma corrida aprovada. Os arquivos SQL isoladamente nao comprovam que o teste foi executado.
+
+## Evidencia verificada — 07/11/2026
+
+[GitHub Actions, execucao #42404595758](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/42404595758): job **Migracoes e regressao dos triggers** concluido com sucesso em PostgreSQL/PostGIS descartavel. Os logs confirmam o `ROLLBACK` e os tres resultados:
+
+- `OK: cadastro/perfil/endereco testados com ROLLBACK`;
+- `OK: catalogo e publicacoes testados com ROLLBACK`;
+- `OK: interacoes testadas com ROLLBACK`.
+
+A verificacao de seguranca de funcoes, grants e triggers tambem foi aprovada na mesma execucao.

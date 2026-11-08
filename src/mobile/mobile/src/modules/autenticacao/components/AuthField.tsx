@@ -34,6 +34,7 @@ type AuthFieldProps = {
   onChangeText: (value: string) => void;
   error?: string;
   passwordAutoComplete?: 'current-password' | 'new-password';
+  placeholder?: string;
 };
 
 
@@ -119,6 +120,7 @@ export function AuthField({
   onChangeText,
   error,
   passwordAutoComplete = 'current-password',
+  placeholder,
 }: AuthFieldProps) {
 
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -159,9 +161,9 @@ export function AuthField({
 
         <TextInput
           style={styles.input}
-          placeholder={config.placeholder}
+          placeholder={placeholder ?? config.placeholder}
           placeholderTextColor={UI.muted}
-          accessibilityLabel={config.placeholder}
+          accessibilityLabel={placeholder ?? config.placeholder}
           value={value}
           onChangeText={onChangeText}
           keyboardType={config.keyboard as KeyboardTypeOptions}

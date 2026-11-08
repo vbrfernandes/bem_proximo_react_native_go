@@ -17,10 +17,11 @@ import { styles } from './PerfilVisualizacao.styles';
 type PerfilVisualizacaoProps = {
   perfil: PerfilUsuario;
   onEditar: () => void;
+  onAlterarSenha: () => void;
 };
 
 /** Tela 35 — Meu perfil (sem indicadores, cidade/bairro e "Sobre você" nesta etapa). */
-export function PerfilVisualizacao({ perfil, onEditar }: PerfilVisualizacaoProps) {
+export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha }: PerfilVisualizacaoProps) {
   const nome = nomeExibicao(perfil);
   const telefone = telefoneParaExibicao(perfil.telefone);
 
@@ -79,6 +80,7 @@ export function PerfilVisualizacao({ perfil, onEditar }: PerfilVisualizacaoProps
       </View>
 
       <AppButton title="Editar perfil" onPress={onEditar} />
+      <AppButton title="Alterar senha" variant="outline" onPress={onAlterarSenha} />
     </View>
   );
 }

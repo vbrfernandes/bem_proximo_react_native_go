@@ -195,7 +195,7 @@ Nesta etapa, o quadro reúne atividades de implementação da aplicação, integ
 
 A figura a seguir apresenta a visão geral do quadro no momento da captura.
 
-![Quadro de acompanhamento do projeto na Etapa 3]<img width="1920" height="1032" alt="Captura de tela 2026-11-07 161328" src="https://github.com/user-attachments/assets/916009ad-4ce9-4f9f-a9ef-827e1f6c4a08" />
+![Quadro de acompanhamento do projeto na Etapa 3](<img width="1920" height="1032" alt="Captura de tela 2026-11-07 161328" src="https://github.com/user-attachments/assets/916009ad-4ce9-4f9f-a9ef-827e1f6c4a08" />)
 
 
 *Figura – Visão geral do quadro de acompanhamento do Bem Próximo durante a Etapa 3.*

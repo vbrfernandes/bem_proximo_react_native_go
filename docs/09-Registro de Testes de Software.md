@@ -6,6 +6,8 @@ Pré-requisitos: [Projeto de Interface](04-Projeto%20de%20Interface.md) e [Plano
 
 Execução em 08/11/2026, no iPhone 16e simulado com iOS 26.3, Expo Go 57.0.9 e código da branch `release` no commit `7c8662027b8864396e2301c3c002130c68bcd027`. O aplicativo foi iniciado por uma cópia isolada do código, com dependências instaladas. Só foram usados dados fictícios. A gravação contínua tem 67 segundos; começa na recuperação de senha e termina no formulário de empresa. Nenhum cadastro real, envio de e-mail ou mudança de conta foi concluído.
 
+O backend local não estava em execução, o Docker Desktop não estava disponível e não havia Mailpit ativo. O endereço temporário sugerido não desbloquearia a recuperação nesta versão: a própria tela informa que o envio do link ainda não foi integrado. O fluxo completo de cadastro exigiria também a confirmação do e-mail e a API do perfil; por isso não foi tratado como aprovado.
+
 <video controls width="360" src="evidencias-testes/execucao-ios-release-2026-11-08.mp4"></video>
 
 [Abrir a gravação da execução](evidencias-testes/execucao-ios-release-2026-11-08.mp4).

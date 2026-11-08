@@ -18,6 +18,8 @@ A gravação contínua tem 67 segundos, iniciada na tela de recuperação. Tempo
 
 [Abrir a gravação da sessão](evidencias-testes/execucao-ios-release-2026-11-08.mp4).
 
+Uma [gravação complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4) mostra a troca do tipo de organização de Empresa para ONG e mais mensagens de validação. A sessão continua sendo operada por uma única pessoa; ela não acrescenta feedback de participantes reais.
+
 ## Registro por cenário
 
 ### TU-01 — Cadastro de usuário

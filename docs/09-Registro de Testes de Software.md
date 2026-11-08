@@ -8,6 +8,12 @@ Execução em 08/11/2026, no iPhone 16e simulado com iOS 26.3, Expo Go 57.0.9 e 
 
 O backend local não estava em execução, o Docker Desktop não estava disponível e não havia Mailpit ativo. O endereço temporário sugerido não desbloquearia a recuperação nesta versão: a própria tela informa que o envio do link ainda não foi integrado. O fluxo completo de cadastro exigiria também a confirmação do e-mail e a API do perfil; por isso não foi tratado como aprovado.
 
+Em uma rodada complementar no mesmo dia, a API Go foi iniciada diretamente com a configuração local. `GET /health` respondeu HTTP 200 e informou API em execução, configuração carregada, PostgreSQL conectado e Supabase Auth conectado. A gravação abaixo documenta os novos casos negativos no simulador; essa disponibilidade de serviços não comprova, por si só, cadastro concluído.
+
+<video controls width="360" src="evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4"></video>
+
+[Abrir a gravação complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4).
+
 <video controls width="360" src="evidencias-testes/execucao-ios-release-2026-11-08.mp4"></video>
 
 [Abrir a gravação da execução](evidencias-testes/execucao-ios-release-2026-11-08.mp4).
@@ -20,9 +26,9 @@ O backend local não estava em execução, o Docker Desktop não estava disponí
 | --- | --- |
 | Requisito e issue | RF-01; [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
 | Esperado | Impedir cadastros inválidos e orientar a correção. |
-| Obtido | Nos formulários CPF e CNPJ, tocar em **Criar conta** com campos vazios mostrou “Verifique os dados” e mensagens junto aos campos obrigatórios, documento, senha, endereço e aceite dos termos. O fluxo não avançou. |
-| Situação | **Parcial**. Não foram testados documento preenchido com número inválido, duplicidade ou persistência. |
-| Evidência | [Vídeo](evidencias-testes/execucao-ios-release-2026-11-08.mp4), parte final. |
+| Obtido | Nos formulários CPF e CNPJ, tocar em **Criar conta** com campos vazios mostrou “Verifique os dados” e mensagens junto aos campos obrigatórios, documento, senha, endereço e aceite dos termos. Na rodada complementar, CPF com dígitos repetidos, CNPJ com dígitos repetidos e telefone curto produziram mensagens específicas e impediram o envio. A troca do tipo Empresa para ONG também foi verificada. |
+| Situação | **Parcial**. Duplicidade de dados já cadastrados ainda não foi testada. |
+| Evidência | [Vídeo inicial](evidencias-testes/execucao-ios-release-2026-11-08.mp4) e [vídeo complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4). |
 
 ### CT-05 — Login e recuperação
 
@@ -30,9 +36,9 @@ O backend local não estava em execução, o Docker Desktop não estava disponí
 | --- | --- |
 | Requisito e issue | RF-02; [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
 | Esperado | Informar falha de autenticação e permitir iniciar recuperação. |
-| Obtido | Login vazio mostrou “Informe um e-mail válido” e “Informe sua senha”. **Esqueci minha senha** abriu a recuperação. E-mail vazio ou malformado mostrou erro específico. Um endereço fictício com formato válido exibiu “O e-mail foi validado, mas o envio do link ainda não está disponível.” |
-| Situação | **Parcial**. Senha incorreta não foi tentada; o envio do link ainda está em implementação. |
-| Evidência | [Vídeo](evidencias-testes/execucao-ios-release-2026-11-08.mp4), início. |
+| Obtido | Login vazio mostrou “Informe um e-mail válido” e “Informe sua senha”. **Esqueci minha senha** abriu a recuperação. E-mail vazio ou malformado mostrou erro específico. Um endereço fictício com formato válido exibiu “O e-mail foi validado, mas o envio do link ainda não está disponível.” Na rodada complementar, um e-mail inexistente e uma senha fictícia resultaram em “E-mail ou senha incorretos.” |
+| Situação | **Parcial**. A resposta de credenciais inválidas foi verificada, mas ainda não com uma conta existente e senha incorreta; o envio do link continua em implementação. |
+| Evidência | [Vídeo inicial](evidencias-testes/execucao-ios-release-2026-11-08.mp4) e [vídeo complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4). |
 
 ### CT-26 — Campos obrigatórios e formatos
 
@@ -40,9 +46,9 @@ O backend local não estava em execução, o Docker Desktop não estava disponí
 | --- | --- |
 | Requisito | RNF-05 |
 | Esperado | Erros claros para campos ausentes ou inválidos. |
-| Obtido | Login, recuperação e cadastro CPF/CNPJ mostraram mensagens locais para envio vazio; a recuperação distinguiu e-mail malformado de e-mail com formato válido. |
-| Situação | **Parcial**. Outros formatos e formulários não foram executados. |
-| Evidência | [Vídeo](evidencias-testes/execucao-ios-release-2026-11-08.mp4). |
+| Obtido | Login, recuperação e cadastro CPF/CNPJ mostraram mensagens locais para envio vazio; a recuperação distinguiu e-mail malformado de e-mail com formato válido. Na rodada complementar, CPF/CNPJ inválidos, telefone curto, CEP de cinco dígitos no endereço e confirmação de senha divergente foram rejeitados com mensagens específicas. |
+| Situação | **Parcial**. Esses resultados cobrem os formulários públicos disponíveis; outros formulários do plano ainda não existem. |
+| Evidência | [Vídeo inicial](evidencias-testes/execucao-ios-release-2026-11-08.mp4) e [vídeo complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4). |
 
 ### CT-34 — Navegação e clareza
 

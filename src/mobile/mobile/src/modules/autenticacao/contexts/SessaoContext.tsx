@@ -1,6 +1,13 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { consultarMeuPerfil } from '../services/apiPerfil';
+import {
+  autorizarSessaoAtual,
+  bloquearAcesso,
+  observarAutorizacao,
+  sessaoAutorizada,
+} from '../services/controleAcesso';
 import { supabase } from '../services/supabaseClient';
 
 type EstadoSessao = { sessao: Session | null; carregando: boolean };
@@ -12,32 +19,59 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let ativo = true;
-    let recebeuEvento = false;
-    // Reage a login, logout, renovação do token e sessão inicial.
+    let sessaoAtual: Session | null = null;
+
+    function atualizarAcesso() {
+      if (ativo) setSessao(sessaoAutorizada(sessaoAtual) ? sessaoAtual : null);
+    }
+
+    const pararObservacao = observarAutorizacao(atualizarAcesso);
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_evento, novaSessao) => {
+      (evento, novaSessao) => {
         if (!ativo) return;
-        recebeuEvento = true;
-        setSessao(novaSessao);
+        sessaoAtual = novaSessao;
+
+        if (!novaSessao) {
+          bloquearAcesso();
+          setSessao(null);
+          setCarregando(false);
+          return;
+        }
+
+        if (evento === 'INITIAL_SESSION') {
+          // Uma sessão persistida só libera as rotas após consulta à API Go.
+          void consultarMeuPerfil(novaSessao.access_token)
+            .then(async (resultado) => {
+              if (!ativo || sessaoAtual?.user.id !== novaSessao.user.id) return;
+              const status = resultado.ok
+                ? (resultado.dados as { status?: string }).status
+                : undefined;
+              if (resultado.ok && status !== 'EXCLUIDA' && status !== 'EXCLUSAO_SOLICITADA') {
+                await autorizarSessaoAtual();
+              }
+            })
+            .catch(() => {
+              // Sem resposta válida da API, não libera rotas privadas.
+            })
+            .finally(() => {
+              if (ativo) {
+                atualizarAcesso();
+                setCarregando(false);
+              }
+            });
+          return;
+        }
+
+        // SIGNED_IN não libera a navegação antes do login/cadastro ser validado.
+        // TOKEN_REFRESHED preserva o acesso de uma sessão já autorizada.
+        atualizarAcesso();
         setCarregando(false);
       },
     );
 
-    // Restaura a sessão persistida, sem sobrescrever eventos mais recentes.
-    void supabase.auth.getSession()
-      .then(({ data, error }) => {
-        if (!ativo || recebeuEvento) return;
-        setSessao(error ? null : data.session);
-        setCarregando(false);
-      })
-      .catch(() => {
-        if (!ativo || recebeuEvento) return;
-        setSessao(null);
-        setCarregando(false);
-      });
-
     return () => {
       ativo = false;
+      pararObservacao();
       subscription.unsubscribe();
     };
   }, []);

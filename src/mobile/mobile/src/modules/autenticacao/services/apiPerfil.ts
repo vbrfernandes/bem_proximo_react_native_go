@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient';
+import { tratarNaoAutorizado } from './controleAcesso';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
 
@@ -39,7 +39,7 @@ async function requisitar<T>(
 
   if (resposta.status === 401) {
     // Backend rejeitou o token: encerra a sessão para bloquear rotas privadas.
-    await supabase.auth.signOut({ scope: 'local' });
+    await tratarNaoAutorizado(token);
   }
 
   if (resposta.ok) {

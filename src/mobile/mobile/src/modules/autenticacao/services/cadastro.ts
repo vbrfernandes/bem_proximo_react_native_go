@@ -5,6 +5,7 @@ import {
 } from '@/modules/autenticacao/utils/validacoes';
 
 import { consultarMeuPerfil, criarPerfil } from './apiPerfil';
+import { autorizarSessaoAtual } from './controleAcesso';
 import {
   apagarRascunho,
   lerRascunho,
@@ -236,7 +237,9 @@ export async function cadastrarConta(
     return sessao;
   }
 
-  return enviarPerfil(sessao.token, montarCorpoPerfil(dados));
+  const resultado = await enviarPerfil(sessao.token, montarCorpoPerfil(dados));
+  if (resultado.status === 'concluido') await autorizarSessaoAtual();
+  return resultado;
 }
 
 // Converte os campos de erro da API (ex.: "endereco.cep") para os campos do formulário,
@@ -295,6 +298,7 @@ export async function concluirCadastroPendente(): Promise<ResultadoCadastro | nu
   const resultado = await enviarPerfil(token, rascunho.corpo);
   if (resultado.status === 'concluido') {
     await apagarRascunho();
+    await autorizarSessaoAtual();
   }
   return resultado;
 }

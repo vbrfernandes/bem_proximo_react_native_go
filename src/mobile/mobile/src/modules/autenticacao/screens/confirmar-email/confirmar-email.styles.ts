@@ -141,16 +141,6 @@ export const styles = StyleSheet.create({
     color: UI.error,
   },
 
-  devHint: {
-    marginTop: 12,
-    fontSize: 12,
-    lineHeight: 17,
-    color: UI.muted,
-    fontStyle: 'italic',
-    textAlign: 'center',
-    maxWidth: 320,
-  },
-
   footer: {
     gap: 14,
   },

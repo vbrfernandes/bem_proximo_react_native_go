@@ -1,22 +1,15 @@
 /**
- * Serviço de confirmação de e-mail — versão MOCK (RF02-T03).
- *
- * Na integração com o Supabase Auth (cliente criado na RF01-T07), trocar o corpo
- * das funções mantendo as assinaturas:
- * - `confirmarCodigo` → `supabase.auth.verifyOtp({ email, token: codigo, type: 'email' })`
- * - `reenviarCodigo`  → `supabase.auth.resend({ type: 'signup', email })`
- *
- * Erros do Supabase Auth a traduzir para `MotivoErroConfirmacao`:
- * - `otp_expired` (código incorreto, expirado ou já usado) → `codigo_invalido`
- * - `over_request_rate_limit` / `over_email_send_rate_limit` (429) → `limite_tentativas`
- * - falha de rede → `falha_conexao`
+ * Confirmação de e-mail por código (RF02-T03), usando o Supabase Auth.
  *
  * O app não guarda o código: quem gera, guarda e confere é o Supabase Auth.
+ * O Supabase responde o mesmo erro (`otp_expired`) para código incorreto,
+ * expirado ou já usado, por isso a tela trata os três juntos.
  */
 
-import type { MotivoErroConfirmacao } from '../utils/codigoConfirmacao';
+import { isAuthRetryableFetchError, type AuthError } from '@supabase/supabase-js';
 
-const ATRASO_MS = 800;
+import type { MotivoErroConfirmacao } from '../utils/codigoConfirmacao';
+import { supabase } from './supabaseClient';
 
 export class ConfirmacaoEmailError extends Error {
   readonly motivo: MotivoErroConfirmacao;
@@ -28,61 +21,52 @@ export class ConfirmacaoEmailError extends Error {
   }
 }
 
-/**
- * Códigos para testar os estados da tela no modo mock.
- * Qualquer outro código de 6 dígitos é tratado como incorreto.
- */
-export const CODIGOS_TESTE = {
-  valido: '123456',
-  limiteTentativas: '000000',
-  falhaConexao: '111111',
-} as const;
+function motivoDoErro(erro: AuthError): MotivoErroConfirmacao {
+  if (isAuthRetryableFetchError(erro)) {
+    return 'falha_conexao';
+  }
 
-/** Opções para testar os estados da tela em desenvolvimento. */
-export const simulacao = {
-  falharReenvio: false,
-};
+  if (
+    erro.status === 429 ||
+    erro.code === 'over_request_rate_limit' ||
+    erro.code === 'over_email_send_rate_limit'
+  ) {
+    return 'limite_tentativas';
+  }
 
-// E-mails que já usaram o código válido (simula código reutilizado).
-const emailsConfirmados = new Set<string>();
+  if (erro.code === 'otp_expired') {
+    return 'codigo_invalido';
+  }
 
-function aguardar(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return 'erro_inesperado';
 }
 
+/** Confere o código no Supabase Auth. Se der certo, a sessão do usuário é criada. */
 export async function confirmarCodigo(email: string, codigo: string): Promise<void> {
-  await aguardar(ATRASO_MS);
-
   if (!email) {
     throw new ConfirmacaoEmailError('email_ausente');
   }
 
-  if (codigo === CODIGOS_TESTE.falhaConexao) {
-    throw new ConfirmacaoEmailError('falha_conexao');
-  }
+  const { error } = await supabase.auth.verifyOtp({
+    email,
+    token: codigo,
+    type: 'email',
+  });
 
-  if (codigo === CODIGOS_TESTE.limiteTentativas) {
-    throw new ConfirmacaoEmailError('limite_tentativas');
+  if (error) {
+    throw new ConfirmacaoEmailError(motivoDoErro(error));
   }
-
-  if (codigo !== CODIGOS_TESTE.valido || emailsConfirmados.has(email)) {
-    throw new ConfirmacaoEmailError('codigo_invalido');
-  }
-
-  emailsConfirmados.add(email);
 }
 
+/** Pede ao Supabase Auth um novo código de confirmação de cadastro. */
 export async function reenviarCodigo(email: string): Promise<void> {
-  await aguardar(ATRASO_MS);
-
   if (!email) {
     throw new ConfirmacaoEmailError('email_ausente');
   }
 
-  if (simulacao.falharReenvio) {
-    throw new ConfirmacaoEmailError('falha_conexao');
-  }
+  const { error } = await supabase.auth.resend({ type: 'signup', email });
 
-  // Um reenvio gera um código novo: o código de teste volta a valer.
-  emailsConfirmados.delete(email);
+  if (error) {
+    throw new ConfirmacaoEmailError(motivoDoErro(error));
+  }
 }

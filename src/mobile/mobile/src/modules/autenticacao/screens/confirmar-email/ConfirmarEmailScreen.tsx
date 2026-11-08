@@ -16,12 +16,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
+import { concluirCadastroPendente } from '@/modules/autenticacao/services/cadastro';
 import {
-  CODIGOS_TESTE,
   ConfirmacaoEmailError,
   confirmarCodigo,
   reenviarCodigo,
 } from '@/modules/autenticacao/services/confirmacaoEmail';
+import { lerRascunho } from '@/modules/autenticacao/services/rascunhoCadastro';
 import {
   codigoCompleto,
   ESPERA_REENVIO_SEGUNDOS,
@@ -33,7 +34,13 @@ import { UI } from '@/styles/tokens';
 
 import { styles } from './confirmar-email.styles';
 
-type Status = 'parado' | 'verificando' | 'reenviando' | 'confirmado';
+type Status =
+  | 'parado'
+  | 'verificando'
+  | 'reenviando'
+  | 'concluindo'
+  | 'perfil_pendente'
+  | 'confirmado';
 
 type Feedback = {
   tipo: 'sucesso' | 'erro' | 'info';
@@ -50,15 +57,38 @@ function mensagemDoErro(erro: unknown): string {
 
 export default function ConfirmarEmailScreen() {
   // O cadastro (RF01-T07) abre esta tela passando o e-mail informado.
+  // Sem o parâmetro (ex.: app reaberto), usa o e-mail do rascunho do cadastro.
   const { email: emailParam } = useLocalSearchParams<{ email?: string }>();
-  const email = typeof emailParam === 'string' ? emailParam.trim() : '';
+  const emailDaRota = typeof emailParam === 'string' ? emailParam.trim() : '';
+  const [emailDoRascunho, setEmailDoRascunho] = useState('');
+  const email = emailDaRota || emailDoRascunho;
 
   const [codigo, setCodigo] = useState('');
   const [status, setStatus] = useState<Status>('parado');
   const [feedback, setFeedback] = useState<Feedback>(null);
-  const [segundosParaReenviar, setSegundosParaReenviar] = useState(0);
+  // O cadastro acabou de enviar o código: espera antes de liberar o reenvio.
+  const [segundosParaReenviar, setSegundosParaReenviar] = useState(
+    ESPERA_REENVIO_SEGUNDOS,
+  );
 
   const ocupado = status !== 'parado';
+
+  useEffect(() => {
+    if (emailDaRota) {
+      return;
+    }
+
+    let ativo = true;
+    void lerRascunho().then((rascunho) => {
+      if (ativo && rascunho) {
+        setEmailDoRascunho(rascunho.email);
+      }
+    });
+
+    return () => {
+      ativo = false;
+    };
+  }, [emailDaRota]);
 
   // Contagem regressiva do botão de reenvio.
   useEffect(() => {
@@ -81,7 +111,7 @@ export default function ConfirmarEmailScreen() {
     }
 
     const timer = setTimeout(
-      () => router.replace('/autenticacao/permissao-localizacao'),
+      () => router.replace('/inicio_bem_proximo'),
       1500,
     );
 
@@ -106,16 +136,40 @@ export default function ConfirmarEmailScreen() {
 
     try {
       await confirmarCodigo(email, codigo);
+    } catch (erro) {
+      setStatus('parado');
+      setFeedback({ tipo: 'erro', texto: mensagemDoErro(erro) });
+      return;
+    }
 
+    await concluirPerfil();
+  }
+
+  // Com o e-mail confirmado já existe sessão: envia o perfil guardado no
+  // rascunho do cadastro (RF01-T07). Sem rascunho, não há nada a enviar.
+  async function concluirPerfil() {
+    setStatus('concluindo');
+    setFeedback(null);
+
+    const resultado = await concluirCadastroPendente();
+
+    if (resultado === null || resultado.status === 'concluido') {
       setStatus('confirmado');
       setFeedback({
         tipo: 'sucesso',
         texto: 'E-mail confirmado! Sua conta está ativa.',
       });
-    } catch (erro) {
-      setStatus('parado');
-      setFeedback({ tipo: 'erro', texto: mensagemDoErro(erro) });
+      return;
     }
+
+    setStatus('perfil_pendente');
+    setFeedback({
+      tipo: 'erro',
+      texto:
+        resultado.status === 'erro'
+          ? `E-mail confirmado, mas não foi possível concluir o cadastro. ${resultado.mensagem}`
+          : mensagemErroConfirmacao('erro_inesperado'),
+    });
   }
 
   async function reenviarEmail() {
@@ -155,7 +209,13 @@ export default function ConfirmarEmailScreen() {
   }
 
   const tituloConfirmar =
-    status === 'verificando' ? 'Confirmando…' : 'Confirmar código';
+    status === 'verificando'
+      ? 'Confirmando…'
+      : status === 'concluindo'
+        ? 'Concluindo cadastro…'
+        : status === 'perfil_pendente'
+          ? 'Tentar novamente'
+          : 'Confirmar código';
 
   const tituloReenviar =
     status === 'reenviando'
@@ -281,23 +341,22 @@ export default function ConfirmarEmailScreen() {
                 </Text>
               </Pressable>
 
-              {/* Modo de teste: remover na integração com o Supabase Auth */}
-              {__DEV__ ? (
-                <Text style={styles.devHint}>
-                  Modo de teste: {CODIGOS_TESTE.valido} confirma,{' '}
-                  {CODIGOS_TESTE.limiteTentativas} simula muitas tentativas e{' '}
-                  {CODIGOS_TESTE.falhaConexao} simula falta de conexão.
-                  Qualquer outro código é tratado como incorreto.
-                </Text>
-              ) : null}
             </View>
 
             {/* Botões inferiores */}
             <View style={styles.footer}>
               <AppButton
                 title={tituloConfirmar}
-                onPress={verificarCodigo}
-                disabled={!codigoCompleto(codigo) || ocupado}
+                onPress={
+                  status === 'perfil_pendente'
+                    ? () => void concluirPerfil()
+                    : verificarCodigo
+                }
+                disabled={
+                  status === 'perfil_pendente'
+                    ? false
+                    : !codigoCompleto(codigo) || ocupado
+                }
               />
 
               <AppButton

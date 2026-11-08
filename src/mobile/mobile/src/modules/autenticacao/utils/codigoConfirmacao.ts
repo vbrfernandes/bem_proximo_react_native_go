@@ -11,7 +11,8 @@ export type MotivoErroConfirmacao =
   | 'codigo_invalido'
   | 'limite_tentativas'
   | 'email_ausente'
-  | 'falha_conexao';
+  | 'falha_conexao'
+  | 'erro_inesperado';
 
 /** Mantém só os números e limita ao tamanho do código (aceita colar "501 550", por exemplo). */
 export function limparCodigo(valor: string): string {
@@ -32,5 +33,7 @@ export function mensagemErroConfirmacao(motivo: MotivoErroConfirmacao): string {
       return 'Não encontramos o e-mail do cadastro. Toque em "Alterar e-mail" e informe seu e-mail novamente.';
     case 'falha_conexao':
       return 'Não foi possível conectar. Verifique sua internet e tente de novo.';
+    case 'erro_inesperado':
+      return 'Não foi possível confirmar agora. Tente de novo em instantes.';
   }
 }

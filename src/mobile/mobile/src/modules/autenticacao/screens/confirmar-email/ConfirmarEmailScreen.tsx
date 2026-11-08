@@ -22,7 +22,10 @@ import {
   confirmarCodigo,
   reenviarCodigo,
 } from '@/modules/autenticacao/services/confirmacaoEmail';
-import { lerRascunho } from '@/modules/autenticacao/services/rascunhoCadastro';
+import {
+  apagarRascunho,
+  lerRascunho,
+} from '@/modules/autenticacao/services/rascunhoCadastro';
 import {
   codigoCompleto,
   ESPERA_REENVIO_SEGUNDOS,
@@ -196,6 +199,15 @@ export default function ConfirmarEmailScreen() {
     }
   }
 
+  // Quando a API recusa o perfil (ex.: CPF já cadastrado), descarta o rascunho
+  // e volta ao cadastro. A conta no Supabase Auth já está confirmada: ao refazer
+  // o cadastro com o mesmo e-mail e senha, o fluxo entra na conta e envia o
+  // perfil corrigido (RF01-T07).
+  async function corrigirCadastro() {
+    await apagarRascunho();
+    router.replace('/autenticacao/cadastro');
+  }
+
   function alterarEmail() {
     // Retorna ao cadastro quando a tela foi aberta
     // a partir do fluxo de registro.
@@ -359,12 +371,20 @@ export default function ConfirmarEmailScreen() {
                 }
               />
 
-              <AppButton
-                title={tituloReenviar}
-                variant="outline"
-                onPress={reenviarEmail}
-                disabled={ocupado || segundosParaReenviar > 0}
-              />
+              {status === 'perfil_pendente' ? (
+                <AppButton
+                  title="Corrigir dados do cadastro"
+                  variant="outline"
+                  onPress={() => void corrigirCadastro()}
+                />
+              ) : (
+                <AppButton
+                  title={tituloReenviar}
+                  variant="outline"
+                  onPress={reenviarEmail}
+                  disabled={ocupado || segundosParaReenviar > 0}
+                />
+              )}
             </View>
           </View>
         </ScrollView>

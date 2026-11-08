@@ -17,6 +17,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { concluirCadastroPendente } from '@/modules/autenticacao/services/cadastro';
+import { consultarMeuPerfil } from '@/modules/autenticacao/services/apiPerfil';
+import { autorizarSessaoAtual } from '@/modules/autenticacao/services/controleAcesso';
+import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 import {
   ConfirmacaoEmailError,
   confirmarCodigo,
@@ -155,6 +158,20 @@ export default function ConfirmarEmailScreen() {
     setFeedback(null);
 
     const resultado = await concluirCadastroPendente();
+
+    // Sem rascunho, exige que o perfil já exista na API antes de liberar o acesso.
+    if (resultado === null) {
+      const { data } = await supabase.auth.getSession();
+      const perfil = data.session
+        ? await consultarMeuPerfil(data.session.access_token)
+        : null;
+      if (perfil?.ok) await autorizarSessaoAtual();
+      else {
+        setStatus('perfil_pendente');
+        setFeedback({ tipo: 'erro', texto: 'Não foi possível verificar seu cadastro. Entre novamente.' });
+        return;
+      }
+    }
 
     if (resultado === null || resultado.status === 'concluido') {
       setStatus('confirmado');

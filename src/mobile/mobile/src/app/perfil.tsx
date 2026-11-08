@@ -1,2 +1,5 @@
+import { Redirect } from 'expo-router';
 
-export { default } from '@/modules/perfil/screens/perfil/PerfilScreen';
+export default function Perfil() {
+  return <Redirect href="/principal/perfil" />;
+}

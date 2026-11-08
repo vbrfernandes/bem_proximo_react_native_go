@@ -1,1 +1,1 @@
-export { default } from '@/modules/perfil/screens/perfil/PerfilScreen';
+export { default } from '@/modules/perfil/screens/perfil/PerfilComLogout';

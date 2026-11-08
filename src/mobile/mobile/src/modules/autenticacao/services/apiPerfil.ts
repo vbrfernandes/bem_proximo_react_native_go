@@ -1,3 +1,5 @@
+import { tratarNaoAutorizado } from './controleAcesso';
+
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
 
 export type ErroApi = {
@@ -33,6 +35,11 @@ async function requisitar<T>(
   } catch {
     // Falha de rede: nenhuma resposta do servidor. Não expõe o endereço da API.
     return { ok: false, erro: { tipo: 'conexao' } };
+  }
+
+  if (resposta.status === 401) {
+    // Backend rejeitou o token: encerra a sessão para bloquear rotas privadas.
+    await tratarNaoAutorizado(token);
   }
 
   if (resposta.ok) {

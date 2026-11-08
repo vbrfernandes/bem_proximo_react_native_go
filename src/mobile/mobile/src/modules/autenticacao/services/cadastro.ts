@@ -270,7 +270,10 @@ export async function concluirCadastroPendente(): Promise<ResultadoCadastro | nu
 
   // Nunca aplicar dados salvos para uma identidade diferente da que os criou.
   const { data: usuarioAtual, error: erroUsuario } = await supabase.auth.getUser();
-  if (erroUsuario || !usuarioAtual.user) {
+  if (erroUsuario) {
+    return { status: 'erro', mensagem: 'Não foi possível verificar a sessão. Tente novamente.' };
+  }
+  if (!usuarioAtual.user) {
     return { status: 'confirmacao_pendente', email: rascunho.email };
   }
   if (

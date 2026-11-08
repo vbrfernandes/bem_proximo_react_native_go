@@ -10,9 +10,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
 
-import { styles } from './inicio-bem-proximo.styles';
+import { styles } from './boas-vindas.styles';
 
-export default function InicioBemProximoScreen() {
+export default function BoasVindasScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView

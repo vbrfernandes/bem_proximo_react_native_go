@@ -2,5 +2,5 @@
 import { Redirect } from 'expo-router';
 
 export default function Index() {
-  return <Redirect href="/inicio_bem_proximo" />;
+  return <Redirect href="/boas-vindas" />;
 }

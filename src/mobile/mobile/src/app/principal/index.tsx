@@ -1,1 +1,1 @@
-export { default } from '@/modules/inicio/screens/InicioPrincipalScreen';
+export { default } from '@/modules/inicio-principal/screens/InicioPrincipalScreen';

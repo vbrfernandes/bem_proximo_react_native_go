@@ -18,7 +18,7 @@ import {
 import { obterPerfil } from '@/modules/perfil/services/perfil';
 import { UI } from '@/styles/tokens';
 
-import { styles } from './inicio.styles';
+import { styles } from './inicio-principal.styles';
 
 type Filtro = 'todas' | TipoOportunidade;
 

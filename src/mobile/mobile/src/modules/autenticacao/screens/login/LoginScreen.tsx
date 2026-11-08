@@ -54,7 +54,7 @@ export default function LoginScreen() {
     setEntrando(false);
 
     if (resultado.status === 'entrou') {
-      router.replace('/inicio_bem_proximo');
+      router.replace('/principal');
       return;
     }
 

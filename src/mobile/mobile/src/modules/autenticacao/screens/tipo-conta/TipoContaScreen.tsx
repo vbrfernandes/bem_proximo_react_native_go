@@ -54,7 +54,7 @@ export default function TipoContaScreen() {
             return;
         }
 
-        router.replace('/inicio_bem_proximo');
+        router.replace('/boas-vindas');
     }
 
 

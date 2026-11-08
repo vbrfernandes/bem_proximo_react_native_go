@@ -34,7 +34,7 @@ O `package.json` também declara `npm run lint` (`expo lint`). A presença do sc
 
 ## Estrutura principal
 
-- `src/app/`: rotas do Expo Router. `index.tsx` direciona para `inicio_bem_proximo` e `autenticacao/` contém os caminhos de cadastro, login e recuperação de acesso.
+- `src/app/`: rotas do Expo Router. `index.tsx` direciona para `boas-vindas` (tela pública), `autenticacao/` contém cadastro, login e recuperação de acesso, e `principal/index.tsx` é a tela Início do usuário autenticado.
 - `src/modules/autenticacao/`: telas e implementação do fluxo visual de autenticação.
 - `src/components/`, `src/styles/`, `src/types/` e `src/mocks/`: componentes comuns, estilos, contratos e dados simulados.
 - `assets/`: recursos visuais da aplicação e do template original.

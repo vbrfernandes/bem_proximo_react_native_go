@@ -114,7 +114,7 @@ export default function ConfirmarEmailScreen() {
     }
 
     const timer = setTimeout(
-      () => router.replace('/inicio_bem_proximo'),
+      () => router.replace('/principal'),
       1500,
     );
 

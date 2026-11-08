@@ -210,7 +210,7 @@ export default function CadastroPessoaFisicaScreen() {
 
         if (resultado.status === 'concluido') {
             Alert.alert('Conta criada', 'Seu cadastro foi concluído.');
-            router.replace('/inicio_bem_proximo');
+            router.replace('/principal');
             return;
         }
 

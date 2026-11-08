@@ -19,10 +19,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/ui/AppButton';
 import { AuthField } from '@/modules/autenticacao/components/AuthField';
 import {
+    cadastrarConta,
+    camposParaFormulario,
+} from '@/modules/autenticacao/services/cadastro';
+import {
+    CAMPOS_ENDERECO,
+    ENDERECO_VAZIO,
+} from '@/modules/autenticacao/utils/enderecoCampos';
+import {
+    EnderecoFormulario,
     formatarCPF,
     formatarTelefone,
+    MENSAGEM_SENHA_INVALIDA,
     validarCPF,
     validarEmail,
+    validarEnderecoFormulario,
+    validarNomeCompleto,
     validarSenha,
     validarTelefone,
 } from '@/modules/autenticacao/utils/validacoes';
@@ -45,9 +57,13 @@ type Erros = Partial<
     Record<Campo | 'localizacao' | 'termos', string>
 >;
 
-type Localizacao = {
-    cidade: string;
-    bairro: string;
+// Campos de erro vindos da API, na tela de pessoa física (docs/15, seção 7).
+const MAPA_CAMPOS_PF: Record<string, string> = {
+    nome_completo: 'nome',
+    cpf: 'cpf',
+    email: 'email',
+    telefone: 'telefone',
+    endereco: 'localizacao',
 };
 
 export default function CadastroPessoaFisicaScreen() {
@@ -55,20 +71,14 @@ export default function CadastroPessoaFisicaScreen() {
     const [erros, setErros] = useState<Erros>({});
 
     const [aceitouTermos, setAceitouTermos] = useState(false);
+    const [enviando, setEnviando] = useState(false);
 
-    const [localizacao, setLocalizacao] = useState<Localizacao>({
-        cidade: '',
-        bairro: '',
-    });
-
-    const [rascunhoLocalizacao, setRascunhoLocalizacao] =
-        useState<Localizacao>({
-            cidade: '',
-            bairro: '',
-        });
+    const [endereco, setEndereco] = useState<EnderecoFormulario>(ENDERECO_VAZIO);
+    const [rascunhoEndereco, setRascunhoEndereco] =
+        useState<EnderecoFormulario>(ENDERECO_VAZIO);
 
     const [modalVisivel, setModalVisivel] = useState(false);
-    const [erroModal, setErroModal] = useState(false);
+    const [erroModal, setErroModal] = useState<string | null>(null);
 
     function atualizarCampo(campo: Campo, valor: string) {
         setDados((anterior) => ({
@@ -91,21 +101,28 @@ export default function CadastroPessoaFisicaScreen() {
     }
 
     function abrirLocalizacao() {
-        setRascunhoLocalizacao(localizacao);
-        setErroModal(false);
+        setRascunhoEndereco(endereco);
+        setErroModal(null);
         setModalVisivel(true);
     }
 
     function confirmarLocalizacao() {
-        const cidade = rascunhoLocalizacao.cidade.trim();
-        const bairro = rascunhoLocalizacao.bairro.trim();
+        const mensagem = validarEnderecoFormulario(rascunhoEndereco);
 
-        if (!cidade || !bairro) {
-            setErroModal(true);
+        if (mensagem) {
+            setErroModal(mensagem);
             return;
         }
 
-        setLocalizacao({ cidade, bairro });
+        setEndereco({
+            cep: rascunhoEndereco.cep.trim(),
+            logradouro: rascunhoEndereco.logradouro.trim(),
+            numero: rascunhoEndereco.numero.trim(),
+            complemento: rascunhoEndereco.complemento.trim(),
+            bairro: rascunhoEndereco.bairro.trim(),
+            cidade: rascunhoEndereco.cidade.trim(),
+            estado: rascunhoEndereco.estado.trim().toUpperCase(),
+        });
 
         setErros((anterior) => ({
             ...anterior,
@@ -118,15 +135,19 @@ export default function CadastroPessoaFisicaScreen() {
     function validarFormulario(): Erros {
         const novosErros: Erros = {};
 
-        if (dados.nome.trim().split(/\s+/).length < 2) {
-            novosErros.nome = 'Informe seu nome completo.';
+        if (!validarNomeCompleto(dados.nome)) {
+            novosErros.nome = 'Informe seu nome completo, com até 150 caracteres.';
         }
 
         if (!validarEmail(dados.email)) {
             novosErros.email = 'Informe um e-mail válido.';
         }
 
-        if (!validarTelefone(dados.telefone)) {
+        // Telefone é opcional no contrato; só valida quando preenchido.
+        if (
+            dados.telefone.trim() !== '' &&
+            !validarTelefone(dados.telefone)
+        ) {
             novosErros.telefone = 'Informe um telefone válido com DDD.';
         }
 
@@ -135,7 +156,7 @@ export default function CadastroPessoaFisicaScreen() {
         }
 
         if (!validarSenha(dados.senha)) {
-            novosErros.senha = 'A senha deve ter pelo menos 8 caracteres.';
+            novosErros.senha = MENSAGEM_SENHA_INVALIDA;
         }
 
         if (
@@ -145,9 +166,9 @@ export default function CadastroPessoaFisicaScreen() {
             novosErros.confirmacao = 'As senhas não coincidem.';
         }
 
-        if (!localizacao.cidade || !localizacao.bairro) {
-            novosErros.localizacao =
-                'Informe sua cidade e seu bairro.';
+        const erroEndereco = validarEnderecoFormulario(endereco);
+        if (erroEndereco) {
+            novosErros.localizacao = erroEndereco;
         }
 
         if (!aceitouTermos) {
@@ -158,7 +179,11 @@ export default function CadastroPessoaFisicaScreen() {
         return novosErros;
     }
 
-    function criarConta() {
+    async function criarConta() {
+        if (enviando) {
+            return;
+        }
+
         const novosErros = validarFormulario();
 
         setErros(novosErros);
@@ -171,17 +196,41 @@ export default function CadastroPessoaFisicaScreen() {
             return;
         }
 
-        // Interface pronta para integração futura.
-        // Nenhum dado é enviado ou salvo neste momento.
-        Alert.alert(
-            'Formulário validado',
-            'Os dados foram preenchidos corretamente. A criação da conta será conectada ao serviço de autenticação em uma próxima etapa.',
-        );
+        setEnviando(true);
+        const resultado = await cadastrarConta({
+            tipo: 'CPF',
+            email: dados.email.trim(),
+            senha: dados.senha,
+            telefone: dados.telefone,
+            nomeCompleto: dados.nome,
+            cpf: dados.cpf,
+            endereco,
+        });
+        setEnviando(false);
+
+        if (resultado.status === 'concluido') {
+            Alert.alert('Conta criada', 'Seu cadastro foi concluído.');
+            router.replace('/inicio_bem_proximo');
+            return;
+        }
+
+        if (resultado.status === 'confirmacao_pendente') {
+            router.push('/autenticacao/confirmar-email');
+            return;
+        }
+
+        if (resultado.campos) {
+            setErros((anterior) => ({
+                ...anterior,
+                ...(camposParaFormulario(resultado.campos, MAPA_CAMPOS_PF) as Erros),
+            }));
+        }
+        Alert.alert('Não foi possível criar a conta', resultado.mensagem);
     }
 
     const localizacaoSelecionada =
-        localizacao.cidade && localizacao.bairro
-            ? `${localizacao.cidade} / ${localizacao.bairro}`
+        endereco.cidade && endereco.bairro
+            ? `${endereco.cidade} / ${endereco.bairro}`
             : 'Selecione';
 
     return (
@@ -463,51 +512,42 @@ export default function CadastroPessoaFisicaScreen() {
                     <View style={styles.modalOverlay}>
                         <View style={styles.modalCard}>
                             <Text style={styles.modalTitle}>
-                                Cidade e bairro
+                                Endereço
                             </Text>
 
                             <Text style={styles.modalDescription}>
-                                Informe a cidade e o bairro onde você está
-                                localizado.
+                                Informe o endereço onde você está.
                             </Text>
 
-                            <TextInput
-                                style={styles.modalInput}
-                                placeholder="Cidade"
-                                placeholderTextColor={UI.muted}
-                                accessibilityLabel="Cidade"
-                                autoCapitalize="words"
-                                maxLength={100}
-                                value={rascunhoLocalizacao.cidade}
-                                onChangeText={(cidade) => {
-                                    setRascunhoLocalizacao((anterior) => ({
-                                        ...anterior,
-                                        cidade,
-                                    }));
-                                    setErroModal(false);
-                                }}
-                            />
-
-                            <TextInput
-                                style={styles.modalInput}
-                                placeholder="Bairro"
-                                placeholderTextColor={UI.muted}
-                                accessibilityLabel="Bairro"
-                                autoCapitalize="words"
-                                maxLength={100}
-                                value={rascunhoLocalizacao.bairro}
-                                onChangeText={(bairro) => {
-                                    setRascunhoLocalizacao((anterior) => ({
-                                        ...anterior,
-                                        bairro,
-                                    }));
-                                    setErroModal(false);
-                                }}
-                            />
+                            <ScrollView
+                                style={{ maxHeight: 360 }}
+                                keyboardShouldPersistTaps="handled"
+                            >
+                                {CAMPOS_ENDERECO.map((campo) => (
+                                    <TextInput
+                                        key={campo.chave}
+                                        style={styles.modalInput}
+                                        placeholder={campo.rotulo}
+                                        placeholderTextColor={UI.muted}
+                                        accessibilityLabel={campo.rotulo}
+                                        autoCapitalize={campo.capitalizacao}
+                                        keyboardType={campo.teclado}
+                                        maxLength={campo.maximo}
+                                        value={rascunhoEndereco[campo.chave]}
+                                        onChangeText={(valor) => {
+                                            setRascunhoEndereco((anterior) => ({
+                                                ...anterior,
+                                                [campo.chave]: valor,
+                                            }));
+                                            setErroModal(null);
+                                        }}
+                                    />
+                                ))}
+                            </ScrollView>
 
                             {erroModal && (
                                 <Text style={styles.errorText}>
-                                    Preencha a cidade e o bairro.
+                                    {erroModal}
                                 </Text>
                             )}
 

@@ -1,0 +1,263 @@
+import {
+  normalizarCNPJ,
+  normalizarCPF,
+  somenteNumeros,
+} from '@/modules/autenticacao/utils/validacoes';
+
+import { consultarMeuPerfil, criarPerfil } from './apiPerfil';
+import {
+  apagarRascunho,
+  lerRascunho,
+  salvarRascunho,
+} from './rascunhoCadastro';
+import { supabase } from './supabaseClient';
+
+export type EnderecoCadastro = {
+  cep: string;
+  logradouro: string;
+  numero: string;
+  bairro: string;
+  cidade: string;
+  estado: string;
+  complemento?: string;
+};
+
+type DadosComuns = {
+  email: string;
+  senha: string;
+  telefone: string;
+  endereco: EnderecoCadastro;
+};
+
+export type DadosCadastro =
+  | (DadosComuns & {
+      tipo: 'CPF';
+      nomeCompleto: string;
+      cpf: string;
+    })
+  | (DadosComuns & {
+      tipo: 'CNPJ';
+      razaoSocial: string;
+      nomeFantasia: string;
+      cnpj: string;
+      // Classificação da organização (ONG, religiosa ou empresa), quando houver.
+      tipoInstituicao?: 'EMPRESARIAL' | 'ONG' | 'RELIGIOSA';
+      // Responsável pela instituição; obrigatório quando há classificação.
+      nomeResponsavel?: string;
+    });
+
+export type ResultadoCadastro =
+  | { status: 'concluido' }
+  | { status: 'confirmacao_pendente'; email: string }
+  | { status: 'erro'; mensagem: string; campos?: Record<string, string> };
+
+type SessaoObtida =
+  | { status: 'sessao'; token: string }
+  | Exclude<ResultadoCadastro, { status: 'concluido' }>;
+
+// Telefone opcional: só envia quando preenchido, no formato +55 + DDD + número.
+function montarTelefone(telefone: string): string | undefined {
+  const numeros = somenteNumeros(telefone);
+  return numeros.length > 0 ? `+55${numeros}` : undefined;
+}
+
+// Monta o corpo do POST /usuarios/perfil (docs/15, seção 6.1).
+export function montarCorpoPerfil(dados: DadosCadastro) {
+  const base = {
+    telefone: montarTelefone(dados.telefone),
+    endereco: {
+      cep: somenteNumeros(dados.endereco.cep),
+      logradouro: dados.endereco.logradouro.trim(),
+      numero: dados.endereco.numero.trim(),
+      bairro: dados.endereco.bairro.trim(),
+      cidade: dados.endereco.cidade.trim(),
+      estado: dados.endereco.estado.trim().toUpperCase(),
+      ...(dados.endereco.complemento?.trim()
+        ? { complemento: dados.endereco.complemento.trim() }
+        : {}),
+    },
+  };
+
+  if (dados.tipo === 'CPF') {
+    return {
+      ...base,
+      tipo_conta: 'CPF',
+      nome_completo: dados.nomeCompleto.trim(),
+      cpf: normalizarCPF(dados.cpf),
+    };
+  }
+
+  return {
+    ...base,
+    tipo_conta: 'CNPJ',
+    razao_social: dados.razaoSocial.trim(),
+    nome_fantasia: dados.nomeFantasia.trim(),
+    cnpj: normalizarCNPJ(dados.cnpj),
+    ...(dados.tipoInstituicao
+      ? {
+          instituicao: {
+            tipo_instituicao: dados.tipoInstituicao,
+            nome_responsavel: (dados.nomeResponsavel ?? '').trim(),
+          },
+        }
+      : {}),
+  };
+}
+
+function mensagemSignUp(codigo?: string): string {
+  if (codigo === 'weak_password') {
+    return 'A senha não atende à política de segurança.';
+  }
+  return 'Não foi possível criar a conta. Tente novamente.';
+}
+
+// Cria a identidade no Supabase Auth. Se a conta já existir, entra com a mesma
+// senha para retomar o cadastro sem criar outra identidade.
+async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
+  const { data, error } = await supabase.auth.signUp({
+    email: dados.email,
+    password: dados.senha,
+  });
+
+  if (!error) {
+    if (data.session) {
+      return { status: 'sessao', token: data.session.access_token };
+    }
+    return { status: 'confirmacao_pendente', email: dados.email };
+  }
+
+  if (error.code !== 'user_already_exists') {
+    return { status: 'erro', mensagem: mensagemSignUp(error.code) };
+  }
+
+  const login = await supabase.auth.signInWithPassword({
+    email: dados.email,
+    password: dados.senha,
+  });
+
+  if (login.error) {
+    if (login.error.code === 'email_not_confirmed') {
+      return { status: 'confirmacao_pendente', email: dados.email };
+    }
+    return {
+      status: 'erro',
+      mensagem: 'Este e-mail já está cadastrado. Confira a senha ou faça login.',
+    };
+  }
+
+  return { status: 'sessao', token: login.data.session.access_token };
+}
+
+const MENSAGEM_ERRO_GENERICO =
+  'Não foi possível concluir o cadastro. Tente novamente.';
+
+async function enviarPerfil(
+  token: string,
+  corpo: object,
+): Promise<ResultadoCadastro> {
+  const resultado = await criarPerfil(token, corpo);
+  if (resultado.ok) {
+    return { status: 'concluido' };
+  }
+
+  const { erro } = resultado;
+
+  if (erro.tipo === 'conexao') {
+    return {
+      status: 'erro',
+      mensagem:
+        'Sem conexão com o servidor. Tente novamente; a conta não será duplicada.',
+    };
+  }
+
+  switch (erro.codigo) {
+    case 'PROFILE_ALREADY_EXISTS': {
+      // Uma tentativa anterior já gravou o perfil: confirma e conclui.
+      const existente = await consultarMeuPerfil(token);
+      return existente.ok
+        ? { status: 'concluido' }
+        : { status: 'erro', mensagem: MENSAGEM_ERRO_GENERICO };
+    }
+    case 'DOCUMENT_ALREADY_EXISTS':
+      return { status: 'erro', mensagem: 'CPF ou CNPJ já cadastrado.' };
+    case 'EMAIL_ALREADY_EXISTS':
+      return { status: 'erro', mensagem: 'E-mail já cadastrado.' };
+    case 'VALIDATION_ERROR':
+      return {
+        status: 'erro',
+        mensagem: 'Revise os dados informados.',
+        campos: erro.campos,
+      };
+    case 'UNAUTHENTICATED':
+      return {
+        status: 'erro',
+        mensagem: 'Sessão expirada. Entre novamente para concluir o cadastro.',
+      };
+    default:
+      return { status: 'erro', mensagem: MENSAGEM_ERRO_GENERICO };
+  }
+}
+
+// Fluxo de cadastro da #74: identidade no Supabase Auth, depois o perfil no backend.
+// Sem sessão (confirmação de e-mail pendente), guarda o rascunho e aguarda o login.
+export async function cadastrarConta(
+  dados: DadosCadastro,
+): Promise<ResultadoCadastro> {
+  const sessao = await obterSessao(dados);
+
+  if (sessao.status === 'confirmacao_pendente') {
+    await salvarRascunho({
+      email: dados.email,
+      corpo: montarCorpoPerfil(dados),
+    });
+    return sessao;
+  }
+
+  if (sessao.status !== 'sessao') {
+    return sessao;
+  }
+
+  return enviarPerfil(sessao.token, montarCorpoPerfil(dados));
+}
+
+// Converte os campos de erro da API (ex.: "endereco.cep") para os campos do formulário,
+// usando o mapa de cada tela. Campos sem correspondência são ignorados.
+export function camposParaFormulario(
+  campos: Record<string, string> | undefined,
+  mapa: Record<string, string>,
+): Record<string, string> {
+  const resultado: Record<string, string> = {};
+
+  for (const [campoApi, mensagem] of Object.entries(campos ?? {})) {
+    const campoFormulario =
+      mapa[campoApi] ??
+      (campoApi.startsWith('endereco.') ? mapa.endereco : undefined);
+
+    if (campoFormulario) {
+      resultado[campoFormulario] = mensagem;
+    }
+  }
+
+  return resultado;
+}
+
+// Conclui um cadastro que estava aguardando confirmação de e-mail.
+// Deve ser chamada depois do login (#79). Retorna null se não há rascunho.
+export async function concluirCadastroPendente(): Promise<ResultadoCadastro | null> {
+  const rascunho = await lerRascunho();
+  if (!rascunho) {
+    return null;
+  }
+
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) {
+    return { status: 'confirmacao_pendente', email: rascunho.email };
+  }
+
+  const resultado = await enviarPerfil(token, rascunho.corpo);
+  if (resultado.status === 'concluido') {
+    await apagarRascunho();
+  }
+  return resultado;
+}

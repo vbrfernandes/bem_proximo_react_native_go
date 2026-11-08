@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+# Bem Próximo — aplicativo mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo do Bem Próximo em **React Native + Expo + TypeScript**, utilizando **Expo Router** para as rotas.
 
-## Get started
+## Pré-requisitos
 
-1. Install dependencies
+- Node.js e npm instalados e compatíveis com a versão de Expo do projeto;
+- Android/iOS com ambiente de execução compatível, ou navegador para a versão web;
+- Rede e dependências instaláveis. A disponibilidade do Expo Go depende da compatibilidade com as bibliotecas do projeto.
 
-   ```bash
-   npm install
-   ```
+## Como executar
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Na raiz do repositório, acesse a pasta correta do aplicativo (há uma pasta `mobile` dentro de `src/mobile`):
 
 ```bash
-npm run reset-project
+cd src/mobile/mobile
+npm ci
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+O comando `npm start` inicia o servidor de desenvolvimento Expo. Escolha a plataforma disponibilizada pelo ambiente. Para tentar a execução web diretamente:
 
-### Other setup steps
+```bash
+npm run web
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Para checagem estática de tipos TypeScript:
 
-## Learn more
+```bash
+npx tsc --noEmit
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+O `package.json` também declara `npm run lint` (`expo lint`). A presença do script não garante que a configuração de lint esteja completa ou que a verificação tenha passado; execute e registre o resultado no seu ambiente.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Estrutura principal
 
-## Join the community
+- `src/app/`: rotas do Expo Router. `index.tsx` direciona para `inicio_bem_proximo` e `autenticacao/` contém os caminhos de cadastro, login e recuperação de acesso.
+- `src/modules/autenticacao/`: telas e implementação do fluxo visual de autenticação.
+- `src/components/`, `src/styles/`, `src/types/` e `src/mocks/`: componentes comuns, estilos, contratos e dados simulados.
+- `assets/`: recursos visuais da aplicação e do template original.
 
-Join our community of developers creating universal apps.
+## Estado da implementação e integrações
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Parte das telas e componentes é própria do Bem Próximo, mas ainda há material demonstrativo do template do Expo (por exemplo, `src/app/explore.tsx`). Não remova esses arquivos sem verificar referências e issues de tela.
+
+O frontend pode conter fluxos visuais com mocks. **Uma tela navegável não implica cadastro, autenticação ou persistência integrados e homologados em ambiente real.** A configuração do backend Go/Supabase, portas, variáveis de ambiente e instruções do Docker estão no [README geral](../../README.md).
+
+Para registrar uma validação da interface, informe o comando, plataforma, data, rotas verificadas e resultado, usando capturas quando necessário; se não executar, registre o impedimento em vez de informar aprovação.

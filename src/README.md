@@ -33,6 +33,19 @@ Na pasta `src`, instale as dependências utilizadas pelas ferramentas do projeto
 npm install
 ```
 
+## Executando o aplicativo mobile
+
+O aplicativo Expo tem dependências próprias. Além do `npm install` acima (ferramentas da pasta `src`), instale e inicie o mobile **em sua pasta específica**, a partir da raiz do repositório:
+
+```bash
+cd src/mobile/mobile
+npm ci
+npm start
+```
+
+Para executar a versão web quando compatível com o ambiente: `npm run web`. Para conferir tipos TypeScript: `npx tsc --noEmit`. Essas verificações devem ser executadas e registradas; comandos documentados não constituem evidência de teste realizado.
+
+Consulte o [README do aplicativo mobile](mobile/mobile/README.md) para estrutura, navegação e limitações da versão em desenvolvimento. A conexão com o backend Go e o Supabase real deve ser homologada separadamente.
 ## Configuração do Supabase
 
 O projeto utiliza um ambiente Supabase Cloud compartilhado.
@@ -144,9 +157,32 @@ O Supabase Auth é responsável por:
 - confirmação de e-mail;
 - recuperação de acesso;
 - gerenciamento das sessões;
-- emissão dos tokens de autenticação.
+- emissão dos tokens de autenticação;
+- aplicação da política de senha.
 
 As senhas dos usuários não devem ser armazenadas nas tabelas públicas da aplicação.
+
+
+#### Política de senha
+
+A política de senha é definida e aplicada pelo Supabase Auth (RF02-T01).
+
+| Regra | Valor |
+|---|---|
+| Tamanho mínimo | 8 caracteres |
+| Caracteres obrigatórios | pelo menos uma letra minúscula, uma letra maiúscula e um número |
+| Caracteres especiais | permitidos, mas não obrigatórios |
+| Proteção contra senhas vazadas | não utilizada (disponível apenas no plano Pro do Supabase) |
+
+A configuração está no painel do Supabase (**Authentication > Sign In / Providers > Email**) e é refletida em `supabase/config.toml` (`minimum_password_length` e `password_requirements`). As duas devem ser mantidas iguais.
+
+O aplicativo mobile repete essas validações no cadastro para orientar o usuário antes do envio, mas a regra válida é a do Supabase Auth.
+
+Cuidados com credenciais:
+
+- senhas não são armazenadas nas tabelas públicas nem como `senha_hash`;
+- senhas, tokens e códigos de confirmação não devem aparecer em logs nem em respostas da API;
+- as configurações do Auth só podem ser alteradas por membros com papel de administrador no projeto Supabase.
 
 ### Backend Go
 
@@ -183,7 +219,36 @@ A variável utilizada para essa conexão é:
 DATABASE_URL=postgresql://usuario:senha@host:porta/banco?sslmode=require
 ```
 
-O backend cria um pool PostgreSQL ao iniciar. A conexão é verificada pelo `GET /health`; uma falha temporária no banco não impede a API de subir. O pool é encerrado junto com o servidor. A string de conexão não deve aparecer em logs nem ser versionada.
+O backend cria um pool PostgreSQL ao iniciar. A inicialização executa uma **verificação de conexão** (`Ping`) com timeout de 3 segundos, mas uma falha temporária **não impede a API de subir**: um aviso sem dados sensíveis é registrado, e o `GET /health` continua verificando a disponibilidade. Quando o banco voltar a responder, o health check retorna HTTP 200 novamente. O pool é encerrado junto com o servidor. A string de conexão não deve aparecer em logs nem ser versionada.
+
+### Padrão de persistência para novos serviços Go
+
+- **Pool compartilhado:** utilize `internal/database.NewPool` na inicialização da aplicação e injete o mesmo `*pgxpool.Pool` nos repositórios; não abra um pool por requisição.
+- **Verificação:** `internal/database.CheckConnection(ctx, pool)` testa a disponibilidade inicial com timeout. A criação do pool, isoladamente, não garante uma conexão ativa. O `/health` faz verificações posteriores.
+- **Consultas:** use `Query`, `QueryRow` ou `Exec` do `pgx/v5` com placeholders `$1`, `$2` etc. Nunca concatene valores fornecidos pelo usuário na SQL. Confirme a quantidade de linhas afetadas em operações que exigem um registro.
+- **Tipos:** IDs do Supabase Auth podem ser passados como UUID validado e consultados com `$1::uuid`; datas PostgreSQL podem ser lidas em `time.Time`. Para campos opcionais, utilize ponteiros ou tipos anuláveis, como `sql.NullString` e `sql.NullTime`, distinguindo `NULL` de string vazia.
+- **Transações:** operações que gravam várias tabelas de forma indivisível devem utilizar `Begin`/`BeginTx`, `Commit` e `Rollback`. Garanta rollback em caso de falha e considere um contexto curto independente para liberá-la após cancelamento da requisição, conforme o repositório de cadastro.
+- **Erros:** o repositório identifica situações próprias da funcionalidade (por exemplo, duplicidade de CPF ou e-mail), usando `pgconn.PgError`, código SQLSTATE e `errors.Is` quando necessário. A camada HTTP traduz esses erros em respostas estáveis; **não** devolva SQL, detalhes internos do driver, credenciais ou a `DATABASE_URL` ao cliente.
+- **Organização:** `internal/database/` contém a infraestrutura comum; cada funcionalidade mantém os próprios modelos, validações e repositórios (ex.: `internal/usuarios/`). O módulo `database` não contém regras de negócio.
+
+### Como testar a infraestrutura
+
+Na pasta `src/backend`, execute:
+
+```bash
+go test ./... -count=1
+go vet ./...
+```
+
+O workflow **Backend Go** aplica as migrations em PostgreSQL/PostGIS descartável e roda explicitamente `TestIntegracaoPostgresInfra`: ele exercita conexão, consulta com parâmetro e transação sem gravar dados de usuários. A configuração é limitada à base do próprio runner, sem acessar o Supabase Cloud.
+
+Para executá-lo manualmente, configure `BEMPROXIMO_TEST_DATABASE_URL` com a URL de um **banco exclusivo de testes**, defina `BEMPROXIMO_TEST_DB_CONFIRM=sim` e rode:
+
+```bash
+go test ./internal/database -run TestIntegracaoPostgresInfra -count=1 -v
+```
+
+Sem essa configuração, o teste de integração é ignorado. Não reutilize a URL do banco compartilhado do projeto para testes.
 
 ## Validação dos tokens do Supabase Auth
 

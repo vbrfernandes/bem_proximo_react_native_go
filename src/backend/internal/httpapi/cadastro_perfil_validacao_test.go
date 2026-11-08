@@ -86,8 +86,9 @@ func TestCadastroCNPJAlfanumericoValidoPassaDaValidacao(t *testing.T) {
 	resposta := httptest.NewRecorder()
 	roteadorComRepositorioReal(t).ServeHTTP(resposta, requisicao)
 
-	// Sem banco, a validação passa e a gravação falha. O resultado não pode ser 422.
-	if resposta.Code == http.StatusUnprocessableEntity {
-		t.Fatalf("CNPJ alfanumérico válido foi recusado: %s", resposta.Body.String())
+	// Sem banco, a validação passa e a gravação falha com erro interno. Qualquer
+	// outro status indicaria que a validação não passou ou que a rota mudou.
+	if resposta.Code != http.StatusInternalServerError || !containsErrorCode(resposta.Body.String(), "INTERNAL_ERROR") {
+		t.Fatalf("status = %d, corpo = %s; esperado 500 INTERNAL_ERROR após a validação", resposta.Code, resposta.Body.String())
 	}
 }

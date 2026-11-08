@@ -69,8 +69,6 @@ A estrutura principal está organizada da seguinte forma:
 
 O backend utiliza Go e Gin para disponibilizar os endpoints HTTP.
 
-As convenções adotadas pelo projeto também estão descritas na [Estratégia de Organização de Codificação](03-Metodologia.md#estratégia-de-organização-de-codificação).
-
 As operações com o banco utilizam consultas parametrizadas, e as regras de negócio são separadas dos handlers HTTP.
 
 ### 3.3. Banco de dados
@@ -148,7 +146,7 @@ A integração completa entre a interface mobile e a API, assim como as demais o
 
 **Status: Em desenvolvimento.**
 
-A estrutura de navegação principal da aplicação mobile foi desenvolvida na [PR #199](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/199), com integração prevista à `release`, e inclui acesso às seguintes áreas:
+Foi desenvolvida a estrutura de navegação principal da aplicação mobile, com acesso às seguintes áreas:
 
 - Início.
 - Explorar.
@@ -235,14 +233,13 @@ Também existem scripts SQL de apoio aos testes em `src/supabase/tests/`, inclui
 
 ### 5.1. Scripts SQL DML (Etapa 3)
 
-
 A issue [#120](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/120) documenta exemplos de `INSERT`, `SELECT`, `UPDATE` e `DELETE` compativeis com o modelo fisico PostgreSQL/Supabase. Os scripts estao em [`src/supabase/dml/`](../src/supabase/dml/), com [instrucoes, ordem, pre-requisitos e limites](../src/supabase/dml/README.md).
 
 A validacao automatizada usa exclusivamente PostgreSQL/PostGIS descartavel no GitHub Actions, aplica as migrations de `src/supabase/migrations/`, executa os scripts com `ON_ERROR_STOP=1` e faz `ROLLBACK`. Nao insere dados no Supabase compartilhado. Consultas de cadastro e perfil ja possuem implementacoes no backend Go; exemplos de publicacoes/interacoes demonstram o esquema e nao devem ser confundidos com funcionalidades de API/tela concluídas. As evidencias de execucao devem ser consultadas nos logs da workflow de seguranca do Supabase.
 
 **Evidencia registrada:** [GitHub Actions #42404595758](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/42404595758), concluido com sucesso em 07/11/2026; os tres scripts DML retornaram `OK` apos `ROLLBACK`, e a regressao de seguranca tambem foi aprovada.
 
-Esses exemplos estão implementados na branch da [PR #198](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/198), ainda pendente de integração à `release`. Não representam, por si só, a conclusão das APIs ou dos fluxos mobile correspondentes.
+Esses exemplos representam operações sobre o modelo físico em banco descartável; não significam que as APIs ou telas correspondentes estejam concluídas.
 
 ## 6. Testes e evidências de execução
 

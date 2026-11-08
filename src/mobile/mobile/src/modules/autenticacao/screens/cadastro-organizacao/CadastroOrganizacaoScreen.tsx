@@ -26,12 +26,22 @@ import {
 } from '@/modules/autenticacao/utils/organizacao';
 
 import {
+  cadastrarConta,
+  camposParaFormulario,
+} from '@/modules/autenticacao/services/cadastro';
+import {
+  CAMPOS_ENDERECO,
+  ENDERECO_VAZIO,
+} from '@/modules/autenticacao/utils/enderecoCampos';
+import {
+  EnderecoFormulario,
   formatarCNPJ,
   formatarTelefone,
   LIMITES,
   MENSAGEM_SENHA_INVALIDA,
   validarCNPJ,
   validarEmail,
+  validarEnderecoFormulario,
   validarNomeCompleto,
   validarSenha,
   validarTelefone,
@@ -59,6 +69,25 @@ type Erros = Partial<
   Record<Campo | 'tipo' | 'localizacao' | 'termos', string>
 >;
 
+// Campos de erro vindos da API, na tela de organização (docs/15, seção 7).
+const MAPA_CAMPOS_ORGANIZACAO: Record<string, string> = {
+  razao_social: 'organizacao',
+  nome_fantasia: 'nomeFantasia',
+  cnpj: 'cnpj',
+  'instituicao.tipo_instituicao': 'tipo',
+  'instituicao.nome_responsavel': 'responsavel',
+  email: 'email',
+  telefone: 'telefone',
+  endereco: 'localizacao',
+};
+
+// Classificação enviada ao contrato para cada tipo escolhido na interface (docs/15, seção 4).
+const TIPO_INSTITUICAO = {
+  empresa: 'EMPRESARIAL',
+  ong: 'ONG',
+  'instituicao-religiosa': 'RELIGIOSA',
+} as const;
+
 export default function CadastroOrganizacaoScreen() {
   const parametros = useLocalSearchParams<{ tipo?: string }>();
 
@@ -72,10 +101,11 @@ export default function CadastroOrganizacaoScreen() {
   const [erros, setErros] = useState<Erros>({});
   const [aceitouTermos, setAceitouTermos] = useState(false);
 
-  const [cidade, setCidade] = useState('');
-  const [bairro, setBairro] = useState('');
-  const [cidadeRascunho, setCidadeRascunho] = useState('');
-  const [bairroRascunho, setBairroRascunho] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  const [endereco, setEndereco] = useState<EnderecoFormulario>(ENDERECO_VAZIO);
+  const [rascunhoEndereco, setRascunhoEndereco] =
+    useState<EnderecoFormulario>(ENDERECO_VAZIO);
 
   const [modal, setModal] = useState<
     'tipo' | 'localizacao' | null
@@ -88,7 +118,9 @@ export default function CadastroOrganizacaoScreen() {
     'Selecione';
 
   const localizacao =
-    cidade && bairro ? `${cidade} / ${bairro}` : 'Selecione';
+    endereco.cidade && endereco.bairro
+      ? `${endereco.cidade} / ${endereco.bairro}`
+      : 'Selecione';
 
   function atualizarCampo(campo: Campo, valor: string) {
     setDados((anterior) => ({
@@ -111,20 +143,28 @@ export default function CadastroOrganizacaoScreen() {
   }
 
   function abrirLocalizacao() {
-    setCidadeRascunho(cidade);
-    setBairroRascunho(bairro);
+    setRascunhoEndereco(endereco);
     setErroModal('');
     setModal('localizacao');
   }
 
   function confirmarLocalizacao() {
-    if (!cidadeRascunho.trim() || !bairroRascunho.trim()) {
-      setErroModal('Informe a cidade e o bairro.');
+    const mensagem = validarEnderecoFormulario(rascunhoEndereco);
+
+    if (mensagem) {
+      setErroModal(mensagem);
       return;
     }
 
-    setCidade(cidadeRascunho.trim());
-    setBairro(bairroRascunho.trim());
+    setEndereco({
+      cep: rascunhoEndereco.cep.trim(),
+      logradouro: rascunhoEndereco.logradouro.trim(),
+      numero: rascunhoEndereco.numero.trim(),
+      complemento: rascunhoEndereco.complemento.trim(),
+      bairro: rascunhoEndereco.bairro.trim(),
+      cidade: rascunhoEndereco.cidade.trim(),
+      estado: rascunhoEndereco.estado.trim().toUpperCase(),
+    });
     setErros((anterior) => ({
       ...anterior,
       localizacao: undefined,
@@ -141,7 +181,11 @@ export default function CadastroOrganizacaoScreen() {
     setModal(null);
   }
 
-  function criarConta() {
+  async function criarConta() {
+    if (enviando) {
+      return;
+    }
+
     const novosErros: Erros = {};
 
     if (
@@ -194,9 +238,9 @@ export default function CadastroOrganizacaoScreen() {
       novosErros.confirmacao = 'As senhas não coincidem.';
     }
 
-    if (!cidade.trim() || !bairro.trim()) {
-      novosErros.localizacao =
-        'Informe a cidade e o bairro.';
+    const erroEndereco = validarEnderecoFormulario(endereco);
+    if (erroEndereco) {
+      novosErros.localizacao = erroEndereco;
     }
 
     if (!aceitouTermos) {
@@ -214,12 +258,46 @@ export default function CadastroOrganizacaoScreen() {
       return;
     }
 
-    // Integração com o serviço de autenticação será posterior.
-    // Nenhum dado é enviado ou persistido neste momento.
-    Alert.alert(
-      'Formulário validado',
-      'Os dados da organização foram validados. O cadastro real será integrado em uma próxima etapa.',
-    );
+    if (!tipo) {
+      return;
+    }
+
+    setEnviando(true);
+    const resultado = await cadastrarConta({
+      tipo: 'CNPJ',
+      email: dados.email.trim(),
+      senha: dados.senha,
+      telefone: dados.telefone,
+      razaoSocial: dados.organizacao,
+      nomeFantasia: dados.nomeFantasia,
+      cnpj: dados.cnpj,
+      tipoInstituicao: TIPO_INSTITUICAO[tipo],
+      nomeResponsavel: dados.responsavel,
+      endereco,
+    });
+    setEnviando(false);
+
+    if (resultado.status === 'concluido') {
+      Alert.alert('Conta criada', 'Seu cadastro foi concluído.');
+      router.replace('/inicio_bem_proximo');
+      return;
+    }
+
+    if (resultado.status === 'confirmacao_pendente') {
+      router.push({
+        pathname: '/autenticacao/confirmar-email',
+        params: { email: resultado.email },
+      });
+      return;
+    }
+
+    if (resultado.campos) {
+      setErros((anterior) => ({
+        ...anterior,
+        ...(camposParaFormulario(resultado.campos, MAPA_CAMPOS_ORGANIZACAO) as Erros),
+      }));
+    }
+    Alert.alert('Não foi possível criar a conta', resultado.mensagem);
   }
 
   return (
@@ -571,40 +649,38 @@ export default function CadastroOrganizacaoScreen() {
               ) : (
                 <>
                   <Text style={styles.modalTitle}>
-                    Cidade e bairro
+                    Endereço
                   </Text>
 
                   <Text style={styles.modalDescription}>
-                    Informe a localização da organização.
+                    Informe o endereço da organização.
                   </Text>
 
-                  <TextInput
-                    style={styles.modalInput}
-                    placeholder="Cidade"
-                    placeholderTextColor={UI.muted}
-                    accessibilityLabel="Cidade"
-                    autoCapitalize="words"
-                    maxLength={100}
-                    value={cidadeRascunho}
-                    onChangeText={(valor) => {
-                      setCidadeRascunho(valor);
-                      setErroModal('');
-                    }}
-                  />
-
-                  <TextInput
-                    style={styles.modalInput}
-                    placeholder="Bairro"
-                    placeholderTextColor={UI.muted}
-                    accessibilityLabel="Bairro"
-                    autoCapitalize="words"
-                    maxLength={100}
-                    value={bairroRascunho}
-                    onChangeText={(valor) => {
-                      setBairroRascunho(valor);
-                      setErroModal('');
-                    }}
-                  />
+                  <ScrollView
+                    style={{ maxHeight: 360 }}
+                    keyboardShouldPersistTaps="handled"
+                  >
+                    {CAMPOS_ENDERECO.map((campo) => (
+                      <TextInput
+                        key={campo.chave}
+                        style={styles.modalInput}
+                        placeholder={campo.rotulo}
+                        placeholderTextColor={UI.muted}
+                        accessibilityLabel={campo.rotulo}
+                        autoCapitalize={campo.capitalizacao}
+                        keyboardType={campo.teclado}
+                        maxLength={campo.maximo}
+                        value={rascunhoEndereco[campo.chave]}
+                        onChangeText={(valor) => {
+                          setRascunhoEndereco((anterior) => ({
+                            ...anterior,
+                            [campo.chave]: valor,
+                          }));
+                          setErroModal('');
+                        }}
+                      />
+                    ))}
+                  </ScrollView>
 
                   {erroModal ? (
                     <Text style={styles.errorText}>

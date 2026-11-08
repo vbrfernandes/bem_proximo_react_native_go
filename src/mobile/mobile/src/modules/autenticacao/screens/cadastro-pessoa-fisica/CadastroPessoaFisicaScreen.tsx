@@ -215,7 +215,10 @@ export default function CadastroPessoaFisicaScreen() {
         }
 
         if (resultado.status === 'confirmacao_pendente') {
-            router.push('/autenticacao/confirmar-email');
+            router.push({
+                pathname: '/autenticacao/confirmar-email',
+                params: { email: resultado.email },
+            });
             return;
         }
 

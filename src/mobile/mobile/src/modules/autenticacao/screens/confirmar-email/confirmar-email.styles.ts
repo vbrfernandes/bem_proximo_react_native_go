@@ -1,7 +1,6 @@
-
 import { StyleSheet } from 'react-native';
 
-import { UI } from '@/styles/tokens';
+import { radius, UI } from '@/styles/tokens';
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -72,9 +71,41 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
 
+  emailText: {
+    color: UI.navy,
+    fontWeight: '700',
+  },
+
+  codeInput: {
+    width: '100%',
+    maxWidth: 280,
+    height: 64,
+    marginTop: 28,
+    borderWidth: 1.5,
+    borderColor: UI.border,
+    borderRadius: radius.input,
+    backgroundColor: UI.surface,
+    color: UI.navy,
+    fontSize: 28,
+    fontWeight: '700',
+    letterSpacing: 10,
+    textAlign: 'center',
+  },
+
+  codeInputError: {
+    borderColor: UI.error,
+  },
+
+  codeHint: {
+    marginTop: 8,
+    fontSize: 13,
+    color: UI.muted,
+    textAlign: 'center',
+  },
+
   changeEmailButton: {
     minHeight: 48,
-    marginTop: 24,
+    marginTop: 16,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
@@ -95,11 +126,19 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
   },
 
+  feedbackCardError: {
+    backgroundColor: '#FEF3F2',
+  },
+
   feedbackText: {
     color: UI.teal,
     fontSize: 14,
     lineHeight: 21,
     textAlign: 'center',
+  },
+
+  feedbackTextError: {
+    color: UI.error,
   },
 
   footer: {

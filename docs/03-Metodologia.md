@@ -195,7 +195,7 @@ Nesta etapa, o quadro reúne atividades de implementação da aplicação, integ
 
 A figura a seguir apresenta a visão geral do quadro no momento da captura.
 
-![Quadro de acompanhamento do projeto na Etapa 3](<img width="1920" height="1032" alt="Captura de tela 2026-11-07 161328" src="https://github.com/user-attachments/assets/916009ad-4ce9-4f9f-a9ef-827e1f6c4a08" />)
+(<img width="1920" height="1032" alt="Captura de tela 2026-11-07 161328" src="https://github.com/user-attachments/assets/916009ad-4ce9-4f9f-a9ef-827e1f6c4a08" />)
 
 
 *Figura – Visão geral do quadro de acompanhamento do Bem Próximo durante a Etapa 3.*
@@ -210,7 +210,7 @@ Na coluna **Review**, estavam registradas as tarefas de criação do serviço de
 
 As colunas **Backlog** e **To Do** reuniam demandas pendentes, incluindo alterações de senha e e-mail, confirmação da exclusão de conta, documentação das funcionalidades e registros de execução dos testes funcionais e de usabilidade.
 
-![Detalhamento das atividades pendentes e em desenvolvimento]<img width="1080" height="1872" alt="Captura de tela 2026-11-07 161119" src="https://github.com/user-attachments/assets/aed025e1-7cea-4b4e-ac1c-6c05d07f8edc" />
+<img width="1080" height="1872" alt="Captura de tela 2026-11-07 161119" src="https://github.com/user-attachments/assets/aed025e1-7cea-4b4e-ac1c-6c05d07f8edc" />
 
 *Figura – Atividades pendentes, em desenvolvimento e em revisão durante a Etapa 3.*
 
@@ -222,7 +222,7 @@ Na documentação, constavam como concluídos o modelo físico do banco de dados
 
 Parte dos cartões apresentava vínculos com pull requests, permitindo relacionar as tarefas às alterações propostas no repositório e consultar suas respectivas entregas.
 
-![Detalhamento das atividades em revisão e concluídas]<img width="1080" height="1872" alt="Captura de tela 2026-11-07 161153" src="https://github.com/user-attachments/assets/ded9fb26-e20f-4252-b96f-41104d4e16f1" />
+<img width="1080" height="1872" alt="Captura de tela 2026-11-07 161153" src="https://github.com/user-attachments/assets/ded9fb26-e20f-4252-b96f-41104d4e16f1" />
 
 
 *Figura – Registro das atividades em revisão e das entregas concluídas no quadro durante a Etapa 3.*

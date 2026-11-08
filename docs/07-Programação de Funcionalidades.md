@@ -231,7 +231,15 @@ As migrations são responsáveis pelas alterações estruturais do banco de dado
 
 Também existem scripts SQL de apoio aos testes em `src/supabase/tests/`, incluindo dados utilizados como preparação para testes automatizados.
 
-Não foi identificada, na estrutura analisada, uma pasta independente `src/bd/` com scripts DML gerais. Portanto, não são apresentados scripts de inserção, atualização e exclusão como funcionalidades já concluídas.
+### 5.1. Scripts SQL DML (Etapa 3)
+
+A issue [#120](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/120) documenta exemplos de `INSERT`, `SELECT`, `UPDATE` e `DELETE` compativeis com o modelo fisico PostgreSQL/Supabase. Os scripts estao em [`src/supabase/dml/`](../src/supabase/dml/), com [instrucoes, ordem, pre-requisitos e limites](../src/supabase/dml/README.md).
+
+A validacao automatizada usa exclusivamente PostgreSQL/PostGIS descartavel no GitHub Actions, aplica as migrations de `src/supabase/migrations/`, executa os scripts com `ON_ERROR_STOP=1` e faz `ROLLBACK`. Nao insere dados no Supabase compartilhado. Consultas de cadastro e perfil ja possuem implementacoes no backend Go; exemplos de publicacoes/interacoes demonstram o esquema e nao devem ser confundidos com funcionalidades de API/tela concluídas. As evidencias de execucao devem ser consultadas nos logs da workflow de seguranca do Supabase.
+
+**Evidencia registrada:** [GitHub Actions #42404595758](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/42404595758), concluido com sucesso em 07/11/2026; os tres scripts DML retornaram `OK` apos `ROLLBACK`, e a regressao de seguranca tambem foi aprovada.
+
+Esses exemplos representam operações sobre o modelo físico em banco descartável; não significam que as APIs ou telas correspondentes estejam concluídas.
 
 ## 6. Testes e evidências de execução
 

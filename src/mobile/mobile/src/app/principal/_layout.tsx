@@ -27,7 +27,15 @@ export default function PrincipalLayout() {
         options={{
           title: 'Início',
           tabBarIcon: ({ color }) => (
-            <SymbolView name="house.fill" tintColor={color} size={22} />
+            <SymbolView
+              name={{
+                ios: 'house.fill',
+                android: 'home',
+                web: 'home',
+              }}
+              tintColor={color}
+              size={22}
+            />
           ),
         }}
       />
@@ -37,7 +45,15 @@ export default function PrincipalLayout() {
         options={{
           title: 'Explorar',
           tabBarIcon: ({ color }) => (
-            <SymbolView name="magnifyingglass" tintColor={color} size={22} />
+            <SymbolView
+              name={{
+                ios: 'magnifyingglass',
+                android: 'search',
+                web: 'search',
+              }}
+              tintColor={color}
+              size={22}
+            />
           ),
         }}
       />
@@ -47,7 +63,15 @@ export default function PrincipalLayout() {
         options={{
           title: 'Mapa',
           tabBarIcon: ({ color }) => (
-            <SymbolView name="map.fill" tintColor={color} size={22} />
+            <SymbolView
+              name={{
+                ios: 'map.fill',
+                android: 'map',
+                web: 'map',
+              }}
+              tintColor={color}
+              size={22}
+            />
           ),
         }}
       />
@@ -57,7 +81,15 @@ export default function PrincipalLayout() {
         options={{
           title: 'Mensagens',
           tabBarIcon: ({ color }) => (
-            <SymbolView name="bubble.left.and.bubble.right.fill" tintColor={color} size={22} />
+            <SymbolView
+              name={{
+                ios: 'bubble.left.and.bubble.right.fill',
+                android: 'chat',
+                web: 'chat',
+              }}
+              tintColor={color}
+              size={22}
+            />
           ),
         }}
       />
@@ -67,7 +99,15 @@ export default function PrincipalLayout() {
         options={{
           title: 'Perfil',
           tabBarIcon: ({ color }) => (
-            <SymbolView name="person.fill" tintColor={color} size={22} />
+            <SymbolView
+              name={{
+                ios: 'person.fill',
+                android: 'person',
+                web: 'person',
+              }}
+              tintColor={color}
+              size={22}
+            />
           ),
         }}
       />

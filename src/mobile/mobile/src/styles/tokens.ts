@@ -1,8 +1,8 @@
-
 export const UI = {
   background: '#FAF9F3',
   surface: '#FFFFFF',
   navy: '#05182C',
+  navigation: '#012B3A',
   teal: '#0A415C',
   orange: '#FEAA01',
   muted: '#5B6F80',

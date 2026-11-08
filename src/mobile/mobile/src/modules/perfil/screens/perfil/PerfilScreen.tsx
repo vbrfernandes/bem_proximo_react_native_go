@@ -1,8 +1,14 @@
 /**
- * RF03-T02 — Tela de perfil e edição (#84).
+ * RF03-T03 — Integração da tela de perfil com a API Go (#85).
  *
- * Os dados vêm de `modules/perfil/services/perfil.ts`, que por enquanto usa
- * os mocks da BASE-T04. A integração com a API Go fica para a RF03-T03.
+ * Consulta e atualiza os dados do usuário autenticado.
+ * Utiliza o Supabase Auth para obter a sessão.
+ *
+ * GET /usuarios/me
+ * PATCH /usuarios/me
+ *
+ * Mantém as validações, os estados de carregamento,
+ * as mensagens de erro e a confirmação de descarte.
  */
 
 import { SymbolView } from 'expo-symbols';
@@ -33,8 +39,6 @@ import {
   atualizarPerfil,
   obterPerfil,
   PerfilServiceError,
-  simulacao,
-  type PerfilMock,
 } from '../../services/perfil';
 import {
   criarFormulario,
@@ -175,17 +179,6 @@ export default function PerfilScreen() {
     }
   }
 
-  /** Recarrega do zero, descartando a edição em andamento. */
-  function recarregar() {
-    sairDaEdicao();
-    setMensagem(null);
-    void carregar();
-  }
-
-  function trocarMock(perfilMock: PerfilMock) {
-    simulacao.perfil = perfilMock;
-    recarregar();
-  }
 
   const mostrarVoltar = modo === 'edicao' || router.canGoBack();
 
@@ -276,7 +269,6 @@ export default function PerfilScreen() {
                 <PerfilVisualizacao perfil={perfil} onEditar={iniciarEdicao} />
               ) : null}
 
-              {__DEV__ && <PainelMock onTrocarPerfil={trocarMock} onRecarregar={recarregar} />}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -288,110 +280,5 @@ export default function PerfilScreen() {
         onContinuar={() => setConfirmarDescarte(false)}
       />
     </>
-  );
-}
-
-const OPCOES_MOCK: { id: PerfilMock; rotulo: string }[] = [
-  { id: 'cpf', rotulo: 'Pessoa física' },
-  { id: 'cnpj', rotulo: 'Empresa' },
-  { id: 'instituicao', rotulo: 'ONG' },
-];
-
-/**
- * Painel só de desenvolvimento (__DEV__) para testar os cenários da issue:
- * tipos de conta e falhas. Remover na integração (RF03-T03).
- */
-function PainelMock({
-  onTrocarPerfil,
-  onRecarregar,
-}: {
-  onTrocarPerfil: (perfil: PerfilMock) => void;
-  onRecarregar: () => void;
-}) {
-  const [perfilAtivo, setPerfilAtivo] = useState<PerfilMock>(simulacao.perfil);
-  const [falharCarregamento, setFalharCarregamento] = useState(simulacao.falharCarregamento);
-  const [falharSalvamento, setFalharSalvamento] = useState(simulacao.falharSalvamento);
-
-  return (
-    <View style={styles.devPanel}>
-      <Text style={styles.devTitle}>Modo de teste (dados mock)</Text>
-
-      <Text style={styles.devLabel}>Perfil exibido</Text>
-      <View style={styles.devRow}>
-        {OPCOES_MOCK.map((opcao) => (
-          <Chip
-            key={opcao.id}
-            rotulo={opcao.rotulo}
-            ativo={perfilAtivo === opcao.id}
-            tipo="opcao"
-            onPress={() => {
-              setPerfilAtivo(opcao.id);
-              onTrocarPerfil(opcao.id);
-            }}
-          />
-        ))}
-      </View>
-
-      <Text style={styles.devLabel}>Simular falhas (toque para ligar/desligar)</Text>
-      <View style={styles.devRow}>
-        <Chip
-          rotulo="Falhar ao carregar"
-          ativo={falharCarregamento}
-          onPress={() => {
-            simulacao.falharCarregamento = !falharCarregamento;
-            setFalharCarregamento(!falharCarregamento);
-            onRecarregar();
-          }}
-        />
-        <Chip
-          rotulo="Falhar ao salvar"
-          ativo={falharSalvamento}
-          desabilitado={falharCarregamento}
-          onPress={() => {
-            simulacao.falharSalvamento = !falharSalvamento;
-            setFalharSalvamento(!falharSalvamento);
-          }}
-        />
-      </View>
-
-      {falharCarregamento ? (
-        <Text style={styles.devHint}>
-          Desligue &quot;Falhar ao carregar&quot; para conseguir editar e testar a falha ao salvar.
-        </Text>
-      ) : falharSalvamento ? (
-        <Text style={styles.devHint}>
-          A falha aparece ao tocar em &quot;Salvar alterações&quot; no modo de edição.
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-function Chip({
-  rotulo,
-  ativo,
-  onPress,
-  tipo = 'interruptor',
-  desabilitado = false,
-}: {
-  rotulo: string;
-  ativo: boolean;
-  onPress: () => void;
-  tipo?: 'opcao' | 'interruptor';
-  desabilitado?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole={tipo === 'opcao' ? 'radio' : 'switch'}
-      accessibilityLabel={rotulo}
-      accessibilityState={tipo === 'opcao' ? { selected: ativo, disabled: desabilitado } : { checked: ativo, disabled: desabilitado }}
-      disabled={desabilitado}
-      onPress={onPress}
-      style={[styles.chip, ativo && styles.chipActive, desabilitado && styles.chipDisabled]}
-    >
-      <Text style={[styles.chipText, ativo && styles.chipTextActive]}>
-        {tipo === 'interruptor' ? `${ativo ? 'Ligado' : 'Desligado'} · ${rotulo}` : rotulo}
-      </Text>
-    </Pressable>
   );
 }

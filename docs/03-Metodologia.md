@@ -180,7 +180,7 @@ As contribuições da equipe são registradas no repositório por meio de commit
 
 A figura a seguir apresenta o histórico de pull requests do projeto, incluindo entregas realizadas pelos integrantes durante o desenvolvimento.
 
-![Pull requests da equipe](img/DOC-ACOMP01/pull-requests-equipe-etapa-2.png)
+![Pull requests da equipe](img/DOC-ACOMP01/Captura de tela 2026-11-07 161119.png)
 
 *Figura – Registro das contribuições da equipe por meio dos pull requests.*
 
@@ -209,7 +209,7 @@ Na coluna **Review**, estavam registradas as tarefas de criação do serviço de
 
 As colunas **Backlog** e **To Do** reuniam demandas pendentes, incluindo alterações de senha e e-mail, confirmação da exclusão de conta, documentação das funcionalidades e registros de execução dos testes funcionais e de usabilidade.
 
-![Detalhamento das atividades pendentes e em desenvolvimento](img/DOC-ACOMP01/quadro-github-projects-etapa-3-pendencias.png)
+![Detalhamento das atividades pendentes e em desenvolvimento](img/DOC-ACOMP01/quadro-github-projects-etapa-3.1.png)
 
 *Figura – Atividades pendentes, em desenvolvimento e em revisão durante a Etapa 3.*
 
@@ -221,7 +221,7 @@ Na documentação, constavam como concluídos o modelo físico do banco de dados
 
 Parte dos cartões apresentava vínculos com pull requests, permitindo relacionar as tarefas às alterações propostas no repositório e consultar suas respectivas entregas.
 
-![Detalhamento das atividades em revisão e concluídas](img/DOC-ACOMP01/quadro-github-projects-etapa-3-entregas.png)
+![Detalhamento das atividades em revisão e concluídas](img/DOC-ACOMP01/quadro-github-projects-etapa-3.2.png)
 
 *Figura – Registro das atividades em revisão e das entregas concluídas no quadro durante a Etapa 3.*
 

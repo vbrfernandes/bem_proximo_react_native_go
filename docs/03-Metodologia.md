@@ -119,8 +119,7 @@ O acompanhamento do Bem Próximo é realizado por meio do GitHub Projects, que p
 
 Os registros apresentados a seguir documentam o andamento do projeto durante a Etapa 2, a distribuição das atividades e as contribuições da equipe.
 
-#### Acompanhamento das atividades
-
+#### Acompanhamento das atividades - etapa 1 e 2
 O GitHub Projects é utilizado como quadro de acompanhamento, permitindo visualizar as atividades de acordo com seu estágio de desenvolvimento. As tarefas são organizadas entre as colunas Backlog, To Do, Doing, Review e Done, conforme o fluxo de trabalho estabelecido pela equipe.
 
 A figura a seguir apresenta o quadro do projeto, registrando a distribuição das atividades no momento da captura. Esse registro permite identificar as tarefas pendentes, aquelas que estão em desenvolvimento, as que aguardam revisão e as que já foram concluídas.
@@ -187,6 +186,48 @@ A figura a seguir apresenta o histórico de pull requests do projeto, incluindo 
 
 Os pull requests permitem verificar as alterações propostas e identificar quais entregas foram integradas ao projeto. Dessa forma, complementam os registros de responsabilidades apresentados anteriormente, distinguindo as atividades atribuídas das contribuições efetivamente realizadas.
 
+
+#### Acompanhamento das atividades  - Etapa 3
+
+Durante a Etapa 3, a equipe manteve o GitHub Projects como ferramenta de acompanhamento das atividades do Bem Próximo, seguindo o fluxo estabelecido nas etapas anteriores: Backlog, To Do, Doing, Review e Done.
+
+Nesta etapa, o quadro reúne atividades de implementação da aplicação, integração com serviços de autenticação e persistência, estruturação do backend, documentação e planejamento dos testes.
+
+A figura a seguir apresenta a visão geral do quadro no momento da captura.
+
+![Quadro de acompanhamento do projeto na Etapa 3]<img width="1920" height="1032" alt="Captura de tela 2026-11-07 161328" src="https://github.com/user-attachments/assets/916009ad-4ce9-4f9f-a9ef-827e1f6c4a08" />
+
+
+*Figura – Visão geral do quadro de acompanhamento do Bem Próximo durante a Etapa 3.*
+
+#### Distribuição das responsabilidades e andamento das atividades
+
+A distribuição das responsabilidades permanece registrada nas issues, com a identificação dos responsáveis e do estágio de desenvolvimento de cada atividade. Os registros apresentados permitem acompanhar as tarefas atribuídas e sua organização no fluxo de trabalho.
+
+No momento das capturas, a coluna **Doing** incluía atividades relacionadas aos layouts das principais telas, ao cadastro integrado ao Supabase, ao login, à confirmação e ao reenvio de código, ao gerenciamento de sessão e à integração da edição de perfil. Também constavam atividades de testes de cadastro e atualização da documentação de acompanhamento da equipe.
+
+Na coluna **Review**, estavam registradas as tarefas de criação do serviço de consulta e edição de perfil, implementação da exclusão de conta e elaboração dos scripts SQL DML do banco de dados.
+
+As colunas **Backlog** e **To Do** reuniam demandas pendentes, incluindo alterações de senha e e-mail, confirmação da exclusão de conta, documentação das funcionalidades e registros de execução dos testes funcionais e de usabilidade.
+
+![Detalhamento das atividades pendentes e em desenvolvimento]<img width="1080" height="1872" alt="Captura de tela 2026-11-07 161119" src="https://github.com/user-attachments/assets/aed025e1-7cea-4b4e-ac1c-6c05d07f8edc" />
+
+*Figura – Atividades pendentes, em desenvolvimento e em revisão durante a Etapa 3.*
+
+#### Registro das entregas e contribuições
+
+A coluna **Done** apresentava entregas relacionadas à estrutura inicial do backend em Go, à configuração do acesso ao banco de dados, à persistência das contas e à segurança das funções do Supabase. Também estavam registradas como concluídas atividades de validação de cadastro, modelagem dos tipos de conta e implementação de telas de perfil, confirmação de e-mail, alteração de senha e permissão de localização.
+
+Na documentação, constavam como concluídos o modelo físico do banco de dados, os planos de testes de funcionalidades e de usabilidade, a revisão da estrutura inicial da aplicação e a complementação dos padrões de codificação.
+
+Parte dos cartões apresentava vínculos com pull requests, permitindo relacionar as tarefas às alterações propostas no repositório e consultar suas respectivas entregas.
+
+![Detalhamento das atividades em revisão e concluídas]<img width="1080" height="1872" alt="Captura de tela 2026-11-07 161153" src="https://github.com/user-attachments/assets/ded9fb26-e20f-4252-b96f-41104d4e16f1" />
+
+
+*Figura – Registro das atividades em revisão e das entregas concluídas no quadro durante a Etapa 3.*
+
+Os registros complementam o acompanhamento das etapas anteriores e documentam a situação do projeto no momento das capturas. A coluna Done reúne entregas acumuladas no quadro e, portanto, não representa exclusivamente atividades concluídas na Etapa 3.
 
 ### Etiquetas
 

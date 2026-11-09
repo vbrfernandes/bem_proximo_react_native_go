@@ -10,11 +10,15 @@ Na primeira rodada, o backend local não estava em execução, o Docker Desktop 
 
 Em uma rodada complementar no mesmo dia, a API Go foi iniciada diretamente com a configuração local. `GET /health` respondeu HTTP 200 e informou API em execução, configuração carregada, PostgreSQL conectado e Supabase Auth conectado. A gravação abaixo documenta os novos casos negativos no simulador; essa disponibilidade de serviços não comprova, por si só, cadastro concluído.
 
-Na terceira rodada, o CT-01 foi refeito desde a tela de entrada, com a caixa temporária `testebpct01@uorak.com` no Invertexto. O e-mail de confirmação chegou, o código foi aceito e o aplicativo abriu a tela inicial autenticada. Uma consulta de leitura ao Supabase confirmou `email_confirmed_at` preenchido e o mesmo identificador nas tabelas `public.usuario`, `public.usuario_cpf` e `public.endereco`. O vídeo registra a execução no simulador; a consulta ao banco confirmou a persistência. A tela **Meu perfil** ainda mostra dados mock (`Ana Costa`, `ana@example.org`) e, por isso, não serviu como comprovação do perfil salvo.
+Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixas temporárias `testebpct01@uorak.com` e `testebpct02@uorak.com` no Invertexto. Os e-mails de confirmação chegaram, os códigos foram aceitos e as contas constam como confirmadas no Supabase. Consultas de leitura confirmaram os dados das contas e dos endereços em `public.usuario`, `public.usuario_cpf` ou `public.usuario_cnpj`, `public.instituicao` e `public.endereco`. Os vídeos registram a execução no simulador; as consultas ao banco confirmaram a persistência. A tela **Meu perfil** ainda mostra dados mock (`Ana Costa`, `ana@example.org`) e, por isso, não serviu como comprovação dos perfis salvos.
 
 <video controls width="360" src="evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4"></video>
 
 [Abrir a gravação completa do CT-01](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4).
+
+<video controls width="360" src="evidencias-testes/ct02-cadastro-ong-invertexto-ios-2026-11-08.mp4"></video>
+
+[Abrir a gravação completa do CT-02](evidencias-testes/ct02-cadastro-ong-invertexto-ios-2026-11-08.mp4).
 
 <video controls width="360" src="evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4"></video>
 
@@ -24,7 +28,7 @@ Na terceira rodada, o CT-01 foi refeito desde a tela de entrada, com a caixa tem
 
 [Abrir a gravação da primeira execução](evidencias-testes/execucao-ios-release-2026-11-08.mp4).
 
-## Caso aprovado
+## Casos aprovados
 
 ### CT-01 — Cadastrar pessoa física
 
@@ -35,6 +39,16 @@ Na terceira rodada, o CT-01 foi refeito desde a tela de entrada, com a caixa tem
 | Obtido | O formulário aceitou dados fictícios válidos e enviou o código para `testebpct01@uorak.com`. O código recebido no Invertexto ativou a conta; o app abriu a tela inicial com “Olá, Ana!”. No Supabase, o e-mail consta confirmado e os dados fictícios da conta, CPF e endereço constam nas tabelas correspondentes. |
 | Situação | **Aprovado** para cadastro, confirmação e persistência. A tela de perfil segue mock e está fora deste resultado. |
 | Evidência | [Vídeo do CT-01](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução. |
+
+### CT-02 — Cadastrar ONG com CNPJ
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-01; [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
+| Esperado | Cadastrar empresa, ONG ou instituição com CNPJ válido e registrar a conta de acordo com o tipo selecionado. |
+| Obtido | A opção ONG aceitou CNPJ e dados fictícios válidos; o código enviado para `testebpct02@uorak.com` ativou o e-mail. O Supabase registrou a conta confirmada, o CNPJ, a razão social, o tipo `ONG`, o responsável e o endereço. |
+| Situação | **Aprovado** para cadastro, confirmação e persistência da ONG. A tela inicial manteve “Olá, Ana!” da sessão anterior após a confirmação; esse estado visual não corresponde à nova ONG e requer investigação do fluxo de sessão. |
+| Evidência | [Vídeo do CT-02](evidencias-testes/ct02-cadastro-ong-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução. |
 
 ## Casos testados parcialmente
 
@@ -84,7 +98,6 @@ Na terceira rodada, o CT-01 foi refeito desde a tela de entrada, com a caixa tem
 
 | Caso | Situação e motivo | Issue |
 | --- | --- | --- |
-| CT-02 | Pendente: cadastro válido CNPJ ainda não foi concluído nesta rodada. | [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
 | CT-04 | Parcial: confirmação de e-mail concluída no CT-01; login posterior com a conta válida ainda não foi executado. | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
 | CT-06–07 | Bloqueados: edição, senha e exclusão exigem autenticação e integração do perfil. | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
 | CT-08 | Bloqueado: publicação de necessidade em implementação. | [#157](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/157) |
@@ -111,4 +124,4 @@ Na terceira rodada, o CT-01 foi refeito desde a tela de entrada, com a caixa tem
 
 ## Avaliação
 
-As mensagens locais impediram o avanço de formulários inválidos. O CT-01 foi concluído com confirmação por e-mail e persistência verificada no banco. A recuperação ainda não envia link, e os demais cenários listados continuam pendentes ou em implementação. O perfil mostrado no aplicativo é mock, mesmo após o cadastro válido; esse comportamento precisa ser considerado nos testes de perfil.
+As mensagens locais impediram o avanço de formulários inválidos. CT-01 e CT-02 foram concluídos com confirmação por e-mail e persistência verificada no banco. A recuperação ainda não envia link, e os demais cenários listados continuam pendentes ou em implementação. O perfil mostrado no aplicativo é mock, mesmo após cadastros válidos; após o CT-02, a saudação também conservou o nome da sessão anterior.

@@ -188,6 +188,44 @@ A figura a seguir apresenta o histórico de pull requests do projeto, incluindo 
 Os pull requests permitem verificar as alterações propostas e identificar quais entregas foram integradas ao projeto. Dessa forma, complementam os registros de responsabilidades apresentados anteriormente, distinguindo as atividades atribuídas das contribuições efetivamente realizadas.
 
 
+#### Acompanhamento das atividades — Etapa 3
+
+Durante a Etapa 3, a equipe manteve o GitHub Projects como ferramenta de acompanhamento das atividades do Bem Próximo, seguindo o fluxo estabelecido nas etapas anteriores: Backlog, To Do, Doing, Review e Done.
+
+Nesta etapa, o quadro reúne atividades de implementação da aplicação, integração com serviços de autenticação e persistência, estruturação do backend, documentação e planejamento dos testes.
+
+![Quadro de acompanhamento do projeto na Etapa 3](img/DOC-ACOMP01/quadro-github-projects-etapa-3.png)
+
+*Figura – Visão geral do quadro de acompanhamento do Bem Próximo durante a Etapa 3.*
+
+#### Distribuição das responsabilidades e andamento das atividades
+
+A distribuição das responsabilidades permanece registrada nas issues, com a identificação dos responsáveis e do estágio de desenvolvimento de cada atividade. As issues permitem acompanhar as tarefas atribuídas e sua organização no fluxo de trabalho.
+
+No registro da Etapa 3 na main, a coluna **Doing** incluía atividades relacionadas aos layouts das principais telas, ao cadastro integrado ao Supabase, ao login, à confirmação e ao reenvio de código, ao gerenciamento de sessão e à integração da edição de perfil. Também constavam atividades de testes de cadastro e atualização da documentação de acompanhamento da equipe.
+
+Na coluna **Review**, estavam registradas as tarefas de criação do serviço de consulta e edição de perfil, implementação da exclusão de conta e elaboração dos scripts SQL DML do banco de dados.
+
+As colunas **Backlog** e **To Do** reuniam demandas pendentes, incluindo alterações de senha e e-mail, confirmação da exclusão de conta, documentação das funcionalidades e registros de execução dos testes funcionais e de usabilidade.
+
+![Detalhamento das atividades pendentes e em desenvolvimento](img/DOC-ACOMP01/quadro-github-projects-etapa-3.1.png)
+
+*Figura – Atividades pendentes, em desenvolvimento e em revisão durante a Etapa 3.*
+
+#### Registro das entregas e contribuições
+
+A coluna **Done** apresentava entregas relacionadas à estrutura inicial do backend em Go, à configuração do acesso ao banco de dados, à persistência das contas e à segurança das funções do Supabase. Também estavam registradas como concluídas atividades de validação de cadastro, modelagem dos tipos de conta e implementação de telas de perfil, confirmação de e-mail, alteração de senha e permissão de localização.
+
+Na documentação, constavam como concluídos o modelo físico do banco de dados, os planos de testes de funcionalidades e de usabilidade, a revisão da estrutura inicial da aplicação e a complementação dos padrões de codificação.
+
+Parte dos cartões apresentava vínculos com pull requests, permitindo relacionar as tarefas às alterações propostas no repositório e consultar suas respectivas entregas.
+
+![Detalhamento das atividades em revisão e concluídas](img/DOC-ACOMP01/quadro-github-projects-etapa-3.2.png)
+
+*Figura – Registro das atividades em revisão e das entregas concluídas no quadro durante a Etapa 3.*
+
+Este relato complementa o acompanhamento das etapas anteriores e documenta a situação do projeto no momento em que a seção foi escrita. A coluna Done reúne entregas acumuladas no quadro e, portanto, não representa exclusivamente atividades concluídas na Etapa 3.
+
 ### Etiquetas
 
 As tarefas são etiquetadas de acordo com a natureza da atividade, permitindo identificar rapidamente o tipo de trabalho relacionado a cada issue ou pull request. O projeto adota as seguintes etiquetas:

@@ -17,7 +17,7 @@ Em 08/11/2026, no simulador iPhone 16e com iOS 26.3, uma participante acompanhou
 | Ajuda e medidas | Sessão assistida; não houve medição confiável de tempo de tarefa ou cliques totais. O feedback registra três toques no botão da ONG. |
 | Satisfação | A participante deu **5/5 no geral**, ou **4,5/5** considerando a demora e os códigos repetidos. |
 | Situação | **Executado com melhoria identificada** para o fluxo de cadastro acompanhado. A avaliação não representa uma amostra de múltiplos usuários. |
-| Evidência | [Vídeo do cadastro de pessoa física](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e [vídeo do cadastro de ONG](evidencias-testes/ct02-cadastro-ong-invertexto-ios-2026-11-08.mp4); feedback da participante registrado nesta sessão. |
+| Evidência | [CT-01 e CT-02 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md); feedback da participante registrado nesta sessão. |
 
 ## TU-02 — Acesso e recuperação de senha
 
@@ -26,7 +26,7 @@ Em 08/11/2026, no simulador iPhone 16e com iOS 26.3, uma participante acompanhou
 | Tarefa aferida | Realizar login com uma conta já confirmada. |
 | Obtido | A participante informou que, após preencher a senha e tocar **Entrar**, a tela inicial abriu. O [CT-04](09-Registro%20de%20Testes%20de%20Software.md) registra a execução funcional correspondente no simulador. Não houve avaliação subjetiva adicional de clareza, satisfação ou tempo para o login. |
 | Situação | **Login aferido.** A recuperação de senha e os demais aspectos do TU-02 ainda estão em implementação e não foram avaliados por completo. |
-| Evidência | [Vídeo do login](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4). |
+| Evidência | [CT-04 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md). |
 
 ## Cenários ainda em implementação
 
@@ -34,5 +34,3 @@ Em 08/11/2026, no simulador iPhone 16e com iOS 26.3, uma participante acompanhou
 | --- | --- |
 | TU-03 a TU-11 | Funcionalidades correspondentes ainda em implementação na `release`. |
 | TU-12 — Gerenciamento de conta | Integração do perfil e gerenciamento da conta ainda em implementação. |
-
-As gravações estão vinculadas aos casos funcionais. O mesmo formato de link direto usado no [vídeo de apresentação do projeto](04-Projeto%20de%20Interface.md) foi aplicado no [Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md), com links de abertura como alternativa.

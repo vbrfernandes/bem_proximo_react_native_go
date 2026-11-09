@@ -4,11 +4,17 @@ Pré-requisitos: [Projeto de Interface](04-Projeto%20de%20Interface.md) e [Plano
 
 ## Ambiente e evidência
 
-Execução em 08/11/2026, no iPhone 16e simulado com iOS 26.3, Expo Go 57.0.9 e código da branch `release` no commit `7c8662027b8864396e2301c3c002130c68bcd027`. O aplicativo foi iniciado por uma cópia isolada do código, com dependências instaladas. Só foram usados dados fictícios. A gravação contínua tem 67 segundos; começa na recuperação de senha e termina no formulário de empresa. Nenhum cadastro real, envio de e-mail ou mudança de conta foi concluído.
+Execução em 08/11/2026, no iPhone 16e simulado com iOS 26.3, Expo Go 57.0.9 e código da branch `release` no commit `7c8662027b8864396e2301c3c002130c68bcd027`. O aplicativo foi iniciado por uma cópia isolada do código, com dependências instaladas. Só foram usados dados fictícios. A primeira gravação tem 67 segundos; começa na recuperação de senha e termina no formulário de empresa. Essa primeira rodada não concluiu um cadastro.
 
-O backend local não estava em execução, o Docker Desktop não estava disponível e não havia Mailpit ativo. O endereço temporário sugerido não desbloquearia a recuperação nesta versão: a própria tela informa que o envio do link ainda não foi integrado. O fluxo completo de cadastro exigiria também a confirmação do e-mail e a API do perfil; por isso não foi tratado como aprovado.
+Na primeira rodada, o backend local não estava em execução, o Docker Desktop não estava disponível e não havia Mailpit ativo. A recuperação de senha permanece sem envio de link nesta versão.
 
 Em uma rodada complementar no mesmo dia, a API Go foi iniciada diretamente com a configuração local. `GET /health` respondeu HTTP 200 e informou API em execução, configuração carregada, PostgreSQL conectado e Supabase Auth conectado. A gravação abaixo documenta os novos casos negativos no simulador; essa disponibilidade de serviços não comprova, por si só, cadastro concluído.
+
+Na terceira rodada, o CT-01 foi refeito desde a tela de entrada, com a caixa temporária `testebpct01@uorak.com` no Invertexto. O e-mail de confirmação chegou, o código foi aceito e o aplicativo abriu a tela inicial autenticada. Uma consulta de leitura ao Supabase confirmou `email_confirmed_at` preenchido e o mesmo identificador nas tabelas `public.usuario`, `public.usuario_cpf` e `public.endereco`. O vídeo registra a execução no simulador; a consulta ao banco confirmou a persistência. A tela **Meu perfil** ainda mostra dados mock (`Ana Costa`, `ana@example.org`) e, por isso, não serviu como comprovação do perfil salvo.
+
+<video controls width="360" src="evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4"></video>
+
+[Abrir a gravação completa do CT-01](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4).
 
 <video controls width="360" src="evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4"></video>
 
@@ -16,7 +22,19 @@ Em uma rodada complementar no mesmo dia, a API Go foi iniciada diretamente com a
 
 <video controls width="360" src="evidencias-testes/execucao-ios-release-2026-11-08.mp4"></video>
 
-[Abrir a gravação da execução](evidencias-testes/execucao-ios-release-2026-11-08.mp4).
+[Abrir a gravação da primeira execução](evidencias-testes/execucao-ios-release-2026-11-08.mp4).
+
+## Caso aprovado
+
+### CT-01 — Cadastrar pessoa física
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-01; [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
+| Esperado | Cadastrar uma pessoa física com CPF válido, confirmar o e-mail e persistir os dados da conta e endereço. |
+| Obtido | O formulário aceitou dados fictícios válidos e enviou o código para `testebpct01@uorak.com`. O código recebido no Invertexto ativou a conta; o app abriu a tela inicial com “Olá, Ana!”. No Supabase, o e-mail consta confirmado e os dados fictícios da conta, CPF e endereço constam nas tabelas correspondentes. |
+| Situação | **Aprovado** para cadastro, confirmação e persistência. A tela de perfil segue mock e está fora deste resultado. |
+| Evidência | [Vídeo do CT-01](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução. |
 
 ## Casos testados parcialmente
 
@@ -66,8 +84,8 @@ Em uma rodada complementar no mesmo dia, a API Go foi iniciada diretamente com a
 
 | Caso | Situação e motivo | Issue |
 | --- | --- | --- |
-| CT-01–02 | Bloqueados: cadastro válido CPF/CNPJ e persistência não verificados. | [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
-| CT-04 | Bloqueado: confirmação de e-mail e login com conta válida exigem fluxo integrado e conta de teste. | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
+| CT-02 | Pendente: cadastro válido CNPJ ainda não foi concluído nesta rodada. | [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
+| CT-04 | Parcial: confirmação de e-mail concluída no CT-01; login posterior com a conta válida ainda não foi executado. | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
 | CT-06–07 | Bloqueados: edição, senha e exclusão exigem autenticação e integração do perfil. | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
 | CT-08 | Bloqueado: publicação de necessidade em implementação. | [#157](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/157) |
 | CT-09 | Bloqueado: publicação de oferta em implementação. | [#158](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/158) |
@@ -93,4 +111,4 @@ Em uma rodada complementar no mesmo dia, a API Go foi iniciada diretamente com a
 
 ## Avaliação
 
-As mensagens locais foram visíveis e impediram o avanço de formulários vazios. A principal limitação é a distância entre interface navegável e fluxo completo: a recuperação não envia link, e cadastro e persistência não foram demonstrados. Após integrar essas tarefas, repetir CT-01 a CT-05 com contas fictícias controladas e evidência do serviço. **Nenhum caso completo foi classificado como aprovado nesta rodada.**
+As mensagens locais impediram o avanço de formulários inválidos. O CT-01 foi concluído com confirmação por e-mail e persistência verificada no banco. A recuperação ainda não envia link, e os demais cenários listados continuam pendentes ou em implementação. O perfil mostrado no aplicativo é mock, mesmo após o cadastro válido; esse comportamento precisa ser considerado nos testes de perfil.

@@ -24,6 +24,10 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 
 [Abrir a gravação da duplicidade no CT-03](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4).
 
+<video controls width="360" src="evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4"></video>
+
+[Abrir a gravação do login válido no CT-04](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4).
+
 <video controls width="360" src="evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4"></video>
 
 [Abrir a gravação complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4).
@@ -53,6 +57,16 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 | Obtido | A opção ONG aceitou CNPJ e dados fictícios válidos; o código enviado para `testebpct02@uorak.com` ativou o e-mail. O Supabase registrou a conta confirmada, o CNPJ, a razão social, o tipo `ONG`, o responsável e o endereço. |
 | Situação | **Aprovado** para cadastro, confirmação e persistência da ONG. A tela inicial manteve “Olá, Ana!” da sessão anterior após a confirmação; esse estado visual não corresponde à nova ONG e requer investigação do fluxo de sessão. |
 | Evidência | [Vídeo do CT-02](evidencias-testes/ct02-cadastro-ong-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução. |
+
+### CT-04 — Confirmar e-mail e entrar com a conta
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-02; [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
+| Esperado | Confirmar o e-mail cadastrado e acessar o aplicativo com credenciais corretas. |
+| Obtido | O e-mail `testebpct01@uorak.com` foi confirmado durante o CT-01. Em uma nova abertura do projeto no Expo Go, o formulário de login recebeu esse endereço e a senha definida no cadastro; **Entrar** abriu a tela inicial com “Olá, Ana!”. O serviço de login da `release` usa `signInWithPassword` e consulta o perfil após autenticar. |
+| Situação | **Aprovado** para confirmação e login com a conta válida. |
+| Evidência | [Vídeo do cadastro e confirmação](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e [vídeo do login](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4). |
 
 ## Caso executado com falha
 
@@ -104,7 +118,6 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 
 | Caso | Situação e motivo | Issue |
 | --- | --- | --- |
-| CT-04 | Parcial: confirmação de e-mail concluída no CT-01; login posterior com a conta válida ainda não foi executado. | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
 | CT-06–07 | Bloqueados: edição, senha e exclusão exigem autenticação e integração do perfil. | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
 | CT-08 | Bloqueado: publicação de necessidade em implementação. | [#157](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/157) |
 | CT-09 | Bloqueado: publicação de oferta em implementação. | [#158](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/158) |
@@ -130,4 +143,4 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 
 ## Avaliação
 
-As mensagens locais impediram o avanço de formulários inválidos. CT-01 e CT-02 foram concluídos com confirmação por e-mail e persistência verificada no banco. CT-03 encontrou uma falha de consistência: CPF repetido impediu o perfil, mas manteve o usuário confirmado no Auth. A recuperação ainda não envia link, e os demais cenários listados continuam pendentes ou em implementação. O perfil mostrado no aplicativo é mock, mesmo após cadastros válidos; após o CT-02, a saudação também conservou o nome da sessão anterior.
+As mensagens locais impediram o avanço de formulários inválidos. CT-01 e CT-02 foram concluídos com confirmação por e-mail e persistência verificada no banco; CT-04 confirmou o login da conta válida. CT-03 encontrou uma falha de consistência: CPF repetido impediu o perfil, mas manteve o usuário confirmado no Auth. A recuperação ainda não envia link, e os demais cenários listados continuam pendentes ou em implementação. O perfil mostrado no aplicativo é mock, mesmo após cadastros válidos; após o CT-02, a saudação também conservou o nome da sessão anterior.

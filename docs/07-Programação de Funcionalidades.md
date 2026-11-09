@@ -83,7 +83,7 @@ O modelo físico e as decisões de arquitetura estão documentados em [05 - Arqu
 
 **Status: integrado para cadastro, confirmação de e-mail, login e sessão.**
 
-O cadastro de pessoa física e organização cria a identidade no Supabase Auth e, após obter sessão válida, envia os dados do perfil para `POST /usuarios/perfil` na API Go. A confirmação de e-mail usa OTP pelo Supabase Auth, com reenvio de código. O login usa e-mail e senha no Supabase Auth; a aplicação restaura a sessão, protege as rotas autenticadas e oferece logout. A API Go valida o Bearer token nas rotas de perfil.
+O cadastro de pessoa física e organização cria a identidade no Supabase Auth e, após obter sessão válida, envia os dados do perfil para `POST /usuarios/perfil` na API Go. A confirmação de e-mail usa OTP pelo Supabase Auth, com reenvio de código. O login usa e-mail e senha no Supabase Auth; a aplicação restaura a sessão, protege as rotas autenticadas e oferece logout. A API Go valida o Bearer token nas rotas de perfil. O controle de sessão, logout e proteção de rotas da [issue #81](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/81) já está na `release` (PR #213).
 
 Principais arquivos: `src/mobile/mobile/src/modules/autenticacao/`, `src/mobile/mobile/src/app/autenticacao/` e `src/backend/internal/httpapi/`.
 
@@ -95,6 +95,7 @@ Telas desenvolvidas (com níveis diferentes de integração):
 - Cadastro de organização.
 - Confirmação de e-mail.
 - Recuperação de senha.
+- Alteração de senha (interface).
 - Permissão de localização.
 
 **Pendente:** a tela de recuperação de senha valida o e-mail, mas não envia o link; a tela de alteração de senha ainda não conclui o fluxo com Supabase Auth. A existência dessas telas não equivale a recuperação/alteração funcional.

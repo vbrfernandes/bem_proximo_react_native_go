@@ -87,6 +87,16 @@ O cadastro de pessoa física e organização cria a identidade no Supabase Auth 
 
 Principais arquivos: `src/mobile/mobile/src/modules/autenticacao/`, `src/mobile/mobile/src/app/autenticacao/` e `src/backend/internal/httpapi/`.
 
+Telas desenvolvidas (com níveis diferentes de integração):
+
+- Login.
+- Escolha do tipo de conta.
+- Cadastro de pessoa física.
+- Cadastro de organização.
+- Confirmação de e-mail.
+- Recuperação de senha.
+- Permissão de localização.
+
 **Pendente:** a tela de recuperação de senha valida o e-mail, mas não envia o link; a tela de alteração de senha ainda não conclui o fluxo com Supabase Auth. A existência dessas telas não equivale a recuperação/alteração funcional.
 
 ### 4.2. Perfil do usuário

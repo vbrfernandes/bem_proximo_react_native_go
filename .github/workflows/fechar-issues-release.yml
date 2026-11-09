@@ -1,0 +1,84 @@
+name: Fechar issues vinculadas a PRs mergeadas na release
+
+# Usamos push para funcionar ate no primeiro merge que instala este workflow.
+# Somente merges efetivos de PRs para release podem fechar issues.
+on:
+  push:
+    branches: [release]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  fechar-issues:
+    name: Fechar issues ligadas ao merge
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identificar PRs mergeadas e fechar issues relacionadas
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const sha = context.sha;
+
+            // Descarta commits diretos na release: somente PRs efetivamente mergeadas.
+            const prs = await github.paginate(
+              github.rest.repos.listPullRequestsAssociatedWithCommit,
+              { owner, repo, commit_sha: sha, per_page: 100 }
+            );
+            const merged = prs.filter(pr =>
+              pr.merged_at &&
+              pr.base.ref === 'release' &&
+              pr.merge_commit_sha === sha
+            );
+
+            if (!merged.length) {
+              core.info('Nenhuma PR mergeada na release associada a este commit.');
+              return;
+            }
+
+            for (const pr of merged) {
+              const issues = new Set();
+
+              // Vinculos do painel Development do GitHub, inclusive vinculados manualmente.
+              const query = 'query($owner:String!, $repo:String!, $number:Int!) { repository(owner:$owner, name:$repo) { pullRequest(number:$number) { closingIssuesReferences(first:100) { nodes { number repository { nameWithOwner } } } } } }';
+              const data = await github.graphql(query, {
+                owner, repo, number: pr.number
+              });
+              for (const issue of data.repository.pullRequest.closingIssuesReferences.nodes) {
+                if (issue.repository.nameWithOwner.toLowerCase() === (owner + '/' + repo).toLowerCase()) {
+                  issues.add(issue.number);
+                }
+              }
+
+              // GitHub ignora 'Closes #N' se a PR tem base release em vez de main.
+              // Por isso interpretamos estes comandos da descricao da PR tambem.
+              const body = pr.body || '';
+              const pattern = /\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s*:?\s+(?:([a-z0-9_.-]+)\/([a-z0-9_.-]+))?#(\d+)\b/gi;
+              for (const match of body.matchAll(pattern)) {
+                const [, refOwner, refRepo, number] = match;
+                if (!refOwner || (
+                  refOwner.toLowerCase() === owner.toLowerCase() &&
+                  refRepo.toLowerCase() === repo.toLowerCase()
+                )) {
+                  issues.add(Number(number));
+                }
+              }
+
+              for (const issueNumber of issues) {
+                const { data: issue } = await github.rest.issues.get({
+                  owner, repo, issue_number: issueNumber
+                });
+                if (issue.pull_request || issue.state !== 'open') continue;
+                await github.rest.issues.update({
+                  owner, repo, issue_number: issueNumber,
+                  state: 'closed', state_reason: 'completed'
+                });
+                core.info('PR #' + pr.number + ' fechou issue #' + issueNumber);
+              }
+              if (!issues.size) {
+                core.info('PR #' + pr.number + ' sem issues vinculadas para fechamento.');
+              }
+            }

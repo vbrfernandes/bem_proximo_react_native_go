@@ -1,18 +1,46 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { SessaoProvider, useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
+import { UI } from '@/styles/tokens';
 
-SplashScreen.preventAutoHideAsync();
+function Navegacao() {
+  const { sessao, carregando } = useSessao();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  useEffect(() => {
+    if (!carregando) void SplashScreen.hideAsync();
+  }, [carregando]);
+
+  if (carregando) {
+    return (
+      <View style={{ flex: 1, backgroundColor: UI.background, justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={UI.teal} />
+      </View>
+    );
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack screenOptions={{
+      headerShown: false,
+      contentStyle: { backgroundColor: UI.background },
+    }}>
+      <Stack.Screen name="index" />
+      <Stack.Protected guard={!!sessao}>
+        <Stack.Screen name="principal" />
+        <Stack.Screen name="perfil" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SessaoProvider>
+      <StatusBar style="dark" />
+      <Navegacao />
+    </SessaoProvider>
   );
 }

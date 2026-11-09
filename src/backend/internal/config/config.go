@@ -1,0 +1,44 @@
+package config
+
+import (
+	"errors"
+	"os"
+	"strconv"
+	"strings"
+)
+
+type Config struct {
+	Port                   string
+	DatabaseURL            string
+	SupabaseURL            string
+	SupabasePublishableKey string
+}
+
+func Load() (Config, error) {
+	supabaseURL := strings.TrimSpace(os.Getenv("SUPABASE_URL"))
+	publishableKey := strings.TrimSpace(os.Getenv("SUPABASE_PUBLISHABLE_KEY"))
+	if supabaseURL == "" || publishableKey == "" {
+		return Config{}, errors.New("SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY devem estar configuradas")
+	}
+	databaseURL := strings.TrimSpace(os.Getenv("DATABASE_URL"))
+	if databaseURL == "" {
+		return Config{}, errors.New("DATABASE_URL deve estar configurada")
+	}
+
+	port := strings.TrimSpace(os.Getenv("PORT"))
+	if port == "" {
+		port = "8080"
+	}
+
+	portNumber, err := strconv.Atoi(port)
+	if err != nil || portNumber < 1 || portNumber > 65535 {
+		return Config{}, errors.New("PORT deve ser um número entre 1 e 65535")
+	}
+
+	return Config{
+		Port:                   port,
+		DatabaseURL:            databaseURL,
+		SupabaseURL:            supabaseURL,
+		SupabasePublishableKey: publishableKey,
+	}, nil
+}

@@ -4,7 +4,7 @@ Baseado no [Plano de Testes de Usabilidade](10-Plano%20de%20Testes%20de%20Usabil
 
 ## Sessão e participantes
 
-Em 08/11/2026, no simulador iPhone 16e com iOS 26.3, uma participante acompanhou e interagiu com os fluxos de cadastro e login da `release`. As identidades “Ana”, pessoa física, e “Instituto Horizonte”, ONG, são **personas fictícias usadas como dados de teste**, não participantes adicionais. A execução foi assistida: a pessoa responsável pelo registro preencheu campos não sensíveis, enquanto a participante definiu a senha, aceitou os termos e submeteu os cadastros. Não foram medidos tempos de tarefa nem contagem total de cliques; a duração dos vídeos inclui esperas e interações de apoio. A sessão, portanto, não serve para calcular a meta de 80% de tarefas sem ajuda prevista no plano.
+Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e duas personas fictícias: pessoa física e ONG. Não houve medição confiável de tempo ou cliques totais.
 
 ## TU-01 — Cadastro de usuário
 

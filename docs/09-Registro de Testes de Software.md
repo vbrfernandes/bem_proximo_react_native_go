@@ -4,7 +4,7 @@ Pré-requisitos: [Projeto de Interface](04-Projeto%20de%20Interface.md) e [Plano
 
 ## Ambiente e evidência
 
-Execução em 08/11/2026, no iPhone 16e simulado com iOS 26.3, Expo Go 57.0.9 e código da branch `release` no commit `7c8662027b8864396e2301c3c002130c68bcd027`. O aplicativo e a API Go foram iniciados com a configuração local; `GET /health` confirmou API, PostgreSQL e Supabase Auth conectados. Foram usados apenas dados fictícios e caixas temporárias do Invertexto. Os casos de interface executados têm gravação; CT-27 e CT-36 são inspeções técnicas. Consultas de leitura ao Supabase verificaram a confirmação dos e-mails e a persistência dos cadastros.
+Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch `release` no commit `7c8662027b8864396e2301c3c002130c68bcd027`. Os cadastros usaram dados fictícios e e-mails temporários do Invertexto. As evidências estão indicadas em cada CT.
 
 ## Casos aprovados
 

@@ -16,7 +16,8 @@ Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch
 | Esperado | Cadastrar uma pessoa física com CPF válido, confirmar o e-mail e persistir os dados da conta e endereço. |
 | Obtido | O formulário aceitou dados fictícios válidos e enviou o código para `testebpct01@uorak.com`. O código recebido no Invertexto ativou a conta; o app abriu a tela inicial com “Olá, Ana!”. No Supabase, o e-mail consta confirmado e os dados fictícios da conta, CPF e endereço constam nas tabelas correspondentes. |
 | Situação | **Aprovado** para cadastro, confirmação e persistência. A tela de perfil segue mock e está fora deste resultado. |
-| Evidência | [Vídeo do CT-01](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução.<br><br>https://github.com/user-attachments/assets/56bc58f1-5583-4f73-9103-abcfdcb3ce7c |
+| Evidência | [Vídeo do CT-01](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução.|
+https://github.com/user-attachments/assets/56bc58f1-5583-4f73-9103-abcfdcb3ce7c
 
 ### CT-02 — Cadastrar ONG com CNPJ
 
@@ -26,7 +27,8 @@ Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch
 | Esperado | Cadastrar empresa, ONG ou instituição com CNPJ válido e registrar a conta de acordo com o tipo selecionado. |
 | Obtido | A opção ONG aceitou CNPJ e dados fictícios válidos; o código enviado para `testebpct02@uorak.com` ativou o e-mail. O Supabase registrou a conta confirmada, o CNPJ, a razão social, o tipo `ONG`, o responsável e o endereço. |
 | Situação | **Aprovado** para cadastro, confirmação e persistência da ONG. A tela inicial manteve “Olá, Ana!” da sessão anterior após a confirmação; esse estado visual não corresponde à nova ONG e requer investigação do fluxo de sessão. |
-| Evidência | [Vídeo do CT-02](evidencias-testes/ct02-cadastro-ong-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução.<br><br>https://github.com/user-attachments/assets/be73ebae-d221-4421-98d5-18c91cbbef25 |
+| Evidência | [Vídeo do CT-02](evidencias-testes/ct02-cadastro-ong-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução. |
+https://github.com/user-attachments/assets/be73ebae-d221-4421-98d5-18c91cbbef25
 
 ### CT-04 — Confirmar e-mail e entrar com a conta
 
@@ -36,7 +38,8 @@ Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch
 | Esperado | Confirmar o e-mail cadastrado e acessar o aplicativo com credenciais corretas. |
 | Obtido | O e-mail `testebpct01@uorak.com` foi confirmado durante o CT-01. Em uma nova abertura do projeto no Expo Go, o formulário de login recebeu esse endereço e a senha definida no cadastro; **Entrar** abriu a tela inicial com “Olá, Ana!”. O serviço de login da `release` usa `signInWithPassword` e consulta o perfil após autenticar. |
 | Situação | **Aprovado** para confirmação e login com a conta válida. |
-| Evidência | [Vídeo do cadastro e confirmação](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e [vídeo do login](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4).<br><br>https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc |
+| Evidência | [Vídeo do cadastro e confirmação](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e [vídeo do login](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4). |
+https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 
 ### CT-26 — Mensagens de erro nos formulários
 
@@ -46,7 +49,8 @@ Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch
 | Esperado | Campos obrigatórios vazios ou inválidos devem impedir o envio e orientar a correção. |
 | Obtido | No iOS, login vazio indicou e-mail e senha ausentes; recuperação vazia ou com e-mail malformado indicou o problema. O cadastro de pessoa física exibiu erros para nome, e-mail, CPF, senha, confirmação, CEP e aceite dos termos; CPF `111.111.111-11` e CEP com cinco dígitos foram rejeitados. O cadastro de organização exibiu erros para razão social, nome fantasia, CNPJ, responsável, e-mail, senha, confirmação, CEP e termos; CNPJ `11.111.111/1111-11` foi rejeitado. |
 | Situação | **Aprovado** nos formulários de acesso e cadastro implementados na `release`. Formulários de funcionalidades futuras serão avaliados quando estiverem disponíveis. |
-| Evidência | [Vídeo do CT-26](evidencias-testes/ct26-validacoes-formularios-ios-2026-11-08.mp4).<br><br>https://github.com/user-attachments/assets/e212527e-3647-42bc-b334-7de79106b09b |
+| Evidência | [Vídeo do CT-26](evidencias-testes/ct26-validacoes-formularios-ios-2026-11-08.mp4). |
+https://github.com/user-attachments/assets/e212527e-3647-42bc-b334-7de79106b09b
 
 ### CT-27 — Tratamento das credenciais
 
@@ -78,7 +82,8 @@ Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch
 | Esperado | Impedir cadastros inválidos e orientar a correção. |
 | Obtido | A tentativa usou `testebpct03@uorak.com` com o CPF já cadastrado no CT-01. Após a confirmação do código, o aplicativo informou “CPF ou CNPJ já cadastrado”. A consulta ao Supabase mostrou o e-mail confirmado em `auth.users`, sem registro correspondente em `public.usuario`. Campos vazios e documentos inválidos foram verificados no CT-26. |
 | Situação | **Falha identificada; será corrigida na [issue #214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214).** O perfil duplicado foi impedido, mas a tentativa deixou uma identidade de autenticação confirmada sem perfil. |
-| Evidência | [Vídeo da duplicidade](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e consulta de leitura ao Supabase.<br><br>https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2 |
+| Evidência | [Vídeo da duplicidade](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e consulta de leitura ao Supabase. |
+https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2
 
 ## Casos não cobertos
 

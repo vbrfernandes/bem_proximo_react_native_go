@@ -119,8 +119,7 @@ O acompanhamento do Bem Próximo é realizado por meio do GitHub Projects, que p
 
 Os registros apresentados a seguir documentam o andamento do projeto durante a Etapa 2, a distribuição das atividades e as contribuições da equipe.
 
-#### Acompanhamento das atividades
-
+#### Acompanhamento das atividades - etapa 1 e 2
 O GitHub Projects é utilizado como quadro de acompanhamento, permitindo visualizar as atividades de acordo com seu estágio de desenvolvimento. As tarefas são organizadas entre as colunas Backlog, To Do, Doing, Review e Done, conforme o fluxo de trabalho estabelecido pela equipe.
 
 A figura a seguir apresenta o quadro do projeto, registrando a distribuição das atividades no momento da captura. Esse registro permite identificar as tarefas pendentes, aquelas que estão em desenvolvimento, as que aguardam revisão e as que já foram concluídas.
@@ -181,7 +180,7 @@ As contribuições da equipe são registradas no repositório por meio de commit
 
 A figura a seguir apresenta o histórico de pull requests do projeto, incluindo entregas realizadas pelos integrantes durante o desenvolvimento.
 
-![Pull requests da equipe](img/DOC-ACOMP01/pull-requests-equipe-etapa-2.png)
+![Pull requests da equipe](img/DOC-ACOMP01/Captura de tela 2026-11-07 161119.png)
 
 *Figura – Registro das contribuições da equipe por meio dos pull requests.*
 
@@ -194,15 +193,17 @@ Durante a Etapa 3, a equipe manteve o GitHub Projects como ferramenta de acompan
 
 Nesta etapa, o quadro reúne atividades de implementação da aplicação, integração com serviços de autenticação e persistência, estruturação do backend, documentação e planejamento dos testes.
 
+A figura a seguir apresenta a visão geral do quadro no momento da captura.
+
 ![Quadro de acompanhamento do projeto na Etapa 3](img/DOC-ACOMP01/quadro-github-projects-etapa-3.png)
 
 *Figura – Visão geral do quadro de acompanhamento do Bem Próximo durante a Etapa 3.*
 
 #### Distribuição das responsabilidades e andamento das atividades
 
-A distribuição das responsabilidades permanece registrada nas issues, com a identificação dos responsáveis e do estágio de desenvolvimento de cada atividade. As issues permitem acompanhar as tarefas atribuídas e sua organização no fluxo de trabalho.
+A distribuição das responsabilidades permanece registrada nas issues, com a identificação dos responsáveis e do estágio de desenvolvimento de cada atividade. Os registros apresentados permitem acompanhar as tarefas atribuídas e sua organização no fluxo de trabalho.
 
-No registro da Etapa 3 na main, a coluna **Doing** incluía atividades relacionadas aos layouts das principais telas, ao cadastro integrado ao Supabase, ao login, à confirmação e ao reenvio de código, ao gerenciamento de sessão e à integração da edição de perfil. Também constavam atividades de testes de cadastro e atualização da documentação de acompanhamento da equipe.
+No momento das capturas, a coluna **Doing** incluía atividades relacionadas aos layouts das principais telas, ao cadastro integrado ao Supabase, ao login, à confirmação e ao reenvio de código, ao gerenciamento de sessão e à integração da edição de perfil. Também constavam atividades de testes de cadastro e atualização da documentação de acompanhamento da equipe.
 
 Na coluna **Review**, estavam registradas as tarefas de criação do serviço de consulta e edição de perfil, implementação da exclusão de conta e elaboração dos scripts SQL DML do banco de dados.
 
@@ -224,7 +225,7 @@ Parte dos cartões apresentava vínculos com pull requests, permitindo relaciona
 
 *Figura – Registro das atividades em revisão e das entregas concluídas no quadro durante a Etapa 3.*
 
-Este relato complementa o acompanhamento das etapas anteriores e documenta a situação do projeto no momento em que a seção foi escrita. A coluna Done reúne entregas acumuladas no quadro e, portanto, não representa exclusivamente atividades concluídas na Etapa 3.
+Os registros complementam o acompanhamento das etapas anteriores e documentam a situação do projeto no momento das capturas. A coluna Done reúne entregas acumuladas no quadro e, portanto, não representa exclusivamente atividades concluídas na Etapa 3.
 
 ### Etiquetas
 

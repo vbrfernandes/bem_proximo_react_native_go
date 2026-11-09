@@ -4,7 +4,7 @@ Baseado no [Plano de Testes de Usabilidade](10-Plano%20de%20Testes%20de%20Usabil
 
 ## Sessão e participantes
 
-Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e duas personas fictícias: pessoa física e ONG. Não houve medição confiável de tempo ou cliques totais.
+Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e duas personas fictícias: pessoa física e ONG. Os tempos correspondem às gravações; os cliques, ao roteiro assistido.
 
 ## TU-01 — Cadastro de usuário
 
@@ -14,7 +14,8 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Conclusão observada | As contas fictícias com CPF e CNPJ foram criadas e confirmadas por código de e-mail; a conta de pessoa física abriu a tela inicial. A persistência foi verificada no [registro funcional CT-01/CT-02](09-Registro%20de%20Testes%20de%20Software.md). |
 | Facilidade e clareza | A participante relatou que todos os campos estavam bem apresentados e que foi rápido clicar. Não relatou dificuldade para localizar o cadastro ou compreender os campos. |
 | Dificuldade observada | No cadastro da ONG, houve espera antes da tela do código. A participante tocou três vezes em **Criar conta** e recebeu três códigos. Sugeriu bloquear o botão enquanto a solicitação carrega. **Será corrigido.** |
-| Ajuda e medidas | Sessão assistida; não houve medição confiável de tempo de tarefa ou cliques totais. O feedback registra três toques no botão da ONG. |
+| Tempo e cliques | Pessoa física: **2min57s e 20 cliques**. ONG: **2min34s e 22 cliques**. |
+| Ajuda | Sessão assistida. No cadastro da ONG, três dos cliques foram no botão **Criar conta**. |
 | Satisfação | A participante deu **5/5 no geral**, ou **4,5/5** considerando a demora e os códigos repetidos. |
 | Situação | **Executado com melhoria identificada** para o fluxo de cadastro acompanhado. A avaliação não representa uma amostra de múltiplos usuários. |
 | Evidência | [CT-01 e CT-02 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md); feedback da participante registrado nesta sessão. |
@@ -24,7 +25,8 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Campo | Registro |
 | --- | --- |
 | Tarefa aferida | Realizar login com uma conta já confirmada. |
-| Obtido | A participante informou que, após preencher a senha e tocar **Entrar**, a tela inicial abriu. O [CT-04](09-Registro%20de%20Testes%20de%20Software.md) registra a execução funcional correspondente no simulador. Não houve avaliação subjetiva adicional de clareza, satisfação ou tempo para o login. |
+| Obtido | A participante informou que, após preencher a senha e tocar **Entrar**, a tela inicial abriu. O [CT-04](09-Registro%20de%20Testes%20de%20Software.md) registra a execução funcional correspondente no simulador. Não houve avaliação subjetiva adicional de clareza ou satisfação para o login. |
+| Tempo e cliques | **44s e 4 cliques** para o fluxo de login gravado. |
 | Situação | **Login aferido.** A recuperação de senha e os demais aspectos do TU-02 ainda estão em implementação e não foram avaliados por completo. |
 | Evidência | [CT-04 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md). |
 

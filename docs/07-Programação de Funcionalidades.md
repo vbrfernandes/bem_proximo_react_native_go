@@ -15,13 +15,9 @@ As funcionalidades são classificadas conforme seu estágio atual:
 
 ## 2. Foco do desenvolvimento nesta entrega
 
-Nesta etapa do projeto, o desenvolvimento foi concentrado principalmente no fluxo de autenticação dos usuários, contemplando as funcionalidades de login e cadastro.
+A Etapa 3 consolidou o cadastro de pessoa física e organização, a confirmação de e-mail por código OTP, o login e a sessão no Supabase Auth. O mobile envia o token à API Go para criar e consultar o perfil; a tela de perfil também consulta e salva alterações pela API. As rotas autenticadas são protegidas e há fluxo de logout.
 
-O trabalho também priorizou a compatibilidade entre as diferentes partes da aplicação, buscando garantir que a estrutura do banco de dados estivesse alinhada às necessidades do backend e aos dados exigidos pelo frontend.
-
-Essa integração envolve a definição e adequação dos modelos de dados, dos campos necessários para cada tipo de conta e das estruturas utilizadas na comunicação entre as camadas da aplicação.
-
-O objetivo foi estabelecer uma base consistente para o funcionamento dos fluxos de autenticação e cadastro, permitindo que as próximas etapas avancem na integração completa entre frontend, backend e banco de dados.
+As estruturas de publicações, mensagens e outras funções do domínio seguem em desenvolvimento. A presença de tabelas, telas ou dados simulados não indica integração concluída.
 
 ## 3. Organização do código e padrões de desenvolvimento
 
@@ -85,62 +81,23 @@ O modelo físico e as decisões de arquitetura estão documentados em [05 - Arqu
 
 ### 4.1. Cadastro e autenticação de usuários
 
-**Status: Em desenvolvimento.**
+**Status: integrado para cadastro, confirmação de e-mail, login e sessão.**
 
-Foram desenvolvidas telas e componentes relacionados ao fluxo de cadastro e autenticação.
+O cadastro de pessoa física e organização cria a identidade no Supabase Auth e, após obter sessão válida, envia os dados do perfil para `POST /usuarios/perfil` na API Go. A confirmação de e-mail usa OTP pelo Supabase Auth, com reenvio de código. O login usa e-mail e senha no Supabase Auth; a aplicação restaura a sessão, protege as rotas autenticadas e oferece logout. A API Go valida o Bearer token nas rotas de perfil.
 
-Principais arquivos:
+Principais arquivos: `src/mobile/mobile/src/modules/autenticacao/`, `src/mobile/mobile/src/app/autenticacao/` e `src/backend/internal/httpapi/`.
 
-- `src/mobile/mobile/src/modules/autenticacao/`
-- `src/mobile/mobile/src/app/autenticacao/`
-
-Entre as telas desenvolvidas estão:
-
-- Login.
-- Escolha do tipo de conta.
-- Cadastro de pessoa física.
-- Cadastro de organização.
-- Confirmação de e-mail.
-- Recuperação de senha.
-- Permissão de localização.
-
-A interface de login está desenvolvida, mas a integração da autenticação mobile com o Supabase Auth ainda precisa ser concluída.
-
-O backend possui estrutura de verificação de tokens do Supabase, mas o fluxo completo de cadastro, login e recuperação de senha ainda precisa ser integrado à aplicação mobile.
+**Pendente:** a tela de recuperação de senha valida o e-mail, mas não envia o link; a tela de alteração de senha ainda não conclui o fluxo com Supabase Auth. A existência dessas telas não equivale a recuperação/alteração funcional.
 
 ### 4.2. Perfil do usuário
 
-**Status: Em desenvolvimento.**
+**Status: consulta e edição integradas.**
 
-Foi desenvolvida a interface de visualização e edição do perfil do usuário.
+A tela consulta `GET /usuarios/me` e salva campos editáveis com `PATCH /usuarios/me` na API Go, usando o token da sessão Supabase Auth. O backend identifica o usuário pelo token e persiste as alterações no PostgreSQL. As validações, estados de carregamento e mensagens de erro permanecem na interface.
 
-Principais arquivos:
+Principais arquivos: `src/mobile/mobile/src/modules/perfil/screens/perfil/PerfilScreen.tsx`, `src/mobile/mobile/src/modules/perfil/services/perfil.ts`, `src/backend/internal/httpapi/perfil_routes.go` e `src/backend/internal/perfil/`.
 
-- `src/mobile/mobile/src/modules/perfil/screens/perfil/PerfilScreen.tsx`
-- `src/mobile/mobile/src/modules/perfil/services/perfil.ts`
-- `src/mobile/mobile/src/modules/perfil/components/`
-
-A interface permite visualizar e editar informações do perfil.
-
-Atualmente, o serviço mobile utiliza dados simulados (mocks), mantendo as alterações em memória durante a execução da aplicação. A integração com o backend ainda precisa ser realizada.
-
-No backend, foram implementadas as seguintes operações:
-
-| Método | Endpoint | Descrição |
-|---|---|---|
-| GET | `/usuarios/me` | Consulta o perfil do usuário autenticado. |
-| PATCH | `/usuarios/me` | Atualiza informações do perfil do usuário autenticado. |
-
-Essas rotas são protegidas pela verificação do token de autenticação.
-
-A implementação pode ser consultada em:
-
-- `src/backend/internal/httpapi/perfil_routes.go`
-- `src/backend/internal/httpapi/perfil.go`
-- `src/backend/internal/httpapi/perfil_patch.go`
-- `src/backend/internal/perfil/`
-
-A integração completa entre a interface mobile e a API, assim como as demais operações do fluxo de perfil, ainda precisa ser concluída.
+Outras operações de conta, como recuperação/alteração de senha e exclusão, devem ser avaliadas separadamente; esta integração cobre consulta e edição do perfil.
 
 ### 4.3. Navegação principal
 
@@ -180,7 +137,7 @@ O banco de dados possui migrations relacionadas às conversas, participantes e m
 
 Essas estruturas permitem organizar a persistência das informações necessárias para a comunicação entre os usuários.
 
-A integração completa da funcionalidade de mensagens com a aplicação mobile ainda precisa ser concluída.
+A área de mensagens ainda usa interface em desenvolvimento; o fluxo de conversas e mensagens não está integrado de ponta a ponta.
 
 ### 4.6. Doações e avaliações
 
@@ -321,21 +278,11 @@ As contribuições individuais devem ser acompanhadas pelos respectivos registro
 
 ## 8. Limitações e próximas etapas
 
-As principais atividades que ainda precisam de continuidade são:
-
-- Concluir a integração da autenticação mobile com o Supabase Auth.
-- Integrar a tela de perfil aos endpoints do backend.
-- Completar o fluxo de cadastro de usuários e perfis.
-- Desenvolver e integrar os fluxos de publicação de necessidades e ofertas.
-- Completar as funcionalidades de conversas e mensagens.
-- Desenvolver os fluxos de doações e avaliações.
-- Concluir as funcionalidades de campanhas e denúncias.
-- Realizar testes funcionais e de integração dos fluxos completos.
-- Resolver os bloqueios de execução dos testes no ambiente Windows.
-- Ajustar a formatação dos arquivos Go identificados pelo `gofmt`.
-- Verificar os resultados das execuções do GitHub Actions.
-
-Essas atividades serão desenvolvidas e verificadas nas próximas etapas do projeto, conforme a divisão de tarefas da equipe.
+- Integrar recuperação e alteração de senha ao Supabase Auth.
+- Desenvolver e integrar publicações, necessidades, ofertas, conversas e mensagens; as estruturas de banco e telas parciais não representam fluxos completos.
+- Concluir doações, avaliações, campanhas e denúncias.
+- Registrar testes funcionais e de integração efetivamente executados. Este documento não afirma a existência de testes E2E dos fluxos mobile.
+- Consultar os resultados das verificações no GitHub Actions e resolver eventuais falhas de ambiente.
 
 ## 9. Instruções para verificação
 

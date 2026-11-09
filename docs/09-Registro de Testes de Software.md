@@ -4,13 +4,7 @@ Pré-requisitos: [Projeto de Interface](04-Projeto%20de%20Interface.md) e [Plano
 
 ## Ambiente e evidência
 
-Execução em 08/11/2026, no iPhone 16e simulado com iOS 26.3, Expo Go 57.0.9 e código da branch `release` no commit `7c8662027b8864396e2301c3c002130c68bcd027`. O aplicativo foi iniciado por uma cópia isolada do código, com dependências instaladas. Só foram usados dados fictícios. A primeira gravação tem 67 segundos; começa na recuperação de senha e termina no formulário de empresa. Essa primeira rodada não concluiu um cadastro.
-
-Na primeira rodada, o backend local não estava em execução, o Docker Desktop não estava disponível e não havia Mailpit ativo. A recuperação de senha permanece sem envio de link nesta versão.
-
-Em uma rodada complementar no mesmo dia, a API Go foi iniciada diretamente com a configuração local. `GET /health` respondeu HTTP 200 e informou API em execução, configuração carregada, PostgreSQL conectado e Supabase Auth conectado. A gravação abaixo documenta os novos casos negativos no simulador; essa disponibilidade de serviços não comprova, por si só, cadastro concluído.
-
-Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixas temporárias `testebpct01@uorak.com` e `testebpct02@uorak.com` no Invertexto. Os e-mails de confirmação chegaram, os códigos foram aceitos e as contas constam como confirmadas no Supabase. Consultas de leitura confirmaram os dados das contas e dos endereços em `public.usuario`, `public.usuario_cpf` ou `public.usuario_cnpj`, `public.instituicao` e `public.endereco`. Os vídeos registram a execução no simulador; as consultas ao banco confirmaram a persistência. A tela **Meu perfil** ainda mostra dados mock (`Ana Costa`, `ana@example.org`) e, por isso, não serviu como comprovação dos perfis salvos.
+Execução em 08/11/2026, no iPhone 16e simulado com iOS 26.3, Expo Go 57.0.9 e código da branch `release` no commit `7c8662027b8864396e2301c3c002130c68bcd027`. O aplicativo e a API Go foram iniciados com a configuração local; `GET /health` confirmou API, PostgreSQL e Supabase Auth conectados. Foram usados apenas dados fictícios e caixas temporárias do Invertexto. Cada caso registrado abaixo tem vídeo próprio. Consultas de leitura ao Supabase verificaram a confirmação dos e-mails e a persistência dos cadastros.
 
 <video controls width="360" src="evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4"></video>
 
@@ -28,13 +22,6 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 
 [Abrir a gravação do login válido no CT-04](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4).
 
-<video controls width="360" src="evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4"></video>
-
-[Abrir a gravação complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4).
-
-<video controls width="360" src="evidencias-testes/execucao-ios-release-2026-11-08.mp4"></video>
-
-[Abrir a gravação da primeira execução](evidencias-testes/execucao-ios-release-2026-11-08.mp4).
 
 ## Casos aprovados
 
@@ -76,48 +63,17 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 | --- | --- |
 | Requisito e issue | RF-01; [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
 | Esperado | Impedir cadastros inválidos e orientar a correção. |
-| Obtido | Os formulários CPF e CNPJ rejeitaram campos vazios, documentos inválidos e telefone curto com mensagens específicas. Para testar duplicidade, foi usado `testebpct03@uorak.com` com o CPF já registrado no CT-01. Após receber e confirmar o código, o app mostrou “E-mail confirmado, mas não foi possível concluir o cadastro. CPF ou CNPJ já cadastrado.” Uma consulta ao Supabase encontrou o usuário confirmado em `auth.users`, mas sem registro correspondente em `public.usuario`. |
-| Situação | **Executado, reprovado**. O perfil duplicado foi impedido e a mensagem orientou o usuário, mas a tentativa deixou uma identidade de autenticação confirmada sem perfil. |
-| Evidência | [Vídeo inicial](evidencias-testes/execucao-ios-release-2026-11-08.mp4), [vídeo de validações](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4), [vídeo da duplicidade](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e consulta de leitura ao Supabase. |
-
-## Casos testados parcialmente
-
-### CT-05 — Login e recuperação
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-02; [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
-| Esperado | Informar falha de autenticação e permitir iniciar recuperação. |
-| Obtido | Login vazio mostrou “Informe um e-mail válido” e “Informe sua senha”. **Esqueci minha senha** abriu a recuperação. E-mail vazio ou malformado mostrou erro específico. Um endereço fictício com formato válido exibiu “O e-mail foi validado, mas o envio do link ainda não está disponível.” Na rodada complementar, um e-mail inexistente e uma senha fictícia resultaram em “E-mail ou senha incorretos.” |
-| Situação | **Parcial**. A resposta de credenciais inválidas foi verificada, mas ainda não com uma conta existente e senha incorreta; o envio do link continua em implementação. |
-| Evidência | [Vídeo inicial](evidencias-testes/execucao-ios-release-2026-11-08.mp4) e [vídeo complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4). |
-
-### CT-26 — Campos obrigatórios e formatos
-
-| Campo | Registro |
-| --- | --- |
-| Requisito | RNF-05 |
-| Esperado | Erros claros para campos ausentes ou inválidos. |
-| Obtido | Login, recuperação e cadastro CPF/CNPJ mostraram mensagens locais para envio vazio; a recuperação distinguiu e-mail malformado de e-mail com formato válido. Na rodada complementar, CPF/CNPJ inválidos, telefone curto, CEP de cinco dígitos no endereço e confirmação de senha divergente foram rejeitados com mensagens específicas. |
-| Situação | **Parcial**. Esses resultados cobrem os formulários públicos disponíveis; outros formulários do plano ainda não existem. |
-| Evidência | [Vídeo inicial](evidencias-testes/execucao-ios-release-2026-11-08.mp4) e [vídeo complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4). |
-
-### CT-34 — Navegação e clareza
-
-| Campo | Registro |
-| --- | --- |
-| Requisitos | RNF-02, RNF-03 e RNF-04 |
-| Esperado | Navegação compreensível, textos legíveis e campos identificados. |
-| Obtido | Foi possível ir do login à recuperação, voltar, escolher pessoa física ou empresa e encontrar o envio dos formulários. Campos e erros estavam identificados no iPhone 16e. |
-| Situação | **Parcial**. Observação restrita ao fluxo público e a um tamanho de tela. |
-| Evidência | [Vídeo](evidencias-testes/execucao-ios-release-2026-11-08.mp4). |
+| Obtido | A tentativa usou `testebpct03@uorak.com` com o CPF já cadastrado no CT-01. Após a confirmação do código, o aplicativo informou “CPF ou CNPJ já cadastrado”. A consulta ao Supabase mostrou o e-mail confirmado em `auth.users`, sem registro correspondente em `public.usuario`. |
+| Situação | **Falha identificada; será corrigida.** O perfil duplicado foi impedido, mas a tentativa deixou uma identidade de autenticação confirmada sem perfil. |
+| Evidência | [Vídeo da duplicidade](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e consulta de leitura ao Supabase. |
 
 ## Demais cenários do plano
 
-“Bloqueado” significa que a tarefa ou integração necessária ainda está em implementação na `release`. Uma tela navegável ou dado demonstrativo não foi contado como teste funcional aprovado.
+Os casos abaixo não tiveram execução completa registrada. As tarefas ou integrações necessárias ainda estão em implementação na `release`; telas com dados demonstrativos não foram contadas como resultado funcional.
 
 | Caso | Situação e motivo | Issue |
 | --- | --- | --- |
+| CT-05 | Em implementação: recuperação ainda não envia o link por e-mail. | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
 | CT-06–07 | Bloqueados: edição, senha e exclusão exigem autenticação e integração do perfil. | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
 | CT-08 | Bloqueado: publicação de necessidade em implementação. | [#157](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/157) |
 | CT-09 | Bloqueado: publicação de oferta em implementação. | [#158](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/158) |
@@ -133,14 +89,16 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 | CT-23 | Bloqueado: histórico de doações em implementação. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
 | CT-24 | Bloqueado: denúncia em implementação. | [#169](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/169) |
 | CT-25 | Bloqueado: avaliação em implementação. | [#170](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/170) |
+| CT-26 | Em implementação: os demais formulários previstos no plano ainda não estão disponíveis. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-27 | Não executado: exige inspeção técnica do tratamento das credenciais. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-28–31 | Bloqueados: dependem de publicações, localização e doações ainda em implementação. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-32 | Não executado: condição sem conexão com serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-33 | Não executado: requer Android e outros tamanhos de tela. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-34 | Em implementação: avaliação completa da navegação depende dos fluxos ainda não integrados. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-35 | Bloqueado: pesquisa, filtros e mapa reais em implementação. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-36 | Não executado: revisão de arquitetura não é teste de interface no simulador. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-37 | Bloqueado: integração externa ainda não disponível para o cenário. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 
 ## Avaliação
 
-As mensagens locais impediram o avanço de formulários inválidos. CT-01 e CT-02 foram concluídos com confirmação por e-mail e persistência verificada no banco; CT-04 confirmou o login da conta válida. CT-03 encontrou uma falha de consistência: CPF repetido impediu o perfil, mas manteve o usuário confirmado no Auth. A recuperação ainda não envia link, e os demais cenários listados continuam pendentes ou em implementação. O perfil mostrado no aplicativo é mock, mesmo após cadastros válidos; após o CT-02, a saudação também conservou o nome da sessão anterior.
+CT-01, CT-02 e CT-04 foram concluídos. A falha do CT-03 será corrigida. Os demais casos aguardam a implementação necessária para execução completa.

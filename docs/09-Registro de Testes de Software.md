@@ -20,6 +20,10 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 
 [Abrir a gravação completa do CT-02](evidencias-testes/ct02-cadastro-ong-invertexto-ios-2026-11-08.mp4).
 
+<video controls width="360" src="evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4"></video>
+
+[Abrir a gravação da duplicidade no CT-03](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4).
+
 <video controls width="360" src="evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4"></video>
 
 [Abrir a gravação complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4).
@@ -50,7 +54,7 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 | Situação | **Aprovado** para cadastro, confirmação e persistência da ONG. A tela inicial manteve “Olá, Ana!” da sessão anterior após a confirmação; esse estado visual não corresponde à nova ONG e requer investigação do fluxo de sessão. |
 | Evidência | [Vídeo do CT-02](evidencias-testes/ct02-cadastro-ong-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução. |
 
-## Casos testados parcialmente
+## Caso executado com falha
 
 ### CT-03 — Validações de cadastro
 
@@ -58,9 +62,11 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 | --- | --- |
 | Requisito e issue | RF-01; [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
 | Esperado | Impedir cadastros inválidos e orientar a correção. |
-| Obtido | Nos formulários CPF e CNPJ, tocar em **Criar conta** com campos vazios mostrou “Verifique os dados” e mensagens junto aos campos obrigatórios, documento, senha, endereço e aceite dos termos. Na rodada complementar, CPF com dígitos repetidos, CNPJ com dígitos repetidos e telefone curto produziram mensagens específicas e impediram o envio. A troca do tipo Empresa para ONG também foi verificada. |
-| Situação | **Parcial**. Duplicidade de dados já cadastrados ainda não foi testada. |
-| Evidência | [Vídeo inicial](evidencias-testes/execucao-ios-release-2026-11-08.mp4) e [vídeo complementar](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4). |
+| Obtido | Os formulários CPF e CNPJ rejeitaram campos vazios, documentos inválidos e telefone curto com mensagens específicas. Para testar duplicidade, foi usado `testebpct03@uorak.com` com o CPF já registrado no CT-01. Após receber e confirmar o código, o app mostrou “E-mail confirmado, mas não foi possível concluir o cadastro. CPF ou CNPJ já cadastrado.” Uma consulta ao Supabase encontrou o usuário confirmado em `auth.users`, mas sem registro correspondente em `public.usuario`. |
+| Situação | **Executado, reprovado**. O perfil duplicado foi impedido e a mensagem orientou o usuário, mas a tentativa deixou uma identidade de autenticação confirmada sem perfil. |
+| Evidência | [Vídeo inicial](evidencias-testes/execucao-ios-release-2026-11-08.mp4), [vídeo de validações](evidencias-testes/validacoes-cadastro-ios-2026-11-08.mp4), [vídeo da duplicidade](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e consulta de leitura ao Supabase. |
+
+## Casos testados parcialmente
 
 ### CT-05 — Login e recuperação
 
@@ -124,4 +130,4 @@ Na terceira rodada, CT-01 e CT-02 foram refeitos desde a tela inicial, com caixa
 
 ## Avaliação
 
-As mensagens locais impediram o avanço de formulários inválidos. CT-01 e CT-02 foram concluídos com confirmação por e-mail e persistência verificada no banco. A recuperação ainda não envia link, e os demais cenários listados continuam pendentes ou em implementação. O perfil mostrado no aplicativo é mock, mesmo após cadastros válidos; após o CT-02, a saudação também conservou o nome da sessão anterior.
+As mensagens locais impediram o avanço de formulários inválidos. CT-01 e CT-02 foram concluídos com confirmação por e-mail e persistência verificada no banco. CT-03 encontrou uma falha de consistência: CPF repetido impediu o perfil, mas manteve o usuário confirmado no Auth. A recuperação ainda não envia link, e os demais cenários listados continuam pendentes ou em implementação. O perfil mostrado no aplicativo é mock, mesmo após cadastros válidos; após o CT-02, a saudação também conservou o nome da sessão anterior.

@@ -76,7 +76,7 @@ Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch
 | --- | --- |
 | Requisito e issues | RF-01; implementação [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154); correção [#214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214) |
 | Esperado | Impedir cadastros inválidos e orientar a correção. |
-| Obtido | A tentativa usou `testebpct03@uorak.com` com o CPF já cadastrado no CT-01. Após a confirmação do código, o aplicativo informou “CPF ou CNPJ já cadastrado”. A consulta ao Supabase mostrou o e-mail confirmado em `auth.users`, sem registro correspondente em `public.usuario`. |
+| Obtido | A tentativa usou `testebpct03@uorak.com` com o CPF já cadastrado no CT-01. Após a confirmação do código, o aplicativo informou “CPF ou CNPJ já cadastrado”. A consulta ao Supabase mostrou o e-mail confirmado em `auth.users`, sem registro correspondente em `public.usuario`. Campos vazios e documentos inválidos foram verificados no CT-26. |
 | Situação | **Falha identificada; será corrigida na [issue #214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214).** O perfil duplicado foi impedido, mas a tentativa deixou uma identidade de autenticação confirmada sem perfil. |
 | Evidência | [Vídeo da duplicidade](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e consulta de leitura ao Supabase.<br><br>https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2 |
 
@@ -111,4 +111,4 @@ Os casos abaixo não tiveram execução completa registrada. Quando a funcionali
 
 ## Avaliação
 
-CT-01, CT-02, CT-04, CT-26, CT-27 e CT-36 foram concluídos nos respectivos critérios. A falha do CT-03 será corrigida. Os demais casos aguardam a implementação ou o ambiente necessário para execução completa.
+CT-01, CT-02, CT-04, CT-26, CT-27 e CT-36 foram concluídos nos respectivos critérios. O cadastro e o login funcionaram; a inconsistência do CT-03 será corrigida na [issue #214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214). Os demais casos aguardam a implementação ou o ambiente necessário para execução completa.

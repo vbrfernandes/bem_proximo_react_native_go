@@ -16,6 +16,7 @@ import (
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/database"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/httpapi"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/perfil"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/usuarios"
 )
 
 func main() {
@@ -34,6 +35,11 @@ func run() error {
 		return err
 	}
 	defer pool.Close()
+	// A falha temporaria nao impede a API de subir; /health continua monitorando.
+	// Nao registrar o erro bruto para evitar vazamento da string de conexao.
+	if err := database.CheckConnection(context.Background(), pool); err != nil {
+		log.Print("aviso: PostgreSQL indisponível na inicialização; consulte /health")
+	}
 	verifier, err := auth.NewSupabaseVerifier(cfg.SupabaseURL, cfg.SupabasePublishableKey, nil)
 	if err != nil {
 		return err
@@ -55,8 +61,15 @@ func run() error {
 		servicoPerfil,
 	)
 
-	// A exclusao de contas permanece desativada por padrao.
-	// Somente registra a rota quando habilitada explicitamente.
+	// Registra o cadastro do perfil (POST /usuarios/perfil).
+	httpapi.RegisterCadastroPerfilRoute(
+		router,
+		verifier,
+		usuarios.NovoRepositorioPostgres(pool),
+		servicoPerfil,
+	)
+	// A exclusão de contas permanece desativada por padrão.
+	// A rota só é registrada quando habilitada explicitamente.
 	if cfg.AccountDeletionEnabled {
 		administrador, err := auth.NewSupabaseAdmin(
 			cfg.SupabaseURL,

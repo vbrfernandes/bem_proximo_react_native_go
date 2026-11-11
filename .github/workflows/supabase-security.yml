@@ -1,0 +1,87 @@
+name: Segurança das funções Supabase
+
+on:
+  pull_request:
+    branches: [release]
+    paths:
+      - "src/supabase/migrations/**"
+      - "src/supabase/tests/**"
+      - "src/supabase/dml/**"
+      - ".github/workflows/supabase-security.yml"
+
+  push:
+    branches: [release]
+    paths:
+      - "src/supabase/migrations/**"
+      - "src/supabase/tests/**"
+      - "src/supabase/dml/**"
+      - ".github/workflows/supabase-security.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  seguranca-banco:
+    name: Migracoes e regressao dos triggers
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:17-3.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bemproximo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d bemproximo_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar Supabase Auth minimo no banco descartavel
+        env:
+          PSQL_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
+            < src/supabase/tests/fixtures/ci_auth.sql
+
+      - name: Aplicar todas as migrations na ordem e simular event trigger Cloud
+        env:
+          PSQL_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for arquivo in src/supabase/migrations/*.sql; do
+            if [[ "$arquivo" == *"20261101001500_fix_seguranca_funcoes.sql" ]]; then
+              echo "Preparando fixture do event trigger Supabase Cloud"
+              docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
+                < src/supabase/tests/fixtures/ci_event_trigger.sql
+            fi
+            echo "Aplicando: $arquivo"
+            docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
+              < "$arquivo"
+          done
+
+      - name: Executar scripts DML com rollback no banco descartavel
+        env:
+          PSQL_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for arquivo in src/supabase/dml/*.sql; do
+            echo "Validando DML: $arquivo"
+            docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
+              < "$arquivo"
+          done
+
+      - name: Testar grants, search_path e regressao sem persistir dados
+        env:
+          PSQL_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
+            < src/supabase/tests/security_functions.sql

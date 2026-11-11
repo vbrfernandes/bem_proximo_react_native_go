@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { AuthField } from '@/modules/autenticacao/components/AuthField';
+import { entrar } from '@/modules/autenticacao/services/login';
 import { UI } from '@/styles/tokens';
 
 import { styles } from './login.styles';
@@ -27,6 +28,7 @@ export default function LoginScreen() {
   const [senha, setSenha] = useState('');
   const [lembrarDeMim, setLembrarDeMim] = useState(false);
   const [tentouEntrar, setTentouEntrar] = useState(false);
+  const [entrando, setEntrando] = useState(false);
 
   const emailValido = EMAIL_REGEX.test(email.trim());
 
@@ -40,19 +42,41 @@ export default function LoginScreen() {
       ? 'Informe sua senha.'
       : undefined;
 
-  function handleEntrar() {
+  async function handleEntrar() {
     setTentouEntrar(true);
 
-    if (!emailValido || senha.length === 0) {
+    if (!emailValido || senha.length === 0 || entrando) {
       return;
     }
 
-    // Futuramente chamaremos o serviço do Supabase Auth.
-    // Nenhuma sessão é criada artificialmente aqui.
-    Alert.alert(
-      'Login',
-      'A interface está pronta. A autenticação com o Supabase ainda será integrada.',
-    );
+    setEntrando(true);
+    const resultado = await entrar(email, senha);
+    setEntrando(false);
+
+    if (resultado.status === 'entrou') {
+      router.replace('/principal');
+      return;
+    }
+
+    if (resultado.status === 'nao_confirmada') {
+      router.push({
+        pathname: '/autenticacao/confirmar-email',
+        params: { email: resultado.email },
+      });
+      return;
+    }
+
+    if (resultado.status === 'credenciais_invalidas') {
+      Alert.alert('Não foi possível entrar', 'E-mail ou senha incorretos.');
+      return;
+    }
+
+    if (resultado.status === 'conta_excluida') {
+      Alert.alert('Conta indisponível', 'Esta conta foi excluída e não pode ser acessada.');
+      return;
+    }
+
+    Alert.alert('Não foi possível entrar', resultado.mensagem);
   }
 
 

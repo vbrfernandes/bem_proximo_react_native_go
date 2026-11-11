@@ -5,11 +5,13 @@ on:
     branches: [release]
     paths:
       - "src/backend/**"
+      - "src/supabase/migrations/**"
       - ".github/workflows/backend-go.yml"
   push:
     branches: [release]
     paths:
       - "src/backend/**"
+      - "src/supabase/migrations/**"
       - ".github/workflows/backend-go.yml"
 
 permissions:
@@ -48,7 +50,7 @@ jobs:
           cache-dependency-path: src/backend/go.sum
 
       - name: Mostrar diferencas de formatacao
-        run: gofmt -d internal/usuarios
+        run: gofmt -d internal/database internal/usuarios
 
       - name: Preparar banco de teste e aplicar migrations versionadas
         working-directory: .
@@ -66,6 +68,12 @@ jobs:
 
       - name: Executar testes
         run: go test ./... -count=1
+
+      - name: Testar infraestrutura PostgreSQL efemera
+        env:
+          BEMPROXIMO_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bemproximo_ci?sslmode=disable
+          BEMPROXIMO_TEST_DB_CONFIRM: sim
+        run: go test ./internal/database -run TestIntegracaoPostgresInfra -count=1 -v
 
       - name: Testar persistencia em PostgreSQL efemero
         env:
@@ -94,7 +102,7 @@ jobs:
       - name: Verificar formatacao do pacote usuarios
         if: always()
         run: |
-          arquivos="$(gofmt -l internal/usuarios)"
+          arquivos="$(gofmt -l internal/database internal/usuarios)"
           if [ -n "$arquivos" ]; then
             echo "Arquivos Go sem formatacao:"
             echo "$arquivos"

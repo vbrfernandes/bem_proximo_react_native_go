@@ -1,5 +1,6 @@
 import { concluirCadastroPendente } from './cadastro';
 import { consultarMeuPerfil } from './apiPerfil';
+import { autorizarSessaoAtual } from './controleAcesso';
 import { supabase } from './supabaseClient';
 
 export type ResultadoLogin =
@@ -32,7 +33,17 @@ export async function entrar(email: string, senha: string): Promise<ResultadoLog
     return { status: 'erro', mensagem: MENSAGEM_SEM_CONEXAO };
   }
 
-  return verificarConta(email.trim());
+  const resultado = await verificarConta(email.trim());
+  if (resultado.status !== 'entrou') {
+    // Não manter acesso privado quando a validação da API falha.
+    await supabase.auth.signOut({ scope: 'local' });
+    return resultado;
+  }
+
+  if (!(await autorizarSessaoAtual())) {
+    return { status: 'erro', mensagem: 'Não foi possível iniciar a sessão. Tente de novo.' };
+  }
+  return resultado;
 }
 
 // Depois do login, confere o estado do perfil na API.
@@ -47,7 +58,7 @@ async function verificarConta(email: string): Promise<ResultadoLogin> {
   if (perfil.ok) {
     const { status } = perfil.dados as { status?: string };
     if (status === 'EXCLUIDA') {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: 'local' });
       return { status: 'conta_excluida' };
     }
     return { status: 'entrou' };
@@ -63,8 +74,11 @@ async function verificarConta(email: string): Promise<ResultadoLogin> {
   if (erro.codigo === 'PROFILE_NOT_FOUND') {
     const pendente = await concluirCadastroPendente();
 
-    if (pendente === null || pendente.status === 'concluido') {
+    if (pendente?.status === 'concluido') {
       return { status: 'entrou' };
+    }
+    if (pendente === null) {
+      return { status: 'erro', mensagem: 'Seu cadastro ainda não foi concluído.' };
     }
     if (pendente.status === 'erro') {
       return { status: 'erro', mensagem: pendente.mensagem };
@@ -74,7 +88,7 @@ async function verificarConta(email: string): Promise<ResultadoLogin> {
 
   // A API recusa o acesso a contas excluídas (docs/15, seção 6.2).
   if (erro.status === 403) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
     return { status: 'conta_excluida' };
   }
 

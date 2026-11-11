@@ -2,7 +2,7 @@
 
 ## 1. Escopo e fontes
 
-Este documento fixa os formatos compartilhados entre o mobile e a futura API Go para criar, consultar e editar o **próprio perfil** (RF-01 a RF-03), com tipos e mocks em `src/mobile/mobile/src/types/api.ts` e `src/mobile/mobile/src/mocks/usuarios.ts`. Esses endpoints ainda não estão implementados: o backend possui somente GET /health, enquanto o mobile já possui telas e estrutura de cadastro/autenticação, ainda sem integração de cadastro real.
+Este documento descreve os formatos usados pelo mobile e pela API Go para criar, consultar e editar o **próprio perfil** (RF-01 a RF-03). `POST /usuarios/perfil`, `GET /usuarios/me` e `PATCH /usuarios/me` estão implementados. O cadastro e a tela de perfil usam essas rotas; `GET /health` continua disponível para diagnóstico. Os tipos estão em `src/mobile/mobile/src/types/api.ts`; mocks existentes servem apenas como exemplos e testes, não como fonte de dados da tela de perfil.
 
 Fontes: [especificação do projeto](02-Especificação%20do%20Projeto.md) (RF-01 a RF-03; RNF-05, RNF-08 a RNF-11) e [arquitetura da solução](05-Arquitetura%20da%20Solução.md), especialmente o fluxo de autenticação e a seção **Modelo Físico do Banco de Dados**. Os GET /usuarios e GET /usuarios/{id} da arquitetura são exemplos conceituais, não rotas implementadas. Para operações sobre a própria conta, este contrato adota /usuarios/me.
 
@@ -10,7 +10,7 @@ A metodologia e a arquitetura atribuem a API e as regras de negócio ao Go, com 
 
 ## 2. Autenticação e fluxo de cadastro
 
-1. O mobile cadastra a identidade, confirma o e-mail, faz login, recupera/altera senha e gerencia a sessão diretamente no **Supabase Auth**. Este contrato não reproduz a estrutura interna de resposta do SDK.
+1. O mobile cria a identidade, confirma o e-mail por OTP, faz login e gerencia a sessão pelo **Supabase Auth**. A aplicação restaura a sessão, protege rotas autenticadas e oferece logout. As telas de recuperação e alteração de senha ainda não concluem seus fluxos com o Auth. Este contrato não reproduz a resposta interna do SDK.
 2. Quando possuir sessão com access_token válido, o mobile chama a API Go por HTTPS com Authorization: Bearer <access_token>.
 3. A API valida o token e extrai o UUID de auth.users.id e o e-mail autenticado. Esse UUID é usuario.id e a chave das especializações. A API **não aceita usuario_id, id ou email do cliente** para criar, consultar ou editar o próprio perfil.
 4. A API cria usuario, exatamente uma especialização (usuario_cpf ou usuario_cnpj), instituicao quando aplicável e o endereco inicial na mesma transação. Se qualquer etapa falhar, nenhum dado de domínio dessa criação permanece parcialmente persistido. Senha, confirmação, recuperação e emissão de tokens continuam no Auth.
@@ -21,7 +21,7 @@ Se a confirmação de e-mail ainda não disponibilizar sessão, o mobile espera 
 
 Se a identidade for criada no Supabase Auth, mas o POST de perfil falhar ou for interrompido, o mobile, ao recuperar uma sessão válida, consulta **GET /usuarios/me**. `200` indica perfil concluído; `404 PROFILE_NOT_FOUND` indica que a identidade Auth existe, mas o perfil da aplicação ainda precisa ser criado. Nesse caso, o mobile pode reenviar os dados pendentes a POST /usuarios/perfil **sem criar uma segunda identidade Auth**. Se o servidor concluiu o POST mas a resposta se perdeu, GET /usuarios/me confirma o resultado antes de novas tentativas. `409 PROFILE_ALREADY_EXISTS` no POST exige consultar GET /usuarios/me: `200` confirma o cadastro existente; não se deve repetir o POST indefinidamente. Outros `409`, como `DOCUMENT_ALREADY_EXISTS`, exigem correção do conflito.
 
-O mobile poderá manter um **rascunho temporário de cadastro** apenas com dados estritamente necessários para retomar o POST. Ele nunca deve guardar senha, access token, refresh token nem outras credenciais. O rascunho deve receber proteção apropriada no dispositivo, ser removido após sucesso, poder ser descartado pelo usuário e ter política de expiração/limpeza. A persistência desse rascunho pertence à integração futura. A transação do backend cobre usuario, especialização, instituicao quando aplicável e endereco inicial; a identidade Auth, criada separadamente, pode existir sem perfil até a retomada.
+O mobile mantém um **rascunho temporário de cadastro** apenas com dados estritamente necessários para retomar o POST. Ele nunca deve guardar senha, access token, refresh token nem outras credenciais. O rascunho deve receber proteção apropriada no dispositivo, ser removido após sucesso, poder ser descartado pelo usuário e ter política de expiração/limpeza. A implementação do rascunho deve ser conferida no serviço mobile; não faz parte do contrato HTTP. A transação do backend cobre usuario, especialização, instituicao quando aplicável e endereco inicial; a identidade Auth, criada separadamente, pode existir sem perfil até a retomada.
 
 ## 3. Convenções
 
@@ -57,7 +57,7 @@ Esses identificadores constam em `utils/organizacao.ts` e na tela de seleção d
 
 ### Responsável pela organização
 
-No cadastro institucional (empresa, ONG ou instituição religiosa), o nome completo do responsável é obrigatório, com até **150 caracteres**, e é persistido em `public.instituicao.nome_responsavel` (`VARCHAR(150) NOT NULL`). A tela `CadastroOrganizacaoScreen.tsx` já coleta esse dado no campo `responsavel`; a integração com a API Go deve enviá-lo como `instituicao.nome_responsavel`. O campo não é exigido para pessoa física nem para CNPJ geral sem especialização institucional. Não criar uma nova coluna ou tabela para o responsável.
+No cadastro institucional (empresa, ONG ou instituição religiosa), o nome completo do responsável é obrigatório, com até **150 caracteres**, e é persistido em `public.instituicao.nome_responsavel` (`VARCHAR(150) NOT NULL`). A tela `CadastroOrganizacaoScreen.tsx` já coleta esse dado no campo `responsavel`; o cadastro integrado o envia como `instituicao.nome_responsavel`. O campo não é exigido para pessoa física nem para CNPJ geral sem especialização institucional. Não criar uma nova coluna ou tabela para o responsável.
 
 ## 5. Perfil canônico
 
@@ -155,7 +155,7 @@ ONG (`ong`): mesma estrutura de organização, com `instituicao.tipo_instituicao
 
 Para CNPJ geral, se um fluxo futuro o oferecer, `instituicao` é omitida; `instituicao: null` não é aceito no cadastro. Nenhuma das três opções atuais da interface usa esse caso. `instituicao` em CPF ou valor fora do enum é inválido. O e-mail é derivado do token. POST repetido após criação retorna 409 PROFILE_ALREADY_EXISTS sem sobrescrever dados. A persistência deve garantir exatamente uma especialização e o endereço inicial por identidade, na mesma transação.
 
-`endereco` ausente, null, incompleto, com campo obrigatório vazio, CEP/UF inválidos ou campo fora dos limites retorna **422 VALIDATION_ERROR**, com `fields` apontando o caminho afetado, por exemplo `endereco.cep`. O servidor valida o objeto inteiro e desfaz a criação de usuario, especialização, instituicao e endereço se qualquer parte falhar. A tela atual coleta somente cidade e bairro; antes da integração real, o mobile terá de obter os demais campos exigidos por esta decisão de produto.
+`endereco` ausente, null, incompleto, com campo obrigatório vazio, CEP/UF inválidos ou campo fora dos limites retorna **422 VALIDATION_ERROR**, com `fields` apontando o caminho afetado, por exemplo `endereco.cep`. O servidor valida o objeto inteiro e desfaz a criação de usuario, especialização, instituicao e endereço se qualquer parte falhar. O cadastro integrado coleta e envia os campos exigidos do endereço.
 
 Resposta 201 CPF:
 
@@ -338,7 +338,7 @@ RNF-09/RNF-11 exigem autorização e integridade no servidor, inclusive unicidad
 
 ## 9. Exemplos canônicos dos mocks
 
-Os exemplos correspondem aos tipos e aos mocks TypeScript da BASE-T04. Perfil CPF e sua edição constam em 6.1/6.3; erros 422, 401, 404 e 409 constam em 7. O HTTP acompanha o objeto mockado, sem propriedade extra no JSON.
+Os exemplos ilustram o contrato implementado e os tipos TypeScript. Os mocks são apenas dados de apoio. Perfil CPF e sua edição constam em 6.1/6.3; erros 422, 401, 404 e 409 constam em 7. O HTTP acompanha o objeto mockado, sem propriedade extra no JSON.
 
 ### Perfil Empresa (CNPJ institucional EMPRESARIAL) — resposta 200 ou 201
 

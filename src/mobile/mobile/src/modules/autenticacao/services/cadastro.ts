@@ -4,8 +4,12 @@ import {
   somenteNumeros,
 } from '@/modules/autenticacao/utils/validacoes';
 
-import { consultarMeuPerfil, criarPerfil } from './apiPerfil';
-import { autorizarSessaoAtual } from './controleAcesso';
+import {
+  consultarMeuPerfil,
+  criarPerfil,
+  descartarIdentidadePendente,
+} from './apiPerfil';
+import { autorizarSessaoAtual, bloquearAcesso } from './controleAcesso';
 import {
   apagarRascunho,
   lerRascunho,
@@ -50,7 +54,13 @@ export type DadosCadastro =
 export type ResultadoCadastro =
   | { status: 'concluido' }
   | { status: 'confirmacao_pendente'; email: string }
-  | { status: 'erro'; mensagem: string; campos?: Record<string, string> };
+  | {
+      status: 'erro';
+      mensagem: string;
+      campos?: Record<string, string>;
+      // A conta criada no Supabase Auth foi apagada: o cadastro precisa recomeçar.
+      cadastroCancelado?: true;
+    };
 
 type SessaoObtida =
   | { status: 'sessao'; token: string }
@@ -164,6 +174,37 @@ async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
 const MENSAGEM_ERRO_GENERICO =
   'Não foi possível concluir o cadastro. Tente novamente.';
 
+const MENSAGEM_DOCUMENTO_EM_USO =
+  'Este CPF ou CNPJ já está cadastrado em outra conta, então cancelamos este cadastro. ' +
+  'Você pode refazê-lo com outro documento. Se a conta já é sua, entre com o e-mail dela ou recupere a senha.';
+
+// #214: o CPF/CNPJ pertence a outra conta. Apaga a identidade Auth recém-criada
+// (que não tem perfil), o rascunho e a sessão, para não sobrar conta sem perfil.
+// Se o descarte falhar, mantém o comportamento anterior (só avisa do conflito).
+async function cancelarCadastroComDocumentoEmUso(
+  token: string,
+): Promise<ResultadoCadastro> {
+  const descarte = await descartarIdentidadePendente(token);
+  if (!descarte.ok) {
+    return { status: 'erro', mensagem: 'CPF ou CNPJ já cadastrado.' };
+  }
+
+  await apagarRascunho();
+  bloquearAcesso();
+  try {
+    // A conta já não existe no servidor: limpa só a sessão do aparelho.
+    await supabase.auth.signOut({ scope: 'local' });
+  } catch {
+    // Sem efeito para o usuário: a sessão apagada não é mais aceita pela API.
+  }
+
+  return {
+    status: 'erro',
+    mensagem: MENSAGEM_DOCUMENTO_EM_USO,
+    cadastroCancelado: true,
+  };
+}
+
 async function enviarPerfil(
   token: string,
   corpo: object,
@@ -192,7 +233,7 @@ async function enviarPerfil(
         : { status: 'erro', mensagem: MENSAGEM_ERRO_GENERICO };
     }
     case 'DOCUMENT_ALREADY_EXISTS':
-      return { status: 'erro', mensagem: 'CPF ou CNPJ já cadastrado.' };
+      return cancelarCadastroComDocumentoEmUso(token);
     case 'EMAIL_ALREADY_EXISTS':
       return { status: 'erro', mensagem: 'E-mail já cadastrado.' };
     case 'VALIDATION_ERROR':

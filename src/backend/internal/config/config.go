@@ -12,6 +12,9 @@ type Config struct {
 	DatabaseURL            string
 	SupabaseURL            string
 	SupabasePublishableKey string
+	// SupabaseSecretKey é opcional e fica só no backend. Sem ela, a rota que
+	// descarta a identidade Auth de um cadastro pendente responde 503.
+	SupabaseSecretKey string
 }
 
 func Load() (Config, error) {
@@ -40,5 +43,6 @@ func Load() (Config, error) {
 		DatabaseURL:            databaseURL,
 		SupabaseURL:            supabaseURL,
 		SupabasePublishableKey: publishableKey,
+		SupabaseSecretKey:      strings.TrimSpace(os.Getenv("SUPABASE_SECRET_KEY")),
 	}, nil
 }

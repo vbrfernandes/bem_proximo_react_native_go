@@ -43,3 +43,27 @@ func TestLoadRequiresDatabaseURL(t *testing.T) {
 		t.Fatal("Load() deveria exigir DATABASE_URL")
 	}
 }
+
+func TestLoadSecretKeyIsOptional(t *testing.T) {
+	t.Setenv("SUPABASE_URL", "https://example.supabase.co")
+	t.Setenv("SUPABASE_PUBLISHABLE_KEY", "example")
+	t.Setenv("DATABASE_URL", "postgresql://user:password@localhost:5432/database")
+	t.Setenv("SUPABASE_SECRET_KEY", "")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() não deveria exigir SUPABASE_SECRET_KEY: %v", err)
+	}
+	if cfg.SupabaseSecretKey != "" {
+		t.Fatal("SUPABASE_SECRET_KEY deveria ficar vazia")
+	}
+
+	t.Setenv("SUPABASE_SECRET_KEY", "  segredo-de-teste  ")
+	cfg, err = Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.SupabaseSecretKey != "segredo-de-teste" {
+		t.Fatal("SUPABASE_SECRET_KEY não foi carregada sem espaços")
+	}
+}

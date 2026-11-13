@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -103,7 +104,7 @@ func TestServidorRegistraExclusaoSemAfetarPerfil(t *testing.T) {
 			if caso.comToken {
 				req.Header.Set(
 					"Authorization",
-					"Bearer token-teste",
+					"Bearer "+tokenSenhaRecenteTeste(30*time.Second),
 				)
 			}
 

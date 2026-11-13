@@ -266,11 +266,14 @@ export default function PerfilScreen() {
                   onCancelar={pedirCancelamento}
                 />
               ) : perfil ? (
+
                 <PerfilVisualizacao
                   perfil={perfil}
                   onEditar={iniciarEdicao}
                   onAlterarSenha={() => router.push('/conta/alterar-senha')}
+                  onExcluirConta={() => router.push('/conta/excluir-conta')}
                 />
+
               ) : null}
 
             </View>

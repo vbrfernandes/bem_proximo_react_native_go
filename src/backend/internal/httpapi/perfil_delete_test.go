@@ -8,6 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	"encoding/base64"
+	"encoding/json"
+	"time"
+
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/auth"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/perfil"
 	"github.com/gin-gonic/gin"
@@ -26,6 +30,33 @@ func (f *excluidorContaHTTPFake) ExcluirConta(
 	f.chamadas++
 	f.usuarioID = usuarioID
 	return f.err
+}
+
+// Token apenas para testes com o verificador simulado.
+// Não possui assinatura criptográfica válida.
+func tokenSenhaRecenteTeste(idade time.Duration) string {
+	claims := map[string]any{
+		"sub":        usuarioTeste,
+		"role":       "authenticated",
+		"session_id": "550e8400-e29b-41d4-a716-446655440002",
+		"amr": []map[string]any{
+			{
+				"method": "password",
+				"timestamp": time.Now().
+					Add(-idade).
+					Unix(),
+			},
+		},
+	}
+
+	payload, err := json.Marshal(claims)
+	if err != nil {
+		panic(err)
+	}
+
+	return "e30." +
+		base64.RawURLEncoding.EncodeToString(payload) +
+		".assinatura-simulada"
 }
 
 func executarDeleteConta(
@@ -48,7 +79,12 @@ func executarDeleteConta(
 	req := httptest.NewRequest(http.MethodDelete, caminho, nil)
 
 	if token {
-		req.Header.Set("Authorization", "Bearer token-teste")
+
+		req.Header.Set(
+			"Authorization",
+			"Bearer "+tokenSenhaRecenteTeste(30*time.Second),
+		)
+
 	}
 
 	resp := httptest.NewRecorder()
@@ -153,5 +189,61 @@ func TestDeleteMinhaContaMapeiaErros(t *testing.T) {
 				t.Fatal("resposta expos erro interno")
 			}
 		})
+	}
+}
+
+func TestDeleteMinhaContaExigeSenhaRecente(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	fake := &excluidorContaHTTPFake{}
+
+	router := NewRouter(
+		pingerPerfilFake{},
+		pingerPerfilFake{},
+	)
+
+	ProtectedRoutes(
+		router,
+		Authenticate(verificadorPerfilFake{}),
+	).DELETE(
+		"/usuarios/me",
+		DeleteMinhaConta(fake),
+	)
+
+	// Simula autenticação por senha há dez minutos.
+	tokenAntigo := tokenSenhaRecenteTeste(10 * time.Minute)
+
+	req := httptest.NewRequest(
+		http.MethodDelete,
+		"/usuarios/me",
+		nil,
+	)
+
+	req.Header.Set(
+		"Authorization",
+		"Bearer "+tokenAntigo,
+	)
+
+	resp := httptest.NewRecorder()
+	router.ServeHTTP(resp, req)
+
+	if resp.Code != http.StatusForbidden {
+		t.Fatalf(
+			"esperado 403, recebido %d",
+			resp.Code,
+		)
+	}
+
+	if fake.chamadas != 0 {
+		t.Fatal(
+			"exclusao nao pode executar com senha antiga",
+		)
+	}
+
+	if !strings.Contains(
+		resp.Body.String(),
+		"RECENT_AUTH_REQUIRED",
+	) {
+		t.Fatal("codigo de erro incorreto")
 	}
 }

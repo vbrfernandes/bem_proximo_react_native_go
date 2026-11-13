@@ -5,6 +5,9 @@ import (
 	"errors"
 	"net/http"
 
+	"strings"
+	"time"
+
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/auth"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/perfil"
 	"github.com/gin-gonic/gin"
@@ -44,6 +47,30 @@ func DeleteMinhaConta(excluidor ExcluidorConta) gin.HandlerFunc {
 			WriteError(c, http.StatusBadRequest,
 				"BAD_REQUEST",
 				"Esta operacao nao aceita corpo de requisicao.", nil)
+			return
+		}
+
+		// A autenticação já foi validada pelo middleware
+		// Authenticate, que consulta o Supabase Auth.
+		//
+		// Aqui exigimos que o MESMO token tenha sido
+		// emitido após autenticação recente por senha.
+		partes := strings.Fields(c.GetHeader("Authorization"))
+
+		if len(partes) != 2 ||
+			!auth.SenhaRecenteEmTokenVerificado(
+				partes[1],
+				identidade.UserID,
+				time.Now(),
+			) {
+
+			WriteError(
+				c,
+				http.StatusForbidden,
+				"RECENT_AUTH_REQUIRED",
+				"Confirme sua senha novamente para excluir a conta.",
+				nil,
+			)
 			return
 		}
 

@@ -319,8 +319,10 @@ export default function CadastroOrganizacaoScreen() {
               <View style={styles.navigationHeader}>
                 <Pressable
                   onPress={voltar}
+                  disabled={enviando}
                   accessibilityRole="button"
                   accessibilityLabel="Voltar"
+                  accessibilityState={{ disabled: enviando }}
                   style={({ pressed }) => [
                     styles.backButton,
                     pressed && styles.pressed,
@@ -597,6 +599,7 @@ export default function CadastroOrganizacaoScreen() {
                 <AppButton
                   title="Já tenho conta"
                   variant="outline"
+                  disabled={enviando}
                   onPress={() =>
                     router.push('/autenticacao/login')
                   }

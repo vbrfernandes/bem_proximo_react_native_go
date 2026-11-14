@@ -109,6 +109,10 @@ function mensagemSignUp(codigo?: string): string {
   if (codigo === 'weak_password') {
     return 'A senha não atende à política de segurança.';
   }
+  // O Supabase limita o reenvio do código para o mesmo e-mail (#229).
+  if (codigo === 'over_email_send_rate_limit') {
+    return 'Já enviamos um código para este e-mail há pouco. Aguarde um minuto e tente de novo.';
+  }
   return 'Não foi possível criar a conta. Tente novamente.';
 }
 

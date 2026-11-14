@@ -409,7 +409,7 @@ export default function ConfirmarEmailScreen() {
                 <AppButton
                   title="Corrigir dados do cadastro"
                   variant="outline"
-                  onPress={() => void corrigirCadastro()}
+                  onPress={() => void comTrava(corrigirCadastro)}
                 />
               ) : (
                 <AppButton

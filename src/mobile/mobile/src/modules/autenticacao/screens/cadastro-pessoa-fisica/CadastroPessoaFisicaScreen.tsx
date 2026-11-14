@@ -256,6 +256,8 @@ export default function CadastroPessoaFisicaScreen() {
                                 <Pressable
                                     accessibilityRole="button"
                                     accessibilityLabel="Voltar"
+                                    accessibilityState={{ disabled: enviando }}
+                                    disabled={enviando}
                                     onPress={voltar}
                                     style={({ pressed }) => [
                                         styles.backButton,
@@ -471,6 +473,7 @@ export default function CadastroPessoaFisicaScreen() {
                                 <AppButton
                                     title="Já tenho conta"
                                     variant="outline"
+                                    disabled={enviando}
                                     onPress={() =>
                                         router.push('/autenticacao/login')
                                     }

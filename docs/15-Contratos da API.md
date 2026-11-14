@@ -236,7 +236,7 @@ Resposta 200:
 
 ### 6.4 DELETE /usuarios/me/identidade-pendente
 
-Sem corpo. Usada pelo mobile quando o POST /usuarios/perfil responde `409 DOCUMENT_ALREADY_EXISTS`, para não deixar no Supabase Auth uma conta confirmada sem perfil (#214). A API usa somente a identidade do token e só apaga a conta se ela **não** tiver perfil de aplicação; contas com perfil nunca são apagadas por esta rota. A exclusão chama a API de administração do Supabase Auth com a chave secreta, que fica apenas no backend (`SUPABASE_SECRET_KEY`) e nunca no mobile.
+Sem corpo. Usada pelo mobile quando o POST /usuarios/perfil responde `409 DOCUMENT_ALREADY_EXISTS`, para não deixar no Supabase Auth uma conta confirmada sem perfil (#214). A API usa somente a identidade do token e só apaga a conta se ela **não** tiver perfil de aplicação; contas com perfil nunca são apagadas por esta rota. A consulta do perfil e a exclusão rodam com o cadastro da identidade travado no PostgreSQL (`pg_advisory_xact_lock` pelo UUID), a mesma trava usada por POST /usuarios/perfil: um POST paralelo da mesma identidade espera o descarte terminar e então falha com 401, pois a identidade deixou de existir; um POST concluído antes faz o descarte responder 409. A exclusão chama a API de administração do Supabase Auth com a chave secreta, que fica apenas no backend (`SUPABASE_SECRET_KEY`) e nunca no mobile. Com `APP_ENV=production`, a API não inicia sem essa chave; fora de produção ela é opcional.
 
 | HTTP | code | Cenário |
 |---|---|---|
@@ -244,9 +244,11 @@ Sem corpo. Usada pelo mobile quando o POST /usuarios/perfil responde `409 DOCUME
 | 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado. |
 | 409 Conflict | PROFILE_ALREADY_EXISTS | A conta já tem perfil; nada é apagado. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha ao consultar o perfil ou ao chamar o Supabase Auth. |
-| 503 Service Unavailable | SERVICE_UNAVAILABLE | Backend sem `SUPABASE_SECRET_KEY` configurada. |
+| 503 Service Unavailable | SERVICE_UNAVAILABLE | Backend sem `SUPABASE_SECRET_KEY` configurada (possível só fora de produção). |
 
-Depois do 204, o access token deixa de ser aceito pela API (o Auth não reconhece mais a identidade), então o mobile encerra a sessão apenas localmente.
+Depois do 204, o access token deixa de ser aceito pela API (o Auth não reconhece mais a identidade), então o mobile encerra a sessão apenas localmente. Se o 204 se perder no caminho, o mobile descobre o descarte na próxima tentativa de retomar o cadastro (o Supabase Auth informa que o usuário não existe) e encerra o cadastro pendente da mesma forma.
+
+Limitação conhecida: se o DELETE falhar (rede ou backend sem a chave fora de produção), a identidade sem perfil continua no Auth, como antes desta rota; o mobile mostra o conflito de documento e a pessoa pode corrigir os dados.
 
 ## 7. Padrão de sucesso, erro e HTTP
 

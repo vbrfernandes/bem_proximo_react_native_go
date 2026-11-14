@@ -45,9 +45,46 @@ func (f *removedorIdentidadeFalso) ExcluirUsuario(_ context.Context, userID stri
 	return f.err
 }
 
+// travaFalsa registra se a consulta e a exclusão rodaram dentro da trava.
+type travaFalsa struct {
+	err      error
+	chamadas int
+	recebido string
+	dentro   bool
+}
+
+func (f *travaFalsa) ComCadastroTravado(ctx context.Context, usuarioID string, acao func(context.Context) error) error {
+	f.chamadas++
+	f.recebido = usuarioID
+	if f.err != nil {
+		return f.err
+	}
+	f.dentro = true
+	defer func() { f.dentro = false }()
+	return acao(ctx)
+}
+
+// removedorQueConfereTrava falha o teste se for chamado fora da trava.
+type removedorQueConfereTrava struct {
+	t     *testing.T
+	trava *travaFalsa
+	removedorIdentidadeFalso
+}
+
+func (f *removedorQueConfereTrava) ExcluirUsuario(ctx context.Context, userID string) error {
+	if !f.trava.dentro {
+		f.t.Error("a identidade só pode ser apagada com o cadastro travado")
+	}
+	return f.removedorIdentidadeFalso.ExcluirUsuario(ctx, userID)
+}
+
 func deleteIdentidadePendente(consultor ConsultorPerfil, removedor RemovedorIdentidade, token string) *httptest.ResponseRecorder {
+	return deleteIdentidadeComTrava(consultor, &travaFalsa{}, removedor, token)
+}
+
+func deleteIdentidadeComTrava(consultor ConsultorPerfil, trava TravaCadastro, removedor RemovedorIdentidade, token string) *httptest.ResponseRecorder {
 	router := gin.New()
-	RegisterDescartarIdentidadePendenteRoute(router, verificadorPendente{}, consultor, removedor)
+	RegisterDescartarIdentidadePendenteRoute(router, verificadorPendente{}, consultor, trava, removedor)
 
 	requisicao := httptest.NewRequest(http.MethodDelete, "/usuarios/me/identidade-pendente", nil)
 	if token != "" {
@@ -116,5 +153,28 @@ func TestDescartarIdentidadeFalhaNoSupabaseRetorna500(t *testing.T) {
 
 	if resposta.Code != http.StatusInternalServerError {
 		t.Fatalf("status = %d; esperado 500", resposta.Code)
+	}
+}
+
+func TestDescartarIdentidadeApagaSoComCadastroTravado(t *testing.T) {
+	trava := &travaFalsa{}
+	removedor := &removedorQueConfereTrava{t: t, trava: trava}
+	resposta := deleteIdentidadeComTrava(consultorPendente{err: perfil.ErrPerfilNaoEncontrado}, trava, removedor, "access-token")
+
+	if resposta.Code != http.StatusNoContent {
+		t.Fatalf("status = %d; esperado 204", resposta.Code)
+	}
+	if trava.chamadas != 1 || trava.recebido != "user-id" || removedor.chamadas != 1 {
+		t.Fatalf("trava chamada %d vezes com %q, removedor %d vezes", trava.chamadas, trava.recebido, removedor.chamadas)
+	}
+}
+
+func TestDescartarIdentidadeFalhaNaTravaRetorna500SemApagar(t *testing.T) {
+	removedor := &removedorIdentidadeFalso{}
+	trava := &travaFalsa{err: errors.New("banco fora")}
+	resposta := deleteIdentidadeComTrava(consultorPendente{err: perfil.ErrPerfilNaoEncontrado}, trava, removedor, "access-token")
+
+	if resposta.Code != http.StatusInternalServerError || removedor.chamadas != 0 {
+		t.Fatalf("status = %d, chamadas = %d; esperado 500 sem apagar", resposta.Code, removedor.chamadas)
 	}
 }

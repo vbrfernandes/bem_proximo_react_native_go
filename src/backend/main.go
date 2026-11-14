@@ -61,17 +61,21 @@ func run() error {
 		servicoPerfil,
 	)
 
+	// O mesmo repositório grava o perfil e fornece a trava de cadastro usada
+	// pelo descarte da identidade pendente (#214).
+	repositorioUsuarios := usuarios.NovoRepositorioPostgres(pool)
+
 	// Registra o cadastro do perfil (POST /usuarios/perfil).
 	httpapi.RegisterCadastroPerfilRoute(
 		router,
 		verifier,
-		usuarios.NovoRepositorioPostgres(pool),
+		repositorioUsuarios,
 		servicoPerfil,
 	)
 
 	// Descarta a identidade Auth de um cadastro que não conseguiu criar perfil
-	// (DELETE /usuarios/me/identidade-pendente, #214). Sem a chave secreta,
-	// a rota continua registrada, mas responde 503.
+	// (DELETE /usuarios/me/identidade-pendente, #214). Sem a chave secreta
+	// (permitido só fora de produção), a rota continua registrada, mas responde 503.
 	var removedorIdentidade httpapi.RemovedorIdentidade
 	if cfg.SupabaseSecretKey == "" {
 		log.Print("aviso: SUPABASE_SECRET_KEY ausente; descarte de cadastro pendente indisponível")
@@ -86,6 +90,7 @@ func run() error {
 		router,
 		verifier,
 		servicoPerfil,
+		repositorioUsuarios,
 		removedorIdentidade,
 	)
 

@@ -189,6 +189,12 @@ async function cancelarCadastroComDocumentoEmUso(
     return { status: 'erro', mensagem: 'CPF ou CNPJ já cadastrado.' };
   }
 
+  return encerrarCadastroCancelado(MENSAGEM_DOCUMENTO_EM_USO);
+}
+
+// A identidade Auth já foi apagada: limpa o rascunho e a sessão do aparelho
+// para o cadastro poder recomeçar do zero.
+async function encerrarCadastroCancelado(mensagem: string): Promise<ResultadoCadastro> {
   await apagarRascunho();
   bloquearAcesso();
   try {
@@ -198,11 +204,7 @@ async function cancelarCadastroComDocumentoEmUso(
     // Sem efeito para o usuário: a sessão apagada não é mais aceita pela API.
   }
 
-  return {
-    status: 'erro',
-    mensagem: MENSAGEM_DOCUMENTO_EM_USO,
-    cadastroCancelado: true,
-  };
+  return { status: 'erro', mensagem, cadastroCancelado: true };
 }
 
 async function enviarPerfil(
@@ -314,6 +316,17 @@ export async function concluirCadastroPendente(): Promise<ResultadoCadastro | nu
 
   // Nunca aplicar dados salvos para uma identidade diferente da que os criou.
   const { data: usuarioAtual, error: erroUsuario } = await supabase.auth.getUser();
+  // #214: o descarte apagou a identidade, mas a resposta se perdeu no caminho.
+  // Sem a conta no Auth, não há o que retomar: encerra o cadastro pendente.
+  if (
+    erroUsuario &&
+    (erroUsuario.code === 'user_not_found' ||
+      /sub claim in JWT does not exist/i.test(erroUsuario.message))
+  ) {
+    return encerrarCadastroCancelado(
+      'Este cadastro foi cancelado porque o CPF ou CNPJ já está em outra conta. Faça o cadastro novamente.',
+    );
+  }
   if (erroUsuario) {
     return { status: 'erro', mensagem: 'Não foi possível verificar a sessão. Tente novamente.' };
   }

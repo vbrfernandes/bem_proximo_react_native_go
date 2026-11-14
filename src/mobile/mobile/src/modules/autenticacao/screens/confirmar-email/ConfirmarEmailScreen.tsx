@@ -246,6 +246,10 @@ export default function ConfirmarEmailScreen() {
     router.replace('/autenticacao/cadastro');
   }
 
+  // Só faz sentido antes de confirmar o código; depois, o e-mail já está confirmado.
+  const podeAlterarEmail =
+    status === 'parado' || status === 'verificando' || status === 'reenviando';
+
   const tituloConfirmar =
     status === 'verificando'
       ? 'Confirmando…'
@@ -362,22 +366,24 @@ export default function ConfirmarEmailScreen() {
                 </View>
               ) : null}
 
-              {/* Alterar e-mail */}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Alterar e-mail"
-                onPress={alterarEmail}
-                disabled={ocupado}
-                hitSlop={8}
-                style={({ pressed }) => [
-                  styles.changeEmailButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.changeEmailText}>
-                  Alterar e-mail
-                </Text>
-              </Pressable>
+              {/* Alterar e-mail (só antes da confirmação) */}
+              {podeAlterarEmail && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Alterar e-mail"
+                  onPress={alterarEmail}
+                  disabled={ocupado}
+                  hitSlop={8}
+                  style={({ pressed }) => [
+                    styles.changeEmailButton,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={styles.changeEmailText}>
+                    Alterar e-mail
+                  </Text>
+                </Pressable>
+              )}
 
             </View>
 

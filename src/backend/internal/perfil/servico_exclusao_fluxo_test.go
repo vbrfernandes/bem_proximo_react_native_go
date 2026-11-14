@@ -15,14 +15,15 @@ type repositorioExclusaoFake struct {
 	passos        *[]string
 	erroSolicitar error
 	erroConcluir  error
+	jaPendente    bool
 }
 
 func (f *repositorioExclusaoFake) SolicitarExclusao(
 	_ context.Context,
 	_ string,
-) error {
+) (bool, error) {
 	*f.passos = append(*f.passos, "solicitar")
-	return f.erroSolicitar
+	return f.jaPendente, f.erroSolicitar
 }
 
 func (f *repositorioExclusaoFake) ConcluirExclusao(
@@ -214,5 +215,59 @@ func TestServicoExclusaoNaoConcluiQuandoAuthNaoEncontraUsuario(t *testing.T) {
 			"exclusao nao deveria ser concluida: %v",
 			passos,
 		)
+	}
+}
+
+// Reproduz uma exclusao bem-sucedida no Auth, seguida de falha
+// na gravacao final no banco e resposta 404 na retomada.
+func TestServicoExclusaoRetomaQuandoSupabaseResponde404(t *testing.T) {
+	var passos []string
+	falhaBanco := errors.New("falha simulada no commit do banco")
+	repositorio := &repositorioExclusaoFake{
+		passos:       &passos,
+		erroConcluir: falhaBanco,
+	}
+	administrador := &administradorExclusaoFake{passos: &passos}
+	servico := NovoServicoExclusao(repositorio, administrador)
+
+	if err := servico.ExcluirConta(context.Background(), usuarioExclusaoTeste); !errors.Is(err, falhaBanco) {
+		t.Fatalf("primeira tentativa deveria falhar no banco: %v", err)
+	}
+
+	// A solicitacao ficou persistida. O Auth ja excluiu a identidade.
+	repositorio.jaPendente = true
+	repositorio.erroConcluir = nil
+	administrador.erro = auth.ErrAdminUsuarioNaoEncontrado
+
+	if err := servico.ExcluirConta(context.Background(), usuarioExclusaoTeste); err != nil {
+		t.Fatalf("retomada deveria concluir apos 404: %v", err)
+	}
+
+	esperado := []string{
+		"solicitar", "supabase", "concluir",
+		"solicitar", "supabase", "concluir",
+	}
+	if !reflect.DeepEqual(passos, esperado) {
+		t.Fatalf("passos = %v; esperado %v", passos, esperado)
+	}
+}
+
+// A identidade ausente na primeira tentativa nao pode concluir
+// o banco, ainda que o estado EXCLUSAO_SOLICITADA seja gravado.
+func TestServicoExclusao404InicialNaoConclui(t *testing.T) {
+	var passos []string
+	repositorio := &repositorioExclusaoFake{passos: &passos}
+	administrador := &administradorExclusaoFake{
+		passos: &passos,
+		erro:   auth.ErrAdminUsuarioNaoEncontrado,
+	}
+	err := NovoServicoExclusao(repositorio, administrador).ExcluirConta(
+		context.Background(), usuarioExclusaoTeste,
+	)
+	if !errors.Is(err, auth.ErrAdminUsuarioNaoEncontrado) {
+		t.Fatalf("primeiro 404 deveria ser propagado: %v", err)
+	}
+	if !reflect.DeepEqual(passos, []string{"solicitar", "supabase"}) {
+		t.Fatalf("exclusao indevida: %v", passos)
 	}
 }

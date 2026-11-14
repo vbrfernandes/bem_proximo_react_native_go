@@ -119,14 +119,22 @@ func TestIntegracaoExclusaoLogicaPostgres(t *testing.T) {
 	verificarEstado("ATIVA", false)
 
 	// Registra a solicitacao.
-	if err := repositorio.SolicitarExclusao(ctx, id); err != nil {
+	jaPendente, err := repositorio.SolicitarExclusao(ctx, id)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if jaPendente {
+		t.Fatal("primeira solicitacao nao deve ser tratada como retomada")
 	}
 	verificarEstado("EXCLUSAO_SOLICITADA", false)
 
 	// Repetir a solicitacao nao deve causar erro.
-	if err := repositorio.SolicitarExclusao(ctx, id); err != nil {
+	jaPendente, err = repositorio.SolicitarExclusao(ctx, id)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if !jaPendente {
+		t.Fatal("solicitacao repetida deve identificar a pendencia")
 	}
 
 	// Simula o sucesso administrativo no Supabase:
@@ -142,7 +150,7 @@ func TestIntegracaoExclusaoLogicaPostgres(t *testing.T) {
 	}
 
 	// Nao permite uma nova solicitacao para conta excluida.
-	if err := repositorio.SolicitarExclusao(ctx, id); !errors.Is(err, ErrContaExcluida) {
+	if _, err := repositorio.SolicitarExclusao(ctx, id); !errors.Is(err, ErrContaExcluida) {
 		t.Fatalf("esperado ErrContaExcluida: %v", err)
 	}
 

@@ -2,13 +2,17 @@ package perfil
 
 import (
 	"context"
+	"errors"
 	"fmt"
+
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/auth"
 )
 
 // RepositorioExclusao define as operacoes de status
 // necessarias para excluir uma conta.
 type RepositorioExclusao interface {
-	SolicitarExclusao(ctx context.Context, usuarioID string) error
+	// O bool informa se a solicitacao ja estava pendente antes desta chamada.
+	SolicitarExclusao(ctx context.Context, usuarioID string) (bool, error)
 	ConcluirExclusao(ctx context.Context, usuarioID string) error
 }
 
@@ -45,12 +49,18 @@ func (s *ServicoExclusao) ExcluirConta(
 	ctx context.Context,
 	usuarioID string,
 ) error {
-	if err := s.repositorio.SolicitarExclusao(ctx, usuarioID); err != nil {
+	jaPendente, err := s.repositorio.SolicitarExclusao(ctx, usuarioID)
+	if err != nil {
 		return fmt.Errorf("solicitar exclusao: %w", err)
 	}
 
 	if err := s.administrador.ExcluirUsuarioLogicamente(ctx, usuarioID); err != nil {
-		return fmt.Errorf("excluir identidade no Supabase Auth: %w", err)
+		// Se a operacao ja estava pendente, a identidade ausente
+		// indica que nao ha mais conta no Auth a excluir. Uma
+		// solicitacao nova nao pode tratar o primeiro 404 como sucesso.
+		if !jaPendente || !errors.Is(err, auth.ErrAdminUsuarioNaoEncontrado) {
+			return fmt.Errorf("excluir identidade no Supabase Auth: %w", err)
+		}
 	}
 
 	if err := s.repositorio.ConcluirExclusao(ctx, usuarioID); err != nil {

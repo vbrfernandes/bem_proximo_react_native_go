@@ -1,4 +1,3 @@
-
 package perfil
 
 import (
@@ -14,15 +13,17 @@ import (
 func (r *RepositorioPostgres) SolicitarExclusao(
 	ctx context.Context,
 	usuarioID string,
-) error {
+) (bool, error) {
 	tx, err := r.pool.BeginTx(ctx, pgx.TxOptions{})
 	if err != nil {
-		return fmt.Errorf("iniciar exclusao de conta: %w", err)
+		return false, fmt.Errorf("iniciar exclusao de conta: %w", err)
 	}
 	defer tx.Rollback(ctx)
 
 	// Bloqueia a linha para evitar alteracoes concorrentes.
+	// A informacao de retomada deve ser lida antes da transicao.
 	var status string
+	jaPendente := false
 
 	err = tx.QueryRow(ctx, `
 		SELECT status::text
@@ -32,10 +33,10 @@ func (r *RepositorioPostgres) SolicitarExclusao(
 	`, usuarioID).Scan(&status)
 
 	if errors.Is(err, pgx.ErrNoRows) {
-		return ErrPerfilNaoEncontrado
+		return false, ErrPerfilNaoEncontrado
 	}
 	if err != nil {
-		return fmt.Errorf("consultar status para exclusao: %w", err)
+		return false, fmt.Errorf("consultar status para exclusao: %w", err)
 	}
 
 	switch StatusConta(status) {
@@ -47,27 +48,27 @@ func (r *RepositorioPostgres) SolicitarExclusao(
 		`, usuarioID)
 
 		if err != nil {
-			return fmt.Errorf("marcar solicitacao de exclusao: %w", err)
+			return false, fmt.Errorf("marcar solicitacao de exclusao: %w", err)
 		}
 		if resultado.RowsAffected() != 1 {
-			return errors.New("conta nao atualizada durante solicitacao de exclusao")
+			return false, errors.New("conta nao atualizada durante solicitacao de exclusao")
 		}
 
 	case StatusExclusaoSolicitada:
-		// Solicitacao ja registrada. Permite retomar o processo.
+		jaPendente = true
 
 	case StatusExcluida:
-		return ErrContaExcluida
+		return false, ErrContaExcluida
 
 	default:
-		return errors.New("status de conta inesperado")
+		return false, errors.New("status de conta inesperado")
 	}
 
 	if err := tx.Commit(ctx); err != nil {
-		return fmt.Errorf("confirmar solicitacao de exclusao: %w", err)
+		return false, fmt.Errorf("confirmar solicitacao de exclusao: %w", err)
 	}
 
-	return nil
+	return jaPendente, nil
 }
 
 // ConcluirExclusao finaliza a exclusao logica.

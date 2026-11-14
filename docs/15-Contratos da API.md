@@ -2,7 +2,7 @@
 
 ## 1. Escopo e fontes
 
-Este documento descreve os formatos usados pelo mobile e pela API Go para criar, consultar e editar o **próprio perfil** (RF-01 a RF-03). `POST /usuarios/perfil`, `GET /usuarios/me` e `PATCH /usuarios/me` estão implementados. O cadastro e a tela de perfil usam essas rotas; `GET /health` continua disponível para diagnóstico. Os tipos estão em `src/mobile/mobile/src/types/api.ts`; mocks existentes servem apenas como exemplos e testes, não como fonte de dados da tela de perfil.
+Este documento descreve os formatos usados pelo mobile e pela API Go para criar, consultar, editar e excluir logicamente o **próprio perfil** (RF-01 a RF-03). `POST /usuarios/perfil`, `GET /usuarios/me` e `PATCH /usuarios/me` estão implementados. A exclusão lógica `DELETE /usuarios/me` está disponível somente quando `ACCOUNT_DELETION_ENABLED=true`; por padrão, sua rota não é registrada. O cadastro e a tela de perfil usam os endpoints correspondentes; `GET /health` continua disponível para diagnóstico. Os tipos estão em `src/mobile/mobile/src/types/api.ts`; mocks existentes servem apenas como exemplos e testes, não como fonte de dados da tela de perfil.
 
 Fontes: [especificação do projeto](02-Especificação%20do%20Projeto.md) (RF-01 a RF-03; RNF-05, RNF-08 a RNF-11) e [arquitetura da solução](05-Arquitetura%20da%20Solução.md), especialmente o fluxo de autenticação e a seção **Modelo Físico do Banco de Dados**. Os GET /usuarios e GET /usuarios/{id} da arquitetura são exemplos conceituais, não rotas implementadas. Para operações sobre a própria conta, este contrato adota /usuarios/me.
 
@@ -88,6 +88,7 @@ Todos exigem Bearer token. Nenhum recebe UUID na rota ou no corpo. A API usa som
 | POST /usuarios/perfil | Criar usuario, especialização, instituicao quando aplicável e endereço inicial de forma atômica. | 201 Created + perfil canônico. |
 | GET /usuarios/me | Consultar perfil da identidade autenticada. | 200 OK + perfil canônico. |
 | PATCH /usuarios/me | Editar campos permitidos do perfil existente. | 200 OK + perfil canônico atualizado. |
+| DELETE /usuarios/me | Excluir logicamente a própria conta após autenticação recente por senha; recurso opcional. | 204 No Content, sem corpo. |
 
 ### 6.1 POST /usuarios/perfil
 
@@ -233,9 +234,19 @@ Resposta 200:
 }
 ```
 
+### 6.4 DELETE /usuarios/me — exclusão lógica (RF03-T02, #88)
+
+Rota **opcional**: é registrada somente com `ACCOUNT_DELETION_ENABLED=true` na API Go e requer configuração administrativa do Supabase exclusivamente no backend. Quando desabilitada, a rota não existe (404 `NOT_FOUND`). A chamada exige `Authorization: Bearer <access_token>` validado pelo middleware e autenticação recente **por senha**, identificada no próprio token verificado: método `password` em `amr` emitido nos últimos dois minutos. Renovar o token sem autenticar novamente por senha não satisfaz essa exigência.
+
+Não aceita corpo, query string, UUID ou identidade de outra conta. A API identifica o usuário pelo `sub` validado do token. O cliente deve confirmar a senha pelo fluxo do Supabase Auth e utilizar o token correspondente à nova autenticação. **Sucesso: 204 No Content, sem corpo.** Depois do 204, o mobile deve limpar sua sessão local e impedir novas operações autenticadas para a conta excluída.
+
+O backend marca `public.usuario.status` como `EXCLUSAO_SOLICITADA`, solicita a exclusão lógica da identidade no Supabase Auth e conclui no PostgreSQL com `status=EXCLUIDA` e `excluido_em`. Uma falha entre Auth e PostgreSQL pode deixar o registro pendente; uma recuperação administrativa permite retomar essa operação sem depender do login da pessoa. Na retomada de uma conta previamente pendente, a ausência da identidade no Auth (404 administrativo) é tratada como etapa já concluída; na primeira tentativa, esse 404 não é considerado sucesso.
+
+Erros específicos: 401 `UNAUTHENTICATED` (sem sessão válida); 403 `RECENT_AUTH_REQUIRED` (senha não confirmada recentemente) ou `FORBIDDEN` (conta já excluída); 400 `BAD_REQUEST` (corpo enviado); 422 `VALIDATION_ERROR` (query string); 404 `PROFILE_NOT_FOUND` (perfil inexistente); 503 `SERVICE_UNAVAILABLE` (serviço administrativo indisponível); 500 `INTERNAL_ERROR` (falha não tratada). A indisponibilidade do recurso pela configuração da API resulta em 404 `NOT_FOUND`.
+
 ## 7. Padrão de sucesso, erro e HTTP
 
-Sucesso de POST, GET e PATCH retorna diretamente o perfil canônico. Não há envelope de sucesso. 204 No Content não é usado nestes endpoints, pois o mobile precisa da representação após criar/editar.
+Sucesso de POST, GET e PATCH retorna diretamente o perfil canônico, sem envelope de sucesso. `DELETE /usuarios/me` retorna **204 No Content**, sem JSON e sem corpo. O 204 não é usado nos demais endpoints, pois o mobile precisa da representação após criar/editar.
 
 Erro sempre usa esta estrutura:
 
@@ -253,15 +264,16 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 
 | HTTP | code | Cenário concreto |
 |---|---|---|
-| 400 Bad Request | BAD_REQUEST | JSON malformado ou corpo não objeto em POST/PATCH. |
+| 400 Bad Request | BAD_REQUEST | JSON malformado ou corpo não objeto em POST/PATCH; DELETE com corpo. |
 | 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em qualquer endpoint. |
-| 403 Forbidden | FORBIDDEN | Conta autenticada em estado EXCLUIDA tenta operar; a política para EXCLUSAO_SOLICITADA requer decisão no futuro fluxo de exclusão. |
-| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH sem perfil de aplicação para o token. |
-| 404 Not Found | NOT_FOUND | Caminho de API inexistente. |
+| 403 Forbidden | FORBIDDEN | Operação bloqueada para conta já EXCLUIDA, inclusive no DELETE. |
+| 403 Forbidden | RECENT_AUTH_REQUIRED | DELETE sem autenticação por senha recente no token verificado (janela de dois minutos). |
+| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE sem perfil de aplicação para o token. |
+| 404 Not Found | NOT_FOUND | Caminho de API inexistente, inclusive DELETE /usuarios/me quando o recurso estiver desabilitado. |
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. |
-| 422 Unprocessable Entity | VALIDATION_ERROR | JSON válido com campos ausentes (inclusive endereco), inesperados, incompatíveis, formato/comprimento/dígitos verificadores inválidos ou PATCH vazio. |
+| 422 Unprocessable Entity | VALIDATION_ERROR | JSON válido com campos ausentes (inclusive endereco), inesperados, incompatíveis, formato/comprimento/dígitos verificadores inválidos ou PATCH vazio; DELETE com parâmetros na URL. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
-| 503 Service Unavailable | SERVICE_UNAVAILABLE | GET /health quando a verificação do PostgreSQL ou do Supabase Auth falha. |
+| 503 Service Unavailable | SERVICE_UNAVAILABLE | GET /health com falha de PostgreSQL/Supabase Auth; DELETE quando o serviço administrativo do Supabase está indisponível. |
 
 ### Diagnóstico público `GET /health`
 
@@ -332,7 +344,7 @@ Exemplos 422 para endereço inválido e PATCH vazio:
 
 ## 8. Limites de RF-03 e requisitos não funcionais
 
-RF-03 também prevê alterar senha e solicitar exclusão da conta. Alteração de senha pertence ao **Supabase Auth**, não ao PATCH de perfil. Pedido de exclusão, mudança de e-mail e política de acesso para EXCLUSAO_SOLICITADA exigem fluxos/contratos próprios; o cliente não pode alterar status nem excluido_em neste endpoint.
+RF-03 também prevê alterar senha e excluir a própria conta. Alteração de senha pertence ao **Supabase Auth**, não ao PATCH de perfil. A exclusão lógica é implementada pelo DELETE /usuarios/me (seção 6.4), com confirmação recente de senha; não se altera status nem excluido_em pelo PATCH. Mudança de e-mail requer contrato próprio, fora deste escopo.
 
 RNF-09/RNF-11 exigem autorização e integridade no servidor, inclusive unicidade de documento e criação atômica de perfil, especialização, instituicao quando aplicável e endereço inicial. RNF-08 exige proteção de credenciais e dados pessoais. RNF-10 trata de privacidade/localização: o cadastro requer endereço textual, sem exigir coordenadas ou permissão de localização do dispositivo; geolocalização e sua exposição em publicações caberão a contrato específico.
 

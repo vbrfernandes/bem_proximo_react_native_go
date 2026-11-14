@@ -175,6 +175,14 @@ async function enviarPerfil(
 
   const { erro } = resultado;
 
+  if (erro.tipo === 'configuracao') {
+    return {
+      status: 'erro',
+      mensagem:
+        'O endereço do servidor não está configurado. Verifique a configuração da API.',
+    };
+  }
+
   if (erro.tipo === 'conexao') {
     return {
       status: 'erro',

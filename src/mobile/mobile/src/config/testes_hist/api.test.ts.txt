@@ -1,0 +1,48 @@
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  ErroConfiguracaoApi,
+  montarUrlApi,
+  obterUrlBaseApi,
+} from '../src/config/api';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe('Issue #211 - Configuracao da API', () => {
+  it('utiliza a URL configurada', () => {
+    vi.stubEnv('EXPO_PUBLIC_API_URL', 'http://192.168.1.10:8080');
+
+    expect(obterUrlBaseApi()).toBe('http://192.168.1.10:8080');
+  });
+
+  it('remove a barra final', () => {
+    vi.stubEnv('EXPO_PUBLIC_API_URL', 'http://192.168.1.10:8080/');
+
+    expect(montarUrlApi('/usuarios/me')).toBe(
+      'http://192.168.1.10:8080/usuarios/me',
+    );
+  });
+
+  it('nao duplica barras na rota', () => {
+    vi.stubEnv('EXPO_PUBLIC_API_URL', 'http://localhost:8080///');
+
+    expect(montarUrlApi('///usuarios/me')).toBe(
+      'http://localhost:8080/usuarios/me',
+    );
+  });
+
+  it('rejeita configuracao ausente', () => {
+    vi.stubEnv('EXPO_PUBLIC_API_URL', '');
+
+    expect(() => obterUrlBaseApi()).toThrow(ErroConfiguracaoApi);
+  });
+
+  it('rejeita URL sem protocolo', () => {
+    vi.stubEnv('EXPO_PUBLIC_API_URL', '192.168.1.10:8080');
+
+    expect(() => obterUrlBaseApi()).toThrow(ErroConfiguracaoApi);
+  });
+});

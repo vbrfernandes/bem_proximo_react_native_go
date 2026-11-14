@@ -1,9 +1,8 @@
+import { ErroConfiguracaoApi, montarUrlApi } from '@/config/api';
 import { tratarNaoAutorizado } from './controleAcesso';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
-
 export type ErroApi = {
-  tipo: 'conexao' | 'api';
+  tipo: 'conexao' | 'api' | 'configuracao';
   status?: number;
   codigo?: string;
   campos?: Record<string, string>;
@@ -22,10 +21,24 @@ async function requisitar<T>(
   init: RequestInit & { token: string },
 ): Promise<ResultadoApi<T>> {
   const { token, ...opcoes } = init;
+  let url: string;
+
+  try {
+    url = montarUrlApi(caminho);
+  } catch (erro) {
+    if (erro instanceof ErroConfiguracaoApi) {
+      return {
+        ok: false,
+        erro: { tipo: 'configuracao' },
+      };
+    }
+
+    throw erro;
+  }
 
   let resposta: Response;
   try {
-    resposta = await fetch(`${API_URL}${caminho}`, {
+    resposta = await fetch(url, {
       ...opcoes,
       headers: {
         'Content-Type': 'application/json',

@@ -147,6 +147,27 @@ async function entrarEmContaExistente(dados: DadosCadastro): Promise<SessaoObtid
   return { status: 'sessao', token: login.data.session.access_token };
 }
 
+// Antes de repetir o signUp depois de uma resposta perdida (#229): a tentativa
+// anterior pode ter sido processada pelo Supabase. Tenta entrar com o e-mail e a
+// senha; se a conta existe (confirmada ou aguardando o código), retoma sem novo
+// signUp e sem novo código. Devolve null se não há conta para retomar.
+async function retomarContaExistente(dados: DadosCadastro): Promise<SessaoObtida | null> {
+  const login = await supabase.auth.signInWithPassword({
+    email: dados.email,
+    password: dados.senha,
+  });
+
+  if (!login.error) {
+    return { status: 'sessao', token: login.data.session.access_token };
+  }
+  if (login.error.code === 'email_not_confirmed') {
+    return { status: 'confirmacao_pendente', email: dados.email };
+  }
+  // invalid_credentials e afins: a conta ainda não existe (ou a senha é outra);
+  // o signUp normal decide o que fazer.
+  return null;
+}
+
 // Cria a identidade no Supabase Auth. Com confirmação habilitada, um e-mail
 // já cadastrado pode retornar sucesso com um usuário ofuscado (sem identidades).
 // Não confundir esse retorno com uma conta recém-criada.
@@ -267,7 +288,28 @@ export type OpcoesCadastro = {
    * dela no aparelho.
    */
   aindaValida?: () => boolean;
+  /**
+   * Nova tentativa depois de uma resposta perdida (#229): tenta retomar a conta
+   * antes de chamar signUp de novo.
+   */
+  retomarAntes?: boolean;
 };
+
+// As gravações do rascunho entram numa fila: cada uma só começa depois da
+// anterior terminar e confere, na hora de gravar, se ainda vale. Assim uma
+// gravação antiga nunca termina depois de uma mais nova (#229).
+let filaRascunho: Promise<unknown> = Promise.resolve();
+
+export function salvarRascunhoEmOrdem(
+  rascunho: Parameters<typeof salvarRascunho>[0],
+  aindaValida: () => boolean = () => true,
+): Promise<boolean | 'descartado'> {
+  const gravacao = filaRascunho
+    .catch(() => undefined)
+    .then(async () => (aindaValida() ? salvarRascunho(rascunho) : 'descartado' as const));
+  filaRascunho = gravacao;
+  return gravacao;
+}
 
 const MENSAGEM_TENTATIVA_SUBSTITUIDA =
   'Esta tentativa foi substituída por um cadastro mais recente.';
@@ -276,16 +318,17 @@ export async function cadastrarConta(
   dados: DadosCadastro,
   opcoes: OpcoesCadastro = {},
 ): Promise<ResultadoCadastro> {
-  const sessao = await obterSessao(dados);
+  const retomada = opcoes.retomarAntes ? await retomarContaExistente(dados) : null;
+  const sessao = retomada ?? (await obterSessao(dados));
 
   if (sessao.status === 'confirmacao_pendente') {
-    if (opcoes.aindaValida && !opcoes.aindaValida()) {
+    const salvo = await salvarRascunhoEmOrdem(
+      { email: dados.email, corpo: montarCorpoPerfil(dados) },
+      opcoes.aindaValida,
+    );
+    if (salvo === 'descartado') {
       return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
     }
-    const salvo = await salvarRascunho({
-      email: dados.email,
-      corpo: montarCorpoPerfil(dados),
-    });
     if (!salvo) {
       return {
         status: 'erro',

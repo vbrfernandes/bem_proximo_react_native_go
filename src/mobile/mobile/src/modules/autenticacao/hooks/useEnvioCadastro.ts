@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   cadastrarConta,
   montarCorpoPerfil,
+  salvarRascunhoEmOrdem,
   type DadosCadastro,
   type ResultadoCadastro,
 } from '@/modules/autenticacao/services/cadastro';
-import { salvarRascunho } from '@/modules/autenticacao/services/rascunhoCadastro';
 
 /** Tempo máximo de espera por uma tentativa de cadastro. */
 export const TEMPO_LIMITE_CADASTRO_MS = 20_000;
@@ -35,8 +35,13 @@ type Tentativa = {
   /** E-mail e senha: identificam a conta no Supabase Auth. */
   conta: string;
   requisicao: Promise<ResultadoCadastro>;
-  /** Momento em que a tela desistiu de esperar (tempo esgotado), ou null. */
-  abandonadaEm: number | null;
+  /**
+   * Primeiro tempo esgotado. Não é reiniciado por toques posteriores: o prazo
+   * de descarte conta a partir daqui.
+   */
+  primeiroTimeoutEm: number | null;
+  /** Ninguém está esperando a resposta (tempo esgotado ou saiu da tela). */
+  abandonada: boolean;
   /** Dada como perdida: um resultado que chegue depois é ignorado. */
   descartada: boolean;
 };
@@ -69,7 +74,11 @@ function navegaParaOutraTela(resultado: ResultadoCadastro): boolean {
  *   limite, ela é dada como perdida (ex.: rede travada) e um cadastro novo é
  *   iniciado, para a mesma conta ou para outra (evita travar para sempre). A
  *   tentativa descartada não grava mais o rascunho, para não sobrescrever o
- *   cadastro mais novo.
+ *   cadastro mais novo. O prazo conta do PRIMEIRO tempo esgotado e não é
+ *   reiniciado por novos toques. A tentativa nova primeiro tenta retomar a conta
+ *   (a anterior pode ter sido processada) e só então chama signUp.
+ * - O rascunho é gravado em fila (salvarRascunhoEmOrdem): uma gravação antiga
+ *   nunca termina depois de uma mais nova.
  * - Se a tela perdeu o foco (a pessoa saiu dela), o resultado não navega:
  *   fica guardado para o próximo toque.
  */
@@ -112,22 +121,30 @@ export function useEnvioCadastro() {
     }
   }
 
-  function iniciarRequisicao(conta: string, dados: DadosCadastro): Tentativa {
+  function iniciarRequisicao(
+    conta: string,
+    dados: DadosCadastro,
+    retomarAntes = false,
+  ): Tentativa {
     const nova: Tentativa = {
       conta,
       requisicao: Promise.resolve({ status: 'erro', mensagem: MENSAGEM_FALHA }),
-      abandonadaEm: null,
+      primeiroTimeoutEm: null,
+      abandonada: false,
       descartada: false,
     };
     // Uma tentativa descartada não pode gravar o rascunho de outro cadastro.
-    nova.requisicao = cadastrarConta(dados, { aindaValida: () => !nova.descartada });
+    nova.requisicao = cadastrarConta(dados, {
+      aindaValida: () => !nova.descartada,
+      retomarAntes,
+    });
     tentativa.current = nova;
 
     nova.requisicao
       .then((resultado) => {
         // Respondeu depois que a tela desistiu de esperar: guarda para o
         // próximo toque, em vez de chamar signUp de novo.
-        if (nova.abandonadaEm !== null && !nova.descartada) {
+        if (nova.abandonada && !nova.descartada) {
           guardar(conta, resultado);
         }
       })
@@ -144,11 +161,11 @@ export function useEnvioCadastro() {
   // A confirmação já foi pedida com dados antigos: grava o rascunho com os
   // dados atuais, que serão enviados ao confirmar o código.
   async function atualizarRascunho(dados: DadosCadastro): Promise<ResultadoCadastro | null> {
-    const salvo = await salvarRascunho({
+    const salvo = await salvarRascunhoEmOrdem({
       email: dados.email,
       corpo: montarCorpoPerfil(dados),
     });
-    return salvo ? null : { status: 'erro', mensagem: MENSAGEM_FALHA_RASCUNHO };
+    return salvo === true ? null : { status: 'erro', mensagem: MENSAGEM_FALHA_RASCUNHO };
   }
 
   function liberar() {
@@ -208,10 +225,11 @@ export function useEnvioCadastro() {
     }
 
     const pendente = tentativa.current;
+    let houveDescarte = false;
     if (pendente) {
       const perdida =
-        pendente.abandonadaEm !== null &&
-        Date.now() - pendente.abandonadaEm >= TEMPO_DESCARTE_TENTATIVA_MS;
+        pendente.primeiroTimeoutEm !== null &&
+        Date.now() - pendente.primeiroTimeoutEm >= TEMPO_DESCARTE_TENTATIVA_MS;
 
       if (perdida) {
         // Não respondeu nem depois da espera extra: dá como perdida, ignora o
@@ -219,14 +237,17 @@ export function useEnvioCadastro() {
         // a mesma conta, que assim não fica sem saída).
         pendente.descartada = true;
         tentativa.current = null;
+        houveDescarte = true;
       } else if (pendente.conta !== conta) {
         liberar();
         return { status: 'erro', mensagem: MENSAGEM_AGUARDE_TENTATIVA };
       }
     }
 
-    const atual = tentativa.current ?? iniciarRequisicao(conta, dados);
-    atual.abandonadaEm = null;
+    // Depois de descartar uma tentativa perdida, a nova primeiro tenta retomar a
+    // conta (a anterior pode ter sido processada) antes de chamar signUp.
+    const atual = tentativa.current ?? iniciarRequisicao(conta, dados, houveDescarte);
+    atual.abandonada = false;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tempoEsgotado = new Promise<'tempo_esgotado'>((resolve) => {
@@ -237,7 +258,8 @@ export function useEnvioCadastro() {
     try {
       const corrida = await Promise.race([atual.requisicao, tempoEsgotado]);
       if (corrida === 'tempo_esgotado') {
-        atual.abandonadaEm = Date.now();
+        atual.abandonada = true;
+        atual.primeiroTimeoutEm ??= Date.now();
         resultado = { status: 'erro', mensagem: MENSAGEM_TEMPO_ESGOTADO };
       } else {
         resultado = corrida;
@@ -250,8 +272,8 @@ export function useEnvioCadastro() {
 
     // Saiu da tela antes do tempo limite: marca como abandonada para que um
     // resultado tardio ainda seja guardado.
-    if (!telaAtiva() && resultado.status === 'erro' && atual.abandonadaEm === null) {
-      atual.abandonadaEm = Date.now();
+    if (!telaAtiva() && resultado.status === 'erro') {
+      atual.abandonada = true;
     }
 
     return concluir(conta, dados, resultado);

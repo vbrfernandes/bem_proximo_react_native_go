@@ -111,10 +111,11 @@ func (r *RepositorioPostgres) Criar(
 	if e.Complemento != nil {
 		complemento = *e.Complemento
 	}
+	// O endereço do cadastro é o primeiro do usuário, então já nasce principal (#227).
 	if err := executarInsercao(ctx, tx, "endereco", `
 		INSERT INTO public.endereco
-			(usuario_id, cep, logradouro, numero, complemento, bairro, cidade, estado)
-		VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8)
+			(usuario_id, cep, logradouro, numero, complemento, bairro, cidade, estado, principal)
+		VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, TRUE)
 	`, identidade.UserID, e.CEP, e.Logradouro, e.Numero,
 		complemento, e.Bairro, e.Cidade, e.Estado); err != nil {
 		return err

@@ -126,7 +126,7 @@ Testes do fluxo entre aplicativo, Supabase Auth e API Go, executados em novembro
 | Cenário | Como foi verificado | Resultado |
 | --- | --- | --- |
 | Login com conta confirmada | Emulador Android (Medium Phone API 37.0) | Aprovado |
-| Sessão mantida ao reabrir o aplicativo | Emulador Android, após recarregar o aplicativo | Aprovado |
+| Sessão mantida ao reabrir o aplicativo | Emulador Android, após recarregar o aplicativo | Parcialmente validado: falta confirmar fechando e reabrindo o aplicativo |
 | Logout | Relato do testador no emulador Android | Aprovado: volta para as boas-vindas |
 | Conta não confirmada | Emulador Android | Aprovado: segue para a tela de código |
 | Código de confirmação incorreto | API do Supabase | Aprovado: retorna erro de código inválido |

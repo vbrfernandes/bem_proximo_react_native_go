@@ -10,8 +10,6 @@ import (
 	"testing"
 )
 
-const usuarioAdminTeste = "550e8400-e29b-41d4-a716-446655440001"
-
 // Verifica o metodo, a URL, os headers e o JSON enviados
 // ao Supabase Auth para bloquear uma identidade.
 func TestSupabaseAdminExcluirUsuarioLogicamente(t *testing.T) {

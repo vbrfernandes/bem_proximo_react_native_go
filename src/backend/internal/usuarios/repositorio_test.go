@@ -22,6 +22,10 @@ type chamadaSQL struct {
 
 type transacaoFake struct {
 	pgx.Tx
+	// travas guarda as chamadas a pg_advisory_xact_lock, separadas das
+	// inserções para não mudar a contagem dos testes de INSERT.
+	travas       []chamadaSQL
+	erroTrava    error
 	chamadas     []chamadaSQL
 	falharNa     int
 	erroInsercao error
@@ -31,6 +35,13 @@ type transacaoFake struct {
 }
 
 func (f *transacaoFake) Exec(_ context.Context, sql string, args ...any) (pgconn.CommandTag, error) {
+	if strings.Contains(sql, "pg_advisory_xact_lock") {
+		f.travas = append(f.travas, chamadaSQL{sql: sql, args: args})
+		if f.erroTrava != nil {
+			return pgconn.CommandTag{}, f.erroTrava
+		}
+		return pgconn.NewCommandTag("SELECT 1"), nil
+	}
 	f.chamadas = append(f.chamadas, chamadaSQL{sql: sql, args: args})
 	if f.falharNa > 0 && len(f.chamadas) == f.falharNa {
 		return pgconn.CommandTag{}, f.erroInsercao
@@ -249,5 +260,66 @@ func TestCriarNaoAbreTransacaoSemBanco(t *testing.T) {
 	repo := &RepositorioPostgres{pool: pool}
 	if err := repo.Criar(context.Background(), identidadeTeste, cadastroCPF()); err == nil || pool.inicios != 1 {
 		t.Fatal("falha ao iniciar transacao nao foi tratada")
+	}
+}
+
+func TestCriarTravaCadastroAntesDeInserir(t *testing.T) {
+	tx := &transacaoFake{}
+	repo := &RepositorioPostgres{pool: &poolFake{tx: tx}}
+	if err := repo.Criar(context.Background(), identidadeTeste, cadastroCPF()); err != nil {
+		t.Fatal(err)
+	}
+	if len(tx.travas) != 1 || tx.travas[0].args[0] != usuarioTeste {
+		t.Fatalf("Criar deveria travar o cadastro pelo UUID do Auth; travas=%v", tx.travas)
+	}
+}
+
+func TestCriarNaoInsereSemTrava(t *testing.T) {
+	tx := &transacaoFake{erroTrava: errors.New("trava falhou")}
+	repo := &RepositorioPostgres{pool: &poolFake{tx: tx}}
+	err := repo.Criar(context.Background(), identidadeTeste, cadastroCPF())
+	if err == nil || len(tx.chamadas) != 0 || tx.confirmada || !tx.desfeita {
+		t.Fatalf("sem trava nada deveria ser inserido: err=%v insercoes=%d", err, len(tx.chamadas))
+	}
+}
+
+func TestComCadastroTravadoExecutaAcaoDentroDaTrava(t *testing.T) {
+	tx := &transacaoFake{}
+	repo := &RepositorioPostgres{pool: &poolFake{tx: tx}}
+	travadoDuranteAcao := false
+	err := repo.ComCadastroTravado(context.Background(), usuarioTeste, func(context.Context) error {
+		travadoDuranteAcao = len(tx.travas) == 1 && !tx.confirmada
+		return nil
+	})
+	if err != nil || !travadoDuranteAcao || !tx.confirmada {
+		t.Fatalf("acao deveria rodar com a trava ativa e liberar no commit: err=%v", err)
+	}
+	if tx.travas[0].args[0] != usuarioTeste {
+		t.Fatal("trava deveria usar o UUID do usuário")
+	}
+}
+
+func TestComCadastroTravadoDesfazQuandoAcaoFalha(t *testing.T) {
+	tx := &transacaoFake{}
+	repo := &RepositorioPostgres{pool: &poolFake{tx: tx}}
+	esperado := errors.New("falha na acao")
+	err := repo.ComCadastroTravado(context.Background(), usuarioTeste, func(context.Context) error {
+		return esperado
+	})
+	if !errors.Is(err, esperado) || tx.confirmada || !tx.desfeita {
+		t.Fatalf("falha na acao deveria liberar a trava sem commit: %v", err)
+	}
+}
+
+func TestComCadastroTravadoNaoExecutaAcaoSemTrava(t *testing.T) {
+	tx := &transacaoFake{erroTrava: errors.New("trava falhou")}
+	repo := &RepositorioPostgres{pool: &poolFake{tx: tx}}
+	executou := false
+	err := repo.ComCadastroTravado(context.Background(), usuarioTeste, func(context.Context) error {
+		executou = true
+		return nil
+	})
+	if err == nil || executou {
+		t.Fatal("sem trava a acao nao pode rodar")
 	}
 }

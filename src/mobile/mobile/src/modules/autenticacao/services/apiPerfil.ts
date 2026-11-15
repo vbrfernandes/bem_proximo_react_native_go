@@ -43,6 +43,10 @@ async function requisitar<T>(
   }
 
   if (resposta.ok) {
+    // 204 No Content não tem corpo para ler.
+    if (resposta.status === 204) {
+      return { ok: true, dados: undefined as T };
+    }
     return { ok: true, dados: (await resposta.json()) as T };
   }
 
@@ -76,4 +80,13 @@ export function criarPerfil(token: string, corpo: object) {
 // GET /usuarios/me (docs/15, seção 6.2): usado para confirmar um perfil já existente.
 export function consultarMeuPerfil(token: string) {
   return requisitar<unknown>('/usuarios/me', { token, method: 'GET' });
+}
+
+// DELETE /usuarios/me/identidade-pendente (#214): apaga a conta do Supabase Auth
+// que ainda não tem perfil. A API recusa (409) se o perfil já existir.
+export function descartarIdentidadePendente(token: string) {
+  return requisitar<void>('/usuarios/me/identidade-pendente', {
+    token,
+    method: 'DELETE',
+  });
 }

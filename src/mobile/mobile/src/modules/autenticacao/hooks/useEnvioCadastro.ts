@@ -8,6 +8,7 @@ import {
   type DadosCadastro,
   type ResultadoCadastro,
 } from '@/modules/autenticacao/services/cadastro';
+import { lerRascunho } from '@/modules/autenticacao/services/rascunhoCadastro';
 
 /** Tempo máximo de espera por uma tentativa de cadastro. */
 export const TEMPO_LIMITE_CADASTRO_MS = 20_000;
@@ -78,6 +79,22 @@ function chaveDaConta(dados: DadosCadastro): string {
 }
 
 /** Resultados que levam para outra tela: a trava continua até a tela voltar ao foco. */
+/**
+ * Uma confirmação guardada só vale enquanto o cadastro pendente existe. O
+ * rascunho é apagado quando o fluxo termina: cadastro concluído, cancelado por
+ * CPF/CNPJ em uso (#214) ou "Corrigir dados do cadastro". Sem ele, a conta não
+ * está mais aguardando o código e o próximo toque precisa de uma tentativa nova.
+ */
+async function confirmacaoAindaPendente(email: string): Promise<boolean> {
+  try {
+    const rascunho = await lerRascunho();
+    return rascunho?.email.trim().toLowerCase() === email.trim().toLowerCase();
+  } catch {
+    // Sem conseguir ler, mantém a proteção contra um novo signUp.
+    return true;
+  }
+}
+
 function navegaParaOutraTela(resultado: ResultadoCadastro): boolean {
   return resultado.status === 'concluido' || resultado.status === 'confirmacao_pendente';
 }
@@ -108,6 +125,8 @@ function navegaParaOutraTela(resultado: ResultadoCadastro): boolean {
  *   retomada falhar por rede, o signUp não é chamado.
  * - A tentativa pendente e o resultado guardado valem para as duas telas de
  *   cadastro (pessoa física e organização), não só para a tela atual.
+ * - Uma confirmação guardada só é reaproveitada enquanto o rascunho do cadastro
+ *   pendente existe (ver confirmacaoAindaPendente).
  * - O rascunho é gravado em fila (salvarRascunhoEmOrdem): uma gravação antiga
  *   nunca termina depois de uma mais nova.
  * - Quando o cadastro segue com uma conta (vai para a confirmação ou conclui),
@@ -275,8 +294,13 @@ export function useEnvioCadastro() {
     } else if (guardado?.conta === conta) {
       if (guardado.resultado.status !== 'confirmacao_pendente') {
         compartilhado.resultadoGuardado = null;
+        return concluir(conta, dados, guardado.resultado);
       }
-      return concluir(conta, dados, guardado.resultado);
+      if (await confirmacaoAindaPendente(dados.email)) {
+        return concluir(conta, dados, guardado.resultado);
+      }
+      // O fluxo dessa confirmação já terminou: segue para uma tentativa nova.
+      compartilhado.resultadoGuardado = null;
     }
 
     const pendente = compartilhado.tentativa;

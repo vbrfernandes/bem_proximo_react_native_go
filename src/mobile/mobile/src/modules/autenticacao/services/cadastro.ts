@@ -337,6 +337,21 @@ export function salvarRascunhoEmOrdem(
 const MENSAGEM_TENTATIVA_SUBSTITUIDA =
   'Esta tentativa foi substituída por um cadastro mais recente.';
 
+// A tentativa substituída obteve uma sessão (login ou signUp): se ela ainda é
+// a sessão atual do aparelho, encerra só localmente, para a tentativa mais nova
+// não ler a sessão da conta errada.
+async function encerrarTentativaSubstituida(token: string): Promise<ResultadoCadastro> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.access_token === token) {
+      await supabase.auth.signOut({ scope: 'local' });
+    }
+  } catch {
+    // Sem efeito para o usuário: o acesso dessa sessão nunca foi liberado.
+  }
+  return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+}
+
 export async function cadastrarConta(
   dados: DadosCadastro,
   opcoes: OpcoesCadastro = {},
@@ -370,13 +385,13 @@ export async function cadastrarConta(
   // libera o acesso com a sessão dela (#229).
   const aindaValida = opcoes.aindaValida ?? (() => true);
   if (!aindaValida()) {
-    return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+    return encerrarTentativaSubstituida(sessao.token);
   }
 
   const resultado = await enviarPerfil(sessao.token, montarCorpoPerfil(dados));
   if (resultado.status !== 'concluido') return resultado;
   if (!aindaValida()) {
-    return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+    return encerrarTentativaSubstituida(sessao.token);
   }
   await autorizarSessaoAtual();
   return resultado;

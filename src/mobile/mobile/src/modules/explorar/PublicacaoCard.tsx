@@ -42,6 +42,8 @@ export default function PublicacaoCard({ publicacao, onPress }: Props) {
 
       <Text style={styles.titulo}>{publicacao.titulo}</Text>
 
+      <Text style={styles.categoria}>{publicacao.categoria}</Text>
+
       <Text style={styles.descricao}>{publicacao.descricao}</Text>
 
       <Text style={styles.quantidade}>{publicacao.quantidade}</Text>
@@ -73,6 +75,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: spacing.md,
+  },
+  categoria: {
+    color: UI.teal,
+    fontSize: 12,
+    fontWeight: "700",
+    marginBottom: spacing.sm,
   },
   etiqueta: {
     paddingHorizontal: 10,

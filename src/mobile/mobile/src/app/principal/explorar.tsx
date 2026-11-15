@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -101,7 +102,11 @@ export default function ExplorarScreen() {
             <PublicacaoCard
               publicacao={item}
               onPress={() => {
-                console.log("Publicação selecionada:", item.id, item.titulo);
+                Alert.alert(
+                  item.titulo,
+                  `${item.descricao}\n\nCategoria: ${item.categoria}\nLocal: ${item.local}`,
+                  [{ text: "Fechar" }],
+                );
               }}
             />
           )}

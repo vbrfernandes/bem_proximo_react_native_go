@@ -270,6 +270,7 @@ export default function PerfilScreen() {
                   perfil={perfil}
                   onEditar={iniciarEdicao}
                   onAlterarSenha={() => router.push('/conta/alterar-senha')}
+                  onEnderecos={() => router.push('/conta/enderecos')}
                 />
               ) : null}
 

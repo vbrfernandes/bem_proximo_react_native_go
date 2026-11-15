@@ -52,6 +52,16 @@ export interface EnderecoInicial {
   complemento?: string;
 }
 
+/**
+ * Endereço cadastrado pelo usuário (tabela `endereco` do modelo físico, docs/05).
+ * Coordenadas existem no banco, mas não são usadas pela interface nesta etapa.
+ * Não há coluna de "endereço principal": a tela trata como principal o endereço
+ * inicial do cadastro.
+ */
+export interface EnderecoUsuario extends EnderecoInicial {
+  id: string;
+}
+
 interface PerfilBase {
   id: string;
   email: string;

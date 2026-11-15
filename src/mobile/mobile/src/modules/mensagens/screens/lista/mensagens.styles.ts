@@ -46,6 +46,12 @@ export const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderRadius: radius.card,
   },
+  avisoErro: {
+    color: UI.error,
+    fontSize: 13,
+    textAlign: 'center',
+    marginBottom: spacing.md,
+  },
   estadoForaDaLista: {
     marginHorizontal: 22,
   },

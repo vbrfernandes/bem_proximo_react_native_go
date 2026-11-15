@@ -25,7 +25,11 @@ export function ConversaCard({ conversa, souRemetenteDaUltima, onPress }: Conver
       accessibilityRole="button"
       accessibilityLabel={
         `Conversa com ${conversa.participante.nome} sobre ${conversa.publicacao.titulo}. ` +
-        `${previa}${temNaoLidas ? `. ${conversa.nao_lidas} mensagens não lidas` : ''}`
+        `${previa}${
+          temNaoLidas
+            ? `. ${conversa.nao_lidas} ${conversa.nao_lidas === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`
+            : ''
+        }`
       }
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}

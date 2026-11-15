@@ -99,8 +99,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingVertical: 32,
-    // A lista é invertida: desfaz a inversão no conteúdo vazio.
-    transform: [{ scaleY: -1 }],
+    // A FlatList invertida já desinverte o ListEmptyComponent sozinha.
   },
   vazioTexto: {
     fontSize: 14,

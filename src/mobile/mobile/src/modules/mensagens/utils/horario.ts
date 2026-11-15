@@ -27,7 +27,9 @@ export function horarioConversa(iso: string, agora = new Date()): string {
   ontem.setDate(agora.getDate() - 1);
   if (mesmoDia(data, ontem)) return 'ontem';
 
-  const dias = (agora.getTime() - data.getTime()) / 86_400_000;
+  // Conta dias do calendário (não 24 h), para não repetir o nome do dia de hoje.
+  const inicioDoDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const dias = Math.round((inicioDoDia(agora) - inicioDoDia(data)) / 86_400_000);
   if (dias < 7) return DIAS_DA_SEMANA[data.getDay()];
 
   return `${doisDigitos(data.getDate())}/${doisDigitos(data.getMonth() + 1)}`;

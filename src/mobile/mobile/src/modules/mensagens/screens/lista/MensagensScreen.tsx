@@ -101,6 +101,14 @@ export default function MensagensScreen() {
     return (
       <FlatList
         data={conversas ?? []}
+        ListHeaderComponent={
+          // Já havia conversas e a atualização falhou: avisa sem esconder a lista.
+          erro ? (
+            <Text style={styles.avisoErro} accessibilityLiveRegion="polite">
+              {erro} Puxe para atualizar de novo.
+            </Text>
+          ) : null
+        }
         keyExtractor={(conversa) => conversa.id}
         contentContainerStyle={styles.lista}
         ItemSeparatorComponent={() => <View style={styles.separador} />}

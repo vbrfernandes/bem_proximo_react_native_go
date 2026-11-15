@@ -194,14 +194,41 @@ async function retomarContaExistente(dados: DadosCadastro): Promise<SessaoObtida
 // Cria a identidade no Supabase Auth. Com confirmação habilitada, um e-mail
 // já cadastrado pode retornar sucesso com um usuário ofuscado (sem identidades).
 // Não confundir esse retorno com uma conta recém-criada.
+const MENSAGEM_SIGNUP_INCERTO =
+  'Não foi possível confirmar se a conta foi criada. Verifique sua conexão e toque em "Criar conta" de novo.';
+
+/**
+ * Erro em que o pedido pode ter chegado ao Supabase sem a resposta voltar:
+ * falha de rede (status 0, AuthRetryableFetchError) ou erro do servidor (5xx).
+ */
+function signUpSemRespostaDefinitiva(error: { name?: string; status?: number }): boolean {
+  return (
+    error.name === 'AuthRetryableFetchError' ||
+    !error.status ||
+    error.status >= 500
+  );
+}
+
 async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
-  const { data, error } = await supabase.auth.signUp({
-    email: dados.email,
-    password: dados.senha,
-  });
+  let resposta: Awaited<ReturnType<typeof supabase.auth.signUp>>;
+  try {
+    resposta = await supabase.auth.signUp({
+      email: dados.email,
+      password: dados.senha,
+    });
+  } catch {
+    // Sem resposta: a conta pode ter sido criada. A próxima tentativa retoma antes.
+    return { status: 'erro', mensagem: MENSAGEM_SIGNUP_INCERTO, contaIncerta: true };
+  }
+  const { data, error } = resposta;
 
   if (error?.code === 'user_already_exists') {
     return entrarEmContaExistente(dados);
+  }
+  if (error && signUpSemRespostaDefinitiva(error)) {
+    // O Supabase pode ter recebido o signUp: marca como incerto (#229) para a
+    // próxima tentativa retomar a conta em vez de chamar signUp de novo.
+    return { status: 'erro', mensagem: MENSAGEM_SIGNUP_INCERTO, contaIncerta: true };
   }
   if (error) {
     return { status: 'erro', mensagem: mensagemSignUp(error.code) };
@@ -231,8 +258,15 @@ const MENSAGEM_DOCUMENTO_EM_USO =
 // Se o descarte falhar, mantém o comportamento anterior (só avisa do conflito).
 async function cancelarCadastroComDocumentoEmUso(
   token: string,
+  aindaValida: () => boolean = () => true,
 ): Promise<ResultadoCadastro> {
   const descarte = await descartarIdentidadePendente(token);
+  // Tentativa substituída (#229): a identidade dela já foi apagada no servidor
+  // (o token é dela), mas o rascunho e a sessão do aparelho agora pertencem ao
+  // cadastro mais novo e não podem ser limpos.
+  if (!aindaValida()) {
+    return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+  }
   if (!descarte.ok) {
     return { status: 'erro', mensagem: 'CPF ou CNPJ já cadastrado.' };
   }
@@ -258,6 +292,7 @@ async function encerrarCadastroCancelado(mensagem: string): Promise<ResultadoCad
 async function enviarPerfil(
   token: string,
   corpo: object,
+  aindaValida: () => boolean = () => true,
 ): Promise<ResultadoCadastro> {
   const resultado = await criarPerfil(token, corpo);
   if (resultado.ok) {
@@ -283,7 +318,7 @@ async function enviarPerfil(
         : { status: 'erro', mensagem: MENSAGEM_ERRO_GENERICO };
     }
     case 'DOCUMENT_ALREADY_EXISTS':
-      return cancelarCadastroComDocumentoEmUso(token);
+      return cancelarCadastroComDocumentoEmUso(token, aindaValida);
     case 'EMAIL_ALREADY_EXISTS':
       return { status: 'erro', mensagem: 'E-mail já cadastrado.' };
     case 'VALIDATION_ERROR':
@@ -363,11 +398,26 @@ async function encerrarTentativaSubstituida(
   return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
 }
 
+async function temCadastroPendente(email: string): Promise<boolean> {
+  const rascunho = await lerRascunho();
+  return rascunho?.email.trim().toLowerCase() === email.trim().toLowerCase();
+}
+
 export async function cadastrarConta(
   dados: DadosCadastro,
   opcoes: OpcoesCadastro = {},
 ): Promise<ResultadoCadastro> {
-  const retomada = opcoes.retomarAntes ? await retomarContaExistente(dados) : null;
+  // Retoma antes do signUp quando a tentativa anterior ficou sem resposta, ou
+  // quando o aparelho ainda tem o cadastro deste e-mail aguardando o código
+  // (o rascunho só é apagado quando o fluxo termina). Assim não sai outro
+  // código para uma conta que já está esperando confirmação (#229).
+  const retomar = opcoes.retomarAntes || (await temCadastroPendente(dados.email));
+  const retomada = retomar ? await retomarContaExistente(dados) : null;
+  // A retomada pode demorar: se a tentativa foi substituída enquanto isso, não
+  // chama signUp (nem gera outro código) por ela (#229).
+  if (!retomada && opcoes.aindaValida && !opcoes.aindaValida()) {
+    return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+  }
   const sessao = retomada ?? (await obterSessao(dados));
 
   if (sessao.status === 'confirmacao_pendente') {
@@ -399,7 +449,7 @@ export async function cadastrarConta(
     return encerrarTentativaSubstituida(sessao.token, opcoes);
   }
 
-  const resultado = await enviarPerfil(sessao.token, montarCorpoPerfil(dados));
+  const resultado = await enviarPerfil(sessao.token, montarCorpoPerfil(dados), aindaValida);
   if (resultado.status !== 'concluido') return resultado;
   if (!aindaValida()) {
     return encerrarTentativaSubstituida(sessao.token, opcoes);

@@ -80,9 +80,27 @@ const compartilhado: {
   contaMaisRecente: null,
 };
 
+/**
+ * Resumo (hash) da senha, para a chave da conta não guardar a senha em texto
+ * enquanto o app está aberto. Não é criptografia: só evita manter a senha
+ * original nas estruturas compartilhadas (cyrb53, 53 bits).
+ */
+function resumoDaSenha(senha: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < senha.length; i++) {
+    const c = senha.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
 /** E-mail (sem diferença de maiúsculas) e senha: o que o signUp usa. */
 function chaveDaConta(dados: DadosCadastro): string {
-  return `${dados.email.trim().toLowerCase()}\n${dados.senha}`;
+  return `${dados.email.trim().toLowerCase()}\n${resumoDaSenha(dados.senha)}`;
 }
 
 /**
@@ -129,7 +147,10 @@ function navegaParaOutraTela(resultado: ResultadoCadastro): boolean {
  * - A tentativa pendente e o resultado guardado valem para as duas telas de
  *   cadastro (pessoa física e organização), não só para a tela atual.
  * - Uma confirmação guardada só é reaproveitada enquanto o rascunho do cadastro
- *   pendente existe (ver confirmacaoAindaPendente).
+ *   pendente existe (ver confirmacaoAindaPendente). Sem resultado guardado (ex.:
+ *   expirou), se o rascunho da conta ainda existe, cadastrarConta retoma a conta
+ *   antes do signUp.
+ * - A chave da conta guarda um resumo da senha, não a senha.
  * - O rascunho é gravado em fila (salvarRascunhoEmOrdem): uma gravação antiga
  *   nunca termina depois de uma mais nova.
  * - Quando o cadastro segue com uma conta (vai para a confirmação ou conclui),
@@ -176,6 +197,8 @@ export function useEnvioCadastro() {
 
   function iniciarRequisicao(conta: string, dados: DadosCadastro): Tentativa {
     // Conta com tentativa anterior sem resposta definitiva: retoma antes do signUp.
+    // (Se o aparelho ainda tem o cadastro dela aguardando o código, cadastrarConta
+    // também retoma antes, ver #229.)
     const retomarAntes = compartilhado.contasIncertas.has(conta);
     const nova: Tentativa = {
       conta,

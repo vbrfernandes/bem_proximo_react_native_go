@@ -1,0 +1,156 @@
+import { StyleSheet } from 'react-native';
+
+import { radius, spacing, UI } from '@/styles/tokens';
+
+export const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: UI.background,
+  },
+  flex: {
+    flex: 1,
+  },
+  cabecalho: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: UI.border,
+  },
+  botaoVoltar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: UI.border,
+    backgroundColor: UI.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  participante: {
+    flex: 1,
+  },
+  nome: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: UI.navy,
+  },
+  verificado: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: UI.teal,
+  },
+  publicacao: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginHorizontal: 18,
+    marginTop: 12,
+    padding: 12,
+    backgroundColor: UI.softBackground,
+    borderRadius: radius.input,
+    borderWidth: 1,
+    borderColor: UI.border,
+  },
+  publicacaoIcone: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: UI.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  publicacaoTitulo: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: UI.navy,
+  },
+  publicacaoLocal: {
+    fontSize: 12,
+    color: UI.muted,
+  },
+  historico: {
+    flexGrow: 1,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  centro: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    paddingHorizontal: 22,
+  },
+  naoEncontrada: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: spacing.lg,
+    paddingHorizontal: 22,
+  },
+  estadoTitulo: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: UI.navy,
+    textAlign: 'center',
+  },
+  vazio: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingVertical: 32,
+    // A lista é invertida: desfaz a inversão no conteúdo vazio.
+    transform: [{ scaleY: -1 }],
+  },
+  vazioTexto: {
+    fontSize: 14,
+    color: UI.muted,
+    textAlign: 'center',
+  },
+  erroEnvio: {
+    color: UI.error,
+    fontSize: 13,
+    textAlign: 'center',
+    paddingHorizontal: 18,
+    paddingBottom: 6,
+  },
+  campoLinha: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 10,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 12,
+    borderTopWidth: 1,
+    borderTopColor: UI.border,
+    backgroundColor: UI.background,
+  },
+  campo: {
+    flex: 1,
+    minHeight: 46,
+    maxHeight: 120,
+    backgroundColor: UI.surface,
+    borderWidth: 1.5,
+    borderColor: UI.border,
+    borderRadius: 23,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    fontSize: 15,
+    color: UI.navy,
+  },
+  botaoEnviar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: UI.orange,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  botaoEnviarDesabilitado: {
+    opacity: 0.45,
+  },
+  pressed: {
+    opacity: 0.75,
+  },
+});

@@ -119,6 +119,28 @@ Os casos abaixo não tiveram execução completa registrada. Quando a funcionali
 | CT-35 | Bloqueado: pesquisa, filtros e mapa reais em implementação. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-37 | Bloqueado: integração externa ainda não disponível para o cenário. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 
+## Autenticação integrada (#82)
+
+Testes do fluxo entre aplicativo, Supabase Auth e API Go, executados em novembro de 2026. A coluna "Como foi verificado" indica o meio de cada cenário.
+
+| Cenário | Como foi verificado | Resultado |
+| --- | --- | --- |
+| Login com conta confirmada | Emulador Android (Medium Phone API 37.0) | Aprovado |
+| Sessão mantida ao reabrir o aplicativo | Emulador Android, após recarregar o aplicativo | Aprovado |
+| Logout | Relato do testador no emulador Android | Aprovado: volta para as boas-vindas |
+| Conta não confirmada | Emulador Android | Aprovado: segue para a tela de código |
+| Código de confirmação incorreto | API do Supabase | Aprovado: retorna erro de código inválido |
+| Área protegida sem login | Navegador (web) | Aprovado: redireciona para o login |
+| API sem token ou com token inválido | API Go (`GET`, `PATCH` e `POST` do perfil) | Aprovado: retorna 401 |
+| Conta excluída | Relato do testador no emulador Android | Aprovado: acesso bloqueado |
+| Logs sem tokens ou senhas | Logs do backend (os logs do aplicativo não foram analisados) | Aprovado para o backend |
+| Token expirado | Não executado | Pendente |
+
+Observações:
+- A sessão só foi mantida ao reabrir o aplicativo depois de recarregá-lo. A causa do comportamento anterior não foi identificada.
+- Os registros de logout e de conta excluída vieram do relato do testador, sem captura de tela anexada.
+- O cadastro com CPF já usado por outra conta cria a conta de autenticação antes da checagem do CPF. Esse caso é tratado na PR #240, já mesclada.
+
 ## Avaliação
 
 CT-01, CT-02, CT-04, CT-26, CT-27 e CT-36 foram concluídos nos respectivos critérios. O cadastro e o login funcionaram; a inconsistência do CT-03 será corrigida na [issue #214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214). Os demais casos aguardam a implementação ou o ambiente necessário para execução completa.

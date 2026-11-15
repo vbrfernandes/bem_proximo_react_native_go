@@ -60,6 +60,9 @@ export type ResultadoCadastro =
       campos?: Record<string, string>;
       // A conta criada no Supabase Auth foi apagada: o cadastro precisa recomeçar.
       cadastroCancelado?: true;
+      // Não deu para saber se a conta já existe (erro de rede ou do servidor ao
+      // tentar retomar). A próxima tentativa precisa retomar antes do signUp (#229).
+      contaIncerta?: true;
     };
 
 type SessaoObtida =
@@ -150,12 +153,27 @@ async function entrarEmContaExistente(dados: DadosCadastro): Promise<SessaoObtid
 // Antes de repetir o signUp depois de uma resposta perdida (#229): a tentativa
 // anterior pode ter sido processada pelo Supabase. Tenta entrar com o e-mail e a
 // senha; se a conta existe (confirmada ou aguardando o código), retoma sem novo
-// signUp e sem novo código. Devolve null se não há conta para retomar.
+// signUp e sem novo código. Devolve null só quando a conta com certeza não existe
+// (credenciais inválidas): aí o signUp normal decide o que fazer.
+const MENSAGEM_RETOMADA_INCERTA =
+  'Não foi possível verificar a tentativa anterior. Verifique sua conexão e toque em "Criar conta" de novo.';
+
 async function retomarContaExistente(dados: DadosCadastro): Promise<SessaoObtida | null> {
-  const login = await supabase.auth.signInWithPassword({
-    email: dados.email,
-    password: dados.senha,
-  });
+  const incerta: SessaoObtida = {
+    status: 'erro',
+    mensagem: MENSAGEM_RETOMADA_INCERTA,
+    contaIncerta: true,
+  };
+
+  let login: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>;
+  try {
+    login = await supabase.auth.signInWithPassword({
+      email: dados.email,
+      password: dados.senha,
+    });
+  } catch {
+    return incerta;
+  }
 
   if (!login.error) {
     return { status: 'sessao', token: login.data.session.access_token };
@@ -163,9 +181,14 @@ async function retomarContaExistente(dados: DadosCadastro): Promise<SessaoObtida
   if (login.error.code === 'email_not_confirmed') {
     return { status: 'confirmacao_pendente', email: dados.email };
   }
-  // invalid_credentials e afins: a conta ainda não existe (ou a senha é outra);
-  // o signUp normal decide o que fazer.
-  return null;
+  if (login.error.code === 'invalid_credentials') {
+    // A conta não existe (ou a senha é outra): segue para o signUp.
+    return null;
+  }
+  // Rede, limite de tentativas ou erro do servidor: não dá para saber se a
+  // tentativa anterior criou a conta. Não chama signUp; a próxima tentativa
+  // tenta retomar de novo.
+  return incerta;
 }
 
 // Cria a identidade no Supabase Auth. Com confirmação habilitada, um e-mail
@@ -343,8 +366,19 @@ export async function cadastrarConta(
     return sessao;
   }
 
+  // Uma tentativa substituída por outra mais nova não cria o perfil nem
+  // libera o acesso com a sessão dela (#229).
+  const aindaValida = opcoes.aindaValida ?? (() => true);
+  if (!aindaValida()) {
+    return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+  }
+
   const resultado = await enviarPerfil(sessao.token, montarCorpoPerfil(dados));
-  if (resultado.status === 'concluido') await autorizarSessaoAtual();
+  if (resultado.status !== 'concluido') return resultado;
+  if (!aindaValida()) {
+    return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+  }
+  await autorizarSessaoAtual();
   return resultado;
 }
 

@@ -19,6 +19,13 @@ export const TEMPO_LIMITE_CADASTRO_MS = 20_000;
  */
 export const TEMPO_DESCARTE_TENTATIVA_MS = 20_000;
 
+/**
+ * Por quanto tempo um resultado guardado (ex.: código já enviado) é reaproveitado
+ * por um novo toque com a mesma conta. Como o estado agora vale para o app todo,
+ * evita reaproveitar um cadastro antigo muito tempo depois.
+ */
+export const TEMPO_RESULTADO_GUARDADO_MS = 10 * 60_000;
+
 const MENSAGEM_TEMPO_ESGOTADO =
   'O servidor demorou para responder. Aguarde um instante e toque em "Criar conta" de novo. Se a conta já tiver sido criada, o cadastro continua de onde parou.';
 
@@ -45,6 +52,25 @@ type Tentativa = {
   /** Dada como perdida: um resultado que chegue depois é ignorado. */
   descartada: boolean;
 };
+
+type ResultadoGuardado = { conta: string; resultado: ResultadoCadastro; em: number };
+
+/**
+ * Estado COMPARTILHADO entre as telas de cadastro (pessoa física e organização).
+ * Cada tela tem a própria instância do hook, mas a tentativa pendente e o
+ * resultado guardado precisam ser os mesmos: senão uma tentativa antiga iniciada
+ * numa tela poderia gravar o rascunho por cima do cadastro feito na outra (#229).
+ */
+const compartilhado: {
+  tentativa: Tentativa | null;
+  resultadoGuardado: ResultadoGuardado | null;
+  /**
+   * Contas cuja tentativa anterior ficou sem resposta definitiva (dada como
+   * perdida, ou a retomada falhou por rede). A próxima tentativa dessas contas
+   * tenta retomar antes de chamar signUp.
+   */
+  contasIncertas: Set<string>;
+} = { tentativa: null, resultadoGuardado: null, contasIncertas: new Set() };
 
 /** E-mail (sem diferença de maiúsculas) e senha: o que o signUp usa. */
 function chaveDaConta(dados: DadosCadastro): string {
@@ -75,8 +101,13 @@ function navegaParaOutraTela(resultado: ResultadoCadastro): boolean {
  *   iniciado, para a mesma conta ou para outra (evita travar para sempre). A
  *   tentativa descartada não grava mais o rascunho, para não sobrescrever o
  *   cadastro mais novo. O prazo conta do PRIMEIRO tempo esgotado e não é
- *   reiniciado por novos toques. A tentativa nova primeiro tenta retomar a conta
- *   (a anterior pode ter sido processada) e só então chama signUp.
+ *   reiniciado por novos toques.
+ * - Conta cuja tentativa ficou sem resposta definitiva (perdida, ou retomada
+ *   que falhou por rede): a próxima tentativa dela primeiro tenta retomar a
+ *   conta e só chama signUp se tiver certeza de que ela não existe. Enquanto a
+ *   retomada falhar por rede, o signUp não é chamado.
+ * - A tentativa pendente e o resultado guardado valem para as duas telas de
+ *   cadastro (pessoa física e organização), não só para a tela atual.
  * - O rascunho é gravado em fila (salvarRascunhoEmOrdem): uma gravação antiga
  *   nunca termina depois de uma mais nova.
  * - Quando o cadastro segue com uma conta (vai para a confirmação ou conclui),
@@ -90,9 +121,6 @@ export function useEnvioCadastro() {
   const travado = useRef(false);
   const mantendoTrava = useRef(false);
   const montado = useRef(true);
-  const tentativa = useRef<Tentativa | null>(null);
-  /** Último resultado bem-sucedido (atrasado ou confirmação enviada), por conta. */
-  const resultadoGuardado = useRef<{ conta: string; resultado: ResultadoCadastro } | null>(null);
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
@@ -120,15 +148,13 @@ export function useEnvioCadastro() {
 
   function guardar(conta: string, resultado: ResultadoCadastro) {
     if (resultado.status !== 'erro') {
-      resultadoGuardado.current = { conta, resultado };
+      compartilhado.resultadoGuardado = { conta, resultado, em: Date.now() };
     }
   }
 
-  function iniciarRequisicao(
-    conta: string,
-    dados: DadosCadastro,
-    retomarAntes = false,
-  ): Tentativa {
+  function iniciarRequisicao(conta: string, dados: DadosCadastro): Tentativa {
+    // Conta com tentativa anterior sem resposta definitiva: retoma antes do signUp.
+    const retomarAntes = compartilhado.contasIncertas.has(conta);
     const nova: Tentativa = {
       conta,
       requisicao: Promise.resolve({ status: 'erro', mensagem: MENSAGEM_FALHA }),
@@ -141,20 +167,28 @@ export function useEnvioCadastro() {
       aindaValida: () => !nova.descartada,
       retomarAntes,
     });
-    tentativa.current = nova;
+    compartilhado.tentativa = nova;
 
     nova.requisicao
       .then((resultado) => {
+        if (nova.descartada) return;
+        // Retomada sem resposta definitiva: a próxima tentativa retoma de novo.
+        // Qualquer outra resposta encerra a dúvida sobre esta conta.
+        if (resultado.status === 'erro' && resultado.contaIncerta) {
+          compartilhado.contasIncertas.add(conta);
+        } else {
+          compartilhado.contasIncertas.delete(conta);
+        }
         // Respondeu depois que a tela desistiu de esperar: guarda para o
         // próximo toque, em vez de chamar signUp de novo.
-        if (nova.abandonada && !nova.descartada) {
+        if (nova.abandonada) {
           guardar(conta, resultado);
         }
       })
       .catch(() => undefined)
       .finally(() => {
-        if (tentativa.current === nova) {
-          tentativa.current = null;
+        if (compartilhado.tentativa === nova) {
+          compartilhado.tentativa = null;
         }
       });
 
@@ -162,10 +196,12 @@ export function useEnvioCadastro() {
   }
 
   function descartarPendenteDeOutraConta(conta: string) {
-    const pendente = tentativa.current;
+    const pendente = compartilhado.tentativa;
     if (pendente && pendente.conta !== conta) {
       pendente.descartada = true;
-      tentativa.current = null;
+      // Ficou sem resposta: se a pessoa voltar para essa conta, retoma antes do signUp.
+      compartilhado.contasIncertas.add(pendente.conta);
+      compartilhado.tentativa = null;
     }
   }
 
@@ -233,16 +269,17 @@ export function useEnvioCadastro() {
 
     // Mesma conta que já tem resultado (atrasado ou confirmação enviada):
     // segue sem novo signUp.
-    const guardado = resultadoGuardado.current;
-    if (guardado?.conta === conta) {
+    const guardado = compartilhado.resultadoGuardado;
+    if (guardado && Date.now() - guardado.em >= TEMPO_RESULTADO_GUARDADO_MS) {
+      compartilhado.resultadoGuardado = null;
+    } else if (guardado?.conta === conta) {
       if (guardado.resultado.status !== 'confirmacao_pendente') {
-        resultadoGuardado.current = null;
+        compartilhado.resultadoGuardado = null;
       }
       return concluir(conta, dados, guardado.resultado);
     }
 
-    const pendente = tentativa.current;
-    let houveDescarte = false;
+    const pendente = compartilhado.tentativa;
     if (pendente) {
       const perdida =
         pendente.primeiroTimeoutEm !== null &&
@@ -253,17 +290,17 @@ export function useEnvioCadastro() {
         // que ela devolver depois e inicia uma tentativa nova (mesmo que seja
         // a mesma conta, que assim não fica sem saída).
         pendente.descartada = true;
-        tentativa.current = null;
-        houveDescarte = true;
+        compartilhado.contasIncertas.add(pendente.conta);
+        compartilhado.tentativa = null;
       } else if (pendente.conta !== conta) {
         liberar();
         return { status: 'erro', mensagem: MENSAGEM_AGUARDE_TENTATIVA };
       }
     }
 
-    // Depois de descartar uma tentativa perdida, a nova primeiro tenta retomar a
-    // conta (a anterior pode ter sido processada) antes de chamar signUp.
-    const atual = tentativa.current ?? iniciarRequisicao(conta, dados, houveDescarte);
+    // Se a conta tem tentativa anterior sem resposta definitiva, a nova primeiro
+    // tenta retomá-la (a anterior pode ter sido processada) antes de chamar signUp.
+    const atual = compartilhado.tentativa ?? iniciarRequisicao(conta, dados);
     atual.abandonada = false;
 
     let timer: ReturnType<typeof setTimeout> | undefined;

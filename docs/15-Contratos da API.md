@@ -2,7 +2,7 @@
 
 ## 1. Escopo e fontes
 
-Este documento descreve os formatos usados pelo mobile e pela API Go para criar, consultar e editar o **próprio perfil** (RF-01 a RF-03). `POST /usuarios/perfil`, `GET /usuarios/me` e `PATCH /usuarios/me` estão implementados. O cadastro e a tela de perfil usam essas rotas; `GET /health` continua disponível para diagnóstico. Os tipos estão em `src/mobile/mobile/src/types/api.ts`; mocks existentes servem apenas como exemplos e testes, não como fonte de dados da tela de perfil.
+Este documento descreve os formatos usados pelo mobile e pela API Go para criar, consultar e editar o **próprio perfil** (RF-01 a RF-03). `POST /usuarios/perfil`, `GET /usuarios/me`, `PATCH /usuarios/me` e `DELETE /usuarios/me/identidade-pendente` estão implementados. O cadastro e a tela de perfil usam essas rotas; `GET /health` continua disponível para diagnóstico. Os tipos estão em `src/mobile/mobile/src/types/api.ts`; mocks existentes servem apenas como exemplos e testes, não como fonte de dados da tela de perfil.
 
 Fontes: [especificação do projeto](02-Especificação%20do%20Projeto.md) (RF-01 a RF-03; RNF-05, RNF-08 a RNF-11) e [arquitetura da solução](05-Arquitetura%20da%20Solução.md), especialmente o fluxo de autenticação e a seção **Modelo Físico do Banco de Dados**. Os GET /usuarios e GET /usuarios/{id} da arquitetura são exemplos conceituais, não rotas implementadas. Para operações sobre a própria conta, este contrato adota /usuarios/me.
 
@@ -19,13 +19,13 @@ Se a confirmação de e-mail ainda não disponibilizar sessão, o mobile espera 
 
 ### Retomada após interrupção
 
-Se a identidade for criada no Supabase Auth, mas o POST de perfil falhar ou for interrompido, o mobile, ao recuperar uma sessão válida, consulta **GET /usuarios/me**. `200` indica perfil concluído; `404 PROFILE_NOT_FOUND` indica que a identidade Auth existe, mas o perfil da aplicação ainda precisa ser criado. Nesse caso, o mobile pode reenviar os dados pendentes a POST /usuarios/perfil **sem criar uma segunda identidade Auth**. Se o servidor concluiu o POST mas a resposta se perdeu, GET /usuarios/me confirma o resultado antes de novas tentativas. `409 PROFILE_ALREADY_EXISTS` no POST exige consultar GET /usuarios/me: `200` confirma o cadastro existente; não se deve repetir o POST indefinidamente. Outros `409`, como `DOCUMENT_ALREADY_EXISTS`, exigem correção do conflito.
+Se a identidade for criada no Supabase Auth, mas o POST de perfil falhar ou for interrompido, o mobile, ao recuperar uma sessão válida, consulta **GET /usuarios/me**. `200` indica perfil concluído; `404 PROFILE_NOT_FOUND` indica que a identidade Auth existe, mas o perfil da aplicação ainda precisa ser criado. Nesse caso, o mobile pode reenviar os dados pendentes a POST /usuarios/perfil **sem criar uma segunda identidade Auth**. Se o servidor concluiu o POST mas a resposta se perdeu, GET /usuarios/me confirma o resultado antes de novas tentativas. `409 PROFILE_ALREADY_EXISTS` no POST exige consultar GET /usuarios/me: `200` confirma o cadastro existente; não se deve repetir o POST indefinidamente. Outros `409` exigem correção do conflito. Em `409 DOCUMENT_ALREADY_EXISTS`, o CPF/CNPJ pertence a outra conta: o mobile chama **DELETE /usuarios/me/identidade-pendente** para apagar a identidade Auth recém-criada (que não tem perfil), descarta o rascunho, encerra a sessão local e orienta a pessoa a refazer o cadastro (seção 6.4).
 
-O mobile mantém um **rascunho temporário de cadastro** apenas com dados estritamente necessários para retomar o POST. Ele nunca deve guardar senha, access token, refresh token nem outras credenciais. O rascunho deve receber proteção apropriada no dispositivo, ser removido após sucesso, poder ser descartado pelo usuário e ter política de expiração/limpeza. A implementação do rascunho deve ser conferida no serviço mobile; não faz parte do contrato HTTP. A transação do backend cobre usuario, especialização, instituicao quando aplicável e endereco inicial; a identidade Auth, criada separadamente, pode existir sem perfil até a retomada.
+O mobile mantém um **rascunho temporário de cadastro** apenas com dados estritamente necessários para retomar o POST. Ele nunca deve guardar senha, access token, refresh token nem outras credenciais. O rascunho deve receber proteção apropriada no dispositivo, ser removido após sucesso, poder ser descartado pelo usuário e ter política de expiração/limpeza. A implementação do rascunho deve ser conferida no serviço mobile; não faz parte do contrato HTTP. A transação do backend cobre usuario, especialização, instituicao quando aplicável e endereco inicial; a identidade Auth, criada separadamente, pode existir sem perfil até a retomada ou até ser descartada por DELETE /usuarios/me/identidade-pendente.
 
 ## 3. Convenções
 
-- Requisições com corpo e respostas usam JSON e Content-Type: application/json; a API deve ser acessada por HTTPS. GET /usuarios/me não tem corpo.
+- Requisições com corpo e respostas usam JSON e Content-Type: application/json; a API deve ser acessada por HTTPS. GET /usuarios/me e DELETE /usuarios/me/identidade-pendente não têm corpo.
 - UUID é string textual canônica, por exemplo `550e8400-e29b-41d4-a716-446655440001`. Datas TIMESTAMPTZ são strings ISO 8601 com fuso, preferencialmente UTC, por exemplo `2026-10-20T22:30:00Z`. A API gera horários; o cliente não os envia nesses payloads.
 - Campo obrigatório não pode faltar nem ser null. Em POST, telefone omitido ou null significa não informado. Em resposta, telefone e excluido_em sempre aparecem, com null se não houver valor. Os objetos condicionais dados_cpf, dados_cnpj e instituicao também sempre aparecem, como objeto ou null. `endereco` sempre aparece como objeto no perfil; `complemento` é omitido quando não informado, tanto no POST quanto na resposta, e não aceita null.
 - Em PATCH, campo omitido significa **não alterar**; telefone: null limpa o telefone. Outros campos editáveis não aceitam null. Um corpo PATCH vazio é inválido.
@@ -88,6 +88,7 @@ Todos exigem Bearer token. Nenhum recebe UUID na rota ou no corpo. A API usa som
 | POST /usuarios/perfil | Criar usuario, especialização, instituicao quando aplicável e endereço inicial de forma atômica. | 201 Created + perfil canônico. |
 | GET /usuarios/me | Consultar perfil da identidade autenticada. | 200 OK + perfil canônico. |
 | PATCH /usuarios/me | Editar campos permitidos do perfil existente. | 200 OK + perfil canônico atualizado. |
+| DELETE /usuarios/me/identidade-pendente | Apagar a identidade Supabase Auth da própria conta quando ela ainda não tem perfil (cadastro cancelado por CPF/CNPJ já em uso). | 204 No Content, sem corpo. |
 
 ### 6.1 POST /usuarios/perfil
 
@@ -233,9 +234,25 @@ Resposta 200:
 }
 ```
 
+### 6.4 DELETE /usuarios/me/identidade-pendente
+
+Sem corpo. Usada pelo mobile quando o POST /usuarios/perfil responde `409 DOCUMENT_ALREADY_EXISTS`, para não deixar no Supabase Auth uma conta confirmada sem perfil (#214). A API usa somente a identidade do token e só apaga a conta se ela **não** tiver perfil de aplicação; contas com perfil nunca são apagadas por esta rota. A consulta do perfil e a exclusão rodam com o cadastro da identidade travado no PostgreSQL (`pg_advisory_xact_lock` pelo UUID), a mesma trava usada por POST /usuarios/perfil: um POST paralelo da mesma identidade espera o descarte terminar e então falha com 401, pois a identidade deixou de existir; um POST concluído antes faz o descarte responder 409. A exclusão chama a API de administração do Supabase Auth com a chave secreta, que fica apenas no backend (`SUPABASE_SECRET_KEY`) e nunca no mobile. Com `APP_ENV=production`, a API não inicia sem essa chave; fora de produção ela é opcional.
+
+| HTTP | code | Cenário |
+|---|---|---|
+| 204 No Content | — | Identidade apagada (ou já inexistente). |
+| 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado. |
+| 409 Conflict | PROFILE_ALREADY_EXISTS | A conta já tem perfil; nada é apagado. |
+| 500 Internal Server Error | INTERNAL_ERROR | Falha ao consultar o perfil ou ao chamar o Supabase Auth. |
+| 503 Service Unavailable | SERVICE_UNAVAILABLE | Backend sem `SUPABASE_SECRET_KEY` configurada (possível só fora de produção). |
+
+Depois do 204, o access token deixa de ser aceito pela API (o Auth não reconhece mais a identidade), então o mobile encerra a sessão apenas localmente. Se o 204 se perder no caminho, o mobile descobre o descarte na próxima tentativa de retomar o cadastro (o Supabase Auth informa que o usuário não existe) e encerra o cadastro pendente da mesma forma.
+
+Limitação conhecida: se o DELETE falhar (rede ou backend sem a chave fora de produção), a identidade sem perfil continua no Auth, como antes desta rota; o mobile mostra o conflito de documento e a pessoa pode corrigir os dados.
+
 ## 7. Padrão de sucesso, erro e HTTP
 
-Sucesso de POST, GET e PATCH retorna diretamente o perfil canônico. Não há envelope de sucesso. 204 No Content não é usado nestes endpoints, pois o mobile precisa da representação após criar/editar.
+Sucesso de POST, GET e PATCH retorna diretamente o perfil canônico. Não há envelope de sucesso. 204 No Content não é usado em POST, GET e PATCH, pois o mobile precisa da representação após criar/editar; ele só é usado em DELETE /usuarios/me/identidade-pendente.
 
 Erro sempre usa esta estrutura:
 
@@ -258,10 +275,10 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | 403 Forbidden | FORBIDDEN | Conta autenticada em estado EXCLUIDA tenta operar; a política para EXCLUSAO_SOLICITADA requer decisão no futuro fluxo de exclusão. |
 | 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH sem perfil de aplicação para o token. |
 | 404 Not Found | NOT_FOUND | Caminho de API inexistente. |
-| 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. |
+| 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. Em DELETE /usuarios/me/identidade-pendente, PROFILE_ALREADY_EXISTS indica que a conta já tem perfil. |
 | 422 Unprocessable Entity | VALIDATION_ERROR | JSON válido com campos ausentes (inclusive endereco), inesperados, incompatíveis, formato/comprimento/dígitos verificadores inválidos ou PATCH vazio. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
-| 503 Service Unavailable | SERVICE_UNAVAILABLE | GET /health quando a verificação do PostgreSQL ou do Supabase Auth falha. |
+| 503 Service Unavailable | SERVICE_UNAVAILABLE | GET /health quando a verificação do PostgreSQL ou do Supabase Auth falha; DELETE /usuarios/me/identidade-pendente quando o backend não tem `SUPABASE_SECRET_KEY`. |
 
 ### Diagnóstico público `GET /health`
 

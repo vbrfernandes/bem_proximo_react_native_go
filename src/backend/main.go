@@ -61,12 +61,37 @@ func run() error {
 		servicoPerfil,
 	)
 
+	// O mesmo repositório grava o perfil e fornece a trava de cadastro usada
+	// pelo descarte da identidade pendente (#214).
+	repositorioUsuarios := usuarios.NovoRepositorioPostgres(pool)
+
 	// Registra o cadastro do perfil (POST /usuarios/perfil).
 	httpapi.RegisterCadastroPerfilRoute(
 		router,
 		verifier,
-		usuarios.NovoRepositorioPostgres(pool),
+		repositorioUsuarios,
 		servicoPerfil,
+	)
+
+	// Descarta a identidade Auth de um cadastro que não conseguiu criar perfil
+	// (DELETE /usuarios/me/identidade-pendente, #214). Sem a chave secreta
+	// (permitido só fora de produção), a rota continua registrada, mas responde 503.
+	var removedorIdentidade httpapi.RemovedorIdentidade
+	if cfg.SupabaseSecretKey == "" {
+		log.Print("aviso: SUPABASE_SECRET_KEY ausente; descarte de cadastro pendente indisponível")
+	} else {
+		admin, err := auth.NewSupabaseAdmin(cfg.SupabaseURL, cfg.SupabaseSecretKey, nil)
+		if err != nil {
+			return err
+		}
+		removedorIdentidade = admin
+	}
+	httpapi.RegisterDescartarIdentidadePendenteRoute(
+		router,
+		verifier,
+		servicoPerfil,
+		repositorioUsuarios,
+		removedorIdentidade,
 	)
 
 	// Cria o servidor utilizando o roteador configurado.

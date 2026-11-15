@@ -71,14 +71,20 @@ const compartilhado: {
    * tenta retomar antes de chamar signUp.
    */
   contasIncertas: Set<string>;
-} = { tentativa: null, resultadoGuardado: null, contasIncertas: new Set() };
+  /** Conta da tentativa iniciada por último (a que vale agora). */
+  contaMaisRecente: string | null;
+} = {
+  tentativa: null,
+  resultadoGuardado: null,
+  contasIncertas: new Set(),
+  contaMaisRecente: null,
+};
 
 /** E-mail (sem diferença de maiúsculas) e senha: o que o signUp usa. */
 function chaveDaConta(dados: DadosCadastro): string {
   return `${dados.email.trim().toLowerCase()}\n${dados.senha}`;
 }
 
-/** Resultados que levam para outra tela: a trava continua até a tela voltar ao foco. */
 /**
  * Uma confirmação guardada só vale enquanto o cadastro pendente existe. O
  * rascunho é apagado quando o fluxo termina: cadastro concluído, cancelado por
@@ -86,15 +92,12 @@ function chaveDaConta(dados: DadosCadastro): string {
  * está mais aguardando o código e o próximo toque precisa de uma tentativa nova.
  */
 async function confirmacaoAindaPendente(email: string): Promise<boolean> {
-  try {
-    const rascunho = await lerRascunho();
-    return rascunho?.email.trim().toLowerCase() === email.trim().toLowerCase();
-  } catch {
-    // Sem conseguir ler, mantém a proteção contra um novo signUp.
-    return true;
-  }
+  // lerRascunho já devolve null se a leitura falhar.
+  const rascunho = await lerRascunho();
+  return rascunho?.email.trim().toLowerCase() === email.trim().toLowerCase();
 }
 
+/** Resultados que levam para outra tela: a trava continua até a tela voltar ao foco. */
 function navegaParaOutraTela(resultado: ResultadoCadastro): boolean {
   return resultado.status === 'concluido' || resultado.status === 'confirmacao_pendente';
 }
@@ -184,9 +187,13 @@ export function useEnvioCadastro() {
     // Uma tentativa descartada não pode gravar o rascunho de outro cadastro.
     nova.requisicao = cadastrarConta(dados, {
       aindaValida: () => !nova.descartada,
+      // Substituída por outra tentativa da MESMA conta: a sessão é do mesmo
+      // usuário e não pode ser encerrada (derrubaria a da tentativa nova).
+      substitutaDaMesmaConta: () => compartilhado.contaMaisRecente === conta,
       retomarAntes,
     });
     compartilhado.tentativa = nova;
+    compartilhado.contaMaisRecente = conta;
 
     nova.requisicao
       .then((resultado) => {

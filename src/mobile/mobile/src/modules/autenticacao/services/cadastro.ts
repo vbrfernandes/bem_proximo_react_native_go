@@ -312,6 +312,11 @@ export type OpcoesCadastro = {
    */
   aindaValida?: () => boolean;
   /**
+   * Quando a tentativa foi substituída: diz se a mais nova é da mesma conta.
+   * Nesse caso a sessão obtida é do mesmo usuário e não é encerrada.
+   */
+  substitutaDaMesmaConta?: () => boolean;
+  /**
    * Nova tentativa depois de uma resposta perdida (#229): tenta retomar a conta
    * antes de chamar signUp de novo.
    */
@@ -338,10 +343,16 @@ const MENSAGEM_TENTATIVA_SUBSTITUIDA =
   'Esta tentativa foi substituída por um cadastro mais recente.';
 
 // A tentativa substituída obteve uma sessão (login ou signUp): se ela ainda é
-// a sessão atual do aparelho, encerra só localmente, para a tentativa mais nova
-// não ler a sessão da conta errada.
-async function encerrarTentativaSubstituida(token: string): Promise<ResultadoCadastro> {
+// a sessão atual do aparelho e a tentativa mais nova é de OUTRA conta, encerra
+// só localmente, para a mais nova não ler a sessão da conta errada.
+async function encerrarTentativaSubstituida(
+  token: string,
+  opcoes: OpcoesCadastro,
+): Promise<ResultadoCadastro> {
   try {
+    if (opcoes.substitutaDaMesmaConta?.()) {
+      return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+    }
     const { data } = await supabase.auth.getSession();
     if (data.session?.access_token === token) {
       await supabase.auth.signOut({ scope: 'local' });
@@ -385,13 +396,13 @@ export async function cadastrarConta(
   // libera o acesso com a sessão dela (#229).
   const aindaValida = opcoes.aindaValida ?? (() => true);
   if (!aindaValida()) {
-    return encerrarTentativaSubstituida(sessao.token);
+    return encerrarTentativaSubstituida(sessao.token, opcoes);
   }
 
   const resultado = await enviarPerfil(sessao.token, montarCorpoPerfil(dados));
   if (resultado.status !== 'concluido') return resultado;
   if (!aindaValida()) {
-    return encerrarTentativaSubstituida(sessao.token);
+    return encerrarTentativaSubstituida(sessao.token, opcoes);
   }
   await autorizarSessaoAtual();
   return resultado;

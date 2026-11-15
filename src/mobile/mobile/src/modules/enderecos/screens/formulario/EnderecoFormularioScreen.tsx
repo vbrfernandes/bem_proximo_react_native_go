@@ -10,7 +10,12 @@ import { ConfirmarDescarteModal } from '@/modules/perfil/components/ConfirmarDes
 
 import { CabecalhoTela } from '../../components/CabecalhoTela';
 import { EnderecoFormulario } from '../../components/EnderecoFormulario';
-import { buscarEndereco, definirAviso, salvarEndereco } from '../../services/enderecos';
+import {
+  buscarEndereco,
+  definirAviso,
+  enderecoPrincipalId,
+  salvarEndereco,
+} from '../../services/enderecos';
 import {
   enderecoParaFormulario,
   formularioParaEndereco,
@@ -76,7 +81,13 @@ export default function EnderecoFormularioScreen() {
     setSalvando(true);
     try {
       await salvarEndereco(formularioParaEndereco(valores), original?.id);
-      definirAviso(editando ? 'Endereço atualizado.' : 'Endereço adicionado.');
+      definirAviso(
+        original?.id === enderecoPrincipalId()
+          ? 'Endereço atualizado neste aparelho. Ele ainda não é salvo no servidor, então o perfil continua mostrando o endereço do cadastro.'
+          : editando
+            ? 'Endereço atualizado.'
+            : 'Endereço adicionado.',
+      );
       voltar();
     } catch {
       setErroGeral('Não foi possível salvar o endereço. Tente novamente.');

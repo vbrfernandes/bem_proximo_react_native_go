@@ -37,10 +37,14 @@ export function enderecoPrincipalId(): string {
 export async function listarEnderecos(): Promise<EnderecoUsuario[]> {
   const perfil = await obterPerfil();
   if (perfil.id !== donoId) {
+    // Só limpa ao TROCAR de conta. Na primeira carga (donoId nulo), mantém o
+    // que já foi adicionado, mesmo que uma carga anterior tenha falhado.
+    if (donoId !== null) {
+      principalEditado = null;
+      adicionais = [];
+      limparEnderecoSelecionado();
+    }
     donoId = perfil.id;
-    principalEditado = null;
-    adicionais = [];
-    limparEnderecoSelecionado();
   }
   ultimoPrincipal = principalEditado ?? { id: ID_PRINCIPAL, ...perfil.endereco };
   return [ultimoPrincipal, ...adicionais].map((endereco) => ({ ...endereco }));

@@ -45,15 +45,15 @@ export default function EnderecosScreen() {
     try {
       const lista = await listarEnderecos();
       if (requisicao !== requisicaoAtual.current) return;
-      // Endereço principal sempre no topo.
-      setEnderecos([...lista].sort((a, b) => Number(b.id === principalId) - Number(a.id === principalId)));
+      // O serviço já devolve o endereço principal no topo.
+      setEnderecos(lista);
     } catch {
       if (requisicao !== requisicaoAtual.current) return;
       setErro('Não foi possível carregar seus endereços.');
     } finally {
       if (requisicao === requisicaoAtual.current) setCarregando(false);
     }
-  }, [principalId]);
+  }, []);
 
   // Recarrega sempre que a tela volta ao foco (por exemplo, depois de salvar).
   useFocusEffect(
@@ -148,13 +148,16 @@ export default function EnderecosScreen() {
             <Text style={styles.dica}>Toque em um endereço para editar.</Text>
           )}
 
-          <View style={styles.actions}>
-            <AppButton
-              title="Adicionar endereço"
-              variant={modoSelecao ? 'outline' : 'primary'}
-              onPress={adicionar}
-            />
-          </View>
+          {/* Só depois de carregar: evita salvar antes de saber de quem é a lista. */}
+          {enderecos && (
+            <View style={styles.actions}>
+              <AppButton
+                title="Adicionar endereço"
+                variant={modoSelecao ? 'outline' : 'primary'}
+                onPress={adicionar}
+              />
+            </View>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

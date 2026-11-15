@@ -79,6 +79,9 @@ function navegaParaOutraTela(resultado: ResultadoCadastro): boolean {
  *   (a anterior pode ter sido processada) e só então chama signUp.
  * - O rascunho é gravado em fila (salvarRascunhoEmOrdem): uma gravação antiga
  *   nunca termina depois de uma mais nova.
+ * - Quando o cadastro segue com uma conta (vai para a confirmação ou conclui),
+ *   qualquer tentativa pendente de OUTRA conta é descartada: ela não grava mais
+ *   o rascunho por cima.
  * - Se a tela perdeu o foco (a pessoa saiu dela), o resultado não navega:
  *   fica guardado para o próximo toque.
  */
@@ -158,6 +161,14 @@ export function useEnvioCadastro() {
     return nova;
   }
 
+  function descartarPendenteDeOutraConta(conta: string) {
+    const pendente = tentativa.current;
+    if (pendente && pendente.conta !== conta) {
+      pendente.descartada = true;
+      tentativa.current = null;
+    }
+  }
+
   // A confirmação já foi pedida com dados antigos: grava o rascunho com os
   // dados atuais, que serão enviados ao confirmar o código.
   async function atualizarRascunho(dados: DadosCadastro): Promise<ResultadoCadastro | null> {
@@ -179,6 +190,12 @@ export function useEnvioCadastro() {
     dados: DadosCadastro,
     resultado: ResultadoCadastro,
   ): Promise<ResultadoCadastro | null> {
+    // O cadastro vai seguir com ESTA conta: uma tentativa ainda pendente de
+    // outra conta é descartada, para não gravar o rascunho por cima depois.
+    if (navegaParaOutraTela(resultado)) {
+      descartarPendenteDeOutraConta(conta);
+    }
+
     if (resultado.status === 'confirmacao_pendente') {
       guardar(conta, resultado);
       const falhaRascunho = await atualizarRascunho(dados);

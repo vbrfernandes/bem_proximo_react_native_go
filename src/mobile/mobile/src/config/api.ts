@@ -33,7 +33,7 @@ export function obterUrlBaseApi(): string {
     url = new URL(valor);
   } catch {
     throw new ErroConfiguracaoApi(
-      'Endere?o da API inv?lido. Utilize uma URL HTTP ou HTTPS.',
+      'Endereço da API inválido. Utilize uma URL HTTP ou HTTPS.',
     );
   }
 
@@ -46,7 +46,7 @@ export function obterUrlBaseApi(): string {
     url.href.includes('#')
   ) {
     throw new ErroConfiguracaoApi(
-      'Endere?o da API inv?lido. Utilize uma URL HTTP ou HTTPS.',
+      'Endereço da API inválido. Utilize uma URL HTTP ou HTTPS.',
     );
   }
 

@@ -10,7 +10,7 @@ requisições de perfil no aplicativo Bem Próximo.
 Ferramenta: Vitest 5.1.0
 Total: 12 testes aprovados, 0 falhas.
 
-Um teste adicional de porta inv?lida foi inclu?do ap?s a revis?o da PR #242 e ainda precisa ser executado.
+
 
 ### Configuração da API (5 testes)
 

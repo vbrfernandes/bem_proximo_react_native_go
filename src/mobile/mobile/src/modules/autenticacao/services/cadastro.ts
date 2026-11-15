@@ -260,12 +260,28 @@ async function enviarPerfil(
 
 // Fluxo de cadastro da #74: identidade no Supabase Auth, depois o perfil no backend.
 // Sem sessão (confirmação de e-mail pendente), guarda o rascunho e aguarda o login.
+export type OpcoesCadastro = {
+  /**
+   * Chamada antes de gravar o rascunho. Se devolver false, a tentativa foi
+   * substituída por outra mais nova (#229) e não pode sobrescrever o rascunho
+   * dela no aparelho.
+   */
+  aindaValida?: () => boolean;
+};
+
+const MENSAGEM_TENTATIVA_SUBSTITUIDA =
+  'Esta tentativa foi substituída por um cadastro mais recente.';
+
 export async function cadastrarConta(
   dados: DadosCadastro,
+  opcoes: OpcoesCadastro = {},
 ): Promise<ResultadoCadastro> {
   const sessao = await obterSessao(dados);
 
   if (sessao.status === 'confirmacao_pendente') {
+    if (opcoes.aindaValida && !opcoes.aindaValida()) {
+      return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+    }
     const salvo = await salvarRascunho({
       email: dados.email,
       corpo: montarCorpoPerfil(dados),

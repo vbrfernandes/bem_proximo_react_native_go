@@ -65,8 +65,11 @@ function navegaParaOutraTela(resultado: ResultadoCadastro): boolean {
  *   endereço, documento...), só atualiza o rascunho que será enviado após a
  *   confirmação do código.
  * - OUTRA conta com a tentativa anterior ainda pendente: pede para aguardar.
- *   Se a anterior não responder em `TEMPO_DESCARTE_TENTATIVA_MS` depois do tempo
- *   limite, ela é descartada e o cadastro novo segue (evita travar para sempre).
+ * - Se a anterior não responder em `TEMPO_DESCARTE_TENTATIVA_MS` depois do tempo
+ *   limite, ela é dada como perdida (ex.: rede travada) e um cadastro novo é
+ *   iniciado, para a mesma conta ou para outra (evita travar para sempre). A
+ *   tentativa descartada não grava mais o rascunho, para não sobrescrever o
+ *   cadastro mais novo.
  * - Se a tela perdeu o foco (a pessoa saiu dela), o resultado não navega:
  *   fica guardado para o próximo toque.
  */
@@ -112,10 +115,12 @@ export function useEnvioCadastro() {
   function iniciarRequisicao(conta: string, dados: DadosCadastro): Tentativa {
     const nova: Tentativa = {
       conta,
-      requisicao: cadastrarConta(dados),
+      requisicao: Promise.resolve({ status: 'erro', mensagem: MENSAGEM_FALHA }),
       abandonadaEm: null,
       descartada: false,
     };
+    // Uma tentativa descartada não pode gravar o rascunho de outro cadastro.
+    nova.requisicao = cadastrarConta(dados, { aindaValida: () => !nova.descartada });
     tentativa.current = nova;
 
     nova.requisicao
@@ -203,20 +208,21 @@ export function useEnvioCadastro() {
     }
 
     const pendente = tentativa.current;
-    if (pendente && pendente.conta !== conta) {
+    if (pendente) {
       const perdida =
         pendente.abandonadaEm !== null &&
         Date.now() - pendente.abandonadaEm >= TEMPO_DESCARTE_TENTATIVA_MS;
 
-      if (!perdida) {
+      if (perdida) {
+        // Não respondeu nem depois da espera extra: dá como perdida, ignora o
+        // que ela devolver depois e inicia uma tentativa nova (mesmo que seja
+        // a mesma conta, que assim não fica sem saída).
+        pendente.descartada = true;
+        tentativa.current = null;
+      } else if (pendente.conta !== conta) {
         liberar();
         return { status: 'erro', mensagem: MENSAGEM_AGUARDE_TENTATIVA };
       }
-
-      // A anterior não respondeu nem depois da espera extra: libera um
-      // cadastro novo e ignora o que ela devolver depois.
-      pendente.descartada = true;
-      tentativa.current = null;
     }
 
     const atual = tentativa.current ?? iniciarRequisicao(conta, dados);

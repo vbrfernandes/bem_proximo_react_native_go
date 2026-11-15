@@ -18,10 +18,16 @@ type PerfilVisualizacaoProps = {
   perfil: PerfilUsuario;
   onEditar: () => void;
   onAlterarSenha: () => void;
+  onAlterarEmail: () => void;
 };
 
 /** Tela 35 — Meu perfil (sem indicadores, cidade/bairro e "Sobre você" nesta etapa). */
-export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha }: PerfilVisualizacaoProps) {
+export function PerfilVisualizacao({
+  perfil,
+  onEditar,
+  onAlterarSenha,
+  onAlterarEmail,
+}: PerfilVisualizacaoProps) {
   const nome = nomeExibicao(perfil);
   const telefone = telefoneParaExibicao(perfil.telefone);
 
@@ -81,6 +87,7 @@ export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha }: PerfilV
 
       <AppButton title="Editar perfil" onPress={onEditar} />
       <AppButton title="Alterar senha" variant="outline" onPress={onAlterarSenha} />
+      <AppButton title="Alterar e-mail" variant="outline" onPress={onAlterarEmail} />
     </View>
   );
 }

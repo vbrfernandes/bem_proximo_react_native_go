@@ -1,4 +1,3 @@
-@'
 # Histórico de testes — Issue #211
 
 ## Objetivo
@@ -10,6 +9,8 @@ requisições de perfil no aplicativo Bem Próximo.
 
 Ferramenta: Vitest 5.1.0
 Total: 12 testes aprovados, 0 falhas.
+
+Um teste adicional de porta inv?lida foi inclu?do ap?s a revis?o da PR #242 e ainda precisa ser executado.
 
 ### Configuração da API (5 testes)
 
@@ -46,4 +47,21 @@ e não faz parte das dependências finais do projeto.
 
 Para executar novamente os testes, será necessário
 restaurar as extensões .ts e instalar um runner compatível.
-'@ | Set-Content -Path "$destino/README.md" -Encoding UTF8
+
+---
+
+## Revalidação após revisão da PR #242 — 15/11/2026
+
+Ferramenta: Vitest 5.1.0
+
+**Resultado: 13 testes aprovados, 0 falhas.**
+
+- 6 testes de configuração da API.
+- 7 testes das requisições de perfil.
+- Novo teste aprovado: rejeição da URL `http://localhost:abc`.
+- Imports e configuração dos testes históricos corrigidos.
+- Vitest utilizado temporariamente e removido após a execução.
+
+Verificações realizadas:
+- Test Files: 2 passed (2).
+- Tests: 13 passed (13).

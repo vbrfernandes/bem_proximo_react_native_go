@@ -6,10 +6,11 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(process.cwd(), 'src'),
+      'react-native-url-polyfill/auto': 'node:url',
     },
   },
   test: {
     environment: 'node',
-    include: ['testes-temporarios-211/**/*.test.ts'],
+    include: ['src/config/testes_hist/**/*.test.ts'],
   },
 });

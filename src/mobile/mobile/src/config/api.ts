@@ -1,3 +1,4 @@
+import 'react-native-url-polyfill/auto';
 
 /**
  * Configuração centralizada da API Go do Bem Próximo.
@@ -26,15 +27,30 @@ export function obterUrlBaseApi(): string {
     );
   }
 
-  const urlBase = valor.replace(/\/+$/, '');
+  let url: URL;
 
-  if (!/^https?:\/\/[^/\s?#]+(?:\/[^?#]*)?$/.test(urlBase)) {
+  try {
+    url = new URL(valor);
+  } catch {
     throw new ErroConfiguracaoApi(
-      'Endereço da API inválido. Utilize uma URL HTTP ou HTTPS.',
+      'Endere?o da API inv?lido. Utilize uma URL HTTP ou HTTPS.',
     );
   }
 
-  return urlBase;
+  if (
+    !['http:', 'https:'].includes(url.protocol) ||
+    !url.hostname ||
+    url.username ||
+    url.password ||
+    url.href.includes('?') ||
+    url.href.includes('#')
+  ) {
+    throw new ErroConfiguracaoApi(
+      'Endere?o da API inv?lido. Utilize uma URL HTTP ou HTTPS.',
+    );
+  }
+
+  return url.href.replace(/\/+$/, '');
 }
 
 /**

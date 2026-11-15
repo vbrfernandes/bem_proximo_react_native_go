@@ -5,7 +5,7 @@ import {
   ErroConfiguracaoApi,
   montarUrlApi,
   obterUrlBaseApi,
-} from '../src/config/api';
+} from '../api';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -36,6 +36,12 @@ describe('Issue #211 - Configuracao da API', () => {
 
   it('rejeita configuracao ausente', () => {
     vi.stubEnv('EXPO_PUBLIC_API_URL', '');
+
+    expect(() => obterUrlBaseApi()).toThrow(ErroConfiguracaoApi);
+  });
+
+  it('rejeita porta invalida', () => {
+    vi.stubEnv('EXPO_PUBLIC_API_URL', 'http://localhost:abc');
 
     expect(() => obterUrlBaseApi()).toThrow(ErroConfiguracaoApi);
   });

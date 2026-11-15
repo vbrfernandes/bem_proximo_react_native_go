@@ -154,3 +154,43 @@ export interface ApiError {
     fields?: Record<string, string>;
   };
 }
+
+// ---------------------------------------------------------------------------
+// Conversas e mensagens (UI-E01, #188)
+// Alinhado às tabelas conversa, conversa_participante e mensagem (docs/05).
+// Ainda sem endpoints na API: usado pelos mocks até a integração (INT-06).
+// ---------------------------------------------------------------------------
+
+/** Linha da tabela `mensagem`. */
+export interface Mensagem {
+  id: string;
+  conversa_id: string;
+  usuario_remetente_id: string;
+  conteudo: string;
+  /** ISO 8601 com fuso. */
+  enviada_em: string;
+  lida: boolean;
+}
+
+/** A outra pessoa da conversa (vem de `conversa_participante` + `usuario`). */
+export interface ParticipanteConversa {
+  usuario_id: string;
+  nome: string;
+  perfil_verificado: boolean;
+}
+
+/** Publicação à qual a conversa está vinculada (`conversa.publicacao_id`). */
+export interface PublicacaoConversa {
+  id: string;
+  titulo: string;
+  local: string;
+}
+
+/** Item da lista de conversas: uma conversa por publicação e participante. */
+export interface ConversaResumo {
+  id: string;
+  publicacao: PublicacaoConversa;
+  participante: ParticipanteConversa;
+  ultima_mensagem: Mensagem | null;
+  nao_lidas: number;
+}

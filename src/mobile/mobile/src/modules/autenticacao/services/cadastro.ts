@@ -122,53 +122,61 @@ function mensagemSignUp(codigo?: string): string {
   return 'Não foi possível criar a conta. Tente novamente.';
 }
 
-// Permite retomar um cadastro anterior sem criar outra identidade Auth.
-// Só prossegue com a sessão obtida após validar a senha informada.
-async function entrarEmContaExistente(dados: DadosCadastro): Promise<SessaoObtida> {
-  const login = await supabase.auth.signInWithPassword({
-    email: dados.email,
-    password: dados.senha,
-  });
-
-  if (login.error) {
-    if (login.error.code === 'email_not_confirmed') {
-      return { status: 'confirmacao_pendente', email: dados.email };
-    }
-    return {
-      status: 'erro',
-      mensagem: 'Não foi possível continuar. Confira os dados ou tente entrar e recuperar sua senha.',
-    };
-  }
-
-  return { status: 'sessao', token: login.data.session.access_token };
-}
-
 // Cria a identidade no Supabase Auth. Com confirmação habilitada, um e-mail
 // já cadastrado pode retornar sucesso com um usuário ofuscado (sem identidades).
 // Não confundir esse retorno com uma conta recém-criada.
+const MENSAGEM_EMAIL_JA_CADASTRADO =
+  'Este endereço de e-mail já está cadastrado. Entre na sua conta ou utilize outro e-mail.';
+
+function erroEmailJaCadastrado(): SessaoObtida {
+  return {
+    status: 'erro',
+    mensagem: MENSAGEM_EMAIL_JA_CADASTRADO,
+    campos: {
+      email: MENSAGEM_EMAIL_JA_CADASTRADO,
+    },
+  };
+}
+
 async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
   const { data, error } = await supabase.auth.signUp({
-    email: dados.email,
+    email: dados.email.trim(),
     password: dados.senha,
   });
 
-  if (error?.code === 'user_already_exists') {
-    return entrarEmContaExistente(dados);
-  }
-  if (error) {
-    return { status: 'erro', mensagem: mensagemSignUp(error.code) };
-  }
-  if (data.user?.identities?.length === 0) {
-    return entrarEmContaExistente(dados);
-  }
-  if (data.session) {
-    return { status: 'sessao', token: data.session.access_token };
-  }
-  if (data.user) {
-    return { status: 'confirmacao_pendente', email: dados.email };
+  if (error?.code === 'user_already_exists' || error?.code === 'email_exists') {
+    return erroEmailJaCadastrado();
   }
 
-  return { status: 'erro', mensagem: MENSAGEM_ERRO_GENERICO };
+  if (error) {
+    return {
+      status: 'erro',
+      mensagem: mensagemSignUp(error.code),
+    };
+  }
+
+  if (data.user?.identities?.length === 0) {
+    return erroEmailJaCadastrado();
+  }
+
+  if (data.session) {
+    return {
+      status: 'sessao',
+      token: data.session.access_token,
+    };
+  }
+
+  if (data.user) {
+    return {
+      status: 'confirmacao_pendente',
+      email: dados.email,
+    };
+  }
+
+  return {
+    status: 'erro',
+    mensagem: MENSAGEM_ERRO_GENERICO,
+  };
 }
 
 const MENSAGEM_ERRO_GENERICO =
@@ -194,7 +202,9 @@ async function cancelarCadastroComDocumentoEmUso(
 
 // A identidade Auth já foi apagada: limpa o rascunho e a sessão do aparelho
 // para o cadastro poder recomeçar do zero.
-async function encerrarCadastroCancelado(mensagem: string): Promise<ResultadoCadastro> {
+async function encerrarCadastroCancelado(
+  mensagem: string,
+): Promise<ResultadoCadastro> {
   await apagarRascunho();
   bloquearAcesso();
   try {
@@ -237,7 +247,13 @@ async function enviarPerfil(
     case 'DOCUMENT_ALREADY_EXISTS':
       return cancelarCadastroComDocumentoEmUso(token);
     case 'EMAIL_ALREADY_EXISTS':
-      return { status: 'erro', mensagem: 'E-mail já cadastrado.' };
+      return {
+        status: 'erro',
+        mensagem: MENSAGEM_EMAIL_JA_CADASTRADO,
+        campos: {
+          email: MENSAGEM_EMAIL_JA_CADASTRADO,
+        },
+      };
     case 'VALIDATION_ERROR':
       return {
         status: 'erro',
@@ -285,7 +301,7 @@ export async function cadastrarConta(
   return resultado;
 }
 
-// Converte os campos de erro da API (ex.: "endereco.cep") para os campos do formulário,
+// Converte os campos de erro da API (ex.: 'endereco.cep') para os campos do formulário,
 // usando o mapa de cada tela. Campos sem correspondência são ignorados.
 export function camposParaFormulario(
   campos: Record<string, string> | undefined,
@@ -315,7 +331,8 @@ export async function concluirCadastroPendente(): Promise<ResultadoCadastro | nu
   }
 
   // Nunca aplicar dados salvos para uma identidade diferente da que os criou.
-  const { data: usuarioAtual, error: erroUsuario } = await supabase.auth.getUser();
+  const { data: usuarioAtual, error: erroUsuario } =
+    await supabase.auth.getUser();
   // #214: o descarte apagou a identidade, mas a resposta se perdeu no caminho.
   // Sem a conta no Auth, não há o que retomar: encerra o cadastro pendente.
   if (
@@ -328,7 +345,10 @@ export async function concluirCadastroPendente(): Promise<ResultadoCadastro | nu
     );
   }
   if (erroUsuario) {
-    return { status: 'erro', mensagem: 'Não foi possível verificar a sessão. Tente novamente.' };
+    return {
+      status: 'erro',
+      mensagem: 'Não foi possível verificar a sessão. Tente novamente.',
+    };
   }
   if (!usuarioAtual.user) {
     return { status: 'confirmacao_pendente', email: rascunho.email };
@@ -339,7 +359,8 @@ export async function concluirCadastroPendente(): Promise<ResultadoCadastro | nu
   ) {
     return {
       status: 'erro',
-      mensagem: 'O cadastro pendente pertence a outro e-mail. Entre com a conta correspondente para continuar.',
+      mensagem:
+        'O cadastro pendente pertence a outro e-mail. Entre com a conta correspondente para continuar.',
     };
   }
 

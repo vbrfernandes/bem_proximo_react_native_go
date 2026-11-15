@@ -60,6 +60,9 @@ export type ResultadoCadastro =
       campos?: Record<string, string>;
       // A conta criada no Supabase Auth foi apagada: o cadastro precisa recomeçar.
       cadastroCancelado?: true;
+      // Não deu para saber se a conta já existe (erro de rede ou do servidor ao
+      // tentar retomar). A próxima tentativa precisa retomar antes do signUp (#229).
+      contaIncerta?: true;
     };
 
 type SessaoObtida =
@@ -119,6 +122,10 @@ function mensagemSignUp(codigo?: string): string {
   if (codigo === 'weak_password') {
     return 'A senha não atende à política de segurança.';
   }
+  // O Supabase limita o reenvio do código para o mesmo e-mail (#229).
+  if (codigo === 'over_email_send_rate_limit') {
+    return 'Já enviamos um código para este e-mail há pouco. Aguarde um minuto e tente de novo.';
+  }
   return 'Não foi possível criar a conta. Tente novamente.';
 }
 
@@ -143,17 +150,85 @@ async function entrarEmContaExistente(dados: DadosCadastro): Promise<SessaoObtid
   return { status: 'sessao', token: login.data.session.access_token };
 }
 
+// Antes de repetir o signUp depois de uma resposta perdida (#229): a tentativa
+// anterior pode ter sido processada pelo Supabase. Tenta entrar com o e-mail e a
+// senha; se a conta existe (confirmada ou aguardando o código), retoma sem novo
+// signUp e sem novo código. Devolve null só quando a conta com certeza não existe
+// (credenciais inválidas): aí o signUp normal decide o que fazer.
+const MENSAGEM_RETOMADA_INCERTA =
+  'Não foi possível verificar a tentativa anterior. Verifique sua conexão e toque em "Criar conta" de novo.';
+
+async function retomarContaExistente(dados: DadosCadastro): Promise<SessaoObtida | null> {
+  const incerta: SessaoObtida = {
+    status: 'erro',
+    mensagem: MENSAGEM_RETOMADA_INCERTA,
+    contaIncerta: true,
+  };
+
+  let login: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>;
+  try {
+    login = await supabase.auth.signInWithPassword({
+      email: dados.email,
+      password: dados.senha,
+    });
+  } catch {
+    return incerta;
+  }
+
+  if (!login.error) {
+    return { status: 'sessao', token: login.data.session.access_token };
+  }
+  if (login.error.code === 'email_not_confirmed') {
+    return { status: 'confirmacao_pendente', email: dados.email };
+  }
+  if (login.error.code === 'invalid_credentials') {
+    // A conta não existe (ou a senha é outra): segue para o signUp.
+    return null;
+  }
+  // Rede, limite de tentativas ou erro do servidor: não dá para saber se a
+  // tentativa anterior criou a conta. Não chama signUp; a próxima tentativa
+  // tenta retomar de novo.
+  return incerta;
+}
+
 // Cria a identidade no Supabase Auth. Com confirmação habilitada, um e-mail
 // já cadastrado pode retornar sucesso com um usuário ofuscado (sem identidades).
 // Não confundir esse retorno com uma conta recém-criada.
+const MENSAGEM_SIGNUP_INCERTO =
+  'Não foi possível confirmar se a conta foi criada. Verifique sua conexão e toque em "Criar conta" de novo.';
+
+/**
+ * Erro em que o pedido pode ter chegado ao Supabase sem a resposta voltar:
+ * falha de rede (status 0, AuthRetryableFetchError) ou erro do servidor (5xx).
+ */
+function signUpSemRespostaDefinitiva(error: { name?: string; status?: number }): boolean {
+  return (
+    error.name === 'AuthRetryableFetchError' ||
+    !error.status ||
+    error.status >= 500
+  );
+}
+
 async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
-  const { data, error } = await supabase.auth.signUp({
-    email: dados.email,
-    password: dados.senha,
-  });
+  let resposta: Awaited<ReturnType<typeof supabase.auth.signUp>>;
+  try {
+    resposta = await supabase.auth.signUp({
+      email: dados.email,
+      password: dados.senha,
+    });
+  } catch {
+    // Sem resposta: a conta pode ter sido criada. A próxima tentativa retoma antes.
+    return { status: 'erro', mensagem: MENSAGEM_SIGNUP_INCERTO, contaIncerta: true };
+  }
+  const { data, error } = resposta;
 
   if (error?.code === 'user_already_exists') {
     return entrarEmContaExistente(dados);
+  }
+  if (error && signUpSemRespostaDefinitiva(error)) {
+    // O Supabase pode ter recebido o signUp: marca como incerto (#229) para a
+    // próxima tentativa retomar a conta em vez de chamar signUp de novo.
+    return { status: 'erro', mensagem: MENSAGEM_SIGNUP_INCERTO, contaIncerta: true };
   }
   if (error) {
     return { status: 'erro', mensagem: mensagemSignUp(error.code) };
@@ -183,8 +258,15 @@ const MENSAGEM_DOCUMENTO_EM_USO =
 // Se o descarte falhar, mantém o comportamento anterior (só avisa do conflito).
 async function cancelarCadastroComDocumentoEmUso(
   token: string,
+  aindaValida: () => boolean = () => true,
 ): Promise<ResultadoCadastro> {
   const descarte = await descartarIdentidadePendente(token);
+  // Tentativa substituída (#229): a identidade dela já foi apagada no servidor
+  // (o token é dela), mas o rascunho e a sessão do aparelho agora pertencem ao
+  // cadastro mais novo e não podem ser limpos.
+  if (!aindaValida()) {
+    return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+  }
   if (!descarte.ok) {
     return { status: 'erro', mensagem: 'CPF ou CNPJ já cadastrado.' };
   }
@@ -210,6 +292,7 @@ async function encerrarCadastroCancelado(mensagem: string): Promise<ResultadoCad
 async function enviarPerfil(
   token: string,
   corpo: object,
+  aindaValida: () => boolean = () => true,
 ): Promise<ResultadoCadastro> {
   const resultado = await criarPerfil(token, corpo);
   if (resultado.ok) {
@@ -235,7 +318,7 @@ async function enviarPerfil(
         : { status: 'erro', mensagem: MENSAGEM_ERRO_GENERICO };
     }
     case 'DOCUMENT_ALREADY_EXISTS':
-      return cancelarCadastroComDocumentoEmUso(token);
+      return cancelarCadastroComDocumentoEmUso(token, aindaValida);
     case 'EMAIL_ALREADY_EXISTS':
       return { status: 'erro', mensagem: 'E-mail já cadastrado.' };
     case 'VALIDATION_ERROR':
@@ -256,16 +339,95 @@ async function enviarPerfil(
 
 // Fluxo de cadastro da #74: identidade no Supabase Auth, depois o perfil no backend.
 // Sem sessão (confirmação de e-mail pendente), guarda o rascunho e aguarda o login.
+export type OpcoesCadastro = {
+  /**
+   * Chamada antes de gravar o rascunho. Se devolver false, a tentativa foi
+   * substituída por outra mais nova (#229) e não pode sobrescrever o rascunho
+   * dela no aparelho.
+   */
+  aindaValida?: () => boolean;
+  /**
+   * Quando a tentativa foi substituída: diz se a mais nova é da mesma conta.
+   * Nesse caso a sessão obtida é do mesmo usuário e não é encerrada.
+   */
+  substitutaDaMesmaConta?: () => boolean;
+  /**
+   * Nova tentativa depois de uma resposta perdida (#229): tenta retomar a conta
+   * antes de chamar signUp de novo.
+   */
+  retomarAntes?: boolean;
+};
+
+// As gravações do rascunho entram numa fila: cada uma só começa depois da
+// anterior terminar e confere, na hora de gravar, se ainda vale. Assim uma
+// gravação antiga nunca termina depois de uma mais nova (#229).
+let filaRascunho: Promise<unknown> = Promise.resolve();
+
+export function salvarRascunhoEmOrdem(
+  rascunho: Parameters<typeof salvarRascunho>[0],
+  aindaValida: () => boolean = () => true,
+): Promise<boolean | 'descartado'> {
+  const gravacao = filaRascunho
+    .catch(() => undefined)
+    .then(async () => (aindaValida() ? salvarRascunho(rascunho) : 'descartado' as const));
+  filaRascunho = gravacao;
+  return gravacao;
+}
+
+const MENSAGEM_TENTATIVA_SUBSTITUIDA =
+  'Esta tentativa foi substituída por um cadastro mais recente.';
+
+// A tentativa substituída obteve uma sessão (login ou signUp): se ela ainda é
+// a sessão atual do aparelho e a tentativa mais nova é de OUTRA conta, encerra
+// só localmente, para a mais nova não ler a sessão da conta errada.
+async function encerrarTentativaSubstituida(
+  token: string,
+  opcoes: OpcoesCadastro,
+): Promise<ResultadoCadastro> {
+  try {
+    if (opcoes.substitutaDaMesmaConta?.()) {
+      return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+    }
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.access_token === token) {
+      await supabase.auth.signOut({ scope: 'local' });
+    }
+  } catch {
+    // Sem efeito para o usuário: o acesso dessa sessão nunca foi liberado.
+  }
+  return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+}
+
+async function temCadastroPendente(email: string): Promise<boolean> {
+  const rascunho = await lerRascunho();
+  return rascunho?.email.trim().toLowerCase() === email.trim().toLowerCase();
+}
+
 export async function cadastrarConta(
   dados: DadosCadastro,
+  opcoes: OpcoesCadastro = {},
 ): Promise<ResultadoCadastro> {
-  const sessao = await obterSessao(dados);
+  // Retoma antes do signUp quando a tentativa anterior ficou sem resposta, ou
+  // quando o aparelho ainda tem o cadastro deste e-mail aguardando o código
+  // (o rascunho só é apagado quando o fluxo termina). Assim não sai outro
+  // código para uma conta que já está esperando confirmação (#229).
+  const retomar = opcoes.retomarAntes || (await temCadastroPendente(dados.email));
+  const retomada = retomar ? await retomarContaExistente(dados) : null;
+  // A retomada pode demorar: se a tentativa foi substituída enquanto isso, não
+  // chama signUp (nem gera outro código) por ela (#229).
+  if (!retomada && opcoes.aindaValida && !opcoes.aindaValida()) {
+    return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+  }
+  const sessao = retomada ?? (await obterSessao(dados));
 
   if (sessao.status === 'confirmacao_pendente') {
-    const salvo = await salvarRascunho({
-      email: dados.email,
-      corpo: montarCorpoPerfil(dados),
-    });
+    const salvo = await salvarRascunhoEmOrdem(
+      { email: dados.email, corpo: montarCorpoPerfil(dados) },
+      opcoes.aindaValida,
+    );
+    if (salvo === 'descartado') {
+      return { status: 'erro', mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+    }
     if (!salvo) {
       return {
         status: 'erro',
@@ -280,8 +442,19 @@ export async function cadastrarConta(
     return sessao;
   }
 
-  const resultado = await enviarPerfil(sessao.token, montarCorpoPerfil(dados));
-  if (resultado.status === 'concluido') await autorizarSessaoAtual();
+  // Uma tentativa substituída por outra mais nova não cria o perfil nem
+  // libera o acesso com a sessão dela (#229).
+  const aindaValida = opcoes.aindaValida ?? (() => true);
+  if (!aindaValida()) {
+    return encerrarTentativaSubstituida(sessao.token, opcoes);
+  }
+
+  const resultado = await enviarPerfil(sessao.token, montarCorpoPerfil(dados), aindaValida);
+  if (resultado.status !== 'concluido') return resultado;
+  if (!aindaValida()) {
+    return encerrarTentativaSubstituida(sessao.token, opcoes);
+  }
+  await autorizarSessaoAtual();
   return resultado;
 }
 

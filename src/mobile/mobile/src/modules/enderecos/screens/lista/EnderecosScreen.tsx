@@ -13,7 +13,7 @@ import { CabecalhoTela } from '../../components/CabecalhoTela';
 import { EnderecoCard } from '../../components/EnderecoCard';
 import {
   consumirAviso,
-  enderecoPrincipalId,
+  EnderecosServiceError,
   listarEnderecos,
   selecionarEnderecoParaPublicacao,
   useEnderecoSelecionado,
@@ -24,7 +24,7 @@ import { styles } from '../enderecos.styles';
  * UI-F01 (#192) — Meus endereços.
  * Com ?selecionar=publicacao vira a tela de escolha usada pelo fluxo C:
  * tocar num endereço guarda a escolha e volta para a publicação.
- * Dados mockados: a integração com a API fica para issue própria.
+ * Os endereços vêm da API (#227, docs/15 seção 6.5).
  */
 export default function EnderecosScreen() {
   const { selecionar } = useLocalSearchParams<{ selecionar?: string }>();
@@ -35,7 +35,6 @@ export default function EnderecosScreen() {
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const selecionado = useEnderecoSelecionado();
-  const principalId = enderecoPrincipalId();
   const requisicaoAtual = useRef(0);
 
   const carregar = useCallback(async () => {
@@ -47,9 +46,13 @@ export default function EnderecosScreen() {
       if (requisicao !== requisicaoAtual.current) return;
       // O serviço já devolve o endereço principal no topo.
       setEnderecos(lista);
-    } catch {
+    } catch (e) {
       if (requisicao !== requisicaoAtual.current) return;
-      setErro('Não foi possível carregar seus endereços.');
+      setErro(
+        e instanceof EnderecosServiceError
+          ? e.message
+          : 'Não foi possível carregar seus endereços.',
+      );
     } finally {
       if (requisicao === requisicaoAtual.current) setCarregando(false);
     }
@@ -135,7 +138,7 @@ export default function EnderecosScreen() {
                 <EnderecoCard
                   key={endereco.id}
                   endereco={endereco}
-                  principal={endereco.id === principalId}
+                  principal={endereco.principal}
                   selecionado={selecionado?.id === endereco.id}
                   modoSelecao={modoSelecao}
                   onPress={() => aoTocar(endereco)}

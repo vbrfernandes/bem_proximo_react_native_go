@@ -1,9 +1,12 @@
 import type { SymbolViewProps } from 'expo-symbols';
-import { View } from 'react-native';
+import { Fragment } from 'react';
+import { Text, View } from 'react-native';
 
 import type { EnderecoFormulario as DadosEndereco } from '@/modules/autenticacao/utils/validacoes';
 import { CampoPerfil } from '@/modules/perfil/components/CampoPerfil';
+import { UI } from '@/styles/tokens';
 
+import { useBuscaCep } from '../hooks/useBuscaCep';
 import { formatarCEP, type ErrosEndereco } from '../utils/endereco';
 
 type EnderecoFormularioProps = {
@@ -39,28 +42,51 @@ const CAMPOS: ConfigCampo[] = [
 /**
  * Formulário reutilizável de endereço (adicionar e editar).
  * Não salva nada: quem usa decide o que fazer com os valores.
+ * Ao terminar de digitar o CEP, preenche rua, bairro, cidade e UF (#227).
  */
 export function EnderecoFormulario({ valores, erros, onAlterar }: EnderecoFormularioProps) {
+  const buscaCep = useBuscaCep((dados) => {
+    (Object.keys(dados) as (keyof typeof dados)[]).forEach((campo) => {
+      const valor = dados[campo];
+      if (valor) onAlterar(campo, valor);
+    });
+  });
+
   function aoDigitar(campo: keyof DadosEndereco, valor: string) {
-    if (campo === 'cep') onAlterar(campo, formatarCEP(valor));
-    else if (campo === 'estado') onAlterar(campo, valor.replace(/[^a-zA-Z]/g, '').toUpperCase());
-    else onAlterar(campo, valor);
+    if (campo === 'cep') {
+      const cep = formatarCEP(valor);
+      onAlterar(campo, cep);
+      buscaCep.aoDigitarCep(cep);
+    } else if (campo === 'estado') {
+      onAlterar(campo, valor.replace(/[^a-zA-Z]/g, '').toUpperCase());
+    } else {
+      onAlterar(campo, valor);
+    }
   }
 
   return (
     <View style={{ gap: 12 }}>
       {CAMPOS.map((config) => (
-        <CampoPerfil
-          key={config.campo}
-          rotulo={config.rotulo}
-          icone={config.icone}
-          valor={valores[config.campo]}
-          onChangeText={(valor) => aoDigitar(config.campo, valor)}
-          erro={erros[config.campo]}
-          teclado={config.teclado}
-          maxLength={config.maxLength}
-          autoCapitalize={config.autoCapitalize}
-        />
+        <Fragment key={config.campo}>
+          <CampoPerfil
+            rotulo={config.rotulo}
+            icone={config.icone}
+            valor={valores[config.campo]}
+            onChangeText={(valor) => aoDigitar(config.campo, valor)}
+            erro={erros[config.campo]}
+            teclado={config.teclado}
+            maxLength={config.maxLength}
+            autoCapitalize={config.autoCapitalize}
+          />
+          {config.campo === 'cep' && buscaCep.mensagem && (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={{ fontSize: 13, color: buscaCep.erro ? UI.error : UI.muted }}
+            >
+              {buscaCep.mensagem}
+            </Text>
+          )}
+        </Fragment>
       ))}
     </View>
   );

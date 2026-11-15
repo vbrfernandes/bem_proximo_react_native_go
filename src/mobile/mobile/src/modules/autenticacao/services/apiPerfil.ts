@@ -1,3 +1,5 @@
+import type { EnderecoInicial, EnderecoUsuario } from '@/types/api';
+
 import { tratarNaoAutorizado } from './controleAcesso';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
@@ -88,5 +90,44 @@ export function descartarIdentidadePendente(token: string) {
   return requisitar<void>('/usuarios/me/identidade-pendente', {
     token,
     method: 'DELETE',
+  });
+}
+
+/* ---------- Endereços do usuário (#227, docs/15 seção 6.5) ---------- */
+
+const ROTA_ENDERECOS = '/usuarios/me/enderecos';
+
+// GET /usuarios/me/enderecos: principal primeiro.
+export function listarEnderecosApi(token: string) {
+  return requisitar<{ enderecos: EnderecoUsuario[] }>(ROTA_ENDERECOS, { token, method: 'GET' });
+}
+
+// POST /usuarios/me/enderecos: cria um endereço (não principal).
+export function criarEnderecoApi(token: string, endereco: EnderecoInicial) {
+  return requisitar<EnderecoUsuario>(ROTA_ENDERECOS, {
+    token,
+    method: 'POST',
+    body: JSON.stringify(endereco),
+  });
+}
+
+// PATCH /usuarios/me/enderecos/{id}: complemento null remove o complemento.
+export function atualizarEnderecoApi(
+  token: string,
+  id: string,
+  endereco: Omit<EnderecoInicial, 'complemento'> & { complemento: string | null },
+) {
+  return requisitar<EnderecoUsuario>(`${ROTA_ENDERECOS}/${encodeURIComponent(id)}`, {
+    token,
+    method: 'PATCH',
+    body: JSON.stringify(endereco),
+  });
+}
+
+// PUT /usuarios/me/enderecos/{id}/principal: torna o endereço o principal.
+export function definirEnderecoPrincipalApi(token: string, id: string) {
+  return requisitar<EnderecoUsuario>(`${ROTA_ENDERECOS}/${encodeURIComponent(id)}/principal`, {
+    token,
+    method: 'PUT',
   });
 }

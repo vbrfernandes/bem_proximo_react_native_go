@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   Image,
@@ -79,6 +79,23 @@ export default function ConfirmarEmailScreen() {
   );
 
   const ocupado = status !== 'parado';
+
+  // Trava imediata: o `status` só muda no próximo render, então toques rápidos
+  // poderiam disparar duas verificações ou dois reenvios (#229).
+  const acaoEmAndamento = useRef(false);
+
+  async function comTrava(acao: () => Promise<void>) {
+    if (acaoEmAndamento.current) {
+      return;
+    }
+
+    acaoEmAndamento.current = true;
+    try {
+      await acao();
+    } finally {
+      acaoEmAndamento.current = false;
+    }
+  }
 
   useEffect(() => {
     if (emailDaRota) {
@@ -326,7 +343,7 @@ export default function ConfirmarEmailScreen() {
               <TextInput
                 value={codigo}
                 onChangeText={alterarCodigo}
-                onSubmitEditing={verificarCodigo}
+                onSubmitEditing={() => void comTrava(verificarCodigo)}
                 keyboardType="number-pad"
                 textContentType="oneTimeCode"
                 autoComplete="one-time-code"
@@ -400,8 +417,8 @@ export default function ConfirmarEmailScreen() {
                     title={tituloConfirmar}
                     onPress={
                       status === 'perfil_pendente'
-                        ? () => void concluirPerfil()
-                        : verificarCodigo
+                        ? () => void comTrava(concluirPerfil)
+                        : () => void comTrava(verificarCodigo)
                     }
                     disabled={
                       status === 'perfil_pendente'
@@ -414,13 +431,13 @@ export default function ConfirmarEmailScreen() {
                     <AppButton
                       title="Corrigir dados do cadastro"
                       variant="outline"
-                      onPress={() => void corrigirCadastro()}
+                      onPress={() => void comTrava(corrigirCadastro)}
                     />
                   ) : (
                     <AppButton
                       title={tituloReenviar}
                       variant="outline"
-                      onPress={reenviarEmail}
+                      onPress={() => void comTrava(reenviarEmail)}
                       disabled={ocupado || segundosParaReenviar > 0}
                     />
                   )}

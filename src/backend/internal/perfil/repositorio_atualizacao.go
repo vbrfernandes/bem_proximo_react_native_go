@@ -62,7 +62,10 @@ func (r *RepositorioPostgres) AtualizarPerfil(
 		return Perfil{}, fmt.Errorf("verificar conta: %w", err)
 	}
 
-	if StatusConta(status) == StatusExcluida {
+
+	// Apenas contas ativas podem atualizar seus dados.
+	// Bloqueia contas com exclusao solicitada ou concluida.
+	if StatusConta(status) != StatusAtiva {
 		return Perfil{}, ErrContaExcluida
 	}
 

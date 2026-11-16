@@ -31,6 +31,7 @@ function Navegacao() {
       <Stack.Protected guard={!!sessao}>
         <Stack.Screen name="principal" />
         <Stack.Screen name="perfil" />
+        <Stack.Screen name="conversa/[id]" />
       </Stack.Protected>
     </Stack>
   );

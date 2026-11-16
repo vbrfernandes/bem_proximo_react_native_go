@@ -266,11 +266,18 @@ export default function PerfilScreen() {
                   onCancelar={pedirCancelamento}
                 />
               ) : perfil ? (
+
                 <PerfilVisualizacao
                   perfil={perfil}
                   onEditar={iniciarEdicao}
                   onAlterarSenha={() => router.push('/conta/alterar-senha')}
+                  onExcluirConta={
+                    process.env.EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED === 'true'
+                      ? () => router.push('/conta/excluir-conta')
+                      : undefined
+                  }
                 />
+
               ) : null}
 
             </View>

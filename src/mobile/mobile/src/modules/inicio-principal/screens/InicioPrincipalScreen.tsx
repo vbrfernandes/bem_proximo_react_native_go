@@ -265,6 +265,11 @@ export default function InicioPrincipalScreen() {
               title="Explorar oportunidades"
               onPress={() => router.navigate('/principal/explorar')}
             />
+            <AppButton
+              title="Criar campanha"
+              variant="outline"
+              onPress={() => router.navigate('/publicacao/campanha')}
+            />
           </View>
         </View>
       </ScrollView>

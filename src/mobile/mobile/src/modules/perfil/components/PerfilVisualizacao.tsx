@@ -95,7 +95,7 @@ export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha, onExcluir
       {onExcluirConta && (
         <AppButton
           title="Excluir conta"
-          variant="outline"
+          variant="danger"
           onPress={onExcluirConta}
         />
       )}

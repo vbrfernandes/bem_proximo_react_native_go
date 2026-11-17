@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { router } from 'expo-router';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -98,6 +99,10 @@ export default function ExplorarScreen() {
   }, [proximaPagina, carregando, erro, filtro, buscaAplicada, ordem]);
 
   const abrirDetalhe = useCallback(async (item: Oportunidade) => {
+    if (item.tipo === 'instituicao') {
+      router.push({ pathname: '/instituicoes/[id]', params: { id: item.id } });
+      return;
+    }
     try {
       // Detalhes completos (#180) ainda terão rota própria.
       // Até lá, o resumo é consultado novamente no banco (nunca apresentado como mock).

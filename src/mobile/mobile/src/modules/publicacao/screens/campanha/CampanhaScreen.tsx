@@ -116,11 +116,11 @@ export default function CampanhaScreen() {
           />
         </Campo>
 
-        <Campo rotulo="Período (AAAA-MM-DD)" erro={erros.periodo}>
+        <Campo rotulo="Período (DD/MM/AAAA)" erro={erros.periodo}>
           <View style={styles.linhaDatas}>
             <TextInput
               style={[styles.input, styles.metade, erros.periodo && styles.inputErro]}
-              placeholder="Início"
+              placeholder="DD/MM/AAAA"
               placeholderTextColor={UI.muted}
               value={rascunho.dataInicio}
               onChangeText={(valor) => alterar('dataInicio', valor)}
@@ -129,7 +129,7 @@ export default function CampanhaScreen() {
             />
             <TextInput
               style={[styles.input, styles.metade, erros.periodo && styles.inputErro]}
-              placeholder="Fim"
+              placeholder="DD/MM/AAAA"
               placeholderTextColor={UI.muted}
               value={rascunho.dataFim}
               onChangeText={(valor) => alterar('dataFim', valor)}

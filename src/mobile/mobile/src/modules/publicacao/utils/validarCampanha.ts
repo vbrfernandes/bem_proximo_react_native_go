@@ -8,8 +8,8 @@ export type ItemCampanha = {
 export type RascunhoCampanha = {
   titulo: string;
   descricao: string;
-  dataInicio: string; // AAAA-MM-DD
-  dataFim: string; // AAAA-MM-DD
+  dataInicio: string; // DD/MM/AAAA, formato brasileiro
+  dataFim: string; // DD/MM/AAAA, formato brasileiro
   itens: ItemCampanha[];
   formaEntregaId: string | null;
 };
@@ -26,7 +26,7 @@ export type ErrosCampanha = {
 export const MENSAGENS_CAMPANHA = {
   tituloObrigatorio: 'Informe um título para a campanha.',
   descricaoObrigatoria: 'Descreva o objetivo da campanha.',
-  dataInvalida: 'Use a data no formato AAAA-MM-DD.',
+  dataInvalida: 'Use a data no formato DD/MM/AAAA.',
   periodoInvertido: 'A data final deve ser igual ou posterior à data inicial.',
   itemObrigatorio: 'Selecione ao menos um item necessário.',
   quantidadeInvalida: 'A quantidade deve ser um número inteiro maior que zero.',
@@ -35,17 +35,26 @@ export const MENSAGENS_CAMPANHA = {
 
 export const QUANTIDADE_MAXIMA = 999;
 
-const PADRAO_DATA = /^\d{4}-\d{2}-\d{2}$/;
+const PADRAO_DATA = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 
-export function dataValida(texto: string): boolean {
-  if (!PADRAO_DATA.test(texto)) return false;
-  const [ano, mes, dia] = texto.split('-').map(Number);
+/** Converte DD/MM/AAAA para AAAA-MM-DD, ou devolve null se a data não existir. */
+export function dataParaIso(texto: string): string | null {
+  const achado = PADRAO_DATA.exec(texto.trim());
+  if (!achado) return null;
+  const dia = Number(achado[1]);
+  const mes = Number(achado[2]);
+  const ano = Number(achado[3]);
   const data = new Date(Date.UTC(ano, mes - 1, dia));
-  return (
+  const valida =
     data.getUTCFullYear() === ano &&
     data.getUTCMonth() === mes - 1 &&
-    data.getUTCDate() === dia
-  );
+    data.getUTCDate() === dia;
+  if (!valida) return null;
+  return `${achado[3]}-${achado[2]}-${achado[1]}`;
+}
+
+export function dataValida(texto: string): boolean {
+  return dataParaIso(texto) !== null;
 }
 
 export function quantidadeValida(valor: number): boolean {
@@ -63,9 +72,11 @@ export function validarCampanha(rascunho: RascunhoCampanha): ErrosCampanha {
     erros.descricao = MENSAGENS_CAMPANHA.descricaoObrigatoria;
   }
 
-  if (!dataValida(rascunho.dataInicio) || !dataValida(rascunho.dataFim)) {
+  const inicioIso = dataParaIso(rascunho.dataInicio);
+  const fimIso = dataParaIso(rascunho.dataFim);
+  if (!inicioIso || !fimIso) {
     erros.periodo = MENSAGENS_CAMPANHA.dataInvalida;
-  } else if (rascunho.dataFim < rascunho.dataInicio) {
+  } else if (fimIso < inicioIso) {
     // Comparação de texto AAAA-MM-DD é equivalente à comparação cronológica.
     erros.periodo = MENSAGENS_CAMPANHA.periodoInvertido;
   }

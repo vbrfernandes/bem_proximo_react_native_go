@@ -47,13 +47,13 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	const titulo = "Consulta CI Exclusiva Cobertores"
 
 	// Limpa tanto na conclusão quanto em erros: cascatas removem publicações.
-	t.Cleanup(func() {
+	defer func() {
 		c, stop := context.WithTimeout(context.Background(), 10*time.Second)
 		defer stop()
 		_, _ = pool.Exec(c, "DELETE FROM auth.users WHERE id=$1::uuid", usuario)
 		_, _ = pool.Exec(c, "DELETE FROM public.item WHERE id=$1::uuid", item)
 		_, _ = pool.Exec(c, "DELETE FROM public.categoria WHERE id=$1::uuid", categoria)
-	})
+	}()
 	executar := func(query string, valores ...any) {
 		t.Helper()
 		if _, err := pool.Exec(ctx, query, valores...); err != nil {

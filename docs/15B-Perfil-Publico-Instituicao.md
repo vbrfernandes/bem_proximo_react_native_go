@@ -19,3 +19,5 @@ Esta PR (#257) fica **baseada na branch da PR #256** enquanto a #256 não estive
 ## Validações
 - Testes de rota: 200, 401, 404, 422 e 500 em `perfil_instituicao_routes_test.go`.
 - CI Go e TypeScript das PRs; validação manual via Expo Go e consulta em banco de testes devem ser registradas antes do merge.
+
+A validação automática do backend executa `TestIntegracaoPerfilInstitucionalPostgres` no PostgreSQL efêmero da GitHub Actions; consulte o resultado na PR #257 antes do merge.

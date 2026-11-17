@@ -12,18 +12,19 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { UI, spacing } from "@/styles/tokens";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
+import FiltrosExplorar, {
+  filtrosIniciais,
+  type OpcoesFiltros,
+} from "@/modules/explorar/FiltrosExplorar";
 import {
   categoriasExplorar,
   publicacoesMock,
-  type CategoriaPublicacao,
 } from "@/modules/explorar/explorar.mock";
 
-type Filtro = "todos" | CategoriaPublicacao;
-
 export default function ExplorarScreen() {
-  const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [filtros, setFiltros] = useState<OpcoesFiltros>(filtrosIniciais);
+  const [mostrarFiltros, setMostrarFiltros] = useState(false);
   const [busca, setBusca] = useState("");
-  const [ordem, setOrdem] = useState<"proximidade" | "titulo">("proximidade");
   const [estadoCarregamento, setEstadoCarregamento] = useState<
     "carregando" | "sucesso" | "erro"
   >("carregando");
@@ -42,8 +43,30 @@ export default function ExplorarScreen() {
 
   const publicacoesFiltradas = useMemo(() => {
     const resultado = publicacoesMock.filter((publicacao) => {
+      const correspondeTipo =
+        filtros.tipo === "todos" || publicacao.tipo === filtros.tipo;
+
       const correspondeCategoria =
-        filtro === "todos" || publicacao.tipo === filtro;
+        filtros.categoria === "Todas" ||
+        publicacao.categoria.toLowerCase() === filtros.categoria.toLowerCase();
+
+      const correspondePrioridade =
+        filtros.prioridade === "Todas" ||
+        publicacao.prioridade === filtros.prioridade;
+
+      const correspondeLocal =
+        !filtros.local.trim() ||
+        publicacao.local
+          .toLowerCase()
+          .includes(filtros.local.trim().toLowerCase());
+
+      const distancia = Number(
+        publicacao.distancia.replace(",", ".").replace(" km", ""),
+      );
+
+      const correspondeDistancia =
+        filtros.distanciaMaxima === null ||
+        distancia <= filtros.distanciaMaxima;
 
       const textoBusca = busca.trim().toLowerCase();
 
@@ -54,24 +77,40 @@ export default function ExplorarScreen() {
         publicacao.categoria.toLowerCase().includes(textoBusca) ||
         publicacao.local.toLowerCase().includes(textoBusca);
 
-      return correspondeCategoria && correspondeBusca;
+      return (
+        correspondeTipo &&
+        correspondeCategoria &&
+        correspondePrioridade &&
+        correspondeLocal &&
+        correspondeDistancia &&
+        correspondeBusca
+      );
     });
 
     return resultado.sort((a, b) => {
-      if (ordem === "titulo") {
-        return a.titulo.localeCompare(b.titulo);
+      if (filtros.ordem === "prioridade") {
+        const prioridades = { Alta: 3, Média: 2, Baixa: 1 };
+
+        return (
+          (prioridades[b.prioridade ?? "Baixa"] ?? 0) -
+          (prioridades[a.prioridade ?? "Baixa"] ?? 0)
+        );
       }
 
-      const distanciaA = Number(
-        a.distancia.replace(",", ".").replace(" km", ""),
-      );
-      const distanciaB = Number(
-        b.distancia.replace(",", ".").replace(" km", ""),
-      );
+      if (filtros.ordem === "proximidade") {
+        const distanciaA = Number(
+          a.distancia.replace(",", ".").replace(" km", ""),
+        );
+        const distanciaB = Number(
+          b.distancia.replace(",", ".").replace(" km", ""),
+        );
 
-      return distanciaA - distanciaB;
+        return distanciaA - distanciaB;
+      }
+
+      return 0;
     });
-  }, [filtro, busca, ordem]);
+  }, [filtros, busca]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -138,12 +177,17 @@ export default function ExplorarScreen() {
 
               <View style={styles.categorias}>
                 {categoriasExplorar.map((categoria) => {
-                  const selecionada = filtro === categoria.id;
+                  const selecionada = filtros.tipo === categoria.id;
 
                   return (
                     <Pressable
                       key={categoria.id}
-                      onPress={() => setFiltro(categoria.id)}
+                      onPress={() =>
+                        setFiltros((atual) => ({
+                          ...atual,
+                          tipo: categoria.id,
+                        }))
+                      }
                       style={[
                         styles.botaoCategoria,
                         selecionada && styles.categoriaSelecionada,
@@ -176,16 +220,10 @@ export default function ExplorarScreen() {
                   <Text style={styles.ordenacaoLabel}>Ordenar:</Text>
 
                   <Pressable
-                    onPress={() =>
-                      setOrdem(
-                        ordem === "proximidade" ? "titulo" : "proximidade",
-                      )
-                    }
+                    onPress={() => setMostrarFiltros(true)}
                     style={styles.botaoOrdenacao}
                   >
-                    <Text style={styles.textoOrdenacao}>
-                      {ordem === "proximidade" ? "Mais próximos" : "Nome A–Z"} ⇅
-                    </Text>
+                    <Text style={styles.textoOrdenacao}>Filtros ⇅</Text>
                   </Pressable>
                 </View>
               </View>
@@ -203,6 +241,16 @@ export default function ExplorarScreen() {
           }
         />
       )}
+      <FiltrosExplorar
+        visivel={mostrarFiltros}
+        filtros={filtros}
+        onFechar={() => setMostrarFiltros(false)}
+        onAplicar={setFiltros}
+        onLimpar={() => {
+          setFiltros(filtrosIniciais);
+          setBusca("");
+        }}
+      />
     </SafeAreaView>
   );
 }

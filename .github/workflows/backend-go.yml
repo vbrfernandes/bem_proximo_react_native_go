@@ -105,20 +105,7 @@ jobs:
         env:
           BEMPROXIMO_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bemproximo_ci?sslmode=disable
           BEMPROXIMO_TEST_DB_CONFIRM: sim
-        run: go test ./internal/oportunidades -run '^TestIntegracaoPerfilInstitucionalPostgres
-        if: success()
-        run: go vet ./...
-
-      - name: Verificar formatacao do pacote usuarios
-        if: always()
-        run: |
-          arquivos="$(gofmt -l internal/database internal/usuarios)"
-          if [ -n "$arquivos" ]; then
-            echo "Arquivos Go sem formatacao:"
-            echo "$arquivos"
-            exit 1
-          fi
- -count=1 -v
+        run: go test ./internal/oportunidades -run '^TestIntegracaoPerfilInstitucionalPostgres$' -count=1 -v
 
       - name: Verificar analise estatica
         if: success()

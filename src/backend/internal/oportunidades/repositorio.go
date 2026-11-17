@@ -1,0 +1,170 @@
+package oportunidades
+
+import (
+ "context"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "strings"
+ "time"
+
+ "github.com/jackc/pgx/v5"
+ "github.com/jackc/pgx/v5/pgxpool"
+)
+
+var ErrNaoEncontrada = errors.New("oportunidade não encontrada")
+
+type Item struct {
+ ID string `json:"id"`
+ Nome string `json:"nome"`
+ Quantidade int `json:"quantidade"`
+ Unidade string `json:"unidade"`
+ Categoria string `json:"categoria"`
+ Prioridade *string `json:"prioridade,omitempty"`
+}
+
+type Oportunidade struct {
+ ID string `json:"id"`
+ Tipo string `json:"tipo"`
+ Titulo string `json:"titulo"`
+ Descricao string `json:"descricao"`
+ Categoria string `json:"categoria"`
+ Local string `json:"local"`
+ Status string `json:"status"`
+ Quantidade int `json:"quantidade"`
+ Prioridade *string `json:"prioridade,omitempty"`
+ InstituicaoID *string `json:"instituicao_id,omitempty"`
+ CriadoEm time.Time `json:"criado_em"`
+ Itens []Item `json:"itens"`
+}
+
+type Pagina struct {
+ Dados []Oportunidade `json:"dados"`
+ Pagina int `json:"pagina"`
+ Limite int `json:"limite"`
+ ProximaPagina *int `json:"proxima_pagina"`
+}
+
+type Filtros struct {
+ Tipo string
+ Busca string
+ Ordem string
+ Pagina int
+ Limite int
+}
+
+type Repositorio struct { pool *pgxpool.Pool }
+
+func NovoRepositorio(pool *pgxpool.Pool) *Repositorio {
+ if pool == nil { panic("pool PostgreSQL obrigatório") }
+ return &Repositorio{pool:pool}
+}
+
+// Exibe somente publicações ATIVAS de contas ATIVAS e instituições ATIVAS.
+// Endereço completo, documentos, telefones e dados de responsáveis não entram na consulta.
+// A API não expõe distâncias fictícias; proximidade será tratada na #220.
+const consultaBase = `
+WITH oportunidades AS (
+ SELECT
+  p.id::text AS id,
+  CASE WHEN n.publicacao_id IS NOT NULL THEN 'pedido'
+       WHEN o.publicacao_id IS NOT NULL THEN 'oferta'
+       ELSE 'campanha' END::text AS tipo,
+  p.titulo::text AS titulo,
+  COALESCE(p.descricao, '')::text AS descricao,
+  COALESCE((
+   SELECT cat.nome FROM public.item_publicacao ip
+   JOIN public.item it ON it.id = ip.item_id
+   JOIN public.categoria cat ON cat.id = it.categoria_id
+   WHERE ip.publicacao_id = p.id ORDER BY cat.nome LIMIT 1
+  ), 'Geral')::text AS categoria,
+  TRIM(CONCAT_WS(', ', NULLIF(e.bairro,''), NULLIF(e.cidade,''), NULLIF(e.estado,'')))::text AS local,
+  p.status::text AS status,
+  COALESCE((SELECT SUM(ip.quantidade)::int FROM public.item_publicacao ip WHERE ip.publicacao_id=p.id),0)::int AS quantidade,
+  (SELECT ip.prioridade::text FROM public.item_publicacao ip
+   WHERE ip.publicacao_id=p.id AND ip.prioridade IS NOT NULL
+   ORDER BY CASE ip.prioridade::text WHEN 'URGENTE' THEN 0 WHEN 'ALTA' THEN 1 WHEN 'MEDIA' THEN 2 ELSE 3 END
+   LIMIT 1)::text AS prioridade,
+  CASE WHEN i.usuario_cnpj_id IS NOT NULL THEN i.usuario_cnpj_id::text ELSE NULL END::text AS instituicao_id,
+  p.criado_em,
+  COALESCE((
+    SELECT jsonb_agg(jsonb_build_object(
+     'id', ip.id::text, 'nome', it.nome, 'quantidade', ip.quantidade,
+     'unidade', ip.unidade, 'categoria', cat.nome, 'prioridade', ip.prioridade::text
+    ) ORDER BY it.nome)
+    FROM public.item_publicacao ip
+    JOIN public.item it ON it.id = ip.item_id
+    JOIN public.categoria cat ON cat.id = it.categoria_id
+    WHERE ip.publicacao_id=p.id
+  ), '[]'::jsonb) AS itens
+ FROM public.publicacao p
+ JOIN public.usuario u ON u.id=p.usuario_id AND u.status='ATIVA'
+ LEFT JOIN public.endereco e ON e.id=p.endereco_id
+ LEFT JOIN public.necessidade n ON n.publicacao_id=p.id
+ LEFT JOIN public.oferta o ON o.publicacao_id=p.id
+ LEFT JOIN public.campanha ca ON ca.publicacao_id=p.id
+ LEFT JOIN public.instituicao i ON i.usuario_cnpj_id=p.usuario_id
+ WHERE p.status='ATIVA'
+  AND (n.publicacao_id IS NOT NULL OR o.publicacao_id IS NOT NULL OR ca.publicacao_id IS NOT NULL)
+
+ UNION ALL
+
+ SELECT i.usuario_cnpj_id::text, 'instituicao'::text,
+  cj.nome_fantasia::text, ''::text,
+  i.tipo_instituicao::text,
+  COALESCE(TRIM(CONCAT_WS(', ', NULLIF(e.bairro,''), NULLIF(e.cidade,''), NULLIF(e.estado,''))), '')::text,
+  'ATIVA'::text, 0::int, NULL::text, i.usuario_cnpj_id::text, u.criado_em,
+  '[]'::jsonb
+ FROM public.instituicao i
+ JOIN public.usuario u ON u.id=i.usuario_cnpj_id AND u.status='ATIVA'
+ JOIN public.usuario_cnpj cj ON cj.usuario_id=i.usuario_cnpj_id
+ LEFT JOIN LATERAL (
+  SELECT bairro,cidade,estado FROM public.endereco
+  WHERE usuario_id=i.usuario_cnpj_id ORDER BY id LIMIT 1
+ ) e ON TRUE
+)
+`
+
+const campos = "id,tipo,titulo,descricao,categoria,local,status,quantidade,prioridade,instituicao_id,criado_em,itens"
+
+func lerOportunidade(rows pgx.Rows) (Oportunidade,error) {
+ var o Oportunidade
+ var raw []byte
+ err:=rows.Scan(&o.ID,&o.Tipo,&o.Titulo,&o.Descricao,&o.Categoria,&o.Local,&o.Status,&o.Quantidade,&o.Prioridade,&o.InstituicaoID,&o.CriadoEm,&raw)
+ if err!=nil {return o,err}
+ if err=json.Unmarshal(raw,&o.Itens);err!=nil{return o,err}
+ if o.Itens==nil {o.Itens=[]Item{}}
+ return o,nil
+}
+
+func (r *Repositorio) Listar(ctx context.Context,f Filtros) (Pagina,error) {
+ order:="criado_em DESC,id DESC"
+ if f.Ordem=="titulo" {order="titulo ASC,id ASC"}
+ query:=consultaBase+" SELECT "+campos+" FROM oportunidades WHERE ($1='' OR tipo=$1) AND ($2='' OR titulo ILIKE '%'||$2||'%' OR descricao ILIKE '%'||$2||'%' OR categoria ILIKE '%'||$2||'%' OR local ILIKE '%'||$2||'%') ORDER BY "+order+" LIMIT $3 OFFSET $4"
+ rows,err:=r.pool.Query(ctx,query,f.Tipo,strings.TrimSpace(f.Busca),f.Limite+1,(f.Pagina-1)*f.Limite)
+ if err!=nil{return Pagina{},fmt.Errorf("listar oportunidades: %w",err)}
+ defer rows.Close()
+ out:=Pagina{Dados:[]Oportunidade{},Pagina:f.Pagina,Limite:f.Limite}
+ for rows.Next(){
+  item,err:=lerOportunidade(rows)
+  if err!=nil{return Pagina{},fmt.Errorf("ler oportunidade: %w",err)}
+  if len(out.Dados)==f.Limite {next:=f.Pagina+1;out.ProximaPagina=&next;break}
+  out.Dados=append(out.Dados,item)
+ }
+ if err:=rows.Err();err!=nil{return Pagina{},fmt.Errorf("percorrer oportunidades: %w",err)}
+ return out,nil
+}
+
+func (r *Repositorio) Detalhar(ctx context.Context,id,tipo string) (Oportunidade,error) {
+ query:=consultaBase+" SELECT "+campos+" FROM oportunidades WHERE id=$1 AND tipo=$2 LIMIT 1"
+ rows,err:=r.pool.Query(ctx,query,id,tipo)
+ if err!=nil{return Oportunidade{},fmt.Errorf("consultar oportunidade: %w",err)}
+ defer rows.Close()
+ if !rows.Next(){
+  if err:=rows.Err();err!=nil{return Oportunidade{},fmt.Errorf("consultar oportunidade: %w",err)}
+  return Oportunidade{},ErrNaoEncontrada
+ }
+ item,err:=lerOportunidade(rows)
+ if err!=nil{return Oportunidade{},fmt.Errorf("ler detalhe: %w",err)}
+ return item,nil
+}

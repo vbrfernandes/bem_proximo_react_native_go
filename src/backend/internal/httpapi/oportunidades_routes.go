@@ -10,7 +10,7 @@ import (
  "github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/auth"
  "github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/oportunidades"
  "github.com/gin-gonic/gin"
- "github.com/google/uuid"
+ "regexp"
 )
 
 type ConsultorOportunidades interface {
@@ -32,13 +32,57 @@ func RegisterOportunidadesRoutes(router *gin.Engine,verificador auth.Verifier,co
   tipo:=c.Param("tipo")
   if !tipoValido(tipo) {WriteError(c,422,"VALIDATION_ERROR","Tipo de oportunidade inválido.",nil);return}
   id:=c.Param("id")
-  if _,err:=uuid.Parse(id);err!=nil {WriteError(c,422,"VALIDATION_ERROR","Identificador inválido.",nil);return}
+  if !uuidValido.MatchString(id) {WriteError(c,422,"VALIDATION_ERROR","Identificador inválido.",nil);return}
   dado,err:=consulta.Detalhar(c.Request.Context(),id,tipo)
   if errors.Is(err,oportunidades.ErrNaoEncontrada){WriteError(c,404,"NOT_FOUND","Oportunidade não encontrada.",nil);return}
   if err!=nil {WriteError(c,500,"INTERNAL_ERROR","Não foi possível consultar a oportunidade.",nil);return}
   c.JSON(http.StatusOK,dado)
  })
 }
+
+var uuidValido = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}package httpapi
+
+import (
+ "context"
+ "errors"
+ "net/http"
+ "strconv"
+ "strings"
+
+ "github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/auth"
+ "github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/oportunidades"
+ "github.com/gin-gonic/gin"
+ "regexp"
+)
+
+type ConsultorOportunidades interface {
+ Listar(context.Context,oportunidades.Filtros)(oportunidades.Pagina,error)
+ Detalhar(context.Context,string,string)(oportunidades.Oportunidade,error)
+}
+
+func RegisterOportunidadesRoutes(router *gin.Engine,verificador auth.Verifier,consulta ConsultorOportunidades) {
+ if router==nil || verificador==nil || consulta==nil {panic("dependências das oportunidades obrigatórias")}
+ group:=ProtectedRoutes(router,Authenticate(verificador))
+ group.GET("/oportunidades",func(c *gin.Context){
+  f,ok:=lerFiltros(c)
+  if !ok{return}
+  dados,err:=consulta.Listar(c.Request.Context(),f)
+  if err!=nil {WriteError(c,http.StatusInternalServerError,"INTERNAL_ERROR","Não foi possível consultar oportunidades.",nil);return}
+  c.JSON(http.StatusOK,dados)
+ })
+ group.GET("/oportunidades/:tipo/:id",func(c *gin.Context){
+  tipo:=c.Param("tipo")
+  if !tipoValido(tipo) {WriteError(c,422,"VALIDATION_ERROR","Tipo de oportunidade inválido.",nil);return}
+  id:=c.Param("id")
+  if !uuidValido.MatchString(id) {WriteError(c,422,"VALIDATION_ERROR","Identificador inválido.",nil);return}
+  dado,err:=consulta.Detalhar(c.Request.Context(),id,tipo)
+  if errors.Is(err,oportunidades.ErrNaoEncontrada){WriteError(c,404,"NOT_FOUND","Oportunidade não encontrada.",nil);return}
+  if err!=nil {WriteError(c,500,"INTERNAL_ERROR","Não foi possível consultar a oportunidade.",nil);return}
+  c.JSON(http.StatusOK,dado)
+ })
+}
+
+)
 
 func tipoValido(tipo string)bool{
  switch tipo{case "pedido","oferta","campanha","instituicao":return true}

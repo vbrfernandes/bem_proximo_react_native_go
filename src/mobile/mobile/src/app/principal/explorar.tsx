@@ -41,6 +41,7 @@ export default function ExplorarScreen() {
     controlador.current = atual;
     emPaginacao.current = false;
     setCarregando(true);
+    setCarregandoMais(false);
     setErro(null);
     setPublicacoes([]);
     setProximaPagina(null);
@@ -196,7 +197,7 @@ export default function ExplorarScreen() {
         ListFooterComponent={
           carregandoMais ? <Text style={styles.vazioTexto}>Carregando mais oportunidades...</Text>
             : erro && publicacoes.length > 0
-              ? <Pressable style={styles.botaoTentarNovamente} onPress={() => { setErro(null); }}>
+              ? <Pressable style={styles.botaoTentarNovamente} onPress={() => setRevisao((n) => n + 1)}>
                   <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
                 </Pressable>
               : null

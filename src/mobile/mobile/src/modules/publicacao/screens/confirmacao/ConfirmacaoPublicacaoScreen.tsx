@@ -40,7 +40,7 @@ export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
           Envio simulado. A publicação real será integrada em outra etapa.
         </Text>
 
-        <AppButton title="Voltar às publicações" onPress={() => router.replace('/principal')} />
+        <AppButton title="Voltar ao início" onPress={() => router.replace('/principal')} />
       </View>
     </SafeAreaView>
   );

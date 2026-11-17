@@ -1,0 +1,13 @@
+{
+  "itens": [
+    { "id": "arroz", "nome": "Arroz" },
+    { "id": "feijao", "nome": "Feijão" },
+    { "id": "leite", "nome": "Leite" },
+    { "id": "cobertores", "nome": "Cobertores" },
+    { "id": "fraldas", "nome": "Fraldas" }
+  ],
+  "formasEntrega": [
+    { "id": "retirada", "rotulo": "Retirada no ponto de coleta" },
+    { "id": "entrega", "rotulo": "Entrega combinada com o responsável" }
+  ]
+}

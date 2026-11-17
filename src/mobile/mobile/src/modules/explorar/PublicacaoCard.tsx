@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { UI, spacing } from "@/styles/tokens";
-import type { PublicacaoMock } from "./explorar.mock";
+import type { Oportunidade } from "@/modules/oportunidades/types";
 
 interface Props {
-  publicacao: PublicacaoMock;
+  publicacao: Oportunidade;
   onPress?: () => void;
 }
 
@@ -46,12 +46,12 @@ export default function PublicacaoCard({ publicacao, onPress }: Props) {
 
       <Text style={styles.descricao}>{publicacao.descricao}</Text>
 
-      <Text style={styles.quantidade}>{publicacao.quantidade}</Text>
+      <Text style={styles.quantidade}>{publicacao.quantidade > 0 ? `${publicacao.quantidade} itens` : (publicacao.tipo === "instituicao" ? "Instituição cadastrada" : "Sem itens informados")}</Text>
 
       <View style={styles.rodape}>
         <Text style={styles.local}>{publicacao.local}</Text>
 
-        <Text style={styles.distancia}>{publicacao.distancia}</Text>
+        
       </View>
 
       {publicacao.status ? (

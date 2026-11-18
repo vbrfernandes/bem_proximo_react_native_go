@@ -271,6 +271,7 @@ export default function PerfilScreen() {
                   perfil={perfil}
                   onEditar={iniciarEdicao}
                   onAlterarSenha={() => router.push('/conta/alterar-senha')}
+                  onPrivacidade={() => router.push('/conta/privacidade-localizacao')}
                   onExcluirConta={
                     process.env.EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED === 'true'
                       ? () => router.push('/conta/excluir-conta')

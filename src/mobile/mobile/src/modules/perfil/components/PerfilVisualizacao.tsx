@@ -18,11 +18,18 @@ type PerfilVisualizacaoProps = {
   perfil: PerfilUsuario;
   onEditar: () => void;
   onAlterarSenha: () => void;
+  onPrivacidade?: () => void;
   onExcluirConta?: () => void;
 };
 
 /** Tela 35 — Meu perfil (sem indicadores, cidade/bairro e "Sobre você" nesta etapa). */
-export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha, onExcluirConta, }: PerfilVisualizacaoProps) {
+export function PerfilVisualizacao({
+  perfil,
+  onEditar,
+  onAlterarSenha,
+  onPrivacidade,
+  onExcluirConta,
+}: PerfilVisualizacaoProps) {
   const nome = nomeExibicao(perfil);
   const telefone = telefoneParaExibicao(perfil.telefone);
 
@@ -91,7 +98,13 @@ export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha, onExcluir
         variant="outline"
         onPress={onAlterarSenha}
       />
-
+      {onPrivacidade && (
+        <AppButton
+          title="Privacidade"
+          variant="outline"
+          onPress={onPrivacidade}
+        />
+      )}
       {onExcluirConta && (
         <AppButton
           title="Excluir conta"

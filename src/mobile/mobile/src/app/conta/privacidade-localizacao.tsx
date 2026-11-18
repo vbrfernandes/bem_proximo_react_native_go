@@ -1,0 +1,1 @@
+export { default } from '@/modules/perfil/screens/privacidade-localizacao/PrivacidadeLocalizacaoScreen';

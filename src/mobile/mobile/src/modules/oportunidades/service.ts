@@ -1,4 +1,4 @@
-import { montarUrlApi } from '@/config/api';
+import { ErroConfiguracaoApi, montarUrlApi } from '@/config/api';
 import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 import type { ConsultaOportunidades, Oportunidade, PaginaOportunidades, TipoOportunidade } from './types';
 
@@ -38,7 +38,7 @@ async function requisitar<T>(rota: string, signal?: AbortSignal): Promise<T> {
     }
     return corpo as T;
   } catch (erro) {
-    if (erro instanceof ErroOportunidades) throw erro;
+    if (erro instanceof ErroOportunidades || erro instanceof ErroConfiguracaoApi) throw erro;
     if (signal?.aborted) throw new ErroOportunidades('Consulta cancelada.');
     throw new ErroOportunidades(
       controller.signal.aborted

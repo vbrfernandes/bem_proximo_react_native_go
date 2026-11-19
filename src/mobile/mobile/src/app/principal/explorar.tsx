@@ -69,12 +69,13 @@ export default function ExplorarScreen() {
     return () => atual.abort();
   }, [filtro, buscaAplicada, ordem, revisao]);
 
-  const carregarMais = useCallback(async () => {
-    if (!proximaPagina || emPaginacao.current || carregando || erro) return;
+  const carregarMais = useCallback(async (repetir = false) => {
+    if (!proximaPagina || emPaginacao.current || carregando || (erro && !repetir)) return;
     const atual = controlador.current;
     if (!atual || atual.signal.aborted) return;
     emPaginacao.current = true;
     setCarregandoMais(true);
+    setErro(null);
     try {
       const pagina = await listarOportunidades({
         ...(filtro !== 'todos' ? { tipo: filtro } : {}),
@@ -93,8 +94,10 @@ export default function ExplorarScreen() {
         setErro(e instanceof Error ? e.message : 'Falha ao carregar mais oportunidades.');
       }
     } finally {
-      emPaginacao.current = false;
-      if (!atual.signal.aborted) setCarregandoMais(false);
+      if (!atual.signal.aborted) {
+        emPaginacao.current = false;
+        setCarregandoMais(false);
+      }
     }
   }, [proximaPagina, carregando, erro, filtro, buscaAplicada, ordem]);
 
@@ -202,9 +205,12 @@ export default function ExplorarScreen() {
         ListFooterComponent={
           carregandoMais ? <Text style={styles.vazioTexto}>Carregando mais oportunidades...</Text>
             : erro && publicacoes.length > 0
-              ? <Pressable style={styles.botaoTentarNovamente} onPress={() => setRevisao((n) => n + 1)}>
-                  <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
-                </Pressable>
+              ? <View>
+                  <Text style={styles.vazioTexto}>{erro}</Text>
+                  <Pressable style={styles.botaoTentarNovamente} onPress={() => void carregarMais(true)}>
+                    <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
+                  </Pressable>
+                </View>
               : null
         }
       />

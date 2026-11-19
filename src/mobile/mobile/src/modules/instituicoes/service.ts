@@ -1,4 +1,4 @@
-import { montarUrlApi } from '@/config/api';
+import { ErroConfiguracaoApi, montarUrlApi } from '@/config/api';
 import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 
 export interface PublicacaoInstitucional {
@@ -75,7 +75,7 @@ export async function obterPerfilPublicoInstituicao(id: string, signal?: AbortSi
     }
     return perfil as PerfilPublicoInstituicao;
   } catch (erro) {
-    if (erro instanceof ErroPerfilInstitucional) throw erro;
+    if (erro instanceof ErroPerfilInstitucional || erro instanceof ErroConfiguracaoApi) throw erro;
     if (signal?.aborted) throw new ErroPerfilInstitucional(0, 'Consulta cancelada.');
     throw new ErroPerfilInstitucional(
       0,

@@ -23,6 +23,7 @@ import {
   RascunhoOferta,
   validarOferta,
 } from '@/modules/publicacao/utils/validarOferta';
+import { montarPayloadOferta } from '@/modules/publicacao/services/enviarPublicacaoSimulada';
 import { UI, radius, spacing } from '@/styles/tokens';
 
 /**
@@ -79,9 +80,18 @@ export default function OfertaScreen() {
     setErros(novosErros);
     if (Object.keys(novosErros).length > 0) return;
 
+    const payload = montarPayloadOferta(
+      rascunho.descricao,
+      rascunho.categoriaId ?? '',
+      rascunho.itens,
+      rascunho.enderecoId ?? '',
+    );
+
+    // Próximo passo: enviar o payload para a confirmação compartilhada (UI-C03, #255)
+    // assim que essa PR for mesclada na release.
     Alert.alert(
       'Oferta pronta',
-      'Os dados foram validados. A confirmação da publicação será feita na próxima etapa.',
+      `Os dados foram validados (${payload.itens.length} item(ns)). A confirmação da publicação será feita na próxima etapa.`,
     );
   }
 

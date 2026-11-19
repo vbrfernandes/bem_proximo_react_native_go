@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { formatarCNPJ } from '@/modules/autenticacao/utils/validacoes';
@@ -22,7 +22,12 @@ type PerfilVisualizacaoProps = {
 };
 
 /** Tela 35 — Meu perfil (sem indicadores, cidade/bairro e "Sobre você" nesta etapa). */
-export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha, onExcluirConta, }: PerfilVisualizacaoProps) {
+export function PerfilVisualizacao({
+  perfil,
+  onEditar,
+  onAlterarSenha,
+  onExcluirConta,
+}: PerfilVisualizacaoProps) {
   const nome = nomeExibicao(perfil);
   const telefone = telefoneParaExibicao(perfil.telefone);
 
@@ -52,14 +57,34 @@ export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha, onExcluir
 
         {perfil.tipo_conta === 'CPF' ? (
           <>
-            <LinhaDado icone={ICONES.pessoa} rotulo="Nome" valor={perfil.dados_cpf.nome_completo} />
-            <LinhaDado icone={ICONES.documento} rotulo="CPF" valor={mascararCPF(perfil.dados_cpf.cpf)} />
+            <LinhaDado
+              icone={ICONES.pessoa}
+              rotulo="Nome"
+              valor={perfil.dados_cpf.nome_completo}
+            />
+            <LinhaDado
+              icone={ICONES.documento}
+              rotulo="CPF"
+              valor={mascararCPF(perfil.dados_cpf.cpf)}
+            />
           </>
         ) : (
           <>
-            <LinhaDado icone={ICONES.empresa} rotulo="Razão social" valor={perfil.dados_cnpj.razao_social} />
-            <LinhaDado icone={ICONES.empresa} rotulo="Nome fantasia" valor={perfil.dados_cnpj.nome_fantasia} />
-            <LinhaDado icone={ICONES.documento} rotulo="CNPJ" valor={formatarCNPJ(perfil.dados_cnpj.cnpj)} />
+            <LinhaDado
+              icone={ICONES.empresa}
+              rotulo="Razão social"
+              valor={perfil.dados_cnpj.razao_social}
+            />
+            <LinhaDado
+              icone={ICONES.empresa}
+              rotulo="Nome fantasia"
+              valor={perfil.dados_cnpj.nome_fantasia}
+            />
+            <LinhaDado
+              icone={ICONES.documento}
+              rotulo="CNPJ"
+              valor={formatarCNPJ(perfil.dados_cnpj.cnpj)}
+            />
             {perfil.instituicao && (
               <LinhaDado
                 icone={ICONES.pessoa}
@@ -77,14 +102,14 @@ export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha, onExcluir
           valor={telefone || 'Não informado'}
           vazio={!telefone}
         />
-        <LinhaDado icone={ICONES.pessoa} rotulo="Perfil" valor={rotuloTipoConta(perfil)} />
+        <LinhaDado
+          icone={ICONES.pessoa}
+          rotulo="Perfil"
+          valor={rotuloTipoConta(perfil)}
+        />
       </View>
 
-
-      <AppButton
-        title="Editar perfil"
-        onPress={onEditar}
-      />
+      <AppButton title="Editar perfil" onPress={onEditar} />
 
       <AppButton
         title="Alterar senha"
@@ -93,13 +118,23 @@ export function PerfilVisualizacao({ perfil, onEditar, onAlterarSenha, onExcluir
       />
 
       {onExcluirConta && (
-        <AppButton
-          title="Excluir conta"
-          variant="outline"
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Excluir conta"
           onPress={onExcluirConta}
-        />
+          style={({ pressed }) => [
+            styles.deleteAction,
+            pressed && styles.deleteActionPressed,
+          ]}
+        >
+          <SymbolView
+            name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+            size={18}
+            tintColor="#B42318"
+          />
+          <Text style={styles.deleteActionText}>Excluir conta</Text>
+        </Pressable>
       )}
-
     </View>
   );
 }
@@ -127,7 +162,9 @@ function LinhaDado({
     <View style={styles.row} accessible accessibilityLabel={`${rotulo}: ${valor}`}>
       <SymbolView name={icone} size={20} tintColor={UI.muted} />
       <Text style={styles.rowLabel}>{rotulo}</Text>
-      <Text style={[styles.rowValue, vazio && styles.rowValueEmpty]}>{valor}</Text>
+      <Text style={[styles.rowValue, vazio && styles.rowValueEmpty]}>
+        {valor}
+      </Text>
     </View>
   );
 }

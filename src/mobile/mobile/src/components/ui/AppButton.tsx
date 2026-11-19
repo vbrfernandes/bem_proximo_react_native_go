@@ -1,4 +1,3 @@
-
 import { Pressable, Text } from 'react-native';
 
 import { styles } from './AppButton.styles';
@@ -6,7 +5,7 @@ import { styles } from './AppButton.styles';
 type AppButtonProps = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'outline';
+  variant?: 'primary' | 'outline' | 'danger';
   disabled?: boolean;
 };
 
@@ -17,6 +16,7 @@ export function AppButton({
   disabled = false,
 }: AppButtonProps) {
   const isPrimary = variant === 'primary';
+  const isDanger = variant === 'danger';
 
   return (
     <Pressable
@@ -27,7 +27,11 @@ export function AppButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        isPrimary ? styles.primary : styles.outline,
+        isDanger
+          ? styles.danger
+          : isPrimary
+            ? styles.primary
+            : styles.outline,
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
@@ -35,7 +39,11 @@ export function AppButton({
       <Text
         style={[
           styles.text,
-          isPrimary ? styles.primaryText : styles.outlineText,
+          isDanger
+            ? styles.dangerText
+            : isPrimary
+              ? styles.primaryText
+              : styles.outlineText,
         ]}
       >
         {title}

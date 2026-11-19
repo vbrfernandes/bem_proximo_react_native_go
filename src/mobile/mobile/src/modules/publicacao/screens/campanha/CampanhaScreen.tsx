@@ -14,6 +14,7 @@ import { AppButton } from '@/components/ui/AppButton';
 import {
   formasEntregaMock,
   itensCampanhaMock,
+  locaisColetaMock,
 } from '@/modules/publicacao/mocks/campanha.mock';
 import {
   ErrosCampanha,
@@ -36,6 +37,7 @@ export default function CampanhaScreen() {
     dataFim: '',
     itens: [],
     formaEntregaId: null,
+    localId: null,
   });
   const [erros, setErros] = useState<ErrosCampanha>({});
 
@@ -70,6 +72,9 @@ export default function CampanhaScreen() {
       return `${selecionado.quantidade}× ${item?.nome ?? ''}`;
     });
 
+    const forma = formasEntregaMock.find((f) => f.id === rascunho.formaEntregaId)?.rotulo ?? '';
+    const local = locaisColetaMock.find((l) => l.id === rascunho.localId)?.rotulo ?? '';
+
     router.push({
       pathname: '/publicacao/confirmacao',
       params: {
@@ -78,6 +83,9 @@ export default function CampanhaScreen() {
         resumo: JSON.stringify([
           `Período: ${rascunho.dataInicio} a ${rascunho.dataFim}`,
           `Itens: ${nomes.join(', ')}`,
+          `Descrição: ${rascunho.descricao.trim()}`,
+          `Entrega: ${forma}`,
+          `Local: ${local}`,
         ]),
       },
     });
@@ -189,6 +197,24 @@ export default function CampanhaScreen() {
         })}
         {erros.entrega && <Text style={styles.erro}>{erros.entrega}</Text>}
 
+        <Text style={styles.rotulo}>Local de coleta</Text>
+        {locaisColetaMock.map((local) => {
+          const ativo = rascunho.localId === local.id;
+          return (
+            <Pressable
+              key={local.id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: ativo }}
+              onPress={() => alterar('localId', local.id)}
+              style={[styles.opcao, ativo && styles.opcaoAtiva]}
+            >
+              <Text style={styles.opcaoTexto}>{local.rotulo}</Text>
+              <Text style={styles.enderecoLinha}>{local.linha}</Text>
+            </Pressable>
+          );
+        })}
+        {erros.local && <Text style={styles.erro}>{erros.local}</Text>}
+
         <AppButton title="Publicar campanha" onPress={enviar} />
       </ScrollView>
     </SafeAreaView>
@@ -206,6 +232,8 @@ function campoDeErro(campo: keyof RascunhoCampanha): keyof ErrosCampanha {
       return 'periodo';
     case 'formaEntregaId':
       return 'entrega';
+    case 'localId':
+      return 'local';
     default:
       return 'itens';
   }
@@ -273,4 +301,5 @@ const styles = StyleSheet.create({
   },
   opcaoAtiva: { borderColor: UI.orange, borderWidth: 2 },
   opcaoTexto: { color: UI.navy, fontWeight: '600' },
+  enderecoLinha: { color: UI.muted, fontSize: 13, marginTop: spacing.xs },
 });

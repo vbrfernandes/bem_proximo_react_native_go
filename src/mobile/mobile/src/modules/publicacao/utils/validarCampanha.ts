@@ -12,6 +12,7 @@ export type RascunhoCampanha = {
   dataFim: string; // DD/MM/AAAA, formato brasileiro
   itens: ItemCampanha[];
   formaEntregaId: string | null;
+  localId: string | null;
 };
 
 export type ErrosCampanha = {
@@ -21,6 +22,7 @@ export type ErrosCampanha = {
   itens?: string;
   quantidades?: string;
   entrega?: string;
+  local?: string;
 };
 
 export const MENSAGENS_CAMPANHA = {
@@ -31,6 +33,7 @@ export const MENSAGENS_CAMPANHA = {
   itemObrigatorio: 'Selecione ao menos um item necessário.',
   quantidadeInvalida: 'A quantidade deve ser um número inteiro maior que zero.',
   entregaObrigatoria: 'Escolha a forma de entrega.',
+  localObrigatorio: 'Escolha o local de coleta.',
 } as const;
 
 export const QUANTIDADE_MAXIMA = 999;
@@ -89,6 +92,10 @@ export function validarCampanha(rascunho: RascunhoCampanha): ErrosCampanha {
 
   if (!rascunho.formaEntregaId) {
     erros.entrega = MENSAGENS_CAMPANHA.entregaObrigatoria;
+  }
+
+  if (!rascunho.localId) {
+    erros.local = MENSAGENS_CAMPANHA.localObrigatorio;
   }
 
   return erros;

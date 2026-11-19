@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
@@ -26,7 +26,7 @@ type Props = {
 export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.conteudo}>
+      <ScrollView contentContainerStyle={styles.conteudo}>
         <Text style={styles.selo}>{ROTULO_TIPO[tipo]} enviada</Text>
         <Text style={styles.titulo} accessibilityRole="header">{titulo}</Text>
 
@@ -41,7 +41,7 @@ export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
         </Text>
 
         <AppButton title="Voltar ao início" onPress={() => router.replace('/principal')} />
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

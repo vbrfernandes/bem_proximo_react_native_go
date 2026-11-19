@@ -14,4 +14,11 @@ export type FormaEntregaMock = {
 };
 
 export const itensCampanhaMock: ItemCampanhaMock[] = dados.itens;
+export type LocalColetaMock = {
+  id: string;
+  rotulo: string;
+  linha: string;
+};
+
 export const formasEntregaMock: FormaEntregaMock[] = dados.formasEntrega;
+export const locaisColetaMock: LocalColetaMock[] = dados.locais;

@@ -140,7 +140,15 @@ func lerOportunidade(rows pgx.Rows) (Oportunidade,error) {
 func (r *Repositorio) Listar(ctx context.Context,f Filtros) (Pagina,error) {
  order:="criado_em DESC,id DESC"
  if f.Ordem=="titulo" {order="titulo ASC,id ASC"}
- query:=consultaBase+" SELECT "+campos+" FROM oportunidades WHERE ($1='' OR tipo=$1) AND ($2='' OR titulo ILIKE '%'||$2||'%' OR descricao ILIKE '%'||$2||'%' OR categoria ILIKE '%'||$2||'%' OR local ILIKE '%'||$2||'%') ORDER BY "+order+" LIMIT $3 OFFSET $4"
+ query:=consultaBase+" SELECT "+campos+` FROM oportunidades
+ WHERE ($1='' OR tipo=$1)
+  AND ($2='' OR titulo ILIKE '%'||$2||'%' OR descricao ILIKE '%'||$2||'%'
+   OR categoria ILIKE '%'||$2||'%' OR local ILIKE '%'||$2||'%'
+   OR EXISTS (
+    SELECT 1 FROM jsonb_array_elements(itens) AS item(dados)
+    WHERE (item.dados->>'categoria') ILIKE '%'||$2||'%'
+   ))
+ ORDER BY `+order+" LIMIT $3 OFFSET $4"
  rows,err:=r.pool.Query(ctx,query,f.Tipo,strings.TrimSpace(f.Busca),f.Limite+1,(f.Pagina-1)*f.Limite)
  if err!=nil{return Pagina{},fmt.Errorf("listar oportunidades: %w",err)}
  defer rows.Close()

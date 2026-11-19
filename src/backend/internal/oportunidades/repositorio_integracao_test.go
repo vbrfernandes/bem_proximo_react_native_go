@@ -44,6 +44,8 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	const endereco = "550e8400-e29b-41d4-a716-44665544e953"
 	const categoria = "550e8400-e29b-41d4-a716-44665544e954"
 	const item = "550e8400-e29b-41d4-a716-44665544e955"
+	const categoriaSecundaria = "550e8400-e29b-41d4-a716-44665544e956"
+	const itemSecundario = "550e8400-e29b-41d4-a716-44665544e957"
 	const titulo = "Consulta CI Exclusiva Cobertores"
 
 	// Limpa tanto na conclusão quanto em erros: cascatas removem publicações.
@@ -52,7 +54,9 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 		defer stop()
 		_, _ = pool.Exec(c, "DELETE FROM auth.users WHERE id=$1::uuid", usuario)
 		_, _ = pool.Exec(c, "DELETE FROM public.item WHERE id=$1::uuid", item)
+		_, _ = pool.Exec(c, "DELETE FROM public.item WHERE id=$1::uuid", itemSecundario)
 		_, _ = pool.Exec(c, "DELETE FROM public.categoria WHERE id=$1::uuid", categoria)
+		_, _ = pool.Exec(c, "DELETE FROM public.categoria WHERE id=$1::uuid", categoriaSecundaria)
 	}()
 	executar := func(query string, valores ...any) {
 		t.Helper()
@@ -87,6 +91,18 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	if dados.Quantidade != 3 || len(dados.Itens) != 1 || dados.Itens[0].Nome != "Cobertor" {
 		t.Fatalf("itens inconsistentes: %+v", dados)
 	}
+	const nomeCategoriaSecundaria = "Zeladoria CI Secundária"
+	executar("INSERT INTO public.categoria(id,nome) VALUES ($1::uuid,$2)", categoriaSecundaria, nomeCategoriaSecundaria)
+	executar("INSERT INTO public.item(id,categoria_id,nome) VALUES ($1::uuid,$2::uuid,$3)", itemSecundario, categoriaSecundaria, "Escova")
+	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade) VALUES ($1::uuid,$2::uuid,2,'unidades','ALTA')", publicacao, itemSecundario)
+
+	filtrosCategoria := filtros
+	filtrosCategoria.Busca = nomeCategoriaSecundaria
+	listaCategoria, err := repo.Listar(ctx, filtrosCategoria)
+	if err != nil || len(listaCategoria.Dados) != 1 || listaCategoria.Dados[0].ID != publicacao || listaCategoria.Dados[0].Categoria != "Vestuário" {
+		t.Fatalf("busca pela categoria secundária deve retornar a publicação e preservar sua categoria de exibição: %+v, %v", listaCategoria, err)
+	}
+
 	detalhe, err := repo.Detalhar(ctx, publicacao, "pedido")
 	if err != nil || detalhe.ID != publicacao {
 		t.Fatalf("detalhe persistido: %+v, %v", detalhe, err)

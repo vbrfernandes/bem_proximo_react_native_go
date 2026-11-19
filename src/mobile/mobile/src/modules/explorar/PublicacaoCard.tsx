@@ -23,6 +23,16 @@ const nomesTipo = {
 
 export default function PublicacaoCard({ publicacao, onPress }: Props) {
   const cor = coresTipo[publicacao.tipo];
+  const tiposDeItem = new Set(publicacao.itens.map((item) => item.nome)).size;
+  let resumoItens = "Sem itens informados";
+
+  if (publicacao.tipo === "instituicao") {
+    resumoItens = "Instituição cadastrada";
+  } else if (tiposDeItem === 1) {
+    resumoItens = "1 tipo de item";
+  } else if (tiposDeItem > 1) {
+    resumoItens = `${tiposDeItem} tipos de item`;
+  }
 
   return (
     <Pressable style={styles.card} onPress={onPress}>
@@ -46,7 +56,7 @@ export default function PublicacaoCard({ publicacao, onPress }: Props) {
 
       <Text style={styles.descricao}>{publicacao.descricao}</Text>
 
-      <Text style={styles.quantidade}>{publicacao.quantidade > 0 ? `${publicacao.quantidade} itens` : (publicacao.tipo === "instituicao" ? "Instituição cadastrada" : "Sem itens informados")}</Text>
+      <Text style={styles.quantidade}>{resumoItens}</Text>
 
       <View style={styles.rodape}>
         <Text style={styles.local}>{publicacao.local}</Text>

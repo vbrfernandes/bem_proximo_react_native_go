@@ -16,7 +16,7 @@ Requer `Authorization: Bearer <access_token>`. Parâmetros opcionais:
 | `pagina` | Inteiro entre 1 e 10000 | 1 |
 | `limite` | Inteiro entre 1 e 50 | 20 |
 
-Consulta parametrizada com `ILIKE` em título, descrição, categoria e localidade. Ordenação determinística, com ID como segundo critério. Paginação por deslocamento; `proxima_pagina: null` indica o fim.
+Consulta parametrizada com `ILIKE` em título, descrição, localidade e em todas as categorias vinculadas aos itens da publicação. Para instituições, a busca também considera o tipo institucional. Ordenação determinística, com ID como segundo critério. Paginação por deslocamento; `proxima_pagina: null` indica o fim.
 
 Resposta 200:
 
@@ -73,7 +73,7 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 - #219 e #220 podem reutilizar `src/mobile/mobile/src/modules/oportunidades/types.ts` e `service.ts`.
 - #222 deve persistir `publicacao` e a especialização correspondente antes de o registro aparecer nas consultas; precisa alinhar os nomes dos campos e os valores de situação.
 - #178 receberá a integração dos filtros adicionais; #180 ficará responsável pela navegação para telas completas de detalhe.
-- #246 fornece a interface institucional; sua consulta pública real ficará na etapa 5 da #221. A tela 49 continua com envio simulado até a #226.
+- #246 fornece a interface institucional; sua consulta pública real ficará na etapa 5 da #221. Na entrega integrada da tela 49, o envio fica desativado até a #226. Consulte o contrato do perfil público no documento 15B.
 
 ## Testes e validações
 

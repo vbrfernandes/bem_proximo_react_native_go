@@ -75,8 +75,7 @@ export default function PerfilPublicoInstituicaoScreen() {
 
             <View style={styles.cartao}>
               <View style={styles.linhaTitulo}>
-                <Text style={styles.secao}>Avaliações</Text>
-                <Text style={styles.secundario}>{perfil.avaliacoes.length}</Text>
+                <Text style={styles.secao}>Avaliações recentes</Text>
               </View>
               {perfil.avaliacoes.length === 0 ? (
                 <Text style={styles.secundario}>Ainda não há avaliações públicas para esta instituição.</Text>

@@ -99,7 +99,7 @@ WITH oportunidades AS (
   ), '[]'::jsonb) AS itens
  FROM public.publicacao p
  JOIN public.usuario u ON u.id=p.usuario_id AND u.status='ATIVA'
- LEFT JOIN public.endereco e ON e.id=p.endereco_id
+ LEFT JOIN public.endereco e ON e.id=p.endereco_id AND e.usuario_id=p.usuario_id
  LEFT JOIN public.necessidade n ON n.publicacao_id=p.id
  LEFT JOIN public.oferta o ON o.publicacao_id=p.id
  LEFT JOIN public.campanha ca ON ca.publicacao_id=p.id

@@ -21,8 +21,7 @@ type PerfilVisualizacaoProps = {
   onEditar: () => void;
   onAlterarSenha: () => void;
   onMensagens: () => void;
-  onSair?: () => void;
-  saindo?: boolean;
+  onExcluirConta?: () => void;
 };
 
 const ICONES = {
@@ -104,8 +103,7 @@ export function PerfilVisualizacao({
   onEditar,
   onAlterarSenha,
   onMensagens,
-  onSair,
-  saindo = false,
+  onExcluirConta,
 }: PerfilVisualizacaoProps) {
   const nome = nomeExibicao(perfil);
   const tipoConta = rotuloTipoConta(perfil);
@@ -297,40 +295,27 @@ export function PerfilVisualizacao({
         </View>
       </View>
 
-      {/* Ações da conta */}
-
-      <View style={styles.accountActions}>
-
-
-        {onSair && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Sair da conta"
-            accessibilityState={{ disabled: saindo }}
-            disabled={saindo}
-            onPress={onSair}
-            style={({ pressed }) => [
-              styles.logoutButton,
-              pressed && styles.pressed,
-              saindo && styles.disabledButton,
-            ]}
-          >
-            <SymbolView
-              name={{
-                ios: 'rectangle.portrait.and.arrow.right',
-                android: 'logout',
-                web: 'logout',
-              }}
-              size={20}
-              tintColor={UI.teal}
-            />
-
-            <Text style={styles.logoutText}>
-              {saindo ? 'Saindo…' : 'Sair da conta'}
-            </Text>
-          </Pressable>
-        )}
-      </View>
+      {/* Exclusão de conta */}
+      {onExcluirConta && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Excluir conta"
+          onPress={onExcluirConta}
+          style={({ pressed }) => [
+            styles.deleteAction,
+            pressed && styles.deleteActionPressed,
+          ]}
+        >
+          <SymbolView
+            name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+            size={18}
+            tintColor="#B42318"
+          />
+          <Text style={styles.deleteActionText}>
+            Excluir conta
+          </Text>
+        </Pressable>
+      )}
 
     </View>
   );

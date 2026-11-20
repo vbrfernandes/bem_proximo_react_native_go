@@ -200,12 +200,7 @@ export default function PerfilScreen({
 
   return (
     <>
-
-      <SafeAreaView
-        style={styles.safeArea}
-        edges={['top', 'left', 'right']}
-      >
-
+      <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -302,10 +297,45 @@ export default function PerfilScreen({
                   onEditar={iniciarEdicao}
                   onAlterarSenha={() => router.push("/conta/alterar-senha")}
                   onMensagens={() => router.push("/principal/mensagens")}
-                  onSair={onSair}
-                  saindo={saindo}
+                  onExcluirConta={
+                    process.env.EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED === "true"
+                      ? () => router.push("/conta/excluir-conta")
+                      : undefined
+                  }
                 />
               ) : null}
+
+              {/* Logout independente do carregamento do perfil */}
+              {onSair && modo === "visualizacao" && (
+                <View style={styles.logoutContainer}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Sair da conta"
+                    accessibilityState={{ disabled: saindo }}
+                    disabled={saindo}
+                    onPress={onSair}
+                    style={({ pressed }) => [
+                      styles.logoutButton,
+                      pressed && styles.pressed,
+                      saindo && styles.logoutDisabled,
+                    ]}
+                  >
+                    <SymbolView
+                      name={{
+                        ios: "rectangle.portrait.and.arrow.right",
+                        android: "logout",
+                        web: "logout",
+                      }}
+                      size={20}
+                      tintColor={UI.teal}
+                    />
+
+                    <Text style={styles.logoutText}>
+                      {saindo ? "Saindo…" : "Sair da conta"}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>

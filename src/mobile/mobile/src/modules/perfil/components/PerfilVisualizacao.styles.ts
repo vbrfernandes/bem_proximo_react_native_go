@@ -128,36 +128,24 @@ export const styles = StyleSheet.create({
     gap: 10,
   },
 
-  accountActions: {
-    gap: 12,
-    marginTop: 28,
-  },
-
-  logoutButton: {
-    minHeight: 52,
-    borderRadius: radius.input,
-    borderWidth: 1.5,
-    borderColor: UI.teal,
-    backgroundColor: UI.surface,
+  deleteAction: {
+    alignSelf: "center",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
-    paddingHorizontal: 14,
+    gap: 8,
     paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: 4,
   },
 
-  logoutText: {
-    color: UI.teal,
-    fontSize: 15,
+  deleteActionText: {
+    fontSize: 16,
     fontWeight: "700",
+    color: "#B42318",
   },
 
-  disabledButton: {
-    opacity: 0.5,
+  deleteActionPressed: {
+    opacity: 0.72,
   },
-
-  pressed: {
-    opacity: 0.7,
-  },
-});
+})

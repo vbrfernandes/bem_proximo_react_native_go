@@ -18,6 +18,7 @@ type PerfilVisualizacaoProps = {
   perfil: PerfilUsuario;
   onEditar: () => void;
   onAlterarSenha: () => void;
+  onPrivacidade?: () => void;
   onExcluirConta?: () => void;
 };
 
@@ -26,6 +27,7 @@ export function PerfilVisualizacao({
   perfil,
   onEditar,
   onAlterarSenha,
+  onPrivacidade,
   onExcluirConta,
 }: PerfilVisualizacaoProps) {
   const nome = nomeExibicao(perfil);
@@ -116,7 +118,13 @@ export function PerfilVisualizacao({
         variant="outline"
         onPress={onAlterarSenha}
       />
-
+      {onPrivacidade && (
+        <AppButton
+          title="Privacidade"
+          variant="outline"
+          onPress={onPrivacidade}
+        />
+      )}
       {onExcluirConta && (
         <Pressable
           accessibilityRole="button"

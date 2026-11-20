@@ -96,7 +96,9 @@ export default function ExplorarScreen() {
           (prioridades[a.prioridade ?? "Baixa"] ?? 0)
         );
       }
-
+      if (filtros.ordem === "recentes") {
+        return new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime();
+      }
       if (filtros.ordem === "proximidade") {
         const distanciaA = Number(
           a.distancia.replace(",", ".").replace(" km", ""),
@@ -106,6 +108,12 @@ export default function ExplorarScreen() {
         );
 
         return distanciaA - distanciaB;
+      }
+
+      if (filtros.ordem === "nome") {
+        return a.titulo.localeCompare(b.titulo, "pt-BR", {
+          sensitivity: "base",
+        });
       }
 
       return 0;

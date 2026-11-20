@@ -13,7 +13,7 @@ import { UI, spacing } from "@/styles/tokens";
 import { AppButton } from "@/components/ui/AppButton";
 import type { CategoriaPublicacao } from "./explorar.mock";
 
-export type OrdemExplorar = "proximidade" | "recentes" | "prioridade";
+export type OrdemExplorar = "proximidade" | "recentes" | "prioridade" | "nome";
 
 export interface OpcoesFiltros {
   tipo: "todos" | CategoriaPublicacao;
@@ -59,6 +59,7 @@ const opcoesOrdem: { id: OrdemExplorar; label: string }[] = [
   { id: "proximidade", label: "Mais próximos" },
   { id: "recentes", label: "Mais recentes" },
   { id: "prioridade", label: "Maior prioridade" },
+  { id: "nome", label: "Nome A–Z" },
 ];
 
 export const filtrosIniciais: OpcoesFiltros = {
@@ -78,10 +79,12 @@ export default function FiltrosExplorar({
   onLimpar,
 }: Props) {
   const [rascunho, setRascunho] = useState(filtros);
+  const [limparBuscaPendente, setLimparBuscaPendente] = useState(false);
 
   useEffect(() => {
     if (visivel) {
       setRascunho(filtros);
+      setLimparBuscaPendente(false);
     }
   }, [visivel, filtros]);
 
@@ -94,11 +97,17 @@ export default function FiltrosExplorar({
 
   function limpar() {
     setRascunho(filtrosIniciais);
-    onLimpar();
+    setLimparBuscaPendente(true);
   }
 
   function aplicar() {
     onAplicar(rascunho);
+
+    if (limparBuscaPendente) {
+      onLimpar();
+    }
+
+    setLimparBuscaPendente(false);
     onFechar();
   }
 
@@ -236,6 +245,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     backgroundColor: "rgba(0,0,0,0.45)",
   },
+
   inputLocal: {
     backgroundColor: UI.surface,
     borderWidth: 1,

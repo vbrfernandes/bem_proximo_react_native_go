@@ -65,9 +65,9 @@ func (s *Servico) AtualizarPerfil(
 	if err != nil {
 		return Perfil{}, err
 	}
-
-	// 3. Bloqueia contas excluídas.
-	if atual.Status == StatusExcluida {
+	// 3. Permite atualizacoes somente de contas ativas.
+	// Contas com exclusao solicitada ou concluida sao bloqueadas.
+	if atual.Status != StatusAtiva {
 		return Perfil{}, ErrContaExcluida
 	}
 
@@ -83,8 +83,8 @@ func (s *Servico) AtualizarPerfil(
 		}
 	}
 
-	// 5. Solicita a persistência dos dados validados.
-	// A transação PostgreSQL será implementada depois.
+	// 5. Encaminha os dados validados ao repositorio.
+	// A transacao PostgreSQL ja existe no repositorio_atualizacao.go.
 	return s.repositorio.AtualizarPerfil(
 		ctx,
 		usuarioID,

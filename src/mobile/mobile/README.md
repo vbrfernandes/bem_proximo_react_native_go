@@ -8,6 +8,62 @@ Aplicativo do Bem Próximo em **React Native + Expo + TypeScript**, utilizando *
 - Android/iOS com ambiente de execução compatível, ou navegador para a versão web;
 - Rede e dependências instaláveis. A disponibilidade do Expo Go depende da compatibilidade com as bibliotecas do projeto.
 
+
+## Configuração da API Go
+
+O aplicativo utiliza a variável `EXPO_PUBLIC_API_URL` para
+acessar a API Go nos fluxos de cadastro, login e perfil.
+
+Crie ou edite o arquivo `.env.local` na pasta `src/mobile/mobile`,
+mantendo as demais variáveis de ambiente existentes.
+
+Exemplo para dispositivo físico:
+
+```env
+EXPO_PUBLIC_API_URL=http://192.168.1.10:8080
+```
+
+Substitua `192.168.1.10` pelo endereço IPv4 do computador que
+está executando o backend.
+
+### Endereços por ambiente
+
+| Ambiente | URL de exemplo |
+|---|---|
+| Celular físico (Android/iOS) | `http://192.168.1.10:8080` |
+| Emulador Android padrão | `http://10.0.2.2:8080` |
+| Simulador iOS no mesmo Mac | `http://localhost:8080` |
+| Navegador no mesmo computador | `http://localhost:8080` |
+
+Em dispositivos físicos, o celular e o computador devem estar
+em redes que permitam a comunicação entre eles.
+
+`localhost` no celular aponta para o próprio dispositivo, não
+para o computador que executa a API.
+
+### Comportamento da configuração
+
+- A URL é obrigatória e não possui fallback automático.
+- A aplicação aceita URLs HTTP e HTTPS válidas.
+- Barras finais são removidas automaticamente.
+- Os serviços de cadastro/login e perfil usam o mesmo módulo.
+- As chamadas GET/PATCH do perfil possuem timeout de 15 segundos.
+- O timeout é informado de maneira diferente de uma falha de rede.
+
+### Iniciar e validar
+
+1. Inicie o backend Go na porta configurada (padrão: 8080).
+2. Confirme que a API está acessível pelo endereço escolhido.
+3. Inicie o Expo com `npx expo start --clear`.
+4. Abra o aplicativo e teste cadastro/login e consulta/edição.
+5. Se alterar `.env.local`, recarregue o aplicativo.
+
+A URL da API é pública. Nunca coloque senhas, tokens privados,
+chaves secretas ou a string de conexão do PostgreSQL em
+variáveis `EXPO_PUBLIC_`.
+
+O arquivo `.env.local` não deve ser versionado.
+
 ## Como executar
 
 Na raiz do repositório, acesse a pasta correta do aplicativo (há uma pasta `mobile` dentro de `src/mobile`):

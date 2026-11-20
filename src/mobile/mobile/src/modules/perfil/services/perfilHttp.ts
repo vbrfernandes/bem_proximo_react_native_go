@@ -1,4 +1,5 @@
 
+import { ErroConfiguracaoApi, montarUrlApi } from '@/config/api';
 import type { ApiError, PerfilUsuario } from '@/types/api';
 import type { AtualizarPerfilRequest } from '../utils/perfil';
 
@@ -14,6 +15,8 @@ export class PerfilServiceError extends Error {
 }
 
 type Metodo = 'GET' | 'PATCH';
+
+const TIMEOUT_PERFIL_MS = 15_000;
 
 function criarErro(code: ApiError['error']['code'], message: string) {
   return new PerfilServiceError({
@@ -86,49 +89,80 @@ async function requisitarPerfil(
   token: string,
   dados?: AtualizarPerfilRequest,
 ): Promise<PerfilUsuario> {
-  const baseUrl = process.env.EXPO_PUBLIC_API_URL?.trim()
-    .replace(/\/+$/, '');
-
-  if (!baseUrl) {
-    throw criarErro('INTERNAL_ERROR', 'Endereço da API não configurado.');
-  }
-
   if (!token.trim()) {
-    throw criarErro('UNAUTHENTICATED', 'Faça login para acessar seu perfil.');
+    throw criarErro("UNAUTHENTICATED", "Faça login para acessar seu perfil.");
   }
 
-  if (metodo === 'PATCH' && (!dados || Object.keys(dados).length === 0)) {
-    throw criarErro('VALIDATION_ERROR', 'Nenhum campo foi alterado.');
+  if (metodo === "PATCH" && (!dados || Object.keys(dados).length === 0)) {
+    throw criarErro("VALIDATION_ERROR", "Nenhum campo foi alterado.");
   }
-
-  let resposta: Response;
+  let url: string;
 
   try {
-    resposta = await fetch(`${baseUrl}/usuarios/me`, {
-      method: metodo,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        ...(metodo === 'PATCH'
-          ? { 'Content-Type': 'application/json' }
-          : {}),
-      },
-      ...(metodo === 'PATCH' ? { body: JSON.stringify(dados) } : {}),
-    });
-  } catch {
-    throw criarErro(
-      'INTERNAL_ERROR',
-      'Não foi possível conectar ao servidor. Verifique sua conexão.',
-    );
+    url = montarUrlApi("/usuarios/me");
+  } catch (erro) {
+    if (erro instanceof ErroConfiguracaoApi) {
+      throw criarErro("INTERNAL_ERROR", erro.message);
+    }
+
+    throw erro;
   }
 
-  const corpo: unknown = await resposta.json().catch(() => null);
+  const controlador = new AbortController();
+  let tempoEsgotado = false;
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+
+  const limite = new Promise<never>((_, rejeitar) => {
+    temporizador = setTimeout(() => {
+      tempoEsgotado = true;
+      controlador.abort();
+      rejeitar(new Error("TIMEOUT_PERFIL"));
+    }, TIMEOUT_PERFIL_MS);
+  });
+
+  let resposta: Response;
+  let corpo: unknown;
+
+  try {
+    resposta = await Promise.race([
+      fetch(url, {
+        method: metodo,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(metodo === "PATCH" ? { "Content-Type": "application/json" } : {}),
+        },
+        ...(metodo === "PATCH" ? { body: JSON.stringify(dados) } : {}),
+        signal: controlador.signal,
+      }),
+      limite,
+    ]);
+
+    corpo = await Promise.race([
+      resposta.json().catch((erro) => {
+        if (tempoEsgotado) throw erro;
+        return null;
+      }),
+      limite,
+    ]);
+  } catch {
+    throw criarErro(
+      "INTERNAL_ERROR",
+      tempoEsgotado
+        ? "A solicitação demorou demais. Tente novamente."
+        : "Não foi possível conectar ao servidor. Verifique sua conexão.",
+    );
+  } finally {
+    if (temporizador !== undefined) {
+      clearTimeout(temporizador);
+    }
+  }
 
   if (!resposta.ok) {
     throw new PerfilServiceError(normalizarErro(corpo, resposta.status));
   }
 
   if (!ehPerfilUsuario(corpo)) {
-    throw criarErro('INTERNAL_ERROR', 'Resposta inválida do servidor.');
+    throw criarErro("INTERNAL_ERROR", "Resposta inválida do servidor.");
   }
 
   return corpo;

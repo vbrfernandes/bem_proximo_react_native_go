@@ -1,0 +1,16 @@
+
+import path from 'node:path';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@': path.resolve(process.cwd(), 'src'),
+      'react-native-url-polyfill/auto': 'node:url',
+    },
+  },
+  test: {
+    environment: 'node',
+    include: ['src/config/testes_hist/**/*.test.ts'],
+  },
+});

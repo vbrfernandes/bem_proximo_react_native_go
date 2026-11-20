@@ -1,0 +1,28 @@
+import { Redirect, Stack } from 'expo-router';
+import { ActivityIndicator, View } from 'react-native';
+
+import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
+import { UI } from '@/styles/tokens';
+
+/** Fluxo C · Publicar (telas 19 a 23): só para quem está logado. */
+export default function PublicarLayout() {
+  const { sessao, carregando } = useSessao();
+
+  if (carregando) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: UI.background }}>
+        <ActivityIndicator size="large" color={UI.teal} />
+      </View>
+    );
+  }
+  if (!sessao) return <Redirect href="/autenticacao/login" />;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: UI.background },
+      }}
+    />
+  );
+}

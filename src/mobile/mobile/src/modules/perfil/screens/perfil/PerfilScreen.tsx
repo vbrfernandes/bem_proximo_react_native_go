@@ -12,7 +12,7 @@
  */
 
 import { SymbolView } from "expo-symbols";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -62,6 +62,8 @@ export default function PerfilScreen({
   onSair,
   saindo = false,
 }: PerfilScreenProps) {
+  // Volta da alteração de e-mail (#145/#146) com ?emailAlterado=1.
+  const { emailAlterado } = useLocalSearchParams<{ emailAlterado?: string }>();
   const [perfil, setPerfil] = useState<PerfilUsuario | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
@@ -97,6 +99,15 @@ export default function PerfilScreen({
   useEffect(() => {
     void carregar();
   }, [carregar]);
+
+  // E-mail alterado: recarrega o perfil (o banco já recebeu o e-mail novo pelo
+  // trigger de auth.users) e avisa uma vez.
+  useEffect(() => {
+    if (emailAlterado !== "1") return;
+    setMensagem({ tipo: "sucesso", texto: "E-mail alterado com sucesso." });
+    void carregar();
+    router.setParams({ emailAlterado: undefined });
+  }, [emailAlterado, carregar]);
 
   // A mensagem de sucesso some sozinha.
   useEffect(() => {
@@ -296,6 +307,7 @@ export default function PerfilScreen({
                   perfil={perfil}
                   onEditar={iniciarEdicao}
                   onAlterarSenha={() => router.push("/conta/alterar-senha")}
+                  onAlterarEmail={() => router.push("/conta/alterar-email")}
                   onMensagens={() => router.push("/principal/mensagens")}
                   onPrivacidade={() =>
                     router.push("/conta/privacidade-localizacao")

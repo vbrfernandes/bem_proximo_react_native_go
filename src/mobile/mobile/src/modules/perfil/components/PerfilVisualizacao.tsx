@@ -19,6 +19,7 @@ type PerfilVisualizacaoProps = {
   perfil: PerfilUsuario;
   onEditar: () => void;
   onAlterarSenha: () => void;
+  onAlterarEmail: () => void;
   onMensagens: () => void;
   onPrivacidade?: () => void;
   onExcluirConta?: () => void;
@@ -78,6 +79,11 @@ const ICONES_ATALHOS = {
     android: "chat",
     web: "chat",
   },
+  email: {
+    ios: "envelope",
+    android: "mail",
+    web: "mail",
+  },
   senha: {
     ios: "lock",
     android: "lock",
@@ -100,6 +106,7 @@ export function PerfilVisualizacao({
   perfil,
   onEditar,
   onAlterarSenha,
+  onAlterarEmail,
   onMensagens,
   onPrivacidade,
   onExcluirConta,
@@ -247,6 +254,14 @@ export function PerfilVisualizacao({
               onPress={onAlterarSenha}
             />
 
+            <AcessoRapido
+              titulo="Alterar e-mail"
+              icone={ICONES_ATALHOS.email}
+              onPress={onAlterarEmail}
+            />
+          </View>
+
+          <View style={styles.quickRow}>
             <AcessoRapido
               titulo="Privacidade"
               icone={ICONES_ATALHOS.privacidade}

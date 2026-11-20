@@ -35,6 +35,13 @@ func TestDecodificarAtualizacao(t *testing.T) {
 			erroEsperado: ErrPatchInvalido,
 		},
 		{
+			// #145: o e-mail muda só pelo Supabase Auth (com confirmação nos
+			// dois e-mails); o trigger do banco sincroniza usuario.email.
+			nome:         "alterar email",
+			corpo:        `{"email":"novo@example.org"}`,
+			erroEsperado: ErrPatchInvalido,
+		},
+		{
 			nome:         "JSON malformado",
 			corpo:        `{"telefone":`,
 			erroEsperado: ErrJSONInvalido,

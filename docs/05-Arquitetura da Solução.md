@@ -207,6 +207,7 @@ Entre suas responsabilidades estão:
 - autenticação do usuário;
 - encerramento da sessão;
 - recuperação de acesso;
+- alteração do e-mail da conta, com código de confirmação enviado ao e-mail atual e ao novo (*Secure email change*);
 - emissão de tokens de autenticação;
 - gerenciamento da sessão.
 
@@ -359,6 +360,30 @@ sequenceDiagram
 
 Dessa forma, a autenticação permanece sob responsabilidade do **Supabase Auth**, enquanto as operações e regras de negócio são executadas pelo backend desenvolvido em **Go**.
 
+### Alteração de e-mail (RF03-T09, #145)
+
+O e-mail da conta é a identidade de acesso, por isso a troca é feita diretamente no **Supabase Auth**, e não pela API Go. Com a opção *Secure email change* habilitada, o Supabase envia um código para o e-mail atual e outro para o novo, e a troca só acontece depois que os dois são confirmados. Nenhum código é armazenado nas tabelas da aplicação.
+
+```mermaid
+sequenceDiagram
+    participant U as Usuário
+    participant APP as Aplicativo
+    participant AUTH as Supabase Auth
+    participant DB as PostgreSQL
+
+    U->>APP: Informa o novo e-mail
+    APP->>AUTH: updateUser({ email })
+    AUTH-->>U: Código no e-mail atual e código no e-mail novo
+    U->>APP: Digita os dois códigos
+    APP->>AUTH: verifyOtp(type: email_change) para cada código
+    AUTH->>DB: Atualiza auth.users.email
+    DB->>DB: trg_sincronizar_email_usuario atualiza usuario.email
+    AUTH-->>APP: Sessão com o e-mail novo
+    APP-->>U: Perfil mostra o novo e-mail
+```
+
+O `PATCH /usuarios/me` da API Go recusa o campo `email` (422), e `usuario.email` passa a refletir `auth.users.email` pelo trigger descrito no Modelo Físico. Quem não tem mais acesso ao e-mail atual não consegue concluir a troca e é orientado a procurar o suporte.
+
 ---
 
 ## Fluxo de Dados
@@ -462,6 +487,7 @@ class Usuario {
     +autenticar()
     +editarPerfil()
     +alterarSenha()
+    +alterarEmail()
     +solicitarExclusao()
 }
 
@@ -2665,7 +2691,7 @@ A tabela pública `usuario` será utilizada para os dados de perfil e regras de 
 
 As funções `public.atualizar_usuario_timestamp()`, `public.atualizar_publicacao_timestamp()` e `public.update_updated_at()` são auxiliares de triggers e possuem `search_path` fixado em `''` para não depender de schemas mutáveis. Isso não altera os campos, respostas da API nem os eventos de atualização.
 
-A função `public.sincronizar_email_usuario()` utiliza `SECURITY DEFINER` para refletir mudanças de e-mail de `auth.users` em `public.usuario`. O direito de execução direta é revogado de `PUBLIC`, `anon` e `authenticated`, preservando o trigger `trg_sincronizar_email_usuario`, seu proprietário e a lógica de sincronização.
+A função `public.sincronizar_email_usuario()` utiliza `SECURITY DEFINER` para refletir mudanças de e-mail de `auth.users` em `public.usuario`. O direito de execução direta é revogado de `PUBLIC`, `anon` e `authenticated`, preservando o trigger `trg_sincronizar_email_usuario`, seu proprietário e a lógica de sincronização. É esse trigger que mantém `usuario.email` atualizado quando o usuário altera o e-mail pelo Supabase Auth (RF03-T09, #145).
 
 No projeto Supabase hospedado, `public.rls_auto_enable()` é utilizada pelo event trigger `ensure_rls` para habilitar RLS em tabelas recém-criadas. O direito de execução direta também é revogado desses papéis. Como essa função pode não existir em instalações PostgreSQL limpas, a migration é condicional. Isso não cria políticas RLS: a definição das políticas de cada fluxo permanece responsabilidade das funcionalidades correspondentes.
 

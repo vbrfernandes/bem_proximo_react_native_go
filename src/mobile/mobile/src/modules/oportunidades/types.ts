@@ -12,6 +12,12 @@ export interface ItemOportunidade {
   prioridade?: string | null;
 }
 
+export interface DadosCampanha {
+  inicio: string;
+  fim: string;
+  forma_entrega: string;
+}
+
 export interface Oportunidade {
   id: string;
   tipo: TipoOportunidade;
@@ -24,6 +30,8 @@ export interface Oportunidade {
   prioridade?: string | null;
   instituicao_id?: string | null;
   criado_em: string;
+  autor_publico?: string;
+  campanha?: DadosCampanha;
   itens: ItemOportunidade[];
 }
 

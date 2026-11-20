@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
 import FiltrosExplorar, { filtrosIniciais, type OpcoesFiltros } from '@/modules/explorar/FiltrosExplorar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { UI, spacing } from '@/styles/tokens';
 import PublicacaoCard from '@/modules/explorar/PublicacaoCard';
-import { consultarOportunidade, listarOportunidades } from '@/modules/oportunidades/service';
+import { listarOportunidades } from '@/modules/oportunidades/service';
 import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
 
 type Filtro = 'todos' | TipoOportunidade;
@@ -101,20 +102,16 @@ export default function ExplorarScreen() {
     }
   }, [proximaPagina, carregando, erro, parametros]);
 
-  const abrirDetalhe = useCallback(async (item: Oportunidade) => {
-    try {
-      // Detalhes completos (#180) ainda terão rota própria.
-      // Até lá, o resumo é consultado novamente no banco (nunca apresentado como mock).
-      const detalhe = await consultarOportunidade(item.tipo, item.id);
-      Alert.alert(detalhe.titulo, [
-        detalhe.descricao,
-        detalhe.categoria ? `Categoria: ${detalhe.categoria}` : '',
-        detalhe.local ? `Localidade: ${detalhe.local}` : '',
-        `Situação: ${detalhe.status}`,
-      ].filter(Boolean).join('\n\n'));
-    } catch (e) {
-      Alert.alert('Não foi possível abrir', e instanceof Error ? e.message : 'Tente novamente.');
+  const abrirDetalhe = useCallback((item: Oportunidade) => {
+    if (item.tipo === 'instituicao') {
+      // Perfil institucional integrado em PR separada (#257).
+      Alert.alert('Perfil institucional', 'O perfil público será integrado pela PR #257.');
+      return;
     }
+    router.push({
+      pathname: '/oportunidades/[tipo]/[id]',
+      params: { tipo: item.tipo, id: item.id },
+    });
   }, []);
 
   return (

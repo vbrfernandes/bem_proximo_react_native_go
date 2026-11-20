@@ -1,0 +1,78 @@
+{
+  "categorias": [
+    {
+      "id": "alimentos",
+      "nome": "Alimentos"
+    },
+    {
+      "id": "roupas",
+      "nome": "Roupas"
+    },
+    {
+      "id": "higiene",
+      "nome": "Higiene"
+    },
+    {
+      "id": "moveis",
+      "nome": "Móveis"
+    },
+    {
+      "id": "outros",
+      "nome": "Outros"
+    }
+  ],
+  "itens": [
+    {
+      "id": "arroz",
+      "nome": "Arroz",
+      "categoriaId": "alimentos"
+    },
+    {
+      "id": "feijao",
+      "nome": "Feijão",
+      "categoriaId": "alimentos"
+    },
+    {
+      "id": "leite",
+      "nome": "Leite",
+      "categoriaId": "alimentos"
+    },
+    {
+      "id": "camisetas",
+      "nome": "Camisetas",
+      "categoriaId": "roupas"
+    },
+    {
+      "id": "calcados",
+      "nome": "Calçados",
+      "categoriaId": "roupas"
+    },
+    {
+      "id": "sabonete",
+      "nome": "Sabonete",
+      "categoriaId": "higiene"
+    },
+    {
+      "id": "cadeira",
+      "nome": "Cadeira",
+      "categoriaId": "moveis"
+    },
+    {
+      "id": "brinquedos",
+      "nome": "Brinquedos",
+      "categoriaId": "outros"
+    }
+  ],
+  "enderecos": [
+    {
+      "id": "casa",
+      "rotulo": "Casa",
+      "linha": "Rua das Flores, 120 — Centro, Belo Horizonte"
+    },
+    {
+      "id": "trabalho",
+      "rotulo": "Trabalho",
+      "linha": "Av. Afonso Pena, 1500 — Funcionários, Belo Horizonte"
+    }
+  ]
+}

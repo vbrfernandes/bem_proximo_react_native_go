@@ -297,11 +297,10 @@ export default function PerfilScreen({
                   onEditar={iniciarEdicao}
                   onAlterarSenha={() => router.push("/conta/alterar-senha")}
                   onMensagens={() => router.push("/principal/mensagens")}
-                  onExcluirConta={
-                    process.env.EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED === "true"
-                      ? () => router.push("/conta/excluir-conta")
-                      : undefined
+                  onPrivacidade={() =>
+                    router.push("/conta/privacidade-localizacao")
                   }
+                  onExcluirConta={() => router.push("/conta/excluir-conta")}
                 />
               ) : null}
 

@@ -1,101 +1,99 @@
+import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import { Alert, Pressable, Text, View } from "react-native";
 
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Alert, Pressable, Text, View } from 'react-native';
-
-import { formatarCNPJ } from '@/modules/autenticacao/utils/validacoes';
-import { UI } from '@/styles/tokens';
-import type { PerfilUsuario } from '@/types/api';
+import { formatarCNPJ } from "@/modules/autenticacao/utils/validacoes";
+import { UI } from "@/styles/tokens";
+import type { PerfilUsuario } from "@/types/api";
 
 import {
   mascararCPF,
   nomeExibicao,
   rotuloTipoConta,
   telefoneParaExibicao,
-} from '../utils/perfil';
+} from "../utils/perfil";
 
-import { AcessoRapido } from './AcessoRapido';
-import { styles } from './PerfilVisualizacao.styles';
+import { AcessoRapido } from "./AcessoRapido";
+import { styles } from "./PerfilVisualizacao.styles";
 
 type PerfilVisualizacaoProps = {
   perfil: PerfilUsuario;
   onEditar: () => void;
   onAlterarSenha: () => void;
   onMensagens: () => void;
+  onPrivacidade?: () => void;
   onExcluirConta?: () => void;
 };
 
 const ICONES = {
   pessoa: {
-    ios: 'person',
-    android: 'person',
-    web: 'person',
+    ios: "person",
+    android: "person",
+    web: "person",
   },
   documento: {
-    ios: 'person.text.rectangle',
-    android: 'badge',
-    web: 'badge',
+    ios: "person.text.rectangle",
+    android: "badge",
+    web: "badge",
   },
   empresa: {
-    ios: 'building.2',
-    android: 'business',
-    web: 'business',
+    ios: "building.2",
+    android: "business",
+    web: "business",
   },
   email: {
-    ios: 'envelope',
-    android: 'mail',
-    web: 'mail',
+    ios: "envelope",
+    android: "mail",
+    web: "mail",
   },
   telefone: {
-    ios: 'phone',
-    android: 'call',
-    web: 'call',
+    ios: "phone",
+    android: "call",
+    web: "call",
   },
   local: {
-    ios: 'mappin.and.ellipse',
-    android: 'location_on',
-    web: 'location_on',
+    ios: "mappin.and.ellipse",
+    android: "location_on",
+    web: "location_on",
   },
-} satisfies Record<string, SymbolViewProps['name']>;
+} satisfies Record<string, SymbolViewProps["name"]>;
 
 const ICONES_ATALHOS = {
   editar: {
-    ios: 'square.and.pencil',
-    android: 'edit',
-    web: 'edit',
+    ios: "square.and.pencil",
+    android: "edit",
+    web: "edit",
   },
   publicacoes: {
-    ios: 'shippingbox',
-    android: 'inventory_2',
-    web: 'inventory_2',
+    ios: "shippingbox",
+    android: "inventory_2",
+    web: "inventory_2",
   },
   historico: {
-    ios: 'clock.arrow.circlepath',
-    android: 'history',
-    web: 'history',
+    ios: "clock.arrow.circlepath",
+    android: "history",
+    web: "history",
   },
   mensagens: {
-    ios: 'bubble.left',
-    android: 'chat',
-    web: 'chat',
+    ios: "bubble.left",
+    android: "chat",
+    web: "chat",
   },
   senha: {
-    ios: 'lock',
-    android: 'lock',
-    web: 'lock',
+    ios: "lock",
+    android: "lock",
+    web: "lock",
   },
   privacidade: {
-    ios: 'hand.raised',
-    android: 'shield',
-    web: 'shield',
+    ios: "hand.raised",
+    android: "shield",
+    web: "shield",
   },
-} satisfies Record<string, SymbolViewProps['name']>;
+} satisfies Record<string, SymbolViewProps["name"]>;
 
 function mostrarIndisponivel(titulo: string) {
-  Alert.alert(
-    titulo,
-    'Esta funcionalidade ainda está em desenvolvimento.',
-    [{ text: 'Entendi' }],
-  );
+  Alert.alert(titulo, "Esta funcionalidade ainda está em desenvolvimento.", [
+    { text: "Entendi" },
+  ]);
 }
 
 export function PerfilVisualizacao({
@@ -103,53 +101,36 @@ export function PerfilVisualizacao({
   onEditar,
   onAlterarSenha,
   onMensagens,
+  onPrivacidade,
   onExcluirConta,
 }: PerfilVisualizacaoProps) {
   const nome = nomeExibicao(perfil);
   const tipoConta = rotuloTipoConta(perfil);
   const telefone = telefoneParaExibicao(perfil.telefone);
 
-  const local = [
-    perfil.endereco.bairro,
-    perfil.endereco.cidade,
-  ]
+  const local = [perfil.endereco.bairro, perfil.endereco.cidade]
     .filter(Boolean)
-    .join(', ');
+    .join(", ");
 
   return (
     <View style={styles.container}>
       {/* Identificação do usuário */}
       <View style={styles.identityCard}>
         <View style={styles.avatar}>
-          <SymbolView
-            name={ICONES.pessoa}
-            size={42}
-            tintColor={UI.teal}
-          />
+          <SymbolView name={ICONES.pessoa} size={42} tintColor={UI.teal} />
         </View>
 
         <View style={styles.identityText}>
-          <Text
-            style={styles.name}
-            accessibilityRole="header"
-          >
+          <Text style={styles.name} accessibilityRole="header">
             {nome}
           </Text>
 
-          <Text style={styles.accountType}>
-            {tipoConta}
-          </Text>
+          <Text style={styles.accountType}>{tipoConta}</Text>
 
           {!!local && (
             <View style={styles.locationRow}>
-              <SymbolView
-                name={ICONES.local}
-                size={15}
-                tintColor={UI.muted}
-              />
-              <Text style={styles.locationText}>
-                {local}
-              </Text>
+              <SymbolView name={ICONES.local} size={15} tintColor={UI.muted} />
+              <Text style={styles.locationText}>{local}</Text>
             </View>
           )}
         </View>
@@ -157,14 +138,11 @@ export function PerfilVisualizacao({
 
       {/* Dados da conta */}
       <View style={styles.card}>
-        <Text
-          style={styles.cardTitle}
-          accessibilityRole="header"
-        >
+        <Text style={styles.cardTitle} accessibilityRole="header">
           Dados da conta
         </Text>
 
-        {perfil.tipo_conta === 'CPF' ? (
+        {perfil.tipo_conta === "CPF" ? (
           <>
             <LinhaDado
               icone={ICONES.pessoa}
@@ -208,39 +186,28 @@ export function PerfilVisualizacao({
           </>
         )}
 
-        <LinhaDado
-          icone={ICONES.email}
-          rotulo="E-mail"
-          valor={perfil.email}
-        />
+        <LinhaDado icone={ICONES.email} rotulo="E-mail" valor={perfil.email} />
 
         <LinhaDado
           icone={ICONES.telefone}
           rotulo="Telefone"
-          valor={telefone || 'Não informado'}
+          valor={telefone || "Não informado"}
           vazio={!telefone}
         />
 
         <LinhaDado
           icone={ICONES.local}
           rotulo="Cidade / Bairro"
-          valor={local || 'Não informado'}
+          valor={local || "Não informado"}
           vazio={!local}
         />
 
-        <LinhaDado
-          icone={ICONES.pessoa}
-          rotulo="Perfil"
-          valor={tipoConta}
-        />
+        <LinhaDado icone={ICONES.pessoa} rotulo="Perfil" valor={tipoConta} />
       </View>
 
       {/* Menu de acessos rápidos */}
       <View style={styles.quickSection}>
-        <Text
-          style={styles.quickTitle}
-          accessibilityRole="header"
-        >
+        <Text style={styles.quickTitle} accessibilityRole="header">
           Acessos rápidos
         </Text>
 
@@ -255,9 +222,7 @@ export function PerfilVisualizacao({
             <AcessoRapido
               titulo="Minhas publicações"
               icone={ICONES_ATALHOS.publicacoes}
-              onPress={() =>
-                mostrarIndisponivel('Minhas publicações')
-              }
+              onPress={() => mostrarIndisponivel("Minhas publicações")}
             />
           </View>
 
@@ -265,9 +230,7 @@ export function PerfilVisualizacao({
             <AcessoRapido
               titulo="Histórico"
               icone={ICONES_ATALHOS.historico}
-              onPress={() =>
-                mostrarIndisponivel('Histórico')
-              }
+              onPress={() => mostrarIndisponivel("Histórico")}
             />
 
             <AcessoRapido
@@ -287,8 +250,8 @@ export function PerfilVisualizacao({
             <AcessoRapido
               titulo="Privacidade"
               icone={ICONES_ATALHOS.privacidade}
-              onPress={() =>
-                mostrarIndisponivel('Privacidade')
+              onPress={
+                onPrivacidade ?? (() => mostrarIndisponivel("Privacidade"))
               }
             />
           </View>
@@ -307,16 +270,13 @@ export function PerfilVisualizacao({
           ]}
         >
           <SymbolView
-            name={{ ios: 'trash', android: 'delete', web: 'delete' }}
+            name={{ ios: "trash", android: "delete", web: "delete" }}
             size={18}
             tintColor="#B42318"
           />
-          <Text style={styles.deleteActionText}>
-            Excluir conta
-          </Text>
+          <Text style={styles.deleteActionText}>Excluir conta</Text>
         </Pressable>
       )}
-
     </View>
   );
 }
@@ -327,7 +287,7 @@ function LinhaDado({
   valor,
   vazio = false,
 }: {
-  icone: SymbolViewProps['name'];
+  icone: SymbolViewProps["name"];
   rotulo: string;
   valor: string;
   vazio?: boolean;
@@ -338,22 +298,11 @@ function LinhaDado({
       accessible
       accessibilityLabel={`${rotulo}: ${valor}`}
     >
-      <SymbolView
-        name={icone}
-        size={20}
-        tintColor={UI.muted}
-      />
+      <SymbolView name={icone} size={20} tintColor={UI.muted} />
 
-      <Text style={styles.rowLabel}>
-        {rotulo}
-      </Text>
+      <Text style={styles.rowLabel}>{rotulo}</Text>
 
-      <Text
-        style={[
-          styles.rowValue,
-          vazio && styles.rowValueEmpty,
-        ]}
-      >
+      <Text style={[styles.rowValue, vazio && styles.rowValueEmpty]}>
         {valor}
       </Text>
     </View>

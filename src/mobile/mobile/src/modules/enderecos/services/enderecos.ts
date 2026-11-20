@@ -31,21 +31,29 @@ export class EnderecosServiceError extends Error {
 
 const MENSAGEM_SESSAO = 'Sua sessão expirou. Entre novamente para ver seus endereços.';
 
-// Dono da cópia em memória: ao trocar de conta, ela é descartada.
+// Dono da cópia em memória (lista, aviso e endereço escolhido para a
+// publicação): ao sair da conta ou trocar de conta, tudo é descartado.
 let donoId: string | null = null;
 let ultimaLista: EnderecoUsuario[] = [];
 let avisoPendente: string | null = null;
 
+function trocarDono(novoDono: string | null) {
+  if (novoDono === donoId) return;
+  ultimaLista = [];
+  avisoPendente = null;
+  donoId = novoDono;
+  limparEnderecoSelecionado();
+}
+
 async function sessaoAtual(): Promise<{ token: string; usuarioId: string }> {
   const { data } = await supabase.auth.getSession();
   const sessao = data.session;
-  if (!sessao) throw new EnderecosServiceError(MENSAGEM_SESSAO);
-
-  if (sessao.user.id !== donoId) {
-    ultimaLista = [];
-    limparEnderecoSelecionado();
-    donoId = sessao.user.id;
+  if (!sessao) {
+    trocarDono(null);
+    throw new EnderecosServiceError(MENSAGEM_SESSAO);
   }
+
+  trocarDono(sessao.user.id);
   return { token: sessao.access_token, usuarioId: sessao.user.id };
 }
 
@@ -164,6 +172,7 @@ export function consumirAviso(): string | null {
 
 /* ---------- Seleção de endereço para a publicação (fluxo C) ---------- */
 
+// Pertence sempre a donoId: trocarDono() limpa a escolha quando a conta muda.
 let enderecoSelecionado: EnderecoUsuario | null = null;
 const ouvintes = new Set<() => void>();
 
@@ -187,6 +196,8 @@ function sincronizarSelecao(lista: EnderecoUsuario[]) {
 }
 
 export function selecionarEnderecoParaPublicacao(endereco: EnderecoUsuario) {
+  // Só aceita endereços da lista da conta atual.
+  if (!ultimaLista.some((item) => item.id === endereco.id)) return;
   enderecoSelecionado = { ...endereco };
   avisarOuvintes();
 }
@@ -213,3 +224,10 @@ function inscrever(ouvinte: () => void) {
 export function useEnderecoSelecionado(): EnderecoUsuario | null {
   return useSyncExternalStore(inscrever, () => enderecoSelecionado, () => enderecoSelecionado);
 }
+
+// Logout ou troca de conta limpam na hora, sem esperar a próxima chamada à API:
+// a seleção de uma conta nunca aparece para outra. Fica no fim do arquivo para
+// todas as variáveis acima já existirem quando o primeiro evento chegar.
+supabase.auth.onAuthStateChange((_evento, sessao) => {
+  trocarDono(sessao?.user.id ?? null);
+});

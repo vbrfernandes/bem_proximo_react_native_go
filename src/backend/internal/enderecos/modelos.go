@@ -49,8 +49,9 @@ func (e Endereco) Dados() Dados {
 }
 
 var (
-	ErrPerfilNaoEncontrado   = errors.New("perfil não encontrado")
-	ErrContaExcluida         = errors.New("conta excluída")
+	ErrPerfilNaoEncontrado = errors.New("perfil não encontrado")
+	// Conta que não está ATIVA (exclusão solicitada ou excluída).
+	ErrContaExcluida         = errors.New("conta não está ativa")
 	ErrEnderecoNaoEncontrado = errors.New("endereço não encontrado")
 	ErrLimiteEnderecos       = errors.New("limite de endereços atingido")
 	ErrJSONInvalido          = errors.New("corpo JSON inválido")

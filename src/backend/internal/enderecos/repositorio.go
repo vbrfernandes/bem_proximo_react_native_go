@@ -65,7 +65,7 @@ func lerEndereco(l linha) (Endereco, error) {
 	return e, nil
 }
 
-// verificarConta confirma que o perfil existe e não foi excluído. Com
+// verificarConta confirma que o perfil existe e está ATIVO. Com
 // travar, a linha do usuário fica bloqueada até o fim da transação: duas
 // escritas de endereço do mesmo usuário nunca rodam ao mesmo tempo (limite e
 // troca de principal ficam consistentes).
@@ -85,7 +85,8 @@ func verificarConta(ctx context.Context, db interface {
 	if err != nil {
 		return fmt.Errorf("verificar conta: %w", err)
 	}
-	if status == "EXCLUIDA" {
+	// Só conta ATIVA opera endereços: EXCLUSAO_SOLICITADA e EXCLUIDA não.
+	if status != "ATIVA" {
 		return ErrContaExcluida
 	}
 	return nil

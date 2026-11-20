@@ -296,7 +296,7 @@ Autorização: o `{id}` só encontra endereços do usuário do token. Endereço 
 | 200 / 201 | — | Sucesso, conforme a rota. |
 | 400 Bad Request | BAD_REQUEST | JSON malformado, corpo que não é objeto, Content-Type diferente de JSON ou corpo acima de 16 KB (POST/PATCH). |
 | 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado. |
-| 403 Forbidden | FORBIDDEN | Conta em estado EXCLUIDA. |
+| 403 Forbidden | FORBIDDEN | Conta que não está ATIVA (EXCLUSAO_SOLICITADA ou EXCLUIDA): endereços só podem ser lidos e alterados por contas ativas. |
 | 404 Not Found | PROFILE_NOT_FOUND | Identidade ainda sem perfil de aplicação. |
 | 404 Not Found | ADDRESS_NOT_FOUND | Endereço inexistente, de outro usuário ou `id` inválido. |
 | 409 Conflict | ADDRESS_LIMIT_REACHED | POST com o usuário já tendo 10 endereços. |

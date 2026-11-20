@@ -179,6 +179,31 @@ func TestIntegracaoEnderecosPostgres(t *testing.T) {
 		}
 	})
 
+	t.Run("só conta ATIVA opera endereços", func(t *testing.T) {
+		for _, status := range []string{"EXCLUSAO_SOLICITADA", "EXCLUIDA"} {
+			id := criarPerfilEnderecoCI(t, ctx, pool)
+			lista, _ := servico.Listar(ctx, id)
+			if _, err := pool.Exec(ctx,
+				`UPDATE public.usuario SET status = $2::public.status_conta WHERE id = $1::uuid`, id, status,
+			); err != nil {
+				t.Fatalf("preparar status %s: %v", status, err)
+			}
+
+			if _, err := servico.Listar(ctx, id); !errors.Is(err, ErrContaExcluida) {
+				t.Fatalf("%s listar: %v", status, err)
+			}
+			if _, err := servico.Criar(ctx, id, segundo); !errors.Is(err, ErrContaExcluida) {
+				t.Fatalf("%s criar: %v", status, err)
+			}
+			if _, err := servico.Atualizar(ctx, id, lista[0].ID, []byte(`{"numero":"1"}`)); !errors.Is(err, ErrContaExcluida) {
+				t.Fatalf("%s atualizar: %v", status, err)
+			}
+			if _, err := servico.DefinirPrincipal(ctx, id, lista[0].ID); !errors.Is(err, ErrContaExcluida) {
+				t.Fatalf("%s principal: %v", status, err)
+			}
+		}
+	})
+
 	t.Run("perfil inexistente", func(t *testing.T) {
 		id := uuidFicticioEnderecoCI(t)
 		if _, err := servico.Listar(ctx, id); !errors.Is(err, ErrPerfilNaoEncontrado) {

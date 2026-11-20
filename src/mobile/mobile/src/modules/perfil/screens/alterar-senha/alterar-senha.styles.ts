@@ -66,6 +66,16 @@ export const styles = StyleSheet.create({
   fields: {
     gap: 12,
   },
+  codigo: {
+    minHeight: 52,
+    paddingHorizontal: 16,
+    borderWidth: 1.5,
+    borderRadius: 12,
+    borderColor: UI.border,
+    backgroundColor: UI.surface,
+    color: UI.navy,
+    fontSize: 16,
+  },
   forgotPassword: {
     alignSelf: 'flex-start',
     marginTop: 22,

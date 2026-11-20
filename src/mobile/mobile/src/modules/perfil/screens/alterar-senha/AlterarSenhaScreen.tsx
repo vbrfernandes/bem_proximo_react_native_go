@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Image,
@@ -9,6 +9,7 @@ import {
   Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,6 +20,7 @@ import {
   MENSAGEM_SENHA_INVALIDA,
   validarSenha,
 } from '@/modules/autenticacao/utils/validacoes';
+import { alterarSenha } from '@/modules/perfil/services/alterarSenha';
 import { UI } from '@/styles/tokens';
 
 import { styles } from './alterar-senha.styles';
@@ -29,19 +31,29 @@ type ErrosSenha = {
   confirmacao?: string;
 };
 
-/**
- * Tela 37 — Alterar senha (RF03-T05).
- * A integração com Supabase Auth e a verificação da senha atual pertencem à #86.
- * Não persistir senhas nem exibir sucesso até a atualização real ser confirmada.
- */
 export default function AlterarSenhaScreen() {
   const [senhaAtual, setSenhaAtual] = useState('');
   const [novaSenha, setNovaSenha] = useState('');
   const [confirmacao, setConfirmacao] = useState('');
   const [erros, setErros] = useState<ErrosSenha>({});
+  const [enviando, setEnviando] = useState(false);
+  const [tokenDesafio, setTokenDesafio] = useState<string>();
+  const [codigo, setCodigo] = useState('');
+  const envio = useRef<AbortController | null>(null);
+
+  useEffect(() => () => envio.current?.abort(), []);
+
 
   function limparErro(campo: keyof ErrosSenha) {
     setErros((anterior) => ({ ...anterior, [campo]: undefined }));
+  }
+
+  function limparFormulario() {
+    setSenhaAtual('');
+    setNovaSenha('');
+    setConfirmacao('');
+    setTokenDesafio(undefined);
+    setCodigo('');
   }
 
   function voltar() {
@@ -52,7 +64,9 @@ export default function AlterarSenhaScreen() {
     }
   }
 
-  function salvar() {
+  async function salvar() {
+    if (envio.current) return;
+
     const proximosErros: ErrosSenha = {};
 
     if (!senhaAtual) {
@@ -72,11 +86,71 @@ export default function AlterarSenhaScreen() {
     setErros(proximosErros);
     if (Object.keys(proximosErros).length > 0) return;
 
-    // Não simular uma troca de senha: o serviço real será implementado na #86.
-    Alert.alert(
-      'Alteração de senha',
-      'A tela está pronta. A alteração da senha pelo Supabase Auth será integrada na issue #86.',
-    );
+    if (tokenDesafio && !codigo.trim()) {
+      Alert.alert('Alteração de senha', 'Informe o código enviado para o seu e-mail.');
+      return;
+    }
+
+    const controle = new AbortController();
+    envio.current = controle;
+    setEnviando(true);
+    try {
+      const resultado = await alterarSenha(
+        senhaAtual,
+        novaSenha,
+        tokenDesafio ? { token: tokenDesafio, valor: codigo.trim() } : undefined,
+        controle.signal,
+      );
+      if (controle.signal.aborted) return;
+
+      switch (resultado.status) {
+        case 'alterada':
+          limparFormulario();
+          Alert.alert('Senha alterada', 'Sua nova senha foi salva com sucesso.', [
+            { text: 'OK', onPress: voltar },
+          ]);
+          break;
+        case 'senha_atual_incorreta':
+          setErros({ atual: 'A senha atual está incorreta.' });
+          break;
+        case 'nova_senha_rejeitada':
+          setErros({ nova: 'Escolha uma senha forte e diferente da atual.' });
+          break;
+        case 'sessao_expirada':
+          limparFormulario();
+          Alert.alert('Sessão encerrada', 'Entre novamente para alterar a senha.');
+          break;
+        case 'codigo_enviado':
+          setTokenDesafio(resultado.token);
+          setCodigo('');
+          Alert.alert('Confirme sua identidade', 'Digite o código enviado para o seu e-mail.');
+          break;
+        case 'codigo_invalido':
+          setTokenDesafio(undefined);
+          setCodigo('');
+          Alert.alert('Código inválido ou expirado', 'Toque em salvar para solicitar um novo código.');
+          break;
+        case 'limite':
+          Alert.alert('Alteração de senha', 'Aguarde alguns instantes e tente novamente.');
+          break;
+        case 'conexao':
+          Alert.alert(
+            'Falha de conexão',
+            'Não foi possível confirmar a alteração. Verifique a conexão antes de tentar novamente.',
+          );
+          break;
+        case 'erro':
+          Alert.alert('Alteração de senha', 'Não foi possível alterar a senha. Tente novamente.');
+          break;
+      }
+    } catch {
+      if (!controle.signal.aborted) {
+        Alert.alert('Alteração de senha', 'Não foi possível alterar a senha. Tente novamente.');
+      }
+    } finally {
+      envio.current = null;
+      if (!controle.signal.aborted) setEnviando(false);
+    }
   }
 
   return (
@@ -97,6 +171,7 @@ export default function AlterarSenhaScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Voltar ao perfil"
                 onPress={voltar}
+                disabled={enviando}
                 hitSlop={8}
                 style={({ pressed }) => [
                   styles.backButton,
@@ -134,6 +209,7 @@ export default function AlterarSenhaScreen() {
                   setSenhaAtual(valor);
                   limparErro('atual');
                 }}
+                editable={!enviando}
                 error={erros.atual}
               />
               <AuthField
@@ -145,6 +221,7 @@ export default function AlterarSenhaScreen() {
                   setNovaSenha(valor);
                   limparErro('nova');
                 }}
+                editable={!enviando}
                 error={erros.nova}
               />
               <AuthField
@@ -156,13 +233,27 @@ export default function AlterarSenhaScreen() {
                   setConfirmacao(valor);
                   limparErro('confirmacao');
                 }}
+                editable={!enviando}
                 error={erros.confirmacao}
               />
+              {tokenDesafio && (
+                <TextInput
+                  accessibilityLabel="Código de reautenticação"
+                  placeholder="Código enviado por e-mail"
+                  keyboardType="number-pad"
+                  autoComplete="one-time-code"
+                  value={codigo}
+                  onChangeText={setCodigo}
+                  editable={!enviando}
+                  style={styles.codigo}
+                />
+              )}
             </View>
 
             <Pressable
               accessibilityRole="link"
               accessibilityLabel="Esqueci minha senha"
+              disabled={enviando}
               onPress={() => router.push('/autenticacao/recuperar-senha')}
               style={styles.forgotPassword}
             >
@@ -170,8 +261,12 @@ export default function AlterarSenhaScreen() {
             </Pressable>
 
             <View style={styles.actions}>
-              <AppButton title="Salvar nova senha" onPress={salvar} />
-              <AppButton title="Cancelar" variant="outline" onPress={voltar} />
+              <AppButton
+                title={enviando ? 'Salvando…' : 'Salvar nova senha'}
+                onPress={salvar}
+                disabled={enviando}
+              />
+              <AppButton title="Cancelar" variant="outline" onPress={voltar} disabled={enviando} />
             </View>
           </View>
         </ScrollView>

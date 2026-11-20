@@ -76,4 +76,23 @@ export const styles = StyleSheet.create({
     fontStyle: 'italic',
     color: UI.muted,
   },
+
+  deleteAction: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: 4,
+  },
+  deleteActionText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#B42318',
+  },
+  deleteActionPressed: {
+    opacity: 0.72,
+  },
 });

@@ -1,14 +1,13 @@
+import { StyleSheet } from "react-native";
 
-import { StyleSheet } from 'react-native';
-
-import { radius, UI } from '@/styles/tokens';
+import { radius, UI } from "@/styles/tokens";
 
 export const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: radius.button,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 12,
   },
   primary: {
@@ -21,7 +20,7 @@ export const styles = StyleSheet.create({
   },
   text: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   primaryText: {
     color: UI.navy,
@@ -34,5 +33,12 @@ export const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.5,
+  },
+  danger: {
+    backgroundColor: "#B42318",
+  },
+
+  dangerText: {
+    color: "#FFFFFF",
   },
 });

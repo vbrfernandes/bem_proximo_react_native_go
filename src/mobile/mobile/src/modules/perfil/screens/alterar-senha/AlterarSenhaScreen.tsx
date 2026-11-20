@@ -20,7 +20,7 @@ import {
   MENSAGEM_SENHA_INVALIDA,
   validarSenha,
 } from '@/modules/autenticacao/utils/validacoes';
-import { alterarSenha } from '@/modules/perfil/services/alterarSenha';
+import { alterarSenha, type IdentidadeSessao } from '@/modules/perfil/services/alterarSenha';
 import { UI } from '@/styles/tokens';
 
 import { styles } from './alterar-senha.styles';
@@ -37,7 +37,7 @@ export default function AlterarSenhaScreen() {
   const [confirmacao, setConfirmacao] = useState('');
   const [erros, setErros] = useState<ErrosSenha>({});
   const [enviando, setEnviando] = useState(false);
-  const [tokenDesafio, setTokenDesafio] = useState<string>();
+  const [sessaoDesafio, setSessaoDesafio] = useState<IdentidadeSessao>();
   const [codigo, setCodigo] = useState('');
   const envio = useRef<AbortController | null>(null);
 
@@ -52,7 +52,7 @@ export default function AlterarSenhaScreen() {
     setSenhaAtual('');
     setNovaSenha('');
     setConfirmacao('');
-    setTokenDesafio(undefined);
+    setSessaoDesafio(undefined);
     setCodigo('');
   }
 
@@ -86,7 +86,7 @@ export default function AlterarSenhaScreen() {
     setErros(proximosErros);
     if (Object.keys(proximosErros).length > 0) return;
 
-    if (tokenDesafio && !codigo.trim()) {
+    if (sessaoDesafio && !codigo.trim()) {
       Alert.alert('Alteração de senha', 'Informe o código enviado para o seu e-mail.');
       return;
     }
@@ -98,7 +98,7 @@ export default function AlterarSenhaScreen() {
       const resultado = await alterarSenha(
         senhaAtual,
         novaSenha,
-        tokenDesafio ? { token: tokenDesafio, valor: codigo.trim() } : undefined,
+        sessaoDesafio ? { sessao: sessaoDesafio, valor: codigo.trim() } : undefined,
         controle.signal,
       );
       if (controle.signal.aborted) return;
@@ -121,12 +121,12 @@ export default function AlterarSenhaScreen() {
           Alert.alert('Sessão encerrada', 'Entre novamente para alterar a senha.');
           break;
         case 'codigo_enviado':
-          setTokenDesafio(resultado.token);
+          setSessaoDesafio(resultado.sessao);
           setCodigo('');
           Alert.alert('Confirme sua identidade', 'Digite o código enviado para o seu e-mail.');
           break;
         case 'codigo_invalido':
-          setTokenDesafio(undefined);
+          setSessaoDesafio(undefined);
           setCodigo('');
           Alert.alert('Código inválido ou expirado', 'Toque em salvar para solicitar um novo código.');
           break;
@@ -236,7 +236,7 @@ export default function AlterarSenhaScreen() {
                 editable={!enviando}
                 error={erros.confirmacao}
               />
-              {tokenDesafio && (
+              {sessaoDesafio && (
                 <TextInput
                   accessibilityLabel="Código de reautenticação"
                   placeholder="Código enviado por e-mail"

@@ -1,4 +1,4 @@
-import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { createClient, isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 
 import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 
@@ -7,16 +7,25 @@ type ResultadoAlteracao =
   | { status: 'senha_atual_incorreta' }
   | { status: 'nova_senha_rejeitada' }
   | { status: 'sessao_expirada' }
-  | { status: 'codigo_enviado'; token: string }
+  | { status: 'codigo_enviado'; sessao: IdentidadeSessao }
   | { status: 'codigo_invalido' }
   | { status: 'limite' }
   | { status: 'conexao' }
   | { status: 'erro' };
 
+export type IdentidadeSessao = {
+  usuarioId: string;
+  sessaoId: string;
+};
+
 type CodigoReautenticacao = {
   valor: string;
-  token: string;
+  sessao: IdentidadeSessao;
 };
+
+type SessaoConfirmada =
+  | { status: 'ativa'; sessao: Session; identidade: IdentidadeSessao }
+  | { status: 'sessao_expirada' | 'conexao' | 'erro' };
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const chave = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -29,17 +38,13 @@ export async function alterarSenha(
 ): Promise<ResultadoAlteracao> {
   if (!url || !chave) return { status: 'erro' };
 
-  const { data, error } = await supabase.auth.getSession();
-  if (isAuthRetryableFetchError(error)) return { status: 'conexao' };
+  const inicio = await confirmarSessao(codigo?.sessao, signal);
+  if (inicio.status !== 'ativa') return { status: inicio.status };
 
-  const sessao = data.session;
-  if (!sessao?.user.email || signal.aborted) return { status: 'sessao_expirada' };
+  const email = inicio.sessao.user.email;
+  if (!email) return { status: 'sessao_expirada' };
 
-  const token = sessao.access_token;
-  if (codigo && codigo.token !== token) return { status: 'sessao_expirada' };
-
-  // O Auth pode ignorar current_password dependendo da configuração do projeto.
-  // Confirme a credencial sem substituir a sessão compartilhada do aplicativo.
+  // Mantém a verificação no app durante a adoção da regra no Auth hospedado.
   const verificador = createClient(url, chave, {
     auth: {
       storageKey: 'bem-proximo-verificar-senha',
@@ -49,7 +54,7 @@ export async function alterarSenha(
     },
   });
   const verificacao = await verificador.auth.signInWithPassword({
-    email: sessao.user.email,
+    email,
     password: senhaAtual,
   });
   if (verificacao.error) {
@@ -61,26 +66,26 @@ export async function alterarSenha(
   }
 
   await verificador.auth.signOut({ scope: 'local' });
-  if (verificacao.data.user.id !== sessao.user.id) return { status: 'sessao_expirada' };
-
-  const { data: sessaoAtual } = await supabase.auth.getSession();
-  if (sessaoAtual.session?.access_token !== token || signal.aborted) {
+  if (verificacao.data.user.id !== inicio.identidade.usuarioId) {
     return { status: 'sessao_expirada' };
   }
 
-  // O token fixo impede que uma troca de conta durante o envio mude o destinatário.
-  const headers = {
+  const atual = await confirmarSessao(inicio.identidade, signal);
+  if (atual.status !== 'ativa') return { status: atual.status };
+
+  // Fixa o token da sessão confirmada nesta requisição.
+  const headersAuth = (token: string) => ({
     apikey: chave,
     Authorization: `Bearer ${token}`,
     'X-Supabase-Api-Version': '2024-01-01',
     'Content-Type': 'application/json',
-  };
+  });
   const authUrl = `${url.replace(/\/+$/, '')}/auth/v1`;
 
   try {
     const resposta = await fetch(`${authUrl}/user`, {
       method: 'PUT',
-      headers,
+      headers: headersAuth(atual.sessao.access_token),
       signal,
       body: JSON.stringify({
         password: novaSenha,
@@ -94,12 +99,19 @@ export async function alterarSenha(
     const falha = await resposta.json().catch(() => null);
     const erro = falha?.error_code ?? falha?.code;
     if (erro === 'reauthentication_needed') {
-      const desafio = await fetch(`${authUrl}/reauthenticate`, { headers, signal });
-      if (desafio.ok) return { status: 'codigo_enviado', token };
+      const sessaoDesafio = await confirmarSessao(inicio.identidade, signal);
+      if (sessaoDesafio.status !== 'ativa') return { status: sessaoDesafio.status };
+      const desafio = await fetch(`${authUrl}/reauthenticate`, {
+        headers: headersAuth(sessaoDesafio.sessao.access_token),
+        signal,
+      });
+      if (desafio.ok) return { status: 'codigo_enviado', sessao: inicio.identidade };
       return classificarFalha(desafio.status);
     }
     if (erro === 'reauthentication_not_valid') return { status: 'codigo_invalido' };
-    if (erro === 'current_password_mismatch') return { status: 'senha_atual_incorreta' };
+    if (erro === 'current_password_invalid' || erro === 'current_password_mismatch') {
+      return { status: 'senha_atual_incorreta' };
+    }
     if (erro === 'same_password' || erro === 'weak_password') {
       return { status: 'nova_senha_rejeitada' };
     }
@@ -107,6 +119,44 @@ export async function alterarSenha(
   } catch {
     return { status: 'conexao' };
   }
+}
+
+async function confirmarSessao(
+  esperada: IdentidadeSessao | undefined,
+  signal: AbortSignal,
+): Promise<SessaoConfirmada> {
+  let identidade = esperada;
+  for (let tentativa = 0; tentativa < 3 && !signal.aborted; tentativa++) {
+    const { data, error } = await supabase.auth.getSession();
+    if (isAuthRetryableFetchError(error)) return { status: 'conexao' };
+
+    const sessao = data.session;
+    if (error || !sessao || (identidade && sessao.user.id !== identidade.usuarioId)) {
+      return { status: 'sessao_expirada' };
+    }
+
+    const claims = await supabase.auth.getClaims(sessao.access_token);
+    if (isAuthRetryableFetchError(claims.error)) return { status: 'conexao' };
+
+    const sessaoId = claims.data?.claims.session_id;
+    if (!sessaoId || claims.data?.claims.sub !== sessao.user.id) {
+      return { status: 'sessao_expirada' };
+    }
+    if (identidade && identidade.sessaoId !== sessaoId) {
+      return { status: 'sessao_expirada' };
+    }
+    identidade = { usuarioId: sessao.user.id, sessaoId };
+
+    const atual = await supabase.auth.getSession();
+    if (isAuthRetryableFetchError(atual.error)) return { status: 'conexao' };
+    if (atual.error || atual.data.session?.user.id !== identidade.usuarioId || signal.aborted) {
+      return { status: 'sessao_expirada' };
+    }
+    if (atual.data.session.access_token === sessao.access_token) {
+      return { status: 'ativa', sessao: atual.data.session, identidade };
+    }
+  }
+  return { status: signal.aborted ? 'sessao_expirada' : 'erro' };
 }
 
 function classificarFalha(status: number, codigo?: string): ResultadoAlteracao {

@@ -6,6 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { obterPerfilPublicoInstituicao, type PerfilPublicoInstituicao } from '@/modules/instituicoes/service';
 import { UI, spacing } from '@/styles/tokens';
 
+const opcoesFeedback = ['Atendimento cordial', 'Informações claras', 'Boa organização'] as const;
+type OpcaoFeedback = (typeof opcoesFeedback)[number];
+
 export default function AvaliarInstituicaoScreen() {
   const { id: parametro } = useLocalSearchParams<{ id: string }>();
   const id = typeof parametro === 'string' ? parametro : '';
@@ -13,6 +16,13 @@ export default function AvaliarInstituicaoScreen() {
   const [carregando, setCarregando] = useState(true);
   const [nota, setNota] = useState(0);
   const [comentario, setComentario] = useState('');
+  const [feedback, setFeedback] = useState<OpcaoFeedback[]>([]);
+
+  function alternarFeedback(opcao: OpcaoFeedback) {
+    setFeedback((atual) => atual.includes(opcao)
+      ? atual.filter((item) => item !== opcao)
+      : [...atual, opcao]);
+  }
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,6 +74,25 @@ export default function AvaliarInstituicaoScreen() {
                     </Pressable>
                   ))}
                 </View>
+                <Text style={styles.rotulo}>Feedback rápido (opcional)</Text>
+                <View style={styles.opcoesFeedback}>
+                  {opcoesFeedback.map((opcao) => {
+                    const selecionado = feedback.includes(opcao);
+                    return (
+                      <Pressable
+                        key={opcao}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: selecionado }}
+                        onPress={() => alternarFeedback(opcao)}
+                        style={[styles.opcaoFeedback, selecionado && styles.opcaoFeedbackSelecionada]}
+                      >
+                        <Text style={[styles.opcaoFeedbackTexto, selecionado && styles.opcaoFeedbackTextoSelecionado]}>
+                          {opcao}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
                 <Text style={styles.rotulo}>Comentário (opcional)</Text>
                 <TextInput
                   style={styles.input}
@@ -112,6 +141,11 @@ const styles = StyleSheet.create({
   estrelaBotao: { padding: spacing.xs, minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center' },
   estrela: { color: UI.muted, fontSize: 40 },
   selecionada: { color: UI.orange },
+  opcoesFeedback: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  opcaoFeedback: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md, borderWidth: 1, borderColor: UI.border, borderRadius: 20 },
+  opcaoFeedbackSelecionada: { backgroundColor: UI.teal, borderColor: UI.teal },
+  opcaoFeedbackTexto: { color: UI.navy, fontWeight: '600' },
+  opcaoFeedbackTextoSelecionado: { color: UI.surface },
   input: { borderWidth: 1, borderColor: UI.border, backgroundColor: UI.background, color: UI.navy, minHeight: 120, padding: spacing.md, borderRadius: 12, fontSize: 14 },
   botao: { backgroundColor: UI.navigation, borderRadius: 12, paddingVertical: spacing.lg, alignItems: 'center' },
   botaoTexto: { color: UI.surface, fontWeight: '800', fontSize: 15 },

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   FlatList,
@@ -16,6 +16,7 @@ import FiltrosExplorar, {
   filtrosIniciais,
   type OpcoesFiltros,
 } from "@/modules/explorar/FiltrosExplorar";
+import { EstadoSemConexao } from "@/modules/comum/components/EstadoSemConexao";
 import {
   categoriasExplorar,
   publicacoesMock,
@@ -29,17 +30,44 @@ export default function ExplorarScreen() {
     "carregando" | "sucesso" | "erro"
   >("carregando");
 
-  const SIMULAR_FALHA = false;
+  const [tentandoNovamente, setTentandoNovamente] = useState(false);
 
+  type ModoTeste = "normal" | "falha-uma-vez" | "falha-sempre";
+
+  const [modoTeste, setModoTeste] = useState<ModoTeste>("normal");
+  const falhaJaSimulada = useRef(false);
   useEffect(() => {
     if (estadoCarregamento !== "carregando") return;
 
     const temporizador = setTimeout(() => {
-      setEstadoCarregamento(SIMULAR_FALHA ? "erro" : "sucesso");
+      const falhou =
+        modoTeste === "falha-sempre" ||
+        (modoTeste === "falha-uma-vez" && !falhaJaSimulada.current);
+
+      if (modoTeste === "falha-uma-vez" && falhou) {
+        falhaJaSimulada.current = true;
+      }
+
+      setTentandoNovamente(false);
+      setEstadoCarregamento(falhou ? "erro" : "sucesso");
     }, 800);
 
     return () => clearTimeout(temporizador);
-  }, [estadoCarregamento]);
+  }, [estadoCarregamento, modoTeste]);
+
+  function tentarNovamente() {
+    if (tentandoNovamente) return;
+
+    setTentandoNovamente(true);
+    setEstadoCarregamento("carregando");
+  }
+
+  function selecionarModoTeste(novoModo: ModoTeste) {
+    falhaJaSimulada.current = false;
+    setTentandoNovamente(false);
+    setModoTeste(novoModo);
+    setEstadoCarregamento("carregando");
+  }
 
   const publicacoesFiltradas = useMemo(() => {
     const resultado = publicacoesMock.filter((publicacao) => {
@@ -122,25 +150,15 @@ export default function ExplorarScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {estadoCarregamento === "carregando" ? (
+      {estadoCarregamento === "carregando" && !tentandoNovamente ? (
         <View style={styles.estadoContainer}>
           <Text style={styles.estadoTitulo}>Carregando oportunidades...</Text>
         </View>
-      ) : estadoCarregamento === "erro" ? (
-        <View style={styles.estadoContainer}>
-          <Text style={styles.estadoTitulo}>
-            Não foi possível carregar a página.
-          </Text>
-          <Text style={styles.estadoDescricao}>
-            Verifique sua conexão e tente novamente.
-          </Text>
-          <Pressable
-            style={styles.botaoTentarNovamente}
-            onPress={() => setEstadoCarregamento("carregando")}
-          >
-            <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
-          </Pressable>
-        </View>
+      ) : estadoCarregamento === "erro" || tentandoNovamente ? (
+        <EstadoSemConexao
+          tentando={tentandoNovamente}
+          aoTentarNovamente={tentarNovamente}
+        />
       ) : (
         <FlatList
           data={publicacoesFiltradas}
@@ -256,6 +274,34 @@ export default function ExplorarScreen() {
         onAplicar={setFiltros}
         onLimpar={() => setBusca("")}
       />
+
+{__DEV__ && (
+  <View style={styles.controlesTeste}>
+    <Text style={styles.controlesTitulo}>TESTE DE CONEXÃO (MOCK)</Text>
+
+    <View style={styles.opcoesTeste}>
+      {([
+        ["normal", "Normal"],
+        ["falha-uma-vez", "Falha 1 vez"],
+        ["falha-sempre", "Falha sempre"],
+      ] as const).map(([valor, titulo]) => (
+        <Pressable
+          key={valor}
+          accessibilityRole="button"
+          accessibilityState={{ selected: modoTeste === valor }}
+          onPress={() => selecionarModoTeste(valor)}
+          style={[
+            styles.botaoTeste,
+            modoTeste === valor && styles.botaoTesteAtivo,
+          ]}
+        >
+          <Text style={styles.textoTeste}>{titulo}</Text>
+        </Pressable>
+      ))}
+    </View>
+  </View>
+)}
+
     </SafeAreaView>
   );
 }
@@ -421,5 +467,38 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: "center",
     lineHeight: 20,
+  },
+    controlesTeste: {
+    padding: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: UI.border,
+    backgroundColor: UI.surface,
+  },
+  controlesTitulo: {
+    color: UI.muted,
+    fontSize: 10,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+  opcoesTeste: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  botaoTeste: {
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: UI.border,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  botaoTesteAtivo: {
+    backgroundColor: UI.orange,
+  },
+  textoTeste: {
+    color: UI.navy,
+    fontSize: 11,
+    fontWeight: "700",
   },
 });

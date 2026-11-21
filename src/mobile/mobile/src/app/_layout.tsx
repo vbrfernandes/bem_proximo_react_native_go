@@ -1,11 +1,14 @@
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
 
-import { SessaoProvider, useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
-import { UI } from '@/styles/tokens';
+import {
+  SessaoProvider,
+  useSessao,
+} from "@/modules/autenticacao/contexts/SessaoContext";
+import { UI } from "@/styles/tokens";
 
 function Navegacao() {
   const { sessao, carregando } = useSessao();
@@ -16,22 +19,33 @@ function Navegacao() {
 
   if (carregando) {
     return (
-      <View style={{ flex: 1, backgroundColor: UI.background, justifyContent: 'center' }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: UI.background,
+          justifyContent: "center",
+        }}
+      >
         <ActivityIndicator size="large" color={UI.teal} />
       </View>
     );
   }
 
   return (
-    <Stack screenOptions={{
-      headerShown: false,
-      contentStyle: { backgroundColor: UI.background },
-    }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: UI.background },
+      }}
+    >
       <Stack.Screen name="index" />
       <Stack.Protected guard={!!sessao}>
         <Stack.Screen name="principal" />
         <Stack.Screen name="perfil" />
         <Stack.Screen name="conversa/[id]" />
+
+        {/* UI-D01 - Gerenciar minhas publicações */}
+        <Stack.Screen name="publicacao" />
       </Stack.Protected>
     </Stack>
   );

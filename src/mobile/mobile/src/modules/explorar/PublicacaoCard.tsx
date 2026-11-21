@@ -1,10 +1,21 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
 import { UI, spacing } from "@/styles/tokens";
 import type { PublicacaoMock } from "./explorar.mock";
 
 interface Props {
   publicacao: PublicacaoMock;
   onPress?: () => void;
+  compact?: boolean;
+  resumo?: string;
+  onEditar?: () => void;
 }
 
 const coresTipo = {
@@ -21,14 +32,164 @@ const nomesTipo = {
   instituicao: "INSTITUIÇÃO",
 };
 
-export default function PublicacaoCard({ publicacao, onPress }: Props) {
+function obterCoresStatus(status: string) {
+  switch (status) {
+    case "Disponível":
+    case "Concluída":
+      return {
+        fundo: "#E1F3E7",
+        texto: "#1E7144",
+      };
+
+    case "Aberto":
+    case "Em andamento":
+      return {
+        fundo: "#FFF0C4",
+        texto: "#805000",
+      };
+
+    case "Aberta":
+      return {
+        fundo: "#DCECF2",
+        texto: "#16445A",
+      };
+
+    case "Cancelada":
+      return {
+        fundo: "#FCE7E5",
+        texto: "#A12D29",
+      };
+
+    default:
+      return {
+        fundo: UI.softBackground,
+        texto: UI.teal,
+      };
+  }
+}
+
+export default function PublicacaoCard({
+  publicacao,
+  onPress,
+  compact = false,
+  resumo,
+  onEditar,
+}: Props) {
   const cor = coresTipo[publicacao.tipo];
 
+  if (compact) {
+    const status = publicacao.status ?? "";
+    const coresStatus = obterCoresStatus(status);
+
+    const roupas = publicacao.categoria.toLowerCase().includes("roup");
+
+    const icone: SymbolViewProps["name"] = roupas
+      ? {
+          ios: "tshirt",
+          android: "checkroom",
+          web: "checkroom",
+        }
+      : {
+          ios: "basket",
+          android: "shopping_basket",
+          web: "shopping_basket",
+        };
+
+    return (
+      <View style={styles.compactCard}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Ver detalhes de ${publicacao.titulo}`}
+          onPress={onPress}
+          style={({ pressed }) => [
+            styles.compactMain,
+            pressed && styles.pressed,
+          ]}
+        >
+          <View style={styles.compactIconBox}>
+            <SymbolView
+              name={icone}
+              size={25}
+              tintColor={UI.muted}
+            />
+          </View>
+
+          <View style={styles.compactTexts}>
+            <Text
+              style={styles.compactTitle}
+              numberOfLines={2}
+            >
+              {publicacao.titulo}
+            </Text>
+
+            <Text
+              style={styles.compactSubtitle}
+              numberOfLines={1}
+            >
+              {resumo ?? publicacao.descricao}
+            </Text>
+
+            {!!status && (
+              <View
+                style={[
+                  styles.compactStatus,
+                  { backgroundColor: coresStatus.fundo },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.compactStatusText,
+                    { color: coresStatus.texto },
+                  ]}
+                >
+                  {status}
+                </Text>
+              </View>
+            )}
+          </View>
+        </Pressable>
+
+        {onEditar && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Editar ${publicacao.titulo}`}
+            onPress={onEditar}
+            style={({ pressed }) => [
+              styles.editButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <SymbolView
+              name={{
+                ios: "square.and.pencil",
+                android: "edit",
+                web: "edit",
+              }}
+              size={23}
+              tintColor={UI.navy}
+            />
+          </Pressable>
+        )}
+      </View>
+    );
+  }
+
+  // Apresentação original, preservada para o fluxo Explorar.
   return (
     <Pressable style={styles.card} onPress={onPress}>
       <View style={styles.topo}>
-        <View style={[styles.etiqueta, { backgroundColor: `${cor}18` }]}>
-          <Text style={[styles.etiquetaTexto, { color: cor }]}>
+        <View
+          style={[
+            styles.etiqueta,
+            { backgroundColor: `${cor}18` },
+          ]}
+        >
+          <Text
+            style={[
+              styles.etiquetaTexto,
+              { color: cor },
+            ]}
+          >
             {nomesTipo[publicacao.tipo]}
           </Text>
         </View>
@@ -42,26 +203,39 @@ export default function PublicacaoCard({ publicacao, onPress }: Props) {
 
       <Text style={styles.titulo}>{publicacao.titulo}</Text>
 
-      <Text style={styles.categoria}>{publicacao.categoria}</Text>
+      <Text style={styles.categoria}>
+        {publicacao.categoria}
+      </Text>
 
-      <Text style={styles.descricao}>{publicacao.descricao}</Text>
+      <Text style={styles.descricao}>
+        {publicacao.descricao}
+      </Text>
 
-      <Text style={styles.quantidade}>{publicacao.quantidade}</Text>
+      <Text style={styles.quantidade}>
+        {publicacao.quantidade}
+      </Text>
 
       <View style={styles.rodape}>
-        <Text style={styles.local}>{publicacao.local}</Text>
+        <Text style={styles.local}>
+          {publicacao.local}
+        </Text>
 
-        <Text style={styles.distancia}>{publicacao.distancia}</Text>
+        <Text style={styles.distancia}>
+          {publicacao.distancia}
+        </Text>
       </View>
 
       {publicacao.status ? (
-        <Text style={styles.status}>{publicacao.status}</Text>
+        <Text style={styles.status}>
+          {publicacao.status}
+        </Text>
       ) : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  // Card original do fluxo Explorar.
   card: {
     backgroundColor: UI.surface,
     borderRadius: 18,
@@ -135,5 +309,74 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     marginTop: spacing.sm,
+  },
+
+  // UI-D01: apresentação compacta.
+  compactCard: {
+    minHeight: 90,
+    backgroundColor: UI.surface,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: UI.border,
+    padding: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 12,
+  },
+  compactMain: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minWidth: 0,
+  },
+  compactIconBox: {
+    width: 52,
+    height: 52,
+    borderRadius: 13,
+    backgroundColor: "#EAE6D8",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  compactTexts: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: "flex-start",
+  },
+  compactTitle: {
+    color: UI.navy,
+    fontSize: 16,
+    fontWeight: "800",
+    lineHeight: 21,
+  },
+  compactSubtitle: {
+    color: UI.muted,
+    fontSize: 13,
+    marginTop: 2,
+    lineHeight: 18,
+  },
+  compactStatus: {
+    marginTop: 6,
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  compactStatusText: {
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  editButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: UI.surface,
+    borderWidth: 1,
+    borderColor: UI.border,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });

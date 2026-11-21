@@ -112,7 +112,7 @@ export default function ExplorarScreen() {
         <View style={styles.telaFalha}>
           <View style={styles.cabecalhoFalha}>
             <Image
-              source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
+              source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
               style={styles.logoFalha}
               resizeMode="contain"
               accessibilityLabel="Bem Próximo"
@@ -120,11 +120,11 @@ export default function ExplorarScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Abrir meu perfil"
-              onPress={() => router.navigate('/principal/perfil')}
+              onPress={() => router.navigate("/principal/perfil")}
               style={styles.atalhoPerfil}
             >
               <SymbolView
-                name={{ ios: 'person.fill', android: 'person', web: 'person' }}
+                name={{ ios: "person.fill", android: "person", web: "person" }}
                 size={23}
                 tintColor={UI.teal}
               />
@@ -143,10 +143,35 @@ export default function ExplorarScreen() {
             <PublicacaoCard
               publicacao={item}
               onPress={() => {
+                const permiteDoacao =
+                  item.tipo === "pedido" || item.tipo === "oferta";
+
                 Alert.alert(
                   item.titulo,
                   `${item.descricao}\n\nCategoria: ${item.categoria}\nLocal: ${item.local}`,
-                  [{ text: "Fechar" }],
+                  permiteDoacao
+                    ? [
+                        {
+                          text: "Fechar",
+                          style: "cancel",
+                        },
+                        {
+                          text: "Simular doação",
+                          onPress: () => {
+                            router.push({
+                              pathname: "/doacao/iniciar",
+                              params: {
+                                publicacaoId: item.id,
+                              },
+                            });
+                          },
+                        },
+                      ]
+                    : [
+                        {
+                          text: "Fechar",
+                        },
+                      ],
                 );
               }}
             />
@@ -248,17 +273,22 @@ export default function ExplorarScreen() {
         <View style={styles.controlesTeste}>
           <Text style={styles.controlesTitulo}>TESTE DE CONEXÃO (MOCK)</Text>
           <View style={styles.opcoesTeste}>
-            {([
-              ["normal", "Normal"],
-              ["falha-uma-vez", "Falha 1 vez"],
-              ["falha-sempre", "Falha sempre"],
-            ] as const).map(([valor, titulo]) => (
+            {(
+              [
+                ["normal", "Normal"],
+                ["falha-uma-vez", "Falha 1 vez"],
+                ["falha-sempre", "Falha sempre"],
+              ] as const
+            ).map(([valor, titulo]) => (
               <Pressable
                 key={valor}
                 accessibilityRole="button"
                 accessibilityState={{ selected: modoTeste === valor }}
                 onPress={() => selecionarModoTeste(valor)}
-                style={[styles.botaoTeste, modoTeste === valor && styles.botaoTesteAtivo]}
+                style={[
+                  styles.botaoTeste,
+                  modoTeste === valor && styles.botaoTesteAtivo,
+                ]}
               >
                 <Text style={styles.textoTeste}>{titulo}</Text>
               </Pressable>
@@ -290,9 +320,9 @@ const styles = StyleSheet.create({
   cabecalhoFalha: {
     minHeight: 76,
     paddingHorizontal: 22,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   logoFalha: {
     width: 158,
@@ -303,8 +333,8 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: 23,
     backgroundColor: UI.softBackground,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   controlesTeste: {
     paddingHorizontal: spacing.md,
@@ -316,12 +346,12 @@ const styles = StyleSheet.create({
   controlesTitulo: {
     fontSize: 10,
     color: UI.muted,
-    textAlign: 'center',
-    fontWeight: '700',
+    textAlign: "center",
+    fontWeight: "700",
   },
   opcoesTeste: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
     gap: spacing.sm,
     marginTop: spacing.xs,
   },
@@ -338,7 +368,7 @@ const styles = StyleSheet.create({
   textoTeste: {
     color: UI.navy,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   container: {
     flex: 1,

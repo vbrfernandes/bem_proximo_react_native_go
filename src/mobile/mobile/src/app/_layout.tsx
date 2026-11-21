@@ -28,11 +28,18 @@ function Navegacao() {
       contentStyle: { backgroundColor: UI.background },
     }}>
       <Stack.Screen name="index" />
+
+
       <Stack.Protected guard={!!sessao}>
         <Stack.Screen name="principal" />
         <Stack.Screen name="perfil" />
         <Stack.Screen name="conversa/[id]" />
+
+        {/* UI-E02 - Fluxo de doações */}
+        <Stack.Screen name="doacao" />
       </Stack.Protected>
+
+
     </Stack>
   );
 }

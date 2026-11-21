@@ -16,7 +16,7 @@ import {
   type TipoOportunidade,
 } from '@/mocks/oportunidades';
 import { obterPerfil } from '@/modules/perfil/services/perfil';
-import { UI } from '@/styles/tokens';
+import { UI, spacing } from '@/styles/tokens';
 
 import { styles } from './inicio-principal.styles';
 
@@ -265,6 +265,13 @@ export default function InicioPrincipalScreen() {
               title="Explorar oportunidades"
               onPress={() => router.navigate('/principal/explorar')}
             />
+            <View style={{ marginTop: spacing.md }}>
+              <AppButton
+                title="Criar campanha"
+                variant="outline"
+                onPress={() => router.navigate('/publicacao/campanha')}
+              />
+            </View>
           </View>
         </View>
       </ScrollView>

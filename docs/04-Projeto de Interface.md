@@ -49,6 +49,19 @@ O cancelamento também pode ser iniciado direto nos detalhes (25, 40 e 41).
 
 <img src="img/interface/fluxo-F-conta.png" alt="Fluxo F - Conta" width="100%">
 
+**Alteração de e-mail (RF03-T10, #146).** A partir do perfil, a pessoa informa o novo e-mail e confirma a troca com dois códigos: um enviado ao e-mail atual e outro ao novo. As telas ainda vão entrar no protótipo; até lá, o fluxo é este:
+
+```mermaid
+flowchart LR
+    perfil["Meu perfil (35)"] -->|Alterar e-mail| alterar["Alterar e-mail<br/>novo e-mail + aviso para quem perdeu o acesso"]
+    alterar -->|Enviar códigos| confirmar["Confirmar alteração<br/>código do e-mail atual + código do novo"]
+    alterar -->|Cancelar| perfil
+    confirmar -->|Os dois códigos confirmados| perfil
+    confirmar -->|Reenviar códigos| confirmar
+    confirmar -->|Cancelar alteração| perfil
+    confirmar -.->|Código incorreto ou expirado| confirmar
+```
+
 ## Wireframes
 
 Os wireframes foram feitos em duas etapas. Primeiro, 12 modelos de baixa fidelidade definiram a estrutura que se repete nas telas. Depois, o protótipo interativo derivou 49 telas desses modelos, com a identidade visual do Bem Próximo. Cada tela usa a mesma numeração do diagrama de fluxo.

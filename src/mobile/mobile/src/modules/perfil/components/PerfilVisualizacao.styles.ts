@@ -1,14 +1,16 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet } from "react-native";
 
-import { radius, UI } from '@/styles/tokens';
+import { radius, UI } from "@/styles/tokens";
 
 export const styles = StyleSheet.create({
   container: {
     gap: 16,
+    paddingBottom: 12,
   },
+
   identityCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 16,
     backgroundColor: UI.surface,
     borderWidth: 1.5,
@@ -16,83 +18,134 @@ export const styles = StyleSheet.create({
     borderRadius: radius.card,
     padding: 16,
   },
+
   avatar: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     backgroundColor: UI.softBackground,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
+
   identityText: {
     flex: 1,
-    gap: 4,
+    gap: 5,
   },
+
   name: {
-    fontSize: 21,
-    fontWeight: '800',
     color: UI.navy,
+    fontSize: 22,
+    fontWeight: "800",
   },
+
   accountType: {
     fontSize: 15,
     color: UI.muted,
   },
+
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginTop: 2,
+  },
+
+  locationText: {
+    flexShrink: 1,
+    color: UI.muted,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+
   card: {
     backgroundColor: UI.surface,
     borderWidth: 1.5,
     borderColor: UI.border,
     borderRadius: radius.card,
     paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 6,
+    paddingTop: 18,
+    paddingBottom: 10,
   },
+
   cardTitle: {
-    fontSize: 17,
-    fontWeight: '700',
     color: UI.navy,
-    marginBottom: 4,
+    fontSize: 18,
+    fontWeight: "800",
+    marginBottom: 10,
   },
+
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
-    minHeight: 48,
-    paddingVertical: 8,
+    minHeight: 50,
+    paddingVertical: 9,
   },
+
   rowLabel: {
-    fontSize: 14,
-    fontWeight: '700',
     color: UI.muted,
+    fontSize: 13,
+    fontWeight: "700",
+    flexShrink: 1,
   },
+
   rowValue: {
     flex: 1,
-    fontSize: 14,
-    fontWeight: '700',
+    minWidth: 0,
     color: UI.navy,
-    textAlign: 'right',
+    fontSize: 13,
+    fontWeight: "700",
+    textAlign: "right",
+    flexWrap: "wrap",
   },
+
   rowValueEmpty: {
-    fontWeight: '400',
-    fontStyle: 'italic',
+    fontWeight: "400",
+    fontStyle: "italic",
     color: UI.muted,
   },
 
+  quickSection: {
+    gap: 12,
+    marginTop: 2,
+  },
+
+  quickTitle: {
+    color: UI.navy,
+    fontSize: 19,
+    fontWeight: "800",
+    marginHorizontal: 4,
+  },
+
+  quickGrid: {
+    gap: 10,
+  },
+
+  quickRow: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: 10,
+  },
+
   deleteAction: {
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
     paddingVertical: 8,
     paddingHorizontal: 12,
     marginTop: 4,
   },
+
   deleteActionText: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#B42318',
+    fontWeight: "700",
+    color: "#B42318",
   },
+
   deleteActionPressed: {
     opacity: 0.72,
   },
-});
+})

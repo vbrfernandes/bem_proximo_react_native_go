@@ -11,6 +11,7 @@ type ResultadoAlteracao =
   | { status: 'codigo_invalido' }
   | { status: 'limite' }
   | { status: 'conexao' }
+  | { status: 'tempo_limite' }
   | { status: 'erro' };
 
 export type IdentidadeSessao = {
@@ -37,6 +38,58 @@ export async function alterarSenha(
   signal: AbortSignal,
 ): Promise<ResultadoAlteracao> {
   if (!url || !chave) return { status: 'erro' };
+  if (signal.aborted) return { status: 'conexao' };
+
+  const controle = new AbortController();
+  const cancelar = () => controle.abort();
+  let expirou = false;
+  signal.addEventListener('abort', cancelar, { once: true });
+  const temporizador = setTimeout(() => {
+    expirou = true;
+    controle.abort();
+  }, 20_000);
+
+  try {
+    return await aguardarComCancelamento(
+      executarAlteracao(senhaAtual, novaSenha, codigo, controle.signal),
+      controle.signal,
+    );
+  } catch {
+    return { status: expirou ? 'tempo_limite' : 'conexao' };
+  } finally {
+    clearTimeout(temporizador);
+    signal.removeEventListener('abort', cancelar);
+  }
+}
+
+// Interrompe a espera inclusive por operações do cliente compartilhado que não
+// recebem AbortSignal. O resultado tardio não pode continuar a alteração.
+function aguardarComCancelamento<T>(promessa: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new Error('Operação cancelada'));
+  return new Promise<T>((resolve, reject) => {
+    const cancelar = () => reject(new Error('Operação cancelada'));
+    signal.addEventListener('abort', cancelar, { once: true });
+    promessa.then(
+      (valor) => {
+        signal.removeEventListener('abort', cancelar);
+        if (signal.aborted) cancelar();
+        else resolve(valor);
+      },
+      (erro: unknown) => {
+        signal.removeEventListener('abort', cancelar);
+        reject(erro);
+      },
+    );
+  });
+}
+
+async function executarAlteracao(
+  senhaAtual: string,
+  novaSenha: string,
+  codigo: CodigoReautenticacao | undefined,
+  signal: AbortSignal,
+): Promise<ResultadoAlteracao> {
+  if (!url || !chave) return { status: 'erro' };
 
   const inicio = await confirmarSessao(codigo?.sessao, signal);
   if (inicio.status !== 'ativa') return { status: inicio.status };
@@ -46,6 +99,7 @@ export async function alterarSenha(
 
   // Mantém a verificação no app durante a adoção da regra no Auth hospedado.
   const verificador = createClient(url, chave, {
+    global: { fetch: (input, init) => fetch(input, { ...init, signal }) },
     auth: {
       storageKey: 'bem-proximo-verificar-senha',
       persistSession: false,
@@ -53,10 +107,10 @@ export async function alterarSenha(
       detectSessionInUrl: false,
     },
   });
-  const verificacao = await verificador.auth.signInWithPassword({
+  const verificacao = await aguardarComCancelamento(verificador.auth.signInWithPassword({
     email,
     password: senhaAtual,
-  });
+  }), signal);
   if (verificacao.error) {
     if (verificacao.error.code === 'invalid_credentials') {
       return { status: 'senha_atual_incorreta' };
@@ -65,7 +119,7 @@ export async function alterarSenha(
     return { status: verificacao.error.status === 429 ? 'limite' : 'erro' };
   }
 
-  await verificador.auth.signOut({ scope: 'local' });
+  await aguardarComCancelamento(verificador.auth.signOut({ scope: 'local' }), signal);
   if (verificacao.data.user.id !== inicio.identidade.usuarioId) {
     return { status: 'sessao_expirada' };
   }
@@ -127,7 +181,7 @@ async function confirmarSessao(
 ): Promise<SessaoConfirmada> {
   let identidade = esperada;
   for (let tentativa = 0; tentativa < 3 && !signal.aborted; tentativa++) {
-    const { data, error } = await supabase.auth.getSession();
+    const { data, error } = await aguardarComCancelamento(supabase.auth.getSession(), signal);
     if (isAuthRetryableFetchError(error)) return { status: 'conexao' };
 
     const sessao = data.session;
@@ -135,7 +189,7 @@ async function confirmarSessao(
       return { status: 'sessao_expirada' };
     }
 
-    const claims = await supabase.auth.getClaims(sessao.access_token);
+    const claims = await aguardarComCancelamento(supabase.auth.getClaims(sessao.access_token), signal);
     if (isAuthRetryableFetchError(claims.error)) return { status: 'conexao' };
 
     const sessaoId = claims.data?.claims.session_id;
@@ -147,7 +201,7 @@ async function confirmarSessao(
     }
     identidade = { usuarioId: sessao.user.id, sessaoId };
 
-    const atual = await supabase.auth.getSession();
+    const atual = await aguardarComCancelamento(supabase.auth.getSession(), signal);
     if (isAuthRetryableFetchError(atual.error)) return { status: 'conexao' };
     if (atual.error || atual.data.session?.user.id !== identidade.usuarioId || signal.aborted) {
       return { status: 'sessao_expirada' };

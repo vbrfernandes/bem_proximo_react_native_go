@@ -21,6 +21,8 @@ import {
   validarSenha,
 } from '@/modules/autenticacao/utils/validacoes';
 import { alterarSenha, type IdentidadeSessao } from '@/modules/perfil/services/alterarSenha';
+import { styles as estilosConfirmacao } from '@/modules/autenticacao/screens/confirmar-email/confirmar-email.styles';
+import { codigoCompleto, limparCodigo, TAMANHO_CODIGO } from '@/modules/autenticacao/utils/codigoConfirmacao';
 import { UI } from '@/styles/tokens';
 
 import { styles } from './alterar-senha.styles';
@@ -86,8 +88,8 @@ export default function AlterarSenhaScreen() {
     setErros(proximosErros);
     if (Object.keys(proximosErros).length > 0) return;
 
-    if (sessaoDesafio && !codigo.trim()) {
-      Alert.alert('Alteração de senha', 'Informe o código enviado para o seu e-mail.');
+    if (sessaoDesafio && !codigoCompleto(codigo)) {
+      Alert.alert('Alteração de senha', `Informe o código de ${TAMANHO_CODIGO} dígitos enviado para o seu e-mail.`);
       return;
     }
 
@@ -132,6 +134,12 @@ export default function AlterarSenhaScreen() {
           break;
         case 'limite':
           Alert.alert('Alteração de senha', 'Aguarde alguns instantes e tente novamente.');
+          break;
+        case 'tempo_limite':
+          Alert.alert(
+            'Tempo de espera esgotado',
+            'Não foi possível confirmar a alteração. Verifique sua conexão e tente entrar com a nova senha antes de repetir a troca.',
+          );
           break;
         case 'conexao':
           Alert.alert(
@@ -237,16 +245,27 @@ export default function AlterarSenhaScreen() {
                 error={erros.confirmacao}
               />
               {sessaoDesafio && (
-                <TextInput
-                  accessibilityLabel="Código de reautenticação"
-                  placeholder="Código enviado por e-mail"
-                  keyboardType="number-pad"
-                  autoComplete="one-time-code"
-                  value={codigo}
-                  onChangeText={setCodigo}
-                  editable={!enviando}
-                  style={styles.codigo}
-                />
+                <View style={styles.confirmacaoCodigo}>
+                  <Text style={styles.rotuloCodigo}>Confirme sua identidade</Text>
+                  <TextInput
+                    accessibilityLabel="Código de reautenticação"
+                    accessibilityHint={`Digite o código de ${TAMANHO_CODIGO} dígitos enviado para o seu e-mail`}
+                    placeholder={'0'.repeat(TAMANHO_CODIGO)}
+                    placeholderTextColor={UI.border}
+                    keyboardType="number-pad"
+                    textContentType="oneTimeCode"
+                    autoComplete="one-time-code"
+                    returnKeyType="done"
+                    value={codigo}
+                    onChangeText={(valor) => setCodigo(limparCodigo(valor))}
+                    onSubmitEditing={() => void salvar()}
+                    editable={!enviando}
+                    style={[estilosConfirmacao.codeInput, styles.codigo]}
+                  />
+                  <Text style={styles.ajudaCodigo}>
+                    Digite os {TAMANHO_CODIGO} dígitos enviados para seu e-mail.
+                  </Text>
+                </View>
               )}
             </View>
 
@@ -264,7 +283,7 @@ export default function AlterarSenhaScreen() {
               <AppButton
                 title={enviando ? 'Salvando…' : 'Salvar nova senha'}
                 onPress={salvar}
-                disabled={enviando}
+                disabled={enviando || (!!sessaoDesafio && !codigoCompleto(codigo))}
               />
               <AppButton title="Cancelar" variant="outline" onPress={voltar} disabled={enviando} />
             </View>

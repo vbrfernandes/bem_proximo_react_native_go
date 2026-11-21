@@ -66,15 +66,25 @@ export const styles = StyleSheet.create({
   fields: {
     gap: 12,
   },
-  codigo: {
-    minHeight: 52,
-    paddingHorizontal: 16,
-    borderWidth: 1.5,
-    borderRadius: 12,
-    borderColor: UI.border,
-    backgroundColor: UI.surface,
+  confirmacaoCodigo: {
+    marginTop: 12,
+    alignItems: 'center',
+    gap: 8,
+  },
+  rotuloCodigo: {
+    fontSize: 15,
+    fontWeight: '700',
     color: UI.navy,
-    fontSize: 16,
+    textAlign: 'center',
+  },
+  codigo: {
+    marginTop: 0,
+  },
+  ajudaCodigo: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: UI.muted,
+    textAlign: 'center',
   },
   forgotPassword: {
     alignSelf: 'flex-start',

@@ -116,10 +116,13 @@ export function validarNecessidade(
     erros.prioridade = 'Escolha a urgência.';
   }
 
-  if (enderecos.length === 0) {
-    erros.enderecoId = 'Cadastre um endereço para publicar.';
-  } else if (!enderecos.some((endereco) => endereco.id === formulario.enderecoId)) {
-    erros.enderecoId = 'Escolha a cidade e o bairro da publicação.';
+  // Localização é opcional (docs/02 e docs/05); só não pode apontar para um
+  // endereço que não é do usuário.
+  if (
+    formulario.enderecoId !== null &&
+    !enderecos.some((endereco) => endereco.id === formulario.enderecoId)
+  ) {
+    erros.enderecoId = 'Este endereço não está mais disponível. Escolha outro.';
   }
 
   return erros;
@@ -131,7 +134,7 @@ export function validarNecessidade(
  */
 export function montarNecessidade(formulario: FormularioNecessidade): NovaNecessidade {
   const item = buscarItem(formulario.itemId);
-  if (!item || !formulario.prioridade || !formulario.enderecoId) {
+  if (!item || !formulario.prioridade) {
     throw new Error('Formulário de necessidade incompleto.');
   }
 

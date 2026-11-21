@@ -89,7 +89,7 @@ export default function NovaPublicacaoScreen() {
           <View style={styles.aviso}>
             <AvisoPublicacao
               titulo="Seu pedido poderá aparecer no mapa"
-              texto="Pessoas próximas poderão encontrar sua publicação. Só o bairro e a cidade ficam visíveis."
+              texto="É opcional: se você escolher um endereço no formulário, pessoas próximas poderão encontrar sua publicação. Só o bairro e a cidade ficam visíveis."
             />
           </View>
 

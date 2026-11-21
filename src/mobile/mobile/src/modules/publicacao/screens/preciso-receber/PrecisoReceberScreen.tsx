@@ -47,16 +47,10 @@ import { styles } from './preciso-receber.styles';
 export default function PrecisoReceberScreen() {
   const { categoria } = useLocalSearchParams<{ categoria?: string }>();
 
-  // Endereços simulados; a escolha começa no principal, como na UI-F01.
+  // Endereços simulados. A localização é opcional: começa sem endereço e a
+  // pessoa escolhe se quer aparecer no mapa.
   const enderecos = enderecosMock;
-  const inicial = useMemo(
-    () =>
-      criarFormularioNecessidade(
-        categoria ?? null,
-        enderecos.find((endereco) => endereco.principal)?.id ?? null,
-      ),
-    [categoria, enderecos],
-  );
+  const inicial = useMemo(() => criarFormularioNecessidade(categoria ?? null), [categoria]);
 
   const [formulario, setFormulario] = useState<FormularioNecessidade>(inicial);
   const [erros, setErros] = useState<ErrosNecessidade>({});

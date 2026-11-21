@@ -23,6 +23,13 @@ export default function PublicarLayout() {
         headerShown: false,
         contentStyle: { backgroundColor: UI.background },
       }}
-    />
+    >
+      {/*
+        No formulário, o gesto de voltar do iOS sairia sem perguntar se a pessoa
+        quer descartar o que preencheu. Sem o gesto, a saída passa pelo botão
+        Voltar/Cancelar da tela, que confirma antes (o Android usa o BackHandler).
+      */}
+      <Stack.Screen name="necessidade" options={{ gestureEnabled: false }} />
+    </Stack>
   );
 }

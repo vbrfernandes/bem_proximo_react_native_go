@@ -40,7 +40,8 @@ export interface NovaNecessidade {
   tipo: 'NECESSIDADE';
   titulo: string;
   descricao: string;
-  endereco_id: string;
+  /** Opcional (docs/05): sem endereço, a publicação não aparece no mapa. */
+  endereco_id: string | null;
   recorrente: boolean;
   itens: {
     item_id: string;

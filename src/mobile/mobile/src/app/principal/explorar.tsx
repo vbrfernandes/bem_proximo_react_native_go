@@ -254,10 +254,7 @@ export default function ExplorarScreen() {
         filtros={filtros}
         onFechar={() => setMostrarFiltros(false)}
         onAplicar={setFiltros}
-        onLimpar={() => {
-          setFiltros(filtrosIniciais);
-          setBusca("");
-        }}
+        onLimpar={() => setBusca("")}
       />
     </SafeAreaView>
   );

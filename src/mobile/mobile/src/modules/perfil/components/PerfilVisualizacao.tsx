@@ -18,6 +18,7 @@ import { styles } from "./PerfilVisualizacao.styles";
 type PerfilVisualizacaoProps = {
   perfil: PerfilUsuario;
   onEditar: () => void;
+  onMinhasPublicacoes?: () => void;
   onAlterarSenha: () => void;
   onAlterarEmail: () => void;
   onMensagens: () => void;
@@ -106,6 +107,7 @@ export function PerfilVisualizacao({
   perfil,
   onEditar,
   onAlterarSenha,
+  onMinhasPublicacoes,
   onAlterarEmail,
   onMensagens,
   onPrivacidade,
@@ -229,7 +231,10 @@ export function PerfilVisualizacao({
             <AcessoRapido
               titulo="Minhas publicações"
               icone={ICONES_ATALHOS.publicacoes}
-              onPress={() => mostrarIndisponivel("Minhas publicações")}
+              onPress={
+                onMinhasPublicacoes ??
+                (() => mostrarIndisponivel("Minhas publicações"))
+              }
             />
           </View>
 

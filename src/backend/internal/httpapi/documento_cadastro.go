@@ -92,7 +92,7 @@ func RegisterDocumentoCadastroRoute(router *gin.Engine, consulta ConsultorDocume
 		case err != nil:
 			WriteError(c, http.StatusServiceUnavailable, "SERVICE_UNAVAILABLE", "Não foi possível validar o documento. Tente novamente.", nil)
 		case ocupado:
-			WriteError(c, http.StatusConflict, "DOCUMENT_ALREADY_EXISTS", "Não foi possível cadastrar com este documento. Confira o número ou acesse sua conta.", nil)
+			WriteError(c, http.StatusConflict, "DOCUMENT_ALREADY_EXISTS", "Este "+entrada.Tipo+" já está sendo utilizado por outra conta. Entre na sua conta ou recupere a senha.", nil)
 		default:
 			c.Status(http.StatusNoContent)
 		}

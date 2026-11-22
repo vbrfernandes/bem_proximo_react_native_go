@@ -77,7 +77,8 @@ for (const tipo of ['CPF', 'CNPJ']) {
     const app = ambiente(async () => ({ status: 409, json: async () => ({ error: { code: 'DOCUMENT_ALREADY_EXISTS' } }) }));
     const resultado = await app.cadastrarConta(dados(tipo));
     assert.equal(resultado.status, 'erro');
-    assert.ok(resultado.campos[tipo.toLowerCase()]);
+    assert.equal(resultado.mensagem, `Este ${tipo} já está sendo utilizado por outra conta. Entre na sua conta ou recupere a senha.`);
+    assert.equal(resultado.campos[tipo.toLowerCase()], resultado.mensagem);
     assert.deepEqual(app.eventos, ['consulta']);
   });
   test(`${tipo}: documento disponível consulta antes do Auth`, async () => {

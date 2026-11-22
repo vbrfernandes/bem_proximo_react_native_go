@@ -496,7 +496,7 @@ export async function cadastrarConta(
     }
     if (validacao !== "disponivel") {
       const mensagem = {
-        em_uso: "Este documento já está cadastrado. Corrija o número ou entre na sua conta. Se precisar, recupere a senha.",
+        em_uso: `Este ${dados.tipo} já está sendo utilizado por outra conta. Entre na sua conta ou recupere a senha.`,
         invalido: "Confira o CPF ou CNPJ informado e tente novamente.",
         limite: "Muitas tentativas de cadastro. Aguarde alguns minutos e tente novamente.",
         indisponivel: "Não foi possível validar o documento. Verifique sua conexão e tente novamente.",

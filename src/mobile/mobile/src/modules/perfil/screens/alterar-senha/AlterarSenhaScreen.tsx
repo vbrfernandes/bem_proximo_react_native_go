@@ -79,6 +79,23 @@ export default function AlterarSenhaScreen() {
     }
   }
 
+  function cancelar() {
+    const controle = envio.current;
+    if (!controle) {
+      voltar();
+      return;
+    }
+    controle.abort();
+    envio.current = null;
+    setEnviando(false);
+    limparFormulario();
+    setErros({});
+    Alert.alert(
+      'Espera cancelada',
+      'Se a solicitação já chegou ao servidor, a senha pode ter sido alterada. Confira seu acesso antes de tentar novamente.',
+    );
+  }
+
   async function salvar() {
     if (envio.current) return;
 
@@ -168,7 +185,7 @@ export default function AlterarSenhaScreen() {
         Alert.alert('Alteração de senha', 'Não foi possível alterar a senha. Tente novamente.');
       }
     } finally {
-      envio.current = null;
+      if (envio.current === controle) envio.current = null;
       if (!controle.signal.aborted) setEnviando(false);
     }
   }
@@ -297,7 +314,7 @@ export default function AlterarSenhaScreen() {
                 onPress={salvar}
                 disabled={enviando || (!!sessaoDesafio && !codigoCompleto(codigo))}
               />
-              <AppButton title="Cancelar" variant="outline" onPress={voltar} disabled={enviando} />
+              <AppButton title={enviando ? "Cancelar espera" : "Cancelar"} variant="outline" onPress={cancelar} />
             </View>
           </View>
         </ScrollView>

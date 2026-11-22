@@ -82,10 +82,12 @@ export default function FiltrosExplorar({
   onLimpar,
 }: Props) {
   const [rascunho, setRascunho] = useState(filtros);
+  const [limparBuscaPendente, setLimparBuscaPendente] = useState(false);
 
   useEffect(() => {
     if (visivel) {
       setRascunho(filtros);
+      setLimparBuscaPendente(false);
     }
   }, [visivel, filtros]);
 
@@ -98,12 +100,13 @@ export default function FiltrosExplorar({
 
   function limpar() {
     setRascunho(filtrosIniciais);
-    onLimpar();
-    onFechar();
+    setLimparBuscaPendente(true);
   }
 
   function aplicar() {
     onAplicar(rascunho);
+    if (limparBuscaPendente) onLimpar();
+    setLimparBuscaPendente(false);
     onFechar();
   }
 

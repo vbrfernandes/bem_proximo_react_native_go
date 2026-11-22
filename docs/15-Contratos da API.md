@@ -10,7 +10,7 @@ A metodologia e a arquitetura atribuem a API e as regras de negócio ao Go, com 
 
 ## 2. Autenticação e fluxo de cadastro
 
-1. O mobile cria a identidade, confirma o e-mail por OTP, faz login e gerencia a sessão pelo **Supabase Auth**. A aplicação restaura a sessão, protege rotas autenticadas e oferece logout. As telas de recuperação e alteração de senha ainda não concluem seus fluxos com o Auth. Este contrato não reproduz a resposta interna do SDK.
+1. O mobile cria a identidade, confirma o e-mail por OTP, faz login e gerencia a sessão pelo **Supabase Auth**. A aplicação restaura a sessão, protege rotas autenticadas e oferece logout. A alteração de e-mail também é feita pelo Auth, com confirmação por código no e-mail atual e no novo (seção 8). As telas de recuperação e alteração de senha ainda não concluem seus fluxos com o Auth. Este contrato não reproduz a resposta interna do SDK.
 2. Quando possuir sessão com access_token válido, o mobile chama a API Go por HTTPS com Authorization: Bearer <access_token>.
 3. A API valida o token e extrai o UUID de auth.users.id e o e-mail autenticado. Esse UUID é usuario.id e a chave das especializações. A API **não aceita usuario_id, id ou email do cliente** para criar, consultar ou editar o próprio perfil.
 4. A API cria usuario, exatamente uma especialização (usuario_cpf ou usuario_cnpj), instituicao quando aplicável e o endereco inicial na mesma transação. Se qualquer etapa falhar, nenhum dado de domínio dessa criação permanece parcialmente persistido. Senha, confirmação, recuperação e emissão de tokens continuam no Auth.
@@ -377,7 +377,9 @@ Exemplos 422 para endereço inválido e PATCH vazio:
 
 ## 8. Limites de RF-03 e requisitos não funcionais
 
-RF-03 também prevê alterar senha e solicitar exclusão da conta. Alteração de senha pertence ao Supabase Auth, não ao PATCH de perfil. A seção 6.4 documenta o descarte de identidade sem perfil; a seção 6.5 documenta a exclusão lógica da conta. Mudança de e-mail exige contrato próprio. Status e excluido_em nunca são alterados pelo PATCH.
+RF-03 também prevê alterar senha e solicitar exclusão da conta. Alteração de senha pertence ao Supabase Auth, não ao PATCH de perfil. A seção 6.4 documenta o descarte de identidade sem perfil; a seção 6.5 documenta a exclusão lógica da conta. Status e excluido_em nunca são alterados pelo PATCH.
+
+**Alteração de e-mail (RF03-T09, #145).** Não há endpoint na API Go: o mobile chama o **Supabase Auth** diretamente. `updateUser({ email })` inicia a troca e, com *Secure email change* habilitado, envia um código de 6 dígitos ao e-mail atual e outro ao novo; cada código é confirmado com `verifyOtp({ email, token, type: 'email_change' })`, e o e-mail só muda depois dos dois. Pedir a troca de novo envia códigos novos e invalida os anteriores. O `PATCH /usuarios/me` recusa o campo `email` com 422 `VALIDATION_ERROR`; o trigger `trg_sincronizar_email_usuario` copia `auth.users.email` para `usuario.email`, e o próximo `GET /usuarios/me` já devolve o e-mail novo. Nenhum código é armazenado nas tabelas da aplicação. O template **Change Email Address** do Supabase precisa conter `{{ .Token }}` para o código chegar no e-mail.
 
 RNF-09/RNF-11 exigem autorização e integridade no servidor, inclusive unicidade de documento e criação atômica de perfil, especialização, instituicao quando aplicável e endereço inicial. RNF-08 exige proteção de credenciais e dados pessoais. RNF-10 trata de privacidade/localização: o cadastro requer endereço textual, sem exigir coordenadas ou permissão de localização do dispositivo; geolocalização e sua exposição em publicações caberão a contrato específico.
 
@@ -628,3 +630,8 @@ A tela `/oportunidades/[tipo]/[id]` consulta a API **a cada retorno ao foco**, e
 - [ ] **Fechamento da #221:** somente depois das integrações aplicáveis, conciliação da #180 e validação final do fluxo em Android/iOS. Registrar evidências e conferir CI dos commits finais.
 
 Este registro é uma lista de acompanhamento, não afirma que todas as dependências estejam abertas nem que todas as PRs futuras já existam. Conferir seus estados e contratos quando cada integração for iniciada.
+### Integração posterior à INT-04 (#222)
+
+A PR #263 mantém nesta etapa as opções locais de categorias. Após a implementação da Helena na #222, será aberta outra PR para consumir o catálogo persistido nos filtros, adequar o contrato ao que for entregue e validar o fluxo de criação → pesquisa/filtros → consulta. A regra de visibilidade de campanhas expiradas também deverá ser alinhada nessa integração; não se presume atualização automática do status.
+
+A #263 permanece em rascunho e deve aguardar os merges das PRs #258 e #256 na `release`. A sincronização da branch da #258 resolve os conflitos atuais para revisão, mas não autoriza merge da #263 nessa branch. Depois das duas integrações, sincronizar com a `release`, alterar a base da PR e revalidar o diff e os testes. A #264 continua dependente da #263.

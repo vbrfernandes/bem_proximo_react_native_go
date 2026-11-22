@@ -9,8 +9,15 @@ export class ErroOportunidades extends Error {
   }
 }
 
+export class ErroConexaoOportunidades extends ErroOportunidades {}
+
 async function requisitar<T>(rota: string, signal?: AbortSignal): Promise<T> {
+  const verificarCancelamento = () => {
+    if (signal?.aborted) throw new ErroOportunidades('Consulta cancelada.');
+  };
+  verificarCancelamento();
   const { data, error } = await supabase.auth.getSession();
+  verificarCancelamento();
   if (error || !data.session?.access_token) {
     throw new ErroOportunidades('Faça login para consultar as oportunidades.');
   }
@@ -40,7 +47,7 @@ async function requisitar<T>(rota: string, signal?: AbortSignal): Promise<T> {
   } catch (erro) {
     if (erro instanceof ErroOportunidades || erro instanceof ErroConfiguracaoApi) throw erro;
     if (signal?.aborted) throw new ErroOportunidades('Consulta cancelada.');
-    throw new ErroOportunidades(
+    throw new ErroConexaoOportunidades(
       controller.signal.aborted
         ? 'A consulta demorou demais. Tente novamente.'
         : 'Não foi possível conectar ao servidor. Verifique sua conexão.',

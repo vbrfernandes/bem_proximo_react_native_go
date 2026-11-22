@@ -32,7 +32,7 @@ export class ErroPerfilInstitucional extends Error {
 }
 
 export async function obterPerfilPublicoInstituicao(id: string, signal?: AbortSignal): Promise<PerfilPublicoInstituicao> {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
     throw new ErroPerfilInstitucional(422, 'Identificador de instituição inválido.');
   }
 

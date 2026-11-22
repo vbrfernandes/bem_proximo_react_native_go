@@ -146,6 +146,10 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; OpenStreetMap'
 }).addTo(mapa);
+var pontos = dados.marcadores.map(function (m) { return [m.lat, m.lng]; });
+if (pontos.length > 0) {
+  mapa.fitBounds(pontos, { padding: [40, 40], maxZoom: 14 });
+}
 dados.marcadores.forEach(function (m) {
   var icone = L.divIcon({
     className: '',

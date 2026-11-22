@@ -103,6 +103,8 @@ Todos exigem Bearer token. A API usa somente a identidade validada do token para
 | POST /usuarios/me/enderecos | Adicionar um endereço. | 201 Created + endereço criado. |
 | PATCH /usuarios/me/enderecos/{id} | Editar campos de um endereço do próprio usuário. | 200 OK + endereço atualizado. |
 | PUT /usuarios/me/enderecos/{id}/principal | Tornar o endereço o principal do usuário. | 200 OK + endereço. |
+| GET /categorias | Listar as categorias fixas para criar publicações. | 200 OK + `{ "categorias": [...] }`. |
+| POST /publicacoes | Criar necessidade, oferta ou campanha com seus itens (seção 6.7). | 201 Created + publicação; 200 OK se o mesmo `id` for reenviado. |
 
 ### 6.1 POST /usuarios/perfil
 
@@ -345,9 +347,95 @@ Exemplo 422:
 { "error": { "code": "VALIDATION_ERROR", "message": "Dados inválidos.", "fields": { "cep": "CEP deve conter 8 dígitos.", "estado": "Informe a sigla de uma UF." } } }
 ```
 
+### 6.7 Criação de publicações e categorias (#222)
+
+Necessidades (RF-04), ofertas (RF-05) e campanhas (RF-06) são criadas por uma única rota, `POST /publicacoes`, com o campo `tipo`. A consulta pública dessas publicações fica em `GET /oportunidades` (#221); esta seção trata só da criação e do catálogo de categorias.
+
+**Categorias são fixas** e ficam na tabela `categoria`, preenchida pela migration `20261122170000_catalogo_categorias.sql` com ids fixos: Alimentos, Roupas, Higiene, Educação, Brinquedos, Móveis e Outros. **Itens são livres**: a pessoa digita o nome do item na publicação. O backend reaproveita o item da mesma categoria com o mesmo nome (sem diferenciar maiúsculas e espaços repetidos) ou cria um novo; o índice único `uq_item_categoria_nome` garante um item por nome dentro da categoria, mesmo com publicações simultâneas.
+
+**GET /categorias** — sem corpo e sem query. 200 com `{ "categorias": [ { "id": "...", "nome": "Alimentos" }, ... ] }`, em ordem alfabética e com "Outros" por último.
+
+**POST /publicacoes** — corpo JSON (até 16 KB). Campos comuns aos três tipos:
+
+| Campo | Regra |
+|---|---|
+| `id` | Obrigatório. UUID gerado pelo app antes do primeiro envio e reutilizado nas novas tentativas (veja "Repetição sem duplicar"). |
+| `tipo` | Obrigatório. `NECESSIDADE`, `OFERTA` ou `CAMPANHA` (minúsculas são aceitas). |
+| `titulo` | Obrigatório, de 5 a 150 caracteres. Espaços repetidos viram um só. |
+| `descricao` | Obrigatória, de 10 a 1000 caracteres. |
+| `endereco_id` | Opcional (omitido ou `null` = sem localização; a publicação não aparece no mapa). Se informado, precisa ser um endereço do próprio usuário (seção 6.6); senão, 422 em `endereco_id`. |
+| `itens` | Obrigatório, de 1 a 20 itens. |
+
+Cada item: `categoria_id` (uma das categorias fixas), `nome` (2 a 150 caracteres), `quantidade` (inteiro de 1 a 9999), `unidade` (texto livre de até 50 caracteres, como `kg`, `un.` ou `pacote`), `tamanho` (opcional, até 50) e:
+
+- `prioridade`: `BAIXA`, `MEDIA`, `ALTA` ou `URGENTE`. **Obrigatória** em `NECESSIDADE` (a "Urgência" da tela), opcional em `CAMPANHA` e recusada em `OFERTA`.
+- `condicao`: `NOVO`, `SEMINOVO` ou `USADO_BOM_ESTADO`. Opcional e só aceita em `OFERTA`.
+
+O mesmo item (categoria e nome) não pode aparecer duas vezes na publicação.
+
+Campos de cada tipo (os de outro tipo são recusados com 422):
+
+| Tipo | Campos |
+|---|---|
+| `NECESSIDADE` | `recorrente` (boolean, opcional, padrão `false`). |
+| `OFERTA` | `validade` (opcional, `AAAA-MM-DD`, hoje ou depois; a oferta vale até o fim desse dia no horário de Brasília). |
+| `CAMPANHA` | `inicio` e `fim` (obrigatórios, `AAAA-MM-DD`; `fim` igual ou depois de `inicio`, hoje ou depois, e no máximo 366 dias após o início) e `forma_entrega` (obrigatória, até 150 caracteres). |
+
+Qualquer conta **ATIVA** pode criar os três tipos (a especificação não restringe tipos de publicação por tipo de conta). Tudo é gravado numa única transação: `publicacao`, a especialização (`necessidade`, `oferta` ou `campanha`), os itens novos e `item_publicacao`. Se algo falha, nada fica gravado. A publicação nasce com `status` `ATIVA`.
+
+Exemplo de necessidade:
+
+```json
+{
+  "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+  "tipo": "NECESSIDADE",
+  "titulo": "Cesta básica para família",
+  "descricao": "Precisamos de alimentos para o mês.",
+  "endereco_id": null,
+  "recorrente": true,
+  "itens": [
+    { "categoria_id": "c0a7e0a1-0000-4000-8000-000000000001", "nome": "Arroz", "quantidade": 10, "unidade": "kg", "prioridade": "ALTA" }
+  ]
+}
+```
+
+Resposta (201 Created, ou 200 OK na repetição):
+
+```json
+{
+  "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+  "tipo": "NECESSIDADE",
+  "titulo": "Cesta básica para família",
+  "descricao": "Precisamos de alimentos para o mês.",
+  "endereco_id": null,
+  "status": "ATIVA",
+  "criado_em": "2026-11-22T20:00:00Z",
+  "recorrente": true,
+  "itens": [
+    { "id": "…", "item_id": "…", "categoria_id": "c0a7e0a1-0000-4000-8000-000000000001", "categoria": "Alimentos", "nome": "Arroz", "quantidade": 10, "unidade": "kg", "prioridade": "ALTA" }
+  ]
+}
+```
+
+Na resposta, `recorrente` só aparece em necessidades; `validade` (data e hora) em ofertas com validade; `inicio`, `fim` e `forma_entrega` em campanhas. `prioridade`, `condicao` e `tamanho` de cada item são omitidos quando vazios.
+
+**Repetição sem duplicar:** se a resposta se perder e o app enviar de novo o mesmo `id`, a API não grava nada e devolve **200 OK** com a publicação já criada. O conteúdo do segundo envio é ignorado. Se o `id` já pertence a uma publicação de outra pessoa, a resposta é 409 `PUBLICATION_ID_CONFLICT` e o app deve gerar um novo `id`.
+
+| HTTP | code | Cenário |
+|---|---|---|
+| 201 Created | — | Publicação criada. |
+| 200 OK | — | Mesmo `id` enviado de novo pelo mesmo usuário; devolve a publicação existente. |
+| 400 Bad Request | BAD_REQUEST | JSON malformado, corpo que não é objeto, Content-Type diferente de JSON ou corpo acima de 16 KB. |
+| 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado. |
+| 403 Forbidden | FORBIDDEN | Conta que não está ATIVA (EXCLUSAO_SOLICITADA ou EXCLUIDA). |
+| 404 Not Found | PROFILE_NOT_FOUND | Identidade ainda sem perfil de aplicação. |
+| 409 Conflict | PUBLICATION_ID_CONFLICT | `id` já usado por outra pessoa. |
+| 422 Unprocessable Entity | VALIDATION_ERROR | Query string presente, campo ausente, inválido, inesperado ou de outro tipo, item repetido, categoria inexistente ou endereço que não é do usuário. `fields` usa nomes como `titulo`, `endereco_id` e `itens[0].quantidade`. |
+| 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada. |
+
 ## 7. Padrão de sucesso, erro e HTTP
 
-Sucesso de POST, GET e PATCH de perfil retorna diretamente o perfil canônico; as rotas de endereço retornam o endereço (ou `{ "enderecos": [...] }` na listagem), conforme a seção 6.6. Não há envelope de sucesso. Os dois endpoints DELETE retornam 204 No Content, sem corpo.
+Sucesso de POST, GET e PATCH de perfil retorna diretamente o perfil canônico; as rotas de endereço retornam o endereço (ou `{ "enderecos": [...] }` na listagem), conforme a seção 6.6; POST /publicacoes retorna a publicação criada e GET /categorias retorna `{ "categorias": [...] }` (seção 6.7). Não há envelope de sucesso. Os dois endpoints DELETE retornam 204 No Content, sem corpo.
 
 Erro sempre usa esta estrutura:
 
@@ -367,14 +455,15 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 |---|---|---|
 | 400 Bad Request | BAD_REQUEST | JSON inválido em POST/PATCH ou corpo enviado em DELETE /usuarios/me. |
 | 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em qualquer endpoint. |
-| 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. Nas rotas de endereço, qualquer status diferente de ATIVA (inclusive EXCLUSAO_SOLICITADA) também recebe 403 (seção 6.6). |
+| 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. Nas rotas de endereço e em POST /publicacoes, qualquer status diferente de ATIVA (inclusive EXCLUSAO_SOLICITADA) também recebe 403 (seções 6.6 e 6.7). |
 | 403 Forbidden | RECENT_AUTH_REQUIRED | DELETE /usuarios/me sem confirmação recente de senha. |
-| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me ou rota de endereço sem perfil da aplicação. |
+| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me, rota de endereço ou POST /publicacoes sem perfil da aplicação. |
 | 404 Not Found | ADDRESS_NOT_FOUND | Rota de endereço com `id` inexistente, de outro usuário ou inválido (seção 6.6). |
 | 404 Not Found | NOT_FOUND | Caminho de API inexistente. |
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. Em DELETE /usuarios/me/identidade-pendente, PROFILE_ALREADY_EXISTS indica que a conta já tem perfil. |
 | 409 Conflict | ADDRESS_LIMIT_REACHED | POST /usuarios/me/enderecos com o limite de 10 endereços atingido. |
-| 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH, query string em DELETE /usuarios/me ou nas rotas de endereço, ou PATCH de endereço vazio. |
+| 409 Conflict | PUBLICATION_ID_CONFLICT | POST /publicacoes com `id` já usado por outra pessoa (seção 6.7). |
+| 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH, query string em DELETE /usuarios/me, nas rotas de endereço ou de publicação, ou PATCH de endereço vazio. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
 | 503 Service Unavailable | SERVICE_UNAVAILABLE | Falha no health, descarte de identidade pendente sem chave administrativa ou operação administrativa de exclusão lógica indisponível. |
 

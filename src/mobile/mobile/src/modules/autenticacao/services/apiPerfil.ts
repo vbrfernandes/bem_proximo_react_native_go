@@ -1,9 +1,8 @@
+import { ErroConfiguracaoApi, montarUrlApi } from '@/config/api';
 import { tratarNaoAutorizado } from './controleAcesso';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
-
 export type ErroApi = {
-  tipo: 'conexao' | 'api';
+  tipo: 'conexao' | 'api' | 'configuracao';
   status?: number;
   codigo?: string;
   campos?: Record<string, string>;
@@ -22,10 +21,24 @@ async function requisitar<T>(
   init: RequestInit & { token: string },
 ): Promise<ResultadoApi<T>> {
   const { token, ...opcoes } = init;
+  let url: string;
+
+  try {
+    url = montarUrlApi(caminho);
+  } catch (erro) {
+    if (erro instanceof ErroConfiguracaoApi) {
+      return {
+        ok: false,
+        erro: { tipo: 'configuracao' },
+      };
+    }
+
+    throw erro;
+  }
 
   let resposta: Response;
   try {
-    resposta = await fetch(`${API_URL}${caminho}`, {
+    resposta = await fetch(url, {
       ...opcoes,
       headers: {
         'Content-Type': 'application/json',
@@ -43,6 +56,10 @@ async function requisitar<T>(
   }
 
   if (resposta.ok) {
+    // 204 No Content não tem corpo para ler.
+    if (resposta.status === 204) {
+      return { ok: true, dados: undefined as T };
+    }
     return { ok: true, dados: (await resposta.json()) as T };
   }
 
@@ -76,4 +93,13 @@ export function criarPerfil(token: string, corpo: object) {
 // GET /usuarios/me (docs/15, seção 6.2): usado para confirmar um perfil já existente.
 export function consultarMeuPerfil(token: string) {
   return requisitar<unknown>('/usuarios/me', { token, method: 'GET' });
+}
+
+// DELETE /usuarios/me/identidade-pendente (#214): apaga a conta do Supabase Auth
+// que ainda não tem perfil. A API recusa (409) se o perfil já existir.
+export function descartarIdentidadePendente(token: string) {
+  return requisitar<void>('/usuarios/me/identidade-pendente', {
+    token,
+    method: 'DELETE',
+  });
 }

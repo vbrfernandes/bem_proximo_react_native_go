@@ -119,6 +119,62 @@ Os casos abaixo não tiveram execução completa registrada. Quando a funcionali
 | CT-35 | Bloqueado: pesquisa, filtros e mapa reais em implementação. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-37 | Bloqueado: integração externa ainda não disponível para o cenário. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 
+## Autenticação integrada (#82)
+
+Testes do fluxo entre aplicativo, Supabase Auth e API Go, executados em novembro de 2026. A coluna "Como foi verificado" indica o meio de cada cenário.
+
+| Cenário | Como foi verificado | Resultado |
+| --- | --- | --- |
+| Login com conta confirmada | Emulador Android (Medium Phone API 37.0) | Aprovado |
+| Sessão mantida ao reabrir o aplicativo | Emulador Android: login, fechamento do app pelos apps recentes e reabertura pelo Expo Go, com conta que tem perfil. Logs do backend registraram `GET /usuarios/me` com 200 após a reabertura | Aprovado |
+| Logout | Relato do testador no emulador Android | Aprovado: volta para as boas-vindas |
+| Conta não confirmada | Emulador Android | Aprovado: segue para a tela de código |
+| Código de confirmação incorreto | API do Supabase | Aprovado: retorna erro de código inválido |
+| Área protegida sem login | Navegador (web) | Aprovado: redireciona para o login |
+| API sem token ou com token inválido | API Go (`GET`, `PATCH` e `POST` do perfil) | Aprovado: retorna 401 |
+| Conta excluída | Relato do testador no emulador Android | Aprovado: acesso bloqueado |
+| Logs sem tokens ou senhas | Logs do backend (os logs do aplicativo não foram analisados) | Aprovado para o backend |
+| Token expirado | Não executado | Pendente |
+
+Observações:
+- A sessão só foi mantida ao reabrir o aplicativo depois de recarregá-lo. A causa do comportamento anterior não foi identificada.
+- Os registros de logout e de conta excluída vieram do relato do testador, sem captura de tela anexada.
+- O cadastro com CPF já usado por outra conta cria a conta de autenticação antes da checagem do CPF. Esse caso é tratado na PR #240, já mesclada.
+
 ## Avaliação
 
 CT-01, CT-02, CT-04, CT-26, CT-27 e CT-36 foram concluídos nos respectivos critérios. O cadastro e o login funcionaram; a inconsistência do CT-03 será corrigida na [issue #214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214). Os demais casos aguardam a implementação ou o ambiente necessário para execução completa.
+
+## Validação da correção #249 — 22/11/2026
+
+Branch `fix-cadastro-validacao-documento-antes-auth`, atualizada com a `release`. A validação preliminar é uma consulta da API Go antes do `signUp`, sem hook ou migration nova. Os resultados abaixo complementam os registros antigos de cadastro e descarte; não representam uma nova homologação de todas as telas.
+
+| Cenário | Meio de verificação | Resultado |
+| --- | --- | --- |
+| CPF e CNPJ já utilizados, com outro e-mail | Simulador iPhone 16e/iOS 26.3, app do checkout original e backend Docker; consulta de leitura ao Supabase após os testes | Rejeição no formulário antes da confirmação; zero identidades Auth para os dois e-mails fictícios usados. |
+| CPF e CNPJ disponíveis | Teste integrado com PostgreSQL/PostGIS 17, Supabase Auth v2.197.0 e Mailpit v1.27.4 descartáveis | A consulta retornou 204; o Auth criou uma identidade pendente; o código recebido no SMTP local confirmou o e-mail; a API gravou um perfil e o endereço. |
+| Reenvio e retomada | Mesmo teste integrado, para CPF e CNPJ | A tentativa de login pendente não criou identidade nem e-mail adicional; reenvio explícito entregou o segundo código; confirmação e GET do perfil permitiram retomar com uma única identidade. |
+| Duas tentativas para o mesmo documento | POSTs simultâneos com duas identidades confirmadas, para CPF e CNPJ, contra serviços reais descartáveis | Uma resposta 201 e outra 409; apenas um perfil. DELETE de identidade pendente via cliente administrativo real removeu a perdedora; a vencedora permaneceu e seu descarte retornou 409. |
+| Banco indisponível | Consulta real com pool PostgreSQL encerrado | Rota retornou 503. Nos testes do serviço mobile, 503, falha de rede, timeout e resposta inesperada interromperam o fluxo sem `signUp`. |
+| Formato, normalização e privacidade | Testes Go e revisão do SQL | CPF/CNPJ normalizados e dígitos verificadores validados; SQL parametrizado com EXISTS; sem retorno de titular ou documento e sem consulta direta do app às tabelas. |
+| Limite de tentativas | Testes unitários com detector de corrida | Dez chamadas aceitas por IP por cinco minutos; chamadas excedentes recebem 429/Retry-After, inclusive sob 50 tentativas simultâneas. X-Forwarded-For não contorna o limite. |
+
+### Reprodução automatizada
+
+Com Docker, Go do projeto e Python 3 disponíveis, na pasta `src/backend`:
+
+```bash
+python3 scripts/test-cadastro-integracao.py
+go test ./...
+go vet ./...
+```
+
+O runner não lê `.env`, não usa o Supabase Cloud e não reutiliza containers existentes. Ele aplica as migrations no PostgreSQL descartável, executa a integração com `-race` e remove os containers e a rede que criou, inclusive em caso de falha. Portas locais necessárias: 5549, 9998, 8026 e 9094. Em hosts ARM, a imagem PostGIS é executada com emulação amd64. A porta 9094 serve somente um template estático de e-mail para o Auth local.
+
+Na pasta `src/mobile/mobile`, `npm run test:cadastro` executa 17 testes dos serviços TypeScript com I/O simulado. TypeScript passou após regenerar as rotas pelo Expo. Lint dos dois serviços alterados passou com ESLint 9.39.1 e eslint-config-expo 57.0.2 instalados em pasta temporária; o lint de todo `src` apontou quatro erros preexistentes em `use-color-scheme.web.ts`, `ChatScreen.tsx` e `PerfilScreen.tsx`, fora do diff desta issue. A configuração de lint do repositório não foi modificada.
+
+### Revisão final e limites
+
+A revisão conferiu o encadeamento da consulta antes de criar conta nova, a interrupção em falhas, a preservação da retomada #229, as consultas SQL, os códigos HTTP, os dados retornados e o descarte #214. Não foram identificados bloqueadores novos na implementação revisada.
+
+A consulta não reserva documento nem impede chamadas diretas ao Supabase Auth. A unicidade definitiva permanece no banco. O teste de concorrência inclui a chamada de descarte feita pelo cliente: não demonstra limpeza automática se o app for encerrado antes dela. A chave administrativa deve estar configurada somente no backend do ambiente de destino; essa configuração compartilhada não foi alterada nestes testes. O limitador é por processo/IP da conexão; proxy ou múltiplas réplicas exigem limite por cliente no gateway confiável. Implantar a API antes do app. Os testes completos com Auth/e-mail/perfil foram automatizados por API em ambiente descartável; no simulador, a verificação visual realizada foi a rejeição de duplicidade.

@@ -200,12 +200,14 @@ Os protótipos de alta fidelidade estabelecem a identidade visual principal da a
 
 | Grupo | Telas contempladas | Elementos de referência |
 |---|---|---|
-| A — Acesso e cadastro | Boas-vindas, login, recuperação de senha, tipos de conta, cadastro, confirmação de e-mail e permissões | Formulários, identidade visual, validações, botões e mensagens |
+| A — Acesso e cadastro | Boas-vindas, login, recuperação de senha com código e nova senha, tipos de conta, cadastro, confirmação de e-mail e permissões | Formulários, identidade visual, validações, botões e mensagens |
 | B — Descobrir | Início, exploração, filtros, mapa, detalhes de publicações, instituições e estados alternativos | Navegação, busca, cards, categorias, filtros, localização e listagens |
 | C — Publicar | Nova publicação, pedido, oferta, campanha e confirmação | Campos, seleção de opções, imagens, publicação e feedback |
 | D — Gerenciar publicações | Listagem, detalhes, edição e cancelamento de publicações | Status, edição, indicadores, ações destrutivas e confirmações |
 | E — Contato e doação | Mensagens, chat, acompanhamento, confirmação, avaliação, histórico e denúncias | Comunicação, progresso, avaliações e estados de doação |
-| F — Conta e perfil | Perfil, edição, alteração de senha, privacidade e exclusão de conta | Dados pessoais, configurações, indicadores e segurança |
+| F — Conta e perfil | Perfil, edição, alteração de senha, alteração de e-mail, privacidade e exclusão de conta | Dados pessoais, configurações, indicadores e segurança |
+
+No fluxo F, as telas 52 a 54 de alteração de e-mail (#146), apresentadas no [Projeto de Interface](./04-Projeto%20de%20Interface.md), reaproveitam dois padrões existentes: a tela de informar o novo e-mail segue a de **Alterar senha** (botão de voltar, título, campo com ícone, botão principal e Cancelar), e a confirmação segue a **Confirmação de e-mail** do fluxo A (campo de código grande, reenvio com contagem regressiva e mensagens em cartão), com um campo de código para o e-mail atual e outro para o novo. Código confirmado fica marcado com ícone de check, e não só pela cor.
 
 Os wireframes de baixa fidelidade apresentam os padrões estruturais utilizados na concepção das telas. Para decisões de identidade visual, cores, aparência dos componentes e organização final, os protótipos de alta fidelidade serão a referência prioritária.
 

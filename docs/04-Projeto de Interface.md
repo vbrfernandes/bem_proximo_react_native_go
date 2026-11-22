@@ -4,9 +4,11 @@ Este documento apresenta a visão geral da interação do usuário pelas telas d
 
 O Bem Próximo conecta quem tem itens para doar a quem precisa deles. Por isso a navegação se organiza em torno de seis áreas: acesso e cadastro, descoberta de oportunidades, publicação de pedidos, ofertas e campanhas, gerenciamento do que foi publicado, contato e acompanhamento de doações, e conta e perfil. Os estados de erro e de lista vazia completam o conjunto. A barra inferior (Início, Explorar, Mapa, Mensagens e Perfil) dá acesso às áreas principais a partir de qualquer tela.
 
-O protótipo tem **49 telas** e segue o seguinte padrão visual: fonte Plus Jakarta Sans, cor de destaque âmbar, azul-petróleo para textos e botões secundários e fundo creme.
+O conjunto atualizado reúne **52 telas e estados**, com identificadores de 01 a 54. Os números 05 e 07 não são utilizados no fluxo atual: a escolha do tipo de conta está na tela 04 e o cadastro de organizações com CNPJ está unificado na tela 08. O protótipo segue o seguinte padrão visual: fonte Plus Jakarta Sans, cor de destaque âmbar, azul-petróleo para textos e botões secundários e fundo creme.
 
-**Protótipo interativo:** <a href="https://claude.ai/artifact/JcWTBiPkGR2enDTi8Ro83c">➤ Clique aqui</a> para visualizar o wireframe interativo clicável ou assista ao vídeo abaixo com o fluxo completo.
+**Protótipo interativo:** <a href="https://claude.ai/artifact/2fbQgE3Ckn8Df4Az4sWfBh?sk=q_43w6BRZ5A0yy4Bt-aOZQ#page-dcb81aee8d83">➤ Clique aqui</a> para visualizar o fluxo interativo atualizado.
+
+**Vídeo da versão anterior:** o registro abaixo foi mantido como histórico e não contempla todas as alterações dos fluxos A e F. Para consultar a versão atual, use o protótipo interativo e as imagens deste documento.
 
 
 https://github.com/user-attachments/assets/d50d22c5-6819-41f0-a857-c05929d58cab
@@ -17,11 +19,11 @@ https://github.com/user-attachments/assets/d50d22c5-6819-41f0-a857-c05929d58cab
 
 ## Diagrama de Fluxo
 
-O diagrama mostra o caminho do usuário entre as telas. Cada caixa é uma tela do wireframe e usa a mesma numeração do protótipo. Setas sólidas navegam dentro de uma área; caixas tracejadas são atalhos para outra área. Os estados de erro e de lista vazia (telas 44 a 48) aparecem com borda vermelha, nos fluxos em que ocorrem.
+O diagrama mostra o caminho do usuário entre as telas. Cada caixa é uma tela do wireframe e usa a mesma numeração do protótipo. Setas sólidas navegam dentro de uma área; caixas tracejadas são atalhos para outra área. Os estados de erro e de lista vazia (telas 44 a 48) aparecem com borda vermelha, nos fluxos em que ocorrem. No fluxo F, os erros de e-mail inválido ou em uso e de código incorreto ou expirado são estados das próprias telas 52 e 53.
 
 ### A · Acesso e cadastro
 
-<img src="img/interface/fluxo-A1-login.png" alt="Fluxo A1 - Entrar" width="100%">
+<img src="img/interface/fluxo-A1-login.png" alt="Fluxo A1 - Entrar e recuperar senha" width="100%">
 <img src="img/interface/fluxo-A2-cadastro.png" alt="Fluxo A2 - Cadastro de conta" width="100%">
 
 ### B · Descobrir
@@ -49,9 +51,11 @@ O cancelamento também pode ser iniciado direto nos detalhes (25, 40 e 41).
 
 <img src="img/interface/fluxo-F-conta.png" alt="Fluxo F - Conta" width="100%">
 
+**Alteração de e-mail (RF03-T10, #146).** As telas 52 (Alterar e-mail), 53 (Confirmar alteração) e 54 (Perfil com e-mail alterado) estão representadas no protótipo e nas imagens. A partir do perfil (35), a pessoa informa o novo e-mail e confirma a troca com dois códigos de 6 dígitos: um enviado ao e-mail atual e outro ao novo, válidos por 1 hora. O fluxo prevê reenvio, cancelamento, e-mail inválido ou em uso e código incorreto ou expirado. Quem perdeu o acesso ao e-mail atual é orientado a procurar o suporte para validar a identidade e recuperar a conta.
+
 ## Wireframes
 
-Os wireframes foram feitos em duas etapas. Primeiro, 12 modelos de baixa fidelidade definiram a estrutura que se repete nas telas. Depois, o protótipo interativo derivou 49 telas desses modelos, com a identidade visual do Bem Próximo. Cada tela usa a mesma numeração do diagrama de fluxo.
+Os wireframes foram feitos em duas etapas. Primeiro, 12 modelos de baixa fidelidade definiram a estrutura que se repete nas telas. Depois, o conjunto foi atualizado para 52 telas e estados derivados desses modelos, com a identidade visual do Bem Próximo. Cada tela usa a mesma numeração do diagrama de fluxo.
 
 ### Protótipo de baixa fidelidade
 
@@ -61,7 +65,7 @@ Os modelos estão em tons de cinza, sem imagens, cores ou logo. Cada um define u
 
 ### A · Acesso e cadastro
 
-Telas 01 a 10, mais os erros 44 (login) e 45 (cadastro).
+Telas 01, 02, 03, 04, 06, 08, 09 e 10, mais os erros 44 (login) e 45 (cadastro) e as telas 50 (Código de recuperação) e 51 (Nova senha). A recuperação segue de 03 para 50 e 51 e retorna ao login (02). Os cadastros de pessoa física (06) e organização (08) seguem para confirmação de e-mail (09) e localização opcional (10), antes do início (11).
 
 <img src="img/interface/A-acesso-e-cadastro.png" alt="Wireframes do fluxo A - Acesso e cadastro" width="100%">
 
@@ -91,6 +95,6 @@ Telas 28 a 34 e 49.
 
 ### F · Conta e perfil
 
-Telas 35 a 39.
+Telas 35 a 39 e 52 a 54: perfil, edição, alteração de senha, privacidade e localização, exclusão de conta e alteração de e-mail com dupla confirmação e aviso de sucesso.
 
 <img src="img/interface/F-conta-e-perfil.png" alt="Wireframes do fluxo F - Conta e perfil" width="100%">

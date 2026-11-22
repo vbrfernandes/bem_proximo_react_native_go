@@ -30,66 +30,163 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	pool, err := database.NewPool(context.Background(), cfg.DatabaseURL)
+
+	pool, err := database.NewPool(
+		context.Background(),
+		cfg.DatabaseURL,
+	)
 	if err != nil {
 		return err
 	}
 	defer pool.Close()
-	// A falha temporaria nao impede a API de subir; /health continua monitorando.
-	// Nao registrar o erro bruto para evitar vazamento da string de conexao.
-	if err := database.CheckConnection(context.Background(), pool); err != nil {
-		log.Print("aviso: PostgreSQL indisponível na inicialização; consulte /health")
+
+	// Falhas temporarias nao impedem a inicializacao.
+	// O endpoint /health continua monitorando o banco.
+	if err := database.CheckConnection(
+		context.Background(),
+		pool,
+	); err != nil {
+		log.Print(
+			"aviso: PostgreSQL indisponivel na inicializacao; consulte /health",
+		)
 	}
-	verifier, err := auth.NewSupabaseVerifier(cfg.SupabaseURL, cfg.SupabasePublishableKey, nil)
+
+	verifier, err := auth.NewSupabaseVerifier(
+		cfg.SupabaseURL,
+		cfg.SupabasePublishableKey,
+		nil,
+	)
 	if err != nil {
 		return err
 	}
 
-	// Repositório responsável pelas operações no PostgreSQL.
+	// Repositorios compartilhados.
 	repositorioPerfil := perfil.NewRepositorioPostgres(pool)
+	repositorioUsuarios := usuarios.NovoRepositorioPostgres(pool)
 
-	// Serviço responsável pelas regras de negócio.
+	// Servico de consulta e edicao do perfil.
 	servicoPerfil := perfil.NovoServico(repositorioPerfil)
 
-	// Cria o roteador Gin com o health check existente.
 	router := httpapi.NewRouter(pool, verifier)
+	httpapi.RegisterDocumentoCadastroRoute(router, usuarios.NovaConsultaDocumentoPostgres(pool))
 
-	// Registra as rotas protegidas de perfil.
+	// GET e PATCH /usuarios/me.
 	httpapi.RegisterPerfilRoutes(
 		router,
 		verifier,
 		servicoPerfil,
 	)
 
-	// Registra o cadastro do perfil (POST /usuarios/perfil).
+	// POST /usuarios/perfil.
 	httpapi.RegisterCadastroPerfilRoute(
 		router,
 		verifier,
-		usuarios.NovoRepositorioPostgres(pool),
+		repositorioUsuarios,
 		servicoPerfil,
 	)
 
-	// Cria o servidor utilizando o roteador configurado.
-	server := httpapi.NewServerWithHandler(cfg.Port, router)
+	// Um unico cliente administrativo para as operacoes
+	// de descarte e de exclusao logica.
+	var administrador *auth.SupabaseAdmin
+
+	if cfg.SupabaseSecretKey == "" {
+		// A release permite chave ausente fora de producao.
+		// Nesse caso, o descarte permanece indisponivel.
+		log.Print(
+			"aviso: SUPABASE_SECRET_KEY ausente; " +
+				"descarte de cadastro pendente indisponivel",
+		)
+	} else {
+		administrador, err = auth.NewSupabaseAdmin(
+			cfg.SupabaseURL,
+			cfg.SupabaseSecretKey,
+			nil,
+		)
+		if err != nil {
+			return fmt.Errorf(
+				"configurar cliente administrativo do Supabase: %w",
+				err,
+			)
+		}
+	}
+
+	// Mantem a funcionalidade existente na release.
+	// DELETE /usuarios/me/identidade-pendente.
+	var removedorIdentidade httpapi.RemovedorIdentidade
+
+	if administrador != nil {
+		removedorIdentidade = administrador
+	}
+
+	httpapi.RegisterDescartarIdentidadePendenteRoute(
+		router,
+		verifier,
+		servicoPerfil,
+		repositorioUsuarios,
+		removedorIdentidade,
+	)
+
+	// Funcionalidade da PR #196.
+	// DELETE /usuarios/me.
+	// Nunca registrada por padrao.
+	if cfg.AccountDeletionEnabled {
+		if administrador == nil {
+			return errors.New(
+				"exclusao de conta exige cliente administrativo do Supabase",
+			)
+		}
+
+		servicoExclusao := perfil.NovoServicoExclusao(
+			repositorioPerfil,
+			administrador,
+		)
+
+		httpapi.RegisterExclusaoRoutes(
+			router,
+			verifier,
+			servicoExclusao,
+		)
+	}
+
+	server := httpapi.NewServerWithHandler(
+		cfg.Port,
+		router,
+	)
 
 	serverErrors := make(chan error, 1)
+
 	go func() {
 		serverErrors <- server.ListenAndServe()
 	}()
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
 	defer stop()
 
 	select {
 	case err := <-serverErrors:
 		if !errors.Is(err, http.ErrServerClosed) {
-			return fmt.Errorf("iniciar servidor HTTP: %w", err)
+			return fmt.Errorf(
+				"iniciar servidor HTTP: %w",
+				err,
+			)
 		}
+
 	case <-ctx.Done():
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		shutdownCtx, cancel := context.WithTimeout(
+			context.Background(),
+			10*time.Second,
+		)
 		defer cancel()
+
 		if err := server.Shutdown(shutdownCtx); err != nil {
-			return fmt.Errorf("encerrar servidor HTTP: %w", err)
+			return fmt.Errorf(
+				"encerrar servidor HTTP: %w",
+				err,
+			)
 		}
 	}
 

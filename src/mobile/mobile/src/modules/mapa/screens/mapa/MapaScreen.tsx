@@ -192,7 +192,11 @@ const styles = StyleSheet.create({
   mapa: { height: 340, borderRadius: radius.card, overflow: 'hidden', borderColor: UI.border, borderWidth: 1 },
   webview: { flex: 1, backgroundColor: '#E9EFE7' },
   falha: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backgroundColor: UI.surface,
     alignItems: 'center',
     justifyContent: 'center',

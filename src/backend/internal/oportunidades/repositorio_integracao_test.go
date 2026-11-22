@@ -3,6 +3,7 @@ package oportunidades
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -88,13 +89,13 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	if strings.Contains(dados.Local, "Rua Privada") || strings.Contains(dados.Local, "127") || !strings.Contains(dados.Local, "Belo Horizonte") {
 		t.Fatalf("localidade pública expôs endereço privado ou ficou incompleta: %q", dados.Local)
 	}
-	if dados.Quantidade != 3 || len(dados.Itens) != 1 || dados.Itens[0].Nome != "Cobertor" {
+	if dados.Quantidade != 1 || len(dados.Itens) != 1 || dados.Itens[0].Nome != "Cobertor" {
 		t.Fatalf("itens inconsistentes: %+v", dados)
 	}
 	const nomeCategoriaSecundaria = "Zeladoria CI Secundária"
 	executar("INSERT INTO public.categoria(id,nome) VALUES ($1::uuid,$2)", categoriaSecundaria, nomeCategoriaSecundaria)
 	executar("INSERT INTO public.item(id,categoria_id,nome) VALUES ($1::uuid,$2::uuid,$3)", itemSecundario, categoriaSecundaria, "Escova")
-	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade) VALUES ($1::uuid,$2::uuid,2,'unidades','ALTA')", publicacao, itemSecundario)
+	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade) VALUES ($1::uuid,$2::uuid,2,'litros','ALTA')", publicacao, itemSecundario)
 
 	filtrosCategoria := filtros
 	filtrosCategoria.Busca = nomeCategoriaSecundaria
@@ -102,7 +103,6 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	if err != nil || len(listaCategoria.Dados) != 1 || listaCategoria.Dados[0].ID != publicacao || listaCategoria.Dados[0].Categoria != "Vestuário" {
 		t.Fatalf("busca pela categoria secundária deve retornar a publicação e preservar sua categoria de exibição: %+v, %v", listaCategoria, err)
 	}
-
 
 	// Filtros reais combinados devem ser aplicados antes do LIMIT/OFFSET.
 	combinar := Filtros{
@@ -136,6 +136,72 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	if err != nil || detalhe.ID != publicacao {
 		t.Fatalf("detalhe persistido: %+v, %v", detalhe, err)
 	}
+	if detalhe.Quantidade != 2 || listaCategoria.Dados[0].Quantidade != 2 {
+		t.Fatalf("quantidade deve contar tipos de itens: lista=%+v detalhe=%+v", listaCategoria, detalhe)
+	}
+	if len(detalhe.Itens) != 2 || detalhe.Itens[0].Quantidade != 3 || detalhe.Itens[0].Unidade != "unidades" || detalhe.Itens[1].Quantidade != 2 || detalhe.Itens[1].Unidade != "litros" {
+		t.Fatalf("quantidades físicas e unidades devem ser preservadas: %+v", detalhe.Itens)
+	}
+
+	// 21 registros exclusivos: verifica prioridades, desempate, páginas sem repetição e filtro antes do limite.
+	const prefixo = "Paginacao CI Exclusiva"
+	for indice := 0; indice < 21; indice++ {
+		var id string
+		if err := pool.QueryRow(ctx, "INSERT INTO public.publicacao(usuario_id,endereco_id,titulo,descricao,criado_em) VALUES ($1::uuid,$2::uuid,$3,'Teste de paginação','2026-11-01T12:00:00Z') RETURNING id::text", usuario, endereco, fmt.Sprintf("%s %02d", prefixo, indice)).Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		executar("INSERT INTO public.necessidade(publicacao_id) VALUES ($1::uuid)", id)
+		prioridade := "BAIXA"
+		if indice < 11 {
+			prioridade = "URGENTE"
+		}
+		executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade) VALUES ($1::uuid,$2::uuid,5,'kg',$3::public.prioridade)", id, item, prioridade)
+	}
+	paginacao := Filtros{Tipo: "pedido", Busca: prefixo, Ordem: "prioridade", Pagina: 1, Limite: 20}
+	primeira, err := repo.Listar(ctx, paginacao)
+	if err != nil || len(primeira.Dados) != 20 || primeira.ProximaPagina == nil || *primeira.ProximaPagina != 2 {
+		t.Fatalf("primeira página: %+v %v", primeira, err)
+	}
+	vistos := map[string]bool{}
+	for indice, registro := range primeira.Dados {
+		if vistos[registro.ID] {
+			t.Fatal("registro repetido na primeira página")
+		}
+		vistos[registro.ID] = true
+		esperada := "BAIXA"
+		if indice < 11 {
+			esperada = "URGENTE"
+		}
+		if registro.Prioridade == nil || *registro.Prioridade != esperada {
+			t.Fatalf("ordenação por prioridade: %+v", registro)
+		}
+	}
+	paginacao.Pagina = 2
+	segunda, err := repo.Listar(ctx, paginacao)
+	if err != nil || len(segunda.Dados) != 1 || segunda.ProximaPagina != nil {
+		t.Fatalf("segunda página: %+v %v", segunda, err)
+	}
+	if vistos[segunda.Dados[0].ID] {
+		t.Fatal("registro repetido entre páginas")
+	}
+	paginacao.Pagina = 1
+	paginacao.Prioridade = "URGENTE"
+	urgentes, err := repo.Listar(ctx, paginacao)
+	if err != nil || len(urgentes.Dados) != 11 || urgentes.ProximaPagina != nil {
+		t.Fatalf("filtro antes da paginação: %+v %v", urgentes, err)
+	}
+	paginacao.Prioridade = ""
+	paginacao.Ordem = "titulo"
+	alfabetica, err := repo.Listar(ctx, paginacao)
+	if err != nil || len(alfabetica.Dados) != 20 {
+		t.Fatalf("ordenação alfabética: %+v %v", alfabetica, err)
+	}
+	for indice, registro := range alfabetica.Dados {
+		if registro.Titulo != fmt.Sprintf("%s %02d", prefixo, indice) {
+			t.Fatalf("ordem de títulos incorreta: %+v", registro)
+		}
+	}
+
 	executar("UPDATE public.publicacao SET status='PAUSADA' WHERE id=$1::uuid", publicacao)
 	lista, err = repo.Listar(ctx, filtros)
 	if err != nil || len(lista.Dados) != 0 {

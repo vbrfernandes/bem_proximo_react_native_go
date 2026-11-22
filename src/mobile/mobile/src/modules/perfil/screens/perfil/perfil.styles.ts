@@ -136,4 +136,32 @@ export const styles = StyleSheet.create({
     color: UI.surface,
     fontWeight: '700',
   },
+
+  logoutContainer: {
+  marginTop: 28,
+},
+
+logoutButton: {
+  minHeight: 52,
+  borderRadius: radius.input,
+  borderWidth: 1.5,
+  borderColor: UI.teal,
+  backgroundColor: UI.surface,
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 10,
+  paddingHorizontal: 14,
+  paddingVertical: 8,
+},
+
+logoutText: {
+  color: UI.teal,
+  fontSize: 15,
+  fontWeight: "700",
+},
+
+logoutDisabled: {
+  opacity: 0.5,
+},
 });

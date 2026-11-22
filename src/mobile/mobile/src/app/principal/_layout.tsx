@@ -1,8 +1,8 @@
-import { Tabs } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Tabs } from "expo-router";
+import { SymbolView } from "expo-symbols";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { UI } from '@/styles/tokens';
+import { UI } from "@/styles/tokens";
 
 export default function PrincipalLayout() {
   const insets = useSafeAreaInsets();
@@ -13,26 +13,48 @@ export default function PrincipalLayout() {
         headerShown: false,
         tabBarActiveTintColor: UI.orange,
         tabBarInactiveTintColor: UI.surface,
+
         tabBarStyle: {
-          backgroundColor: UI.navigation,
+          backgroundColor: UI.navy,
           borderTopWidth: 0,
-          height: 60 + insets.bottom,
-          paddingTop: 6,
-          paddingBottom: Math.max(insets.bottom, 8),
+
+          // Formato de cápsula
+          borderRadius: 36,
+          overflow: "hidden",
+
+          // Margens laterais e área segura inferior
+          marginHorizontal: 16,
+          marginBottom: Math.max(insets.bottom, 12),
+
+          // Dimensões e alinhamento
+          height: 70,
+          paddingTop: 9,
+          paddingBottom: 9,
+
+          // Sombra discreta
+          elevation: 4,
+          shadowColor: UI.navy,
+          shadowOpacity: 0.12,
+          shadowRadius: 6,
+          shadowOffset: {
+            width: 0,
+            height: 2,
+          },
         },
+
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '600',
+          fontWeight: "600",
         },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Início',
+          title: "Início",
           tabBarIcon: ({ color }) => (
             <SymbolView
-              name={{ ios: 'house.fill', android: 'home', web: 'home' }}
+              name={{ ios: "house.fill", android: "home", web: "home" }}
               tintColor={color}
               size={22}
             />
@@ -42,10 +64,14 @@ export default function PrincipalLayout() {
       <Tabs.Screen
         name="explorar"
         options={{
-          title: 'Explorar',
+          title: "Explorar",
           tabBarIcon: ({ color }) => (
             <SymbolView
-              name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
+              name={{
+                ios: "magnifyingglass",
+                android: "search",
+                web: "search",
+              }}
               tintColor={color}
               size={22}
             />
@@ -55,10 +81,10 @@ export default function PrincipalLayout() {
       <Tabs.Screen
         name="mapa"
         options={{
-          title: 'Mapa',
+          title: "Mapa",
           tabBarIcon: ({ color }) => (
             <SymbolView
-              name={{ ios: 'map.fill', android: 'map', web: 'map' }}
+              name={{ ios: "map.fill", android: "map", web: "map" }}
               tintColor={color}
               size={22}
             />
@@ -68,13 +94,13 @@ export default function PrincipalLayout() {
       <Tabs.Screen
         name="mensagens"
         options={{
-          title: 'Mensagens',
+          title: "Mensagens",
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{
-                ios: 'bubble.left.and.bubble.right.fill',
-                android: 'chat',
-                web: 'chat',
+                ios: "bubble.left.and.bubble.right.fill",
+                android: "chat",
+                web: "chat",
               }}
               tintColor={color}
               size={22}
@@ -85,10 +111,10 @@ export default function PrincipalLayout() {
       <Tabs.Screen
         name="perfil"
         options={{
-          title: 'Perfil',
+          title: "Perfil",
           tabBarIcon: ({ color }) => (
             <SymbolView
-              name={{ ios: 'person.fill', android: 'person', web: 'person' }}
+              name={{ ios: "person.fill", android: "person", web: "person" }}
               tintColor={color}
               size={22}
             />

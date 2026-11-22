@@ -120,7 +120,8 @@ WITH oportunidades AS (
  JOIN public.usuario_cnpj cj ON cj.usuario_id=i.usuario_cnpj_id
  LEFT JOIN LATERAL (
   SELECT bairro,cidade,estado FROM public.endereco
-  WHERE usuario_id=i.usuario_cnpj_id ORDER BY id LIMIT 1
+  WHERE usuario_id=i.usuario_cnpj_id
+  ORDER BY principal DESC, (cep IS NULL) ASC, criado_em ASC, id ASC LIMIT 1
  ) e ON TRUE
 )
 `

@@ -68,6 +68,7 @@ func run() error {
 	servicoPerfil := perfil.NovoServico(repositorioPerfil)
 
 	router := httpapi.NewRouter(pool, verifier)
+	httpapi.RegisterDocumentoCadastroRoute(router, usuarios.NovaConsultaDocumentoPostgres(pool))
 
 	// GET e PATCH /usuarios/me.
 	httpapi.RegisterPerfilRoutes(

@@ -85,5 +85,3 @@ jobs:
           set -euo pipefail
           docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
             < src/supabase/tests/security_functions.sql
-          docker exec -i "$PSQL_CONTAINER" psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1 \
-            < src/supabase/tests/validar_documento_cadastro.sql

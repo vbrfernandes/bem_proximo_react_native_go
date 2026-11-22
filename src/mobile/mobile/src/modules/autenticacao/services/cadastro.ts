@@ -16,6 +16,7 @@ import {
   salvarRascunho,
 } from "./rascunhoCadastro";
 import { supabase } from "./supabaseClient";
+import { validarDocumentoCadastro } from "./apiDocumento";
 
 export type EnderecoCadastro = {
   cep: string;
@@ -255,17 +256,6 @@ async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
     resposta = await supabase.auth.signUp({
       email: dados.email.trim(),
       password: dados.senha,
-      options: {
-        data: {
-          bem_proximo_cadastro: {
-            tipo: dados.tipo,
-            documento:
-              dados.tipo === "CPF"
-                ? normalizarCPF(dados.cpf)
-                : normalizarCNPJ(dados.cnpj),
-          },
-        },
-      },
     });
   } catch {
     // Sem resposta: a conta pode ter sido criada. A próxima tentativa retoma antes.
@@ -279,23 +269,6 @@ async function obterSessao(dados: DadosCadastro): Promise<SessaoObtida> {
 
   if (error?.code === "user_already_exists" || error?.code === "email_exists") {
     return erroEmailJaCadastrado();
-  }
-  if (error?.message === "BP_CADASTRO_DOCUMENTO_EM_USO") {
-    const mensagem =
-      "Este documento já está cadastrado. Corrija o número ou entre na sua conta. Se precisar, recupere a senha.";
-    return {
-      status: "erro",
-      mensagem,
-      campos: { [dados.tipo === "CPF" ? "cpf" : "cnpj"]: mensagem },
-    };
-  }
-  if (error?.message === "BP_CADASTRO_DOCUMENTO_INVALIDO") {
-    const mensagem = "Confira o CPF ou CNPJ informado e tente novamente.";
-    return {
-      status: "erro",
-      mensagem,
-      campos: { [dados.tipo === "CPF" ? "cpf" : "cnpj"]: mensagem },
-    };
   }
   if (error && signUpSemRespostaDefinitiva(error)) {
     // O Supabase pode ter recebido o signUp: marca como incerto (#229) para a
@@ -512,6 +485,30 @@ export async function cadastrarConta(
   // chama signUp (nem gera outro código) por ela (#229).
   if (!retomada && opcoes.aindaValida && !opcoes.aindaValida()) {
     return { status: "erro", mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+  }
+  if (!retomada) {
+    const documento = dados.tipo === "CPF"
+      ? normalizarCPF(dados.cpf)
+      : normalizarCNPJ(dados.cnpj);
+    const validacao = await validarDocumentoCadastro(dados.tipo, documento);
+    if (opcoes.aindaValida && !opcoes.aindaValida()) {
+      return { status: "erro", mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+    }
+    if (validacao !== "disponivel") {
+      const mensagem = {
+        em_uso: "Este documento já está cadastrado. Corrija o número ou entre na sua conta. Se precisar, recupere a senha.",
+        invalido: "Confira o CPF ou CNPJ informado e tente novamente.",
+        limite: "Muitas tentativas de cadastro. Aguarde alguns minutos e tente novamente.",
+        indisponivel: "Não foi possível validar o documento. Verifique sua conexão e tente novamente.",
+      }[validacao];
+      return {
+        status: "erro",
+        mensagem,
+        ...((validacao === "em_uso" || validacao === "invalido")
+          ? { campos: { [dados.tipo === "CPF" ? "cpf" : "cnpj"]: mensagem } }
+          : {}),
+      };
+    }
   }
   const sessao = retomada ?? (await obterSessao(dados));
 

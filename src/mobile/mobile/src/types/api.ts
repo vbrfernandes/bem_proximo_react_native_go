@@ -52,6 +52,17 @@ export interface EnderecoInicial {
   complemento?: string;
 }
 
+/**
+ * Endereço cadastrado pelo usuário (tabela `endereco`, docs/05; API em docs/15,
+ * seção 6.5). Cada usuário tem exatamente um endereço principal, que é o
+ * `endereco` do perfil. Coordenadas existem no banco, mas não vêm na API.
+ * Endereços antigos podem ter cep, logradouro e numero vazios.
+ */
+export interface EnderecoUsuario extends EnderecoInicial {
+  id: string;
+  principal: boolean;
+}
+
 interface PerfilBase {
   id: string;
   email: string;

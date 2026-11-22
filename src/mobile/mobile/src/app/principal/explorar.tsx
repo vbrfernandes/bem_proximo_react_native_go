@@ -142,6 +142,7 @@ export default function ExplorarScreen() {
                 style={styles.inputBusca}
                 placeholder="Buscar oportunidades..."
                 placeholderTextColor={UI.muted}
+                maxLength={120}
                 value={busca}
                 onChangeText={setBusca}
                 accessibilityLabel="Buscar oportunidades"

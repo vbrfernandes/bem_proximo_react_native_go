@@ -23,7 +23,7 @@ const nomesTipo = {
 
 export default function PublicacaoCard({ publicacao, onPress }: Props) {
   const cor = coresTipo[publicacao.tipo];
-  const tiposDeItem = new Set(publicacao.itens.map((item) => item.nome)).size;
+  const tiposDeItem = publicacao.quantidade;
   let resumoItens = "Sem itens informados";
 
   if (publicacao.tipo === "instituicao") {

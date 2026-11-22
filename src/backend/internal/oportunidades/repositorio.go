@@ -80,7 +80,7 @@ WITH oportunidades AS (
   ), 'Geral')::text AS categoria,
   TRIM(CONCAT_WS(', ', NULLIF(e.bairro,''), NULLIF(e.cidade,''), NULLIF(e.estado,'')))::text AS local,
   p.status::text AS status,
-  (SELECT COUNT(*)::int FROM public.item_publicacao ip WHERE ip.publicacao_id=p.id) AS quantidade,
+  (SELECT COUNT(DISTINCT ip.item_id)::int FROM public.item_publicacao ip WHERE ip.publicacao_id=p.id) AS quantidade,
   (SELECT ip.prioridade::text FROM public.item_publicacao ip
    WHERE ip.publicacao_id=p.id AND ip.prioridade IS NOT NULL
    ORDER BY CASE ip.prioridade::text WHEN 'URGENTE' THEN 0 WHEN 'ALTA' THEN 1 WHEN 'MEDIA' THEN 2 ELSE 3 END
@@ -89,7 +89,7 @@ WITH oportunidades AS (
   p.criado_em,
   COALESCE((
     SELECT jsonb_agg(jsonb_build_object(
-     'id', ip.id::text, 'nome', it.nome, 'quantidade', ip.quantidade,
+     'id', ip.item_id::text, 'nome', it.nome, 'quantidade', ip.quantidade,
      'unidade', ip.unidade, 'categoria', cat.nome, 'prioridade', ip.prioridade::text
     ) ORDER BY it.nome)
     FROM public.item_publicacao ip
@@ -120,7 +120,8 @@ WITH oportunidades AS (
  JOIN public.usuario_cnpj cj ON cj.usuario_id=i.usuario_cnpj_id
  LEFT JOIN LATERAL (
   SELECT bairro,cidade,estado FROM public.endereco
-  WHERE usuario_id=i.usuario_cnpj_id ORDER BY id LIMIT 1
+  WHERE usuario_id=i.usuario_cnpj_id
+  ORDER BY principal DESC, (cep IS NULL) ASC, criado_em ASC, id ASC LIMIT 1
  ) e ON TRUE
 )
 `
@@ -142,14 +143,14 @@ func (r *Repositorio) Listar(ctx context.Context,f Filtros) (Pagina,error) {
  if f.Ordem=="titulo" {order="titulo ASC,id ASC"}
  query:=consultaBase+" SELECT "+campos+` FROM oportunidades
  WHERE ($1='' OR tipo=$1)
-  AND ($2='' OR titulo ILIKE '%'||$2||'%' OR descricao ILIKE '%'||$2||'%'
-   OR categoria ILIKE '%'||$2||'%' OR local ILIKE '%'||$2||'%'
+  AND ($2='' OR titulo ILIKE '%'||$2||'%' ESCAPE '!'  OR descricao ILIKE '%'||$2||'%' ESCAPE '!'
+   OR categoria ILIKE '%'||$2||'%' ESCAPE '!'  OR local ILIKE '%'||$2||'%' ESCAPE '!'
    OR EXISTS (
     SELECT 1 FROM jsonb_array_elements(itens) AS item(dados)
-    WHERE (item.dados->>'categoria') ILIKE '%'||$2||'%'
+    WHERE (item.dados->>'categoria') ILIKE '%'||$2||'%' ESCAPE '!'
    ))
  ORDER BY `+order+" LIMIT $3 OFFSET $4"
- rows,err:=r.pool.Query(ctx,query,f.Tipo,strings.TrimSpace(f.Busca),f.Limite+1,(f.Pagina-1)*f.Limite)
+ rows,err:=r.pool.Query(ctx,query,f.Tipo,escaparBusca(strings.TrimSpace(f.Busca)),f.Limite+1,(f.Pagina-1)*f.Limite)
  if err!=nil{return Pagina{},fmt.Errorf("listar oportunidades: %w",err)}
  defer rows.Close()
  out:=Pagina{Dados:[]Oportunidade{},Pagina:f.Pagina,Limite:f.Limite}
@@ -175,4 +176,9 @@ func (r *Repositorio) Detalhar(ctx context.Context,id,tipo string) (Oportunidade
  item,err:=lerOportunidade(rows)
  if err!=nil{return Oportunidade{},fmt.Errorf("ler detalhe: %w",err)}
  return item,nil
+}
+
+// Usa ! como escape para que %, _ e o próprio escape sejam texto literal.
+func escaparBusca(busca string) string {
+ return strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(busca)
 }

@@ -5,7 +5,7 @@ import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
 import { UI } from '@/styles/tokens';
 
 export default function Index() {
-  const { sessao, carregando } = useSessao();
+  const { sessao, carregando, sessaoEncerrada } = useSessao();
 
   if (carregando) {
     return (
@@ -15,5 +15,5 @@ export default function Index() {
     );
   }
 
-  return <Redirect href={sessao ? '/principal' : '/boas-vindas'} />;
+  return <Redirect href={sessao ? '/principal' : sessaoEncerrada ? '/autenticacao/login' : '/boas-vindas'} />;
 }

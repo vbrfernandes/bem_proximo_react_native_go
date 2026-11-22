@@ -12,6 +12,7 @@ export interface PublicacaoMock {
   categoria: string;
   local: string;
   distancia: string;
+  criadoEm: string;
   prioridade?: 'Alta' | 'Média' | 'Baixa';
   status?: string;
   quantidade: string;
@@ -26,6 +27,7 @@ export const publicacoesMock: PublicacaoMock[] = [
     categoria: 'Alimentos',
     local: 'Centro, Belo Horizonte',
     distancia: '1,2 km',
+    criadoEm: '2026-11-15',
     prioridade: 'Alta',
     quantidade: '20 itens necessários',
   },
@@ -37,6 +39,7 @@ export const publicacoesMock: PublicacaoMock[] = [
     categoria: 'Roupas',
     local: 'Santa Efigênia, Belo Horizonte',
     distancia: '2,5 km',
+    criadoEm: '2026-11-16',
     status: 'Disponível',
     quantidade: '15 peças disponíveis',
   },
@@ -48,6 +51,7 @@ export const publicacoesMock: PublicacaoMock[] = [
     categoria: 'Educação',
     local: 'Pampulha, Belo Horizonte',
     distancia: '4,0 km',
+    criadoEm: '2026-11-18',
     status: 'Em andamento',
     quantidade: 'Campanha ativa',
   },
@@ -55,10 +59,12 @@ export const publicacoesMock: PublicacaoMock[] = [
     id: '4',
     tipo: 'instituicao',
     titulo: 'Instituto Esperança',
-    descricao: 'Organização de apoio a famílias em situação de vulnerabilidade.',
+    descricao:
+      'Organização de apoio a famílias em situação de vulnerabilidade.',
     categoria: 'ONG',
     local: 'Funcionários, Belo Horizonte',
     distancia: '3,1 km',
+    criadoEm: '2026-11-14',
     status: 'Instituição cadastrada',
     quantidade: 'Instituição',
   },
@@ -70,6 +76,7 @@ export const publicacoesMock: PublicacaoMock[] = [
     categoria: 'Vestuário',
     local: 'Barreiro, Belo Horizonte',
     distancia: '6,2 km',
+    criadoEm: '2026-11-17',
     prioridade: 'Média',
     quantidade: '10 itens necessários',
   },
@@ -81,6 +88,7 @@ export const publicacoesMock: PublicacaoMock[] = [
     categoria: 'Móveis',
     local: 'Sagrada Família, Belo Horizonte',
     distancia: '5,4 km',
+    criadoEm: '2026-11-13',
     status: 'Disponível',
     quantidade: '3 itens disponíveis',
   },

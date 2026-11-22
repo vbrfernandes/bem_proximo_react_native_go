@@ -1,11 +1,9 @@
+import { ErroConfiguracaoApi, montarUrlApi } from '@/config/api';
 import type { EnderecoInicial, EnderecoUsuario } from '@/types/api';
-
 import { tratarNaoAutorizado } from './controleAcesso';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
-
 export type ErroApi = {
-  tipo: 'conexao' | 'api';
+  tipo: 'conexao' | 'api' | 'configuracao';
   status?: number;
   codigo?: string;
   campos?: Record<string, string>;
@@ -24,10 +22,24 @@ async function requisitar<T>(
   init: RequestInit & { token: string },
 ): Promise<ResultadoApi<T>> {
   const { token, ...opcoes } = init;
+  let url: string;
+
+  try {
+    url = montarUrlApi(caminho);
+  } catch (erro) {
+    if (erro instanceof ErroConfiguracaoApi) {
+      return {
+        ok: false,
+        erro: { tipo: 'configuracao' },
+      };
+    }
+
+    throw erro;
+  }
 
   let resposta: Response;
   try {
-    resposta = await fetch(`${API_URL}${caminho}`, {
+    resposta = await fetch(url, {
       ...opcoes,
       headers: {
         'Content-Type': 'application/json',
@@ -93,7 +105,7 @@ export function descartarIdentidadePendente(token: string) {
   });
 }
 
-/* ---------- Endereços do usuário (#227, docs/15 seção 6.5) ---------- */
+/* ---------- Endereços do usuário (#227, docs/15 seção 6.6) ---------- */
 
 const ROTA_ENDERECOS = '/usuarios/me/enderecos';
 

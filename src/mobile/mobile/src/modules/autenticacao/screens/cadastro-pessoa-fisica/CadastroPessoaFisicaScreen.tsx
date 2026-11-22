@@ -18,10 +18,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { AuthField } from '@/modules/autenticacao/components/AuthField';
-import {
-    cadastrarConta,
-    camposParaFormulario,
-} from '@/modules/autenticacao/services/cadastro';
+import { useEnvioCadastro } from '@/modules/autenticacao/hooks/useEnvioCadastro';
+import { camposParaFormulario } from '@/modules/autenticacao/services/cadastro';
 import {
     CAMPOS_ENDERECO,
     ENDERECO_VAZIO,
@@ -72,7 +70,8 @@ export default function CadastroPessoaFisicaScreen() {
     const [erros, setErros] = useState<Erros>({});
 
     const [aceitouTermos, setAceitouTermos] = useState(false);
-    const [enviando, setEnviando] = useState(false);
+    // Uma tentativa de cadastro por vez, com tempo limite (#229).
+    const { enviando, enviar } = useEnvioCadastro();
 
     const [endereco, setEndereco] = useState<EnderecoFormulario>(ENDERECO_VAZIO);
     const [rascunhoEndereco, setRascunhoEndereco] =
@@ -202,8 +201,7 @@ export default function CadastroPessoaFisicaScreen() {
             return;
         }
 
-        setEnviando(true);
-        const resultado = await cadastrarConta({
+        const resultado = await enviar({
             tipo: 'CPF',
             email: dados.email.trim(),
             senha: dados.senha,
@@ -212,7 +210,11 @@ export default function CadastroPessoaFisicaScreen() {
             cpf: dados.cpf,
             endereco,
         });
-        setEnviando(false);
+
+        // null: já havia uma tentativa em andamento (toque repetido).
+        if (!resultado) {
+            return;
+        }
 
         if (resultado.status === 'concluido') {
             Alert.alert('Conta criada', 'Seu cadastro foi concluído.');
@@ -260,6 +262,8 @@ export default function CadastroPessoaFisicaScreen() {
                                 <Pressable
                                     accessibilityRole="button"
                                     accessibilityLabel="Voltar"
+                                    accessibilityState={{ disabled: enviando }}
+                                    disabled={enviando}
                                     onPress={voltar}
                                     style={({ pressed }) => [
                                         styles.backButton,
@@ -467,13 +471,15 @@ export default function CadastroPessoaFisicaScreen() {
                             {/* Ações e mensagem inferior */}
                             <View style={styles.footer}>
                                 <AppButton
-                                    title="Criar conta"
+                                    title={enviando ? 'Criando conta…' : 'Criar conta'}
                                     onPress={criarConta}
+                                    disabled={enviando}
                                 />
 
                                 <AppButton
                                     title="Já tenho conta"
                                     variant="outline"
+                                    disabled={enviando}
                                     onPress={() =>
                                         router.push('/autenticacao/login')
                                     }

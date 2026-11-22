@@ -117,7 +117,9 @@ func consultarPerfil(
 
 	resultado.Status = StatusConta(status)
 
-	if resultado.Status == StatusExcluida {
+	// Somente contas ATIVA podem consultar o perfil.
+	// Contas em exclusao ou ja excluidas sao bloqueadas.
+	if resultado.Status != StatusAtiva {
 		return Perfil{}, ErrContaExcluida
 	}
 

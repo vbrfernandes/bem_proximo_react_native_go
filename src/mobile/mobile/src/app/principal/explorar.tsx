@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   FlatList,
@@ -12,38 +12,89 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { UI, spacing } from "@/styles/tokens";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
+import FiltrosExplorar, {
+  filtrosIniciais,
+  type OpcoesFiltros,
+} from "@/modules/explorar/FiltrosExplorar";
+import { EstadoSemConexao } from "@/modules/comum/components/EstadoSemConexao";
 import {
   categoriasExplorar,
   publicacoesMock,
-  type CategoriaPublicacao,
 } from "@/modules/explorar/explorar.mock";
 
-type Filtro = "todos" | CategoriaPublicacao;
-
 export default function ExplorarScreen() {
-  const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [filtros, setFiltros] = useState<OpcoesFiltros>(filtrosIniciais);
+  const [mostrarFiltros, setMostrarFiltros] = useState(false);
   const [busca, setBusca] = useState("");
-  const [ordem, setOrdem] = useState<"proximidade" | "titulo">("proximidade");
   const [estadoCarregamento, setEstadoCarregamento] = useState<
     "carregando" | "sucesso" | "erro"
   >("carregando");
 
-  const SIMULAR_FALHA = false;
+  const [tentandoNovamente, setTentandoNovamente] = useState(false);
 
+  type ModoTeste = "normal" | "falha-uma-vez" | "falha-sempre";
+
+  const [modoTeste, setModoTeste] = useState<ModoTeste>("normal");
+  const falhaJaSimulada = useRef(false);
   useEffect(() => {
     if (estadoCarregamento !== "carregando") return;
 
     const temporizador = setTimeout(() => {
-      setEstadoCarregamento(SIMULAR_FALHA ? "erro" : "sucesso");
+      const falhou =
+        modoTeste === "falha-sempre" ||
+        (modoTeste === "falha-uma-vez" && !falhaJaSimulada.current);
+
+      if (modoTeste === "falha-uma-vez" && falhou) {
+        falhaJaSimulada.current = true;
+      }
+
+      setTentandoNovamente(false);
+      setEstadoCarregamento(falhou ? "erro" : "sucesso");
     }, 800);
 
     return () => clearTimeout(temporizador);
-  }, [estadoCarregamento]);
+  }, [estadoCarregamento, modoTeste]);
+
+  function tentarNovamente() {
+    if (tentandoNovamente) return;
+
+    setTentandoNovamente(true);
+    setEstadoCarregamento("carregando");
+  }
+
+  function selecionarModoTeste(novoModo: ModoTeste) {
+    falhaJaSimulada.current = false;
+    setTentandoNovamente(false);
+    setModoTeste(novoModo);
+    setEstadoCarregamento("carregando");
+  }
 
   const publicacoesFiltradas = useMemo(() => {
     const resultado = publicacoesMock.filter((publicacao) => {
+      const correspondeTipo =
+        filtros.tipo === "todos" || publicacao.tipo === filtros.tipo;
+
       const correspondeCategoria =
-        filtro === "todos" || publicacao.tipo === filtro;
+        filtros.categoria === "Todas" ||
+        publicacao.categoria.toLowerCase() === filtros.categoria.toLowerCase();
+
+      const correspondePrioridade =
+        filtros.prioridade === "Todas" ||
+        publicacao.prioridade === filtros.prioridade;
+
+      const correspondeLocal =
+        !filtros.local.trim() ||
+        publicacao.local
+          .toLowerCase()
+          .includes(filtros.local.trim().toLowerCase());
+
+      const distancia = Number(
+        publicacao.distancia.replace(",", ".").replace(" km", ""),
+      );
+
+      const correspondeDistancia =
+        filtros.distanciaMaxima === null ||
+        distancia <= filtros.distanciaMaxima;
 
       const textoBusca = busca.trim().toLowerCase();
 
@@ -54,46 +105,60 @@ export default function ExplorarScreen() {
         publicacao.categoria.toLowerCase().includes(textoBusca) ||
         publicacao.local.toLowerCase().includes(textoBusca);
 
-      return correspondeCategoria && correspondeBusca;
+      return (
+        correspondeTipo &&
+        correspondeCategoria &&
+        correspondePrioridade &&
+        correspondeLocal &&
+        correspondeDistancia &&
+        correspondeBusca
+      );
     });
 
     return resultado.sort((a, b) => {
-      if (ordem === "titulo") {
-        return a.titulo.localeCompare(b.titulo);
+      if (filtros.ordem === "prioridade") {
+        const prioridades = { Alta: 3, Média: 2, Baixa: 1 };
+
+        return (
+          (prioridades[b.prioridade ?? "Baixa"] ?? 0) -
+          (prioridades[a.prioridade ?? "Baixa"] ?? 0)
+        );
+      }
+      if (filtros.ordem === "recentes") {
+        return new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime();
+      }
+      if (filtros.ordem === "proximidade") {
+        const distanciaA = Number(
+          a.distancia.replace(",", ".").replace(" km", ""),
+        );
+        const distanciaB = Number(
+          b.distancia.replace(",", ".").replace(" km", ""),
+        );
+
+        return distanciaA - distanciaB;
       }
 
-      const distanciaA = Number(
-        a.distancia.replace(",", ".").replace(" km", ""),
-      );
-      const distanciaB = Number(
-        b.distancia.replace(",", ".").replace(" km", ""),
-      );
+      if (filtros.ordem === "nome") {
+        return a.titulo.localeCompare(b.titulo, "pt-BR", {
+          sensitivity: "base",
+        });
+      }
 
-      return distanciaA - distanciaB;
+      return 0;
     });
-  }, [filtro, busca, ordem]);
+  }, [filtros, busca]);
 
   return (
     <SafeAreaView style={styles.container}>
-      {estadoCarregamento === "carregando" ? (
+      {estadoCarregamento === "carregando" && !tentandoNovamente ? (
         <View style={styles.estadoContainer}>
           <Text style={styles.estadoTitulo}>Carregando oportunidades...</Text>
         </View>
-      ) : estadoCarregamento === "erro" ? (
-        <View style={styles.estadoContainer}>
-          <Text style={styles.estadoTitulo}>
-            Não foi possível carregar a página.
-          </Text>
-          <Text style={styles.estadoDescricao}>
-            Verifique sua conexão e tente novamente.
-          </Text>
-          <Pressable
-            style={styles.botaoTentarNovamente}
-            onPress={() => setEstadoCarregamento("carregando")}
-          >
-            <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
-          </Pressable>
-        </View>
+      ) : estadoCarregamento === "erro" || tentandoNovamente ? (
+        <EstadoSemConexao
+          tentando={tentandoNovamente}
+          aoTentarNovamente={tentarNovamente}
+        />
       ) : (
         <FlatList
           data={publicacoesFiltradas}
@@ -138,12 +203,17 @@ export default function ExplorarScreen() {
 
               <View style={styles.categorias}>
                 {categoriasExplorar.map((categoria) => {
-                  const selecionada = filtro === categoria.id;
+                  const selecionada = filtros.tipo === categoria.id;
 
                   return (
                     <Pressable
                       key={categoria.id}
-                      onPress={() => setFiltro(categoria.id)}
+                      onPress={() =>
+                        setFiltros((atual) => ({
+                          ...atual,
+                          tipo: categoria.id,
+                        }))
+                      }
                       style={[
                         styles.botaoCategoria,
                         selecionada && styles.categoriaSelecionada,
@@ -176,16 +246,10 @@ export default function ExplorarScreen() {
                   <Text style={styles.ordenacaoLabel}>Ordenar:</Text>
 
                   <Pressable
-                    onPress={() =>
-                      setOrdem(
-                        ordem === "proximidade" ? "titulo" : "proximidade",
-                      )
-                    }
+                    onPress={() => setMostrarFiltros(true)}
                     style={styles.botaoOrdenacao}
                   >
-                    <Text style={styles.textoOrdenacao}>
-                      {ordem === "proximidade" ? "Mais próximos" : "Nome A–Z"} ⇅
-                    </Text>
+                    <Text style={styles.textoOrdenacao}>Filtros ⇅</Text>
                   </Pressable>
                 </View>
               </View>
@@ -203,6 +267,41 @@ export default function ExplorarScreen() {
           }
         />
       )}
+      <FiltrosExplorar
+        visivel={mostrarFiltros}
+        filtros={filtros}
+        onFechar={() => setMostrarFiltros(false)}
+        onAplicar={setFiltros}
+        onLimpar={() => setBusca("")}
+      />
+
+{__DEV__ && (
+  <View style={styles.controlesTeste}>
+    <Text style={styles.controlesTitulo}>TESTE DE CONEXÃO (MOCK)</Text>
+
+    <View style={styles.opcoesTeste}>
+      {([
+        ["normal", "Normal"],
+        ["falha-uma-vez", "Falha 1 vez"],
+        ["falha-sempre", "Falha sempre"],
+      ] as const).map(([valor, titulo]) => (
+        <Pressable
+          key={valor}
+          accessibilityRole="button"
+          accessibilityState={{ selected: modoTeste === valor }}
+          onPress={() => selecionarModoTeste(valor)}
+          style={[
+            styles.botaoTeste,
+            modoTeste === valor && styles.botaoTesteAtivo,
+          ]}
+        >
+          <Text style={styles.textoTeste}>{titulo}</Text>
+        </Pressable>
+      ))}
+    </View>
+  </View>
+)}
+
     </SafeAreaView>
   );
 }
@@ -368,5 +467,38 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: "center",
     lineHeight: 20,
+  },
+    controlesTeste: {
+    padding: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: UI.border,
+    backgroundColor: UI.surface,
+  },
+  controlesTitulo: {
+    color: UI.muted,
+    fontSize: 10,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+  opcoesTeste: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  botaoTeste: {
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: UI.border,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  botaoTesteAtivo: {
+    backgroundColor: UI.orange,
+  },
+  textoTeste: {
+    color: UI.navy,
+    fontSize: 11,
+    fontWeight: "700",
   },
 });

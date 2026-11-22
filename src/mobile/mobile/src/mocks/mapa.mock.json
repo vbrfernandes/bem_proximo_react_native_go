@@ -1,0 +1,8 @@
+{
+  "permissaoLocalizacao": "negada",
+  "marcadores": [
+    { "oportunidadeId": "demo-necessidade-alimentos", "x": 0.28, "y": 0.34 },
+    { "oportunidadeId": "demo-oferta-roupas", "x": 0.66, "y": 0.52 },
+    { "oportunidadeId": "demo-campanha-escola", "x": 0.42, "y": 0.72 }
+  ]
+}

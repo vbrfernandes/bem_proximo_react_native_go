@@ -3,6 +3,8 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'r
 import FiltrosExplorar, { filtrosIniciais, type OpcoesFiltros } from '@/modules/explorar/FiltrosExplorar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EstadoSemConexao } from '@/modules/comum/components/EstadoSemConexao';
+import { ErroConexaoOportunidades } from '@/modules/oportunidades/service';
 import { UI, spacing } from '@/styles/tokens';
 import PublicacaoCard from '@/modules/explorar/PublicacaoCard';
 import { consultarOportunidade, listarOportunidades } from '@/modules/oportunidades/service';
@@ -26,7 +28,7 @@ export default function ExplorarScreen() {
   const [proximaPagina, setProximaPagina] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [carregandoMais, setCarregandoMais] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useState<Error | null>(null);
   const [revisao, setRevisao] = useState(0);
   const controlador = useRef<AbortController | null>(null);
   const emPaginacao = useRef(false);
@@ -65,7 +67,7 @@ export default function ExplorarScreen() {
       })
       .catch((e: unknown) => {
         if (!atual.signal.aborted) {
-          setErro(e instanceof Error ? e.message : 'Falha ao carregar oportunidades.');
+          setErro(e instanceof Error ? e : new Error('Falha ao carregar oportunidades.'));
         }
       })
       .finally(() => {
@@ -91,7 +93,7 @@ export default function ExplorarScreen() {
       setProximaPagina(pagina.proxima_pagina);
     } catch (e) {
       if (!atual.signal.aborted) {
-        setErro(e instanceof Error ? e.message : 'Falha ao carregar mais oportunidades.');
+        setErro(e instanceof Error ? e : new Error('Falha ao carregar mais oportunidades.'));
       }
     } finally {
       if (!atual.signal.aborted) {
@@ -181,10 +183,12 @@ export default function ExplorarScreen() {
           <View style={styles.vazio}>
             {carregando ? (
               <Text style={styles.vazioTitulo}>Carregando oportunidades...</Text>
+            ) : erro instanceof ErroConexaoOportunidades ? (
+              <EstadoSemConexao descricao={erro.message} aoTentarNovamente={() => setRevisao((n) => n + 1)} />
             ) : erro ? (
               <>
                 <Text style={styles.vazioTitulo}>Não foi possível carregar</Text>
-                <Text style={styles.vazioTexto}>{erro}</Text>
+                <Text style={styles.vazioTexto}>{erro.message}</Text>
                 <Pressable style={styles.botaoTentarNovamente} onPress={() => setRevisao((n) => n + 1)}>
                   <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
                 </Pressable>
@@ -199,9 +203,11 @@ export default function ExplorarScreen() {
         }
         ListFooterComponent={
           carregandoMais ? <Text style={styles.vazioTexto}>Carregando mais oportunidades...</Text>
+            : erro instanceof ErroConexaoOportunidades && publicacoes.length > 0
+              ? <EstadoSemConexao descricao={erro.message} aoTentarNovamente={() => void carregarMais(true)} />
             : erro && publicacoes.length > 0
               ? <View>
-                  <Text style={styles.vazioTexto}>{erro}</Text>
+                  <Text style={styles.vazioTexto}>{erro.message}</Text>
                   <Pressable style={styles.botaoTentarNovamente} onPress={() => void carregarMais(true)}>
                     <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
                   </Pressable>
@@ -215,7 +221,6 @@ export default function ExplorarScreen() {
         onFechar={() => setMostrarFiltros(false)}
         onAplicar={setFiltros}
         onLimpar={() => {
-          setFiltros(filtrosIniciais);
           setBusca('');
           setBuscaAplicada('');
         }}

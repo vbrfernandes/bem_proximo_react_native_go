@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, Image, RefreshControl, Text, View } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
+import { EstadoSemConexao } from '@/modules/comum/components/EstadoSemConexao';
 import { UI } from '@/styles/tokens';
 import type { ConversaResumo } from '@/types/api';
 
@@ -38,11 +39,13 @@ export default function MensagensScreen() {
       const requisicao = ++requisicaoAtual.current;
       if (puxouParaAtualizar) setAtualizando(true);
       else setCarregando(true);
-      setErro(null);
 
       try {
         const lista = await listarConversas(simulacao);
-        if (requisicao === requisicaoAtual.current) setConversas(lista);
+        if (requisicao === requisicaoAtual.current) {
+          setConversas(lista);
+          setErro(null);
+        }
       } catch (e) {
         if (requisicao === requisicaoAtual.current) {
           setErro(
@@ -73,7 +76,7 @@ export default function MensagensScreen() {
   }
 
   function renderConteudo() {
-    if (carregando && !conversas) {
+    if (carregando && !conversas && !erro) {
       return (
         <View style={styles.centro}>
           <ActivityIndicator size="large" color={UI.teal} accessibilityLabel="Carregando conversas" />
@@ -83,18 +86,11 @@ export default function MensagensScreen() {
 
     if (erro && !conversas?.length) {
       return (
-        <View style={[styles.estado, styles.estadoForaDaLista]}>
-          <SymbolView
-            name={{ ios: 'exclamationmark.bubble', android: 'error', web: 'error' }}
-            size={40}
-            tintColor={UI.error}
-          />
-          <Text style={styles.estadoTitulo}>{erro}</Text>
-          <Text style={styles.estadoTexto}>Verifique sua conexão e tente novamente.</Text>
-          <View style={styles.estadoAcao}>
-            <AppButton title="Tentar novamente" variant="outline" onPress={() => void carregar()} />
-          </View>
-        </View>
+        <EstadoSemConexao
+          descricao={`${erro} Verifique sua internet e tente novamente.`}
+          tentando={carregando}
+          aoTentarNovamente={() => void carregar()}
+        />
       );
     }
 

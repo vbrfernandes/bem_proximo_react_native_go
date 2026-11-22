@@ -611,3 +611,20 @@ A tela `/oportunidades/[tipo]/[id]` consulta a API **a cada retorno ao foco**, e
 - Verificar contratos de criação/alteração de publicação com #222; atualização de estado e endereço com PRs correlatas. Reconciliar navegação institucional com #257.
 - O repositório ainda pode conter `explorar.mock.ts` para interfaces de outras issues em desenvolvimento: o fluxo integrado de Explorar e detalhes **não o importa**; não removê-lo precipitadamente enquanto a PR #258 do Arthur ainda existir.
 - Os links de CI e evidências devem ser atualizados somente após execução efetiva; não presumir aprovação automática da suíte.
+
+
+### Pendências de integração após merges — acompanhamento em 22/11/2026
+
+- [ ] **#257 após #256:** integrar #256 à `release`; sincronizar #257, mudar sua base para `release`, revalidar o diff e integrar o perfil institucional.
+- [ ] **#263 após #258 e #256:** aguardar os dois merges na `release`; sincronizar o histórico, mudar a base de #263 para `release` e revalidar filtros, paginação e estado sem conexão. Os conflitos atuais de #263 foram resolvidos; novas mudanças nas dependências podem exigir outra reconciliação.
+- [ ] **#264 após #263:** aguardar a integração dos filtros; sincronizar #264, mudar a base para `release` no momento adequado e validar listagem → detalhes para pedidos, ofertas e campanhas. Incorporar também as correções mais recentes da #256 ao reconciliar o histórico.
+- [ ] **Navegação institucional após #257:** trocar o resumo consultado pela API, preservado temporariamente na #264, pela navegação ao perfil institucional real. Validar os estados de instituição indisponível/inativa.
+- [ ] **Nova PR após #222 (Helena):** consumir o catálogo real de categorias nos filtros, adequar contratos ao que for entregue e validar criação → listagem → pesquisa/filtros → detalhes. Confirmar quem trata campanhas expiradas, qual o limite do último dia e como essa regra afeta as consultas; não presumir atualização automática de status.
+- [ ] **Endereço principal após #251 / seleção #227:** reconciliar as consultas de instituições em Explorar e no perfil com a regra de endereço principal; manter a localidade de publicações ligada ao endereço selecionado na criação, conforme contrato acordado. Conferir o estado dessas entregas antes de implementar.
+- [ ] **Interface UI-B04 / #180:** conciliar a interface final de detalhes com a implementação funcional da #264 quando a entrega estiver disponível.
+- [ ] **Após #226:** confirmar o critério de identificação das avaliações institucionais (atualmente `doacao_id IS NULL`), integrar envio real e habilitar o formulário de avaliação. Até lá, manter envio desativado. Validar contagem total versus avaliações recentes conforme contrato final.
+- [ ] **Após #224:** integrar contato/conversas a partir dos detalhes, removendo o aviso temporário; não criar chat simulado.
+- [ ] **Após #220:** integrar localização, distância, raio e ordenação por proximidade com dados reais; manter opções de distância simulada removidas até essa entrega.
+- [ ] **Fechamento da #221:** somente depois das integrações aplicáveis, conciliação da #180 e validação final do fluxo em Android/iOS. Registrar evidências e conferir CI dos commits finais.
+
+Este registro é uma lista de acompanhamento, não afirma que todas as dependências estejam abertas nem que todas as PRs futuras já existam. Conferir seus estados e contratos quando cada integração for iniciada.

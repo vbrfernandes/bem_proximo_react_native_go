@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { UI, spacing } from '@/styles/tokens';
 import PublicacaoCard from '@/modules/explorar/PublicacaoCard';
-import { listarOportunidades } from '@/modules/oportunidades/service';
+import { consultarOportunidade, listarOportunidades } from '@/modules/oportunidades/service';
 import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
 
 type Filtro = 'todos' | TipoOportunidade;
@@ -102,10 +102,20 @@ export default function ExplorarScreen() {
     }
   }, [proximaPagina, carregando, erro, parametros]);
 
-  const abrirDetalhe = useCallback((item: Oportunidade) => {
+  const abrirDetalhe = useCallback(async (item: Oportunidade) => {
     if (item.tipo === 'instituicao') {
-      // Perfil institucional integrado em PR separada (#257).
-      Alert.alert('Perfil institucional', 'O perfil público será integrado pela PR #257.');
+      // Preserva a consulta real até a integração da rota institucional da #257.
+      try {
+        const detalhe = await consultarOportunidade(item.tipo, item.id);
+        Alert.alert(detalhe.titulo, [
+          detalhe.descricao,
+          detalhe.categoria ? `Categoria: ${detalhe.categoria}` : '',
+          detalhe.local ? `Localidade: ${detalhe.local}` : '',
+          `Situação: ${detalhe.status}`,
+        ].filter(Boolean).join('\n\n'));
+      } catch (erro) {
+        Alert.alert('Não foi possível abrir', erro instanceof Error ? erro.message : 'Tente novamente.');
+      }
       return;
     }
     router.push({

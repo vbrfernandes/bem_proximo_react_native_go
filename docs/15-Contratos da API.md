@@ -472,7 +472,7 @@ interface Oportunidade {
   categoria: string;
   local: string; // bairro/cidade/UF
   status: string;
-  quantidade: number;
+  quantidade: number; // Número de tipos de itens; zero para instituições.
   prioridade?: string;
   instituicao_id?: string;
   criado_em: string; // ISO 8601 com fuso

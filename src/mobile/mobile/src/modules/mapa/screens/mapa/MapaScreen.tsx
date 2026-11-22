@@ -34,8 +34,12 @@ export default function MapaScreen() {
         return;
       }
       setPermissao('concedida');
-      const atual = await Location.getCurrentPositionAsync({});
-      if (ativo) setPosicao({ lat: atual.coords.latitude, lng: atual.coords.longitude });
+      try {
+        const atual = await Location.getCurrentPositionAsync({});
+        if (ativo) setPosicao({ lat: atual.coords.latitude, lng: atual.coords.longitude });
+      } catch {
+        // Sem posição disponível (GPS desligado ou emulador sem localização), o mapa segue nas doações.
+      }
     })();
     return () => {
       ativo = false;

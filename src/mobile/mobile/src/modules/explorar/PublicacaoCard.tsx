@@ -1,62 +1,133 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { UI, spacing } from "@/styles/tokens";
-import type { PublicacaoMock } from "./explorar.mock";
+
+import { SymbolView } from 'expo-symbols';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { UI, spacing } from '@/styles/tokens';
+import type { PublicacaoMock } from './explorar.mock';
 
 interface Props {
   publicacao: PublicacaoMock;
   onPress?: () => void;
 }
 
-const coresTipo = {
-  pedido: "#FEAA01",
-  oferta: "#0A715C",
-  campanha: "#315D91",
-  instituicao: "#7653A6",
-};
+// Símbolos monocromáticos por categoria.
+const icones = {
+  Alimentos: {
+    ios: 'basket',
+    android: 'shopping_basket',
+    web: 'shopping_basket',
+  },
+  Roupas: {
+    ios: 'tshirt',
+    android: 'checkroom',
+    web: 'checkroom',
+  },
+  Higiene: {
+    ios: 'drop',
+    android: 'water_drop',
+    web: 'water_drop',
+  },
+  Educação: {
+    ios: 'book',
+    android: 'menu_book',
+    web: 'menu_book',
+  },
+  Brinquedos: {
+    ios: 'face.smiling',
+    android: 'sentiment_satisfied',
+    web: 'sentiment_satisfied',
+  },
+  ONG: {
+    ios: 'building.2',
+    android: 'apartment',
+    web: 'apartment',
+  },
+} as const;
 
-const nomesTipo = {
-  pedido: "PEDIDO",
-  oferta: "OFERTA",
-  campanha: "CAMPANHA",
-  instituicao: "INSTITUIÇÃO",
-};
+const iconePadrao = {
+  ios: 'shippingbox',
+  android: 'inventory_2',
+  web: 'inventory_2',
+} as const;
 
-export default function PublicacaoCard({ publicacao, onPress }: Props) {
-  const cor = coresTipo[publicacao.tipo];
+export default function PublicacaoCard({
+  publicacao,
+  onPress,
+}: Props) {
+  const icone =
+    icones[publicacao.categoria as keyof typeof icones] ??
+    iconePadrao;
+
+  const selo =
+    publicacao.tipo === 'pedido'
+      ? publicacao.prioridade
+      : publicacao.tipo === 'oferta'
+        ? publicacao.status
+        : publicacao.tipo === 'campanha'
+          ? 'Campanha'
+          : 'Instituição';
+
+  const oferta = publicacao.tipo === 'oferta';
 
   return (
-    <Pressable style={styles.card} onPress={onPress}>
-      <View style={styles.topo}>
-        <View style={[styles.etiqueta, { backgroundColor: `${cor}18` }]}>
-          <Text style={[styles.etiquetaTexto, { color: cor }]}>
-            {nomesTipo[publicacao.tipo]}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Abrir ${publicacao.titulo}`}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={styles.iconeFundo}>
+        <SymbolView
+          name={icone}
+          tintColor={UI.muted}
+          size={25}
+          fallback={<Text>□</Text>}
+        />
+      </View>
+
+      <View style={styles.conteudo}>
+        <Text style={styles.titulo} numberOfLines={2}>
+          {publicacao.titulo}
+        </Text>
+
+        <Text style={styles.local} numberOfLines={2}>
+          {publicacao.local} · {publicacao.distancia}
+        </Text>
+      </View>
+
+      {selo ? (
+        <View
+          style={[
+            styles.selo,
+            oferta && styles.seloOferta,
+            publicacao.tipo === 'campanha' &&
+              styles.seloCampanha,
+          ]}
+        >
+          <Text
+            style={[
+              styles.seloTexto,
+              oferta && styles.seloTextoOferta,
+            ]}
+            numberOfLines={1}
+          >
+            {selo}
           </Text>
         </View>
-
-        {publicacao.prioridade ? (
-          <Text style={styles.prioridade}>
-            Prioridade {publicacao.prioridade}
-          </Text>
-        ) : null}
-      </View>
-
-      <Text style={styles.titulo}>{publicacao.titulo}</Text>
-
-      <Text style={styles.categoria}>{publicacao.categoria}</Text>
-
-      <Text style={styles.descricao}>{publicacao.descricao}</Text>
-
-      <Text style={styles.quantidade}>{publicacao.quantidade}</Text>
-
-      <View style={styles.rodape}>
-        <Text style={styles.local}>{publicacao.local}</Text>
-
-        <Text style={styles.distancia}>{publicacao.distancia}</Text>
-      </View>
-
-      {publicacao.status ? (
-        <Text style={styles.status}>{publicacao.status}</Text>
       ) : null}
+
+      <SymbolView
+        name={{
+          ios: 'chevron.right',
+          android: 'chevron_right',
+          web: 'chevron_right',
+        }}
+        tintColor={UI.muted}
+        size={17}
+      />
     </Pressable>
   );
 }
@@ -64,76 +135,71 @@ export default function PublicacaoCard({ publicacao, onPress }: Props) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: UI.surface,
-    borderRadius: 18,
-    padding: spacing.lg,
-    marginBottom: spacing.md,
     borderWidth: 1,
     borderColor: UI.border,
-  },
-  topo: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    borderRadius: 16,
+    padding: 12,
+    minHeight: 86,
     marginBottom: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
-  categoria: {
-    color: UI.teal,
-    fontSize: 12,
-    fontWeight: "700",
-    marginBottom: spacing.sm,
+
+  iconeFundo: {
+    width: 54,
+    height: 54,
+    borderRadius: 12,
+    backgroundColor: '#E9E5D9',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  etiqueta: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
+
+  conteudo: {
+    flex: 1,
+    minWidth: 0,
   },
-  etiquetaTexto: {
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 0.5,
-  },
-  prioridade: {
-    color: UI.error,
-    fontSize: 11,
-    fontWeight: "700",
-  },
+
   titulo: {
     color: UI.navy,
-    fontSize: 17,
-    fontWeight: "800",
-    marginBottom: spacing.xs,
+    fontSize: 15,
+    lineHeight: 19,
+    fontWeight: '800',
   },
-  descricao: {
-    color: UI.muted,
-    fontSize: 13,
-    lineHeight: 20,
-    marginBottom: spacing.md,
-  },
-  quantidade: {
-    color: UI.teal,
-    fontSize: 12,
-    fontWeight: "700",
-    marginBottom: spacing.md,
-  },
-  rodape: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
+
   local: {
     color: UI.muted,
-    fontSize: 11,
-    flex: 1,
+    fontSize: 12,
+    marginTop: 4,
   },
-  distancia: {
-    color: UI.navy,
-    fontSize: 11,
-    fontWeight: "700",
+
+  selo: {
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: '#FFF0C4',
+    maxWidth: 87,
   },
-  status: {
-    color: UI.teal,
+
+  seloTexto: {
+    color: '#694500',
     fontSize: 11,
-    fontWeight: "700",
-    marginTop: spacing.sm,
+    fontWeight: '700',
+  },
+
+  seloOferta: {
+    backgroundColor: '#DFF1E5',
+  },
+
+  seloTextoOferta: {
+    color: '#17633D',
+  },
+
+  seloCampanha: {
+    backgroundColor: '#DFECF2',
+  },
+
+  pressed: {
+    opacity: 0.7,
   },
 });

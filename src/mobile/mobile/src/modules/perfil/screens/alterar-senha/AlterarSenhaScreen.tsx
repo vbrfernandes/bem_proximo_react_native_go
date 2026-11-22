@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { bloquearAcesso } from '@/modules/autenticacao/services/controleAcesso';
+import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 import { AppButton } from '@/components/ui/AppButton';
 import { AuthField } from '@/modules/autenticacao/components/AuthField';
 import {
@@ -56,6 +58,17 @@ export default function AlterarSenhaScreen() {
     setConfirmacao('');
     setSessaoDesafio(undefined);
     setCodigo('');
+  }
+
+  async function encerrarSessaoExpirada() {
+    limparFormulario();
+    bloquearAcesso();
+    try {
+      await supabase.auth.signOut({ scope: 'local' });
+    } finally {
+      router.replace('/autenticacao/login');
+    }
+    Alert.alert('Sessão encerrada', 'Entre novamente para alterar a senha.');
   }
 
   function voltar() {
@@ -119,8 +132,7 @@ export default function AlterarSenhaScreen() {
           setErros({ nova: 'Escolha uma senha forte e diferente da atual.' });
           break;
         case 'sessao_expirada':
-          limparFormulario();
-          Alert.alert('Sessão encerrada', 'Entre novamente para alterar a senha.');
+          await encerrarSessaoExpirada();
           break;
         case 'codigo_enviado':
           setSessaoDesafio(resultado.sessao);

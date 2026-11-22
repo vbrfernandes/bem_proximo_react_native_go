@@ -205,3 +205,76 @@ export interface ConversaResumo {
   ultima_mensagem: Mensagem | null;
   nao_lidas: number;
 }
+
+/* ---------- Publicações (#222, docs/15 seção 6.7) ---------- */
+
+export type TipoPublicacaoApi = 'NECESSIDADE' | 'OFERTA' | 'CAMPANHA';
+
+/** Domínio `prioridade` (docs/05). Na tela de necessidade aparece como "Urgência". */
+export type PrioridadeItem = 'BAIXA' | 'MEDIA' | 'ALTA' | 'URGENTE';
+
+/** Domínio `condicao_item` (docs/05). Só existe em ofertas. */
+export type CondicaoItem = 'NOVO' | 'SEMINOVO' | 'USADO_BOM_ESTADO';
+
+/** Categoria fixa (GET /categorias). */
+export interface CategoriaPublicacao {
+  id: string;
+  nome: string;
+}
+
+/** Item enviado no POST /publicacoes. O nome é livre; a categoria é fixa. */
+export interface ItemNovaPublicacao {
+  categoria_id: string;
+  nome: string;
+  quantidade: number;
+  unidade: string;
+  prioridade?: PrioridadeItem;
+  condicao?: CondicaoItem;
+  tamanho?: string;
+}
+
+interface NovaPublicacaoBase {
+  /** UUID gerado pelo app; reenviar o mesmo id não duplica a publicação. */
+  id: string;
+  titulo: string;
+  descricao: string;
+  endereco_id: string | null;
+  itens: ItemNovaPublicacao[];
+}
+
+/** Corpo do POST /publicacoes. */
+export type NovaPublicacaoApi =
+  | (NovaPublicacaoBase & { tipo: 'NECESSIDADE'; recorrente: boolean })
+  | (NovaPublicacaoBase & { tipo: 'OFERTA'; validade?: string })
+  | (NovaPublicacaoBase & { tipo: 'CAMPANHA'; inicio: string; fim: string; forma_entrega: string });
+
+/** Item devolvido pela API. */
+export interface ItemPublicacaoApi {
+  id: string;
+  item_id: string;
+  categoria_id: string;
+  categoria: string;
+  nome: string;
+  quantidade: number;
+  unidade: string;
+  prioridade?: PrioridadeItem;
+  condicao?: CondicaoItem;
+  tamanho?: string;
+}
+
+/** Resposta do POST /publicacoes (201, ou 200 quando o mesmo id é reenviado). */
+export interface PublicacaoApi {
+  id: string;
+  tipo: TipoPublicacaoApi;
+  titulo: string;
+  descricao: string;
+  endereco_id: string | null;
+  status: string;
+  criado_em: string;
+  itens: ItemPublicacaoApi[];
+  recorrente?: boolean;
+  validade?: string;
+  inicio?: string;
+  fim?: string;
+  forma_entrega?: string;
+}

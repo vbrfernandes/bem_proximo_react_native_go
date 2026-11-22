@@ -2,12 +2,13 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
 
 import { UI } from '@/styles/tokens';
+import type { CategoriaPublicacao } from '@/types/api';
 
-import type { CategoriaComIcone } from '../mocks/catalogo';
+import { iconeDaCategoria } from '../utils/iconesCategoria';
 import { styles } from './CategoriaGrid.styles';
 
 type CategoriaGridProps = {
-  categorias: CategoriaComIcone[];
+  categorias: CategoriaPublicacao[];
   selecionada: string | null;
   /** Tocar de novo na categoria marcada desmarca. */
   onAlternar: (id: string) => void;
@@ -32,7 +33,7 @@ export function CategoriaGrid({ categorias, selecionada, onAlternar }: Categoria
               pressed && styles.pressionado,
             ]}
           >
-            <SymbolView name={categoria.icone} size={24} tintColor={UI.teal} />
+            <SymbolView name={iconeDaCategoria(categoria.nome)} size={24} tintColor={UI.teal} />
             <Text style={styles.nome} numberOfLines={1}>
               {categoria.nome}
             </Text>

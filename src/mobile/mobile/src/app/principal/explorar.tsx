@@ -4,10 +4,9 @@ import FiltrosExplorar, { filtrosIniciais, type OpcoesFiltros } from '@/modules/
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EstadoSemConexao } from '@/modules/comum/components/EstadoSemConexao';
-import { ErroConexaoOportunidades } from '@/modules/oportunidades/service';
 import { UI, spacing } from '@/styles/tokens';
 import PublicacaoCard from '@/modules/explorar/PublicacaoCard';
-import { consultarOportunidade, listarOportunidades } from '@/modules/oportunidades/service';
+import { consultarOportunidade, ErroConexaoOportunidades, listarOportunidades } from '@/modules/oportunidades/service';
 import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
 
 type Filtro = 'todos' | TipoOportunidade;

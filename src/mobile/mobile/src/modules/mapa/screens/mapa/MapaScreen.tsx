@@ -23,6 +23,7 @@ export default function MapaScreen() {
   const [permissao, setPermissao] = useState<Permissao>('pendente');
   const [posicao, setPosicao] = useState<Coordenada | null>(null);
   const [selecionadaId, setSelecionadaId] = useState<string | null>(null);
+  const [falhaMapa, setFalhaMapa] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -100,11 +101,17 @@ export default function MapaScreen() {
 
         <View style={styles.mapa} accessibilityLabel="Mapa de oportunidades">
           <WebView
-            originWhitelist={['*']}
+            originWhitelist={['about:blank']}
             source={{ html }}
             onMessage={aoReceberMensagem}
+            onError={() => setFalhaMapa(true)}
             style={styles.webview}
           />
+          {falhaMapa && (
+            <View style={styles.falha} accessibilityRole="alert">
+              <Text style={styles.falhaTexto}>Não foi possível carregar o mapa. Verifique sua conexão.</Text>
+            </View>
+          )}
         </View>
 
         {selecionada ? (
@@ -184,6 +191,14 @@ const styles = StyleSheet.create({
   avisoTexto: { color: UI.muted, fontSize: 14, lineHeight: 20 },
   mapa: { height: 340, borderRadius: radius.card, overflow: 'hidden', borderColor: UI.border, borderWidth: 1 },
   webview: { flex: 1, backgroundColor: '#E9EFE7' },
+  falha: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: UI.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  falhaTexto: { color: UI.muted, fontSize: 14, textAlign: 'center' },
   resumo: {
     backgroundColor: UI.surface,
     borderColor: UI.border,

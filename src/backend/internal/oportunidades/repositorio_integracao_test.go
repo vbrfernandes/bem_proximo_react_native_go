@@ -88,13 +88,13 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	if strings.Contains(dados.Local, "Rua Privada") || strings.Contains(dados.Local, "127") || !strings.Contains(dados.Local, "Belo Horizonte") {
 		t.Fatalf("localidade pública expôs endereço privado ou ficou incompleta: %q", dados.Local)
 	}
-	if dados.Quantidade != 3 || len(dados.Itens) != 1 || dados.Itens[0].Nome != "Cobertor" {
+	if dados.Quantidade != 1 || len(dados.Itens) != 1 || dados.Itens[0].Nome != "Cobertor" {
 		t.Fatalf("itens inconsistentes: %+v", dados)
 	}
 	const nomeCategoriaSecundaria = "Zeladoria CI Secundária"
 	executar("INSERT INTO public.categoria(id,nome) VALUES ($1::uuid,$2)", categoriaSecundaria, nomeCategoriaSecundaria)
 	executar("INSERT INTO public.item(id,categoria_id,nome) VALUES ($1::uuid,$2::uuid,$3)", itemSecundario, categoriaSecundaria, "Escova")
-	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade) VALUES ($1::uuid,$2::uuid,2,'unidades','ALTA')", publicacao, itemSecundario)
+	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade) VALUES ($1::uuid,$2::uuid,2,'litros','ALTA')", publicacao, itemSecundario)
 
 	filtrosCategoria := filtros
 	filtrosCategoria.Busca = nomeCategoriaSecundaria
@@ -106,6 +106,12 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	detalhe, err := repo.Detalhar(ctx, publicacao, "pedido")
 	if err != nil || detalhe.ID != publicacao {
 		t.Fatalf("detalhe persistido: %+v, %v", detalhe, err)
+	}
+	if detalhe.Quantidade != 2 || listaCategoria.Dados[0].Quantidade != 2 {
+		t.Fatalf("quantidade deve contar tipos de itens, sem somar unidades: lista=%+v detalhe=%+v", listaCategoria, detalhe)
+	}
+	if len(detalhe.Itens) != 2 || detalhe.Itens[0].Quantidade != 3 || detalhe.Itens[0].Unidade != "unidades" || detalhe.Itens[1].Quantidade != 2 || detalhe.Itens[1].Unidade != "litros" {
+		t.Fatalf("quantidades e unidades físicas devem ser preservadas: %+v", detalhe.Itens)
 	}
 	executar("UPDATE public.publicacao SET status='PAUSADA' WHERE id=$1::uuid", publicacao)
 	lista, err = repo.Listar(ctx, filtros)

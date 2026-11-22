@@ -80,7 +80,7 @@ WITH oportunidades AS (
   ), 'Geral')::text AS categoria,
   TRIM(CONCAT_WS(', ', NULLIF(e.bairro,''), NULLIF(e.cidade,''), NULLIF(e.estado,'')))::text AS local,
   p.status::text AS status,
-  COALESCE((SELECT SUM(ip.quantidade)::int FROM public.item_publicacao ip WHERE ip.publicacao_id=p.id),0)::int AS quantidade,
+  (SELECT COUNT(*)::int FROM public.item_publicacao ip WHERE ip.publicacao_id=p.id) AS quantidade,
   (SELECT ip.prioridade::text FROM public.item_publicacao ip
    WHERE ip.publicacao_id=p.id AND ip.prioridade IS NOT NULL
    ORDER BY CASE ip.prioridade::text WHEN 'URGENTE' THEN 0 WHEN 'ALTA' THEN 1 WHEN 'MEDIA' THEN 2 ELSE 3 END

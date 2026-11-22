@@ -1,150 +1,217 @@
-import { conversasMock, USUARIO_ATUAL_MOCK_ID } from '@/mocks/conversas';
-import type {
-  ConversaResumo,
-  Mensagem,
-  ParticipanteConversa,
-  PublicacaoConversa,
-} from '@/types/api';
+import {
+  requisitar,
+  type ErroApi,
+  type ResultadoApi,
+} from '@/modules/autenticacao/services/apiPerfil';
+import { supabase } from '@/modules/autenticacao/services/supabaseClient';
+import type { ConversaResumo, Mensagem } from '@/types/api';
 
 /*
- * Serviço SIMULADO de conversas (UI-E01, #188).
- * Tudo fica em memória: as mensagens enviadas somem quando o app reinicia.
- * A integração real (API Go + tabelas conversa/mensagem) é a INT-06; quando
- * vier, só este arquivo precisa trocar, mantendo as mesmas funções.
+ * Conversas e mensagens pela API Go (#224, docs/15 seção 6.8).
+ * Não há Realtime: o chat consulta o histórico de tempos em tempos e a lista
+ * recarrega quando a aba volta ao foco.
  */
 
-const ATRASO_SIMULADO_MS = 400;
+export type MotivoErroConversa =
+  | 'conexao' // sem resposta: dá para tentar de novo (a mensagem não duplica)
+  | 'nao_encontrada'
+  | 'publicacao' // publicação encerrada ou inexistente
+  | 'validacao'
+  | 'conflito' // id de mensagem já usado: gerar outro id
+  | 'sessao'
+  | 'conta'
+  | 'servidor';
 
-/** Para ver os estados da tela: /principal/mensagens?simular=vazio ou ?simular=erro */
-export type Simulacao = 'vazio' | 'erro' | undefined;
-
-export class ConversasServiceError extends Error {}
-
-type ConversaInterna = {
-  id: string;
-  publicacao: PublicacaoConversa;
-  participante: ParticipanteConversa;
-  mensagens: Mensagem[];
-};
-
-let conversas: ConversaInterna[] = conversasMock.map((conversa) => ({
-  ...conversa,
-  mensagens: conversa.mensagens.map((mensagem) => ({ ...mensagem })),
-}));
-
-function esperar() {
-  return new Promise((resolver) => setTimeout(resolver, ATRASO_SIMULADO_MS));
-}
-
-function gerarId(prefixo: string): string {
-  return `${prefixo}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function resumir(conversa: ConversaInterna): ConversaResumo {
-  const ultima = conversa.mensagens.at(-1) ?? null;
-  const naoLidas = conversa.mensagens.filter(
-    (mensagem) => !mensagem.lida && mensagem.usuario_remetente_id !== USUARIO_ATUAL_MOCK_ID,
-  ).length;
-
-  return {
-    id: conversa.id,
-    publicacao: { ...conversa.publicacao },
-    participante: { ...conversa.participante },
-    ultima_mensagem: ultima ? { ...ultima } : null,
-    nao_lidas: naoLidas,
-  };
-}
-
-export function usuarioAtualId(): string {
-  return USUARIO_ATUAL_MOCK_ID;
-}
-
-/** Conversas com a mensagem mais recente primeiro. */
-export async function listarConversas(simulacao?: Simulacao): Promise<ConversaResumo[]> {
-  await esperar();
-  if (simulacao === 'erro') {
-    throw new ConversasServiceError('Não foi possível carregar suas conversas.');
+export class ConversasServiceError extends Error {
+  constructor(
+    message: string,
+    readonly motivo: MotivoErroConversa,
+    /** Erros por campo devolvidos pela API (conteudo, publicacao_id, ...). */
+    readonly campos?: Record<string, string>,
+  ) {
+    super(message);
+    this.name = 'ConversasServiceError';
   }
-  if (simulacao === 'vazio') return [];
+}
 
-  return conversas
-    .map(resumir)
-    .sort((a, b) =>
-      (b.ultima_mensagem?.enviada_em ?? '').localeCompare(a.ultima_mensagem?.enviada_em ?? ''),
+const MENSAGEM_SESSAO = 'Sua sessão expirou. Entre novamente para ver suas conversas.';
+
+// Cópia da última lista, para o chat abrir sem buscar tudo de novo. É
+// descartada ao sair da conta ou trocar de conta.
+let donoId: string | null = null;
+let ultimaLista: ConversaResumo[] = [];
+
+function trocarDono(novoDono: string | null) {
+  if (novoDono === donoId) return;
+  donoId = novoDono;
+  ultimaLista = [];
+}
+
+async function sessaoAtual(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const sessao = data.session;
+  if (!sessao) {
+    trocarDono(null);
+    throw new ConversasServiceError(MENSAGEM_SESSAO, 'sessao');
+  }
+  trocarDono(sessao.user.id);
+  return sessao.access_token;
+}
+
+/** Id de quem está usando o app (o da última sessão consultada). */
+export function usuarioAtualId(): string | null {
+  return donoId;
+}
+
+function erroDaApi(erro: ErroApi, padrao: string): ConversasServiceError {
+  if (erro.tipo === 'conexao') {
+    return new ConversasServiceError(
+      'Sem conexão com o servidor. Verifique sua internet e tente novamente.',
+      'conexao',
     );
+  }
+  if (erro.tipo === 'configuracao') {
+    return new ConversasServiceError('O app não está configurado para falar com o servidor.', 'servidor');
+  }
+  switch (erro.codigo) {
+    case 'CONVERSATION_NOT_FOUND':
+      return new ConversasServiceError('Conversa não encontrada.', 'nao_encontrada');
+    case 'PUBLICATION_NOT_FOUND':
+      return new ConversasServiceError('Esta publicação não está mais disponível.', 'publicacao');
+    case 'MESSAGE_ID_CONFLICT':
+      return new ConversasServiceError('Não foi possível enviar agora. Tente de novo.', 'conflito');
+    case 'VALIDATION_ERROR':
+      return new ConversasServiceError(
+        erro.campos?.conteudo ?? erro.campos?.publicacao_id ?? padrao,
+        'validacao',
+        erro.campos,
+      );
+    case 'UNAUTHENTICATED':
+      return new ConversasServiceError(MENSAGEM_SESSAO, 'sessao');
+    case 'FORBIDDEN':
+      return new ConversasServiceError('Esta conta não pode usar as mensagens.', 'conta');
+    case 'PROFILE_NOT_FOUND':
+      return new ConversasServiceError('Conclua seu cadastro antes de usar as mensagens.', 'conta');
+    default:
+      return new ConversasServiceError(padrao, 'servidor');
+  }
 }
 
-export function buscarConversa(id: string): ConversaResumo | undefined {
-  const conversa = conversas.find((item) => item.id === id);
-  return conversa ? resumir(conversa) : undefined;
+function dadosOuErro<T>(resultado: ResultadoApi<T>, padrao: string): T {
+  if (!resultado.ok) throw erroDaApi(resultado.erro, padrao);
+  return resultado.dados;
 }
 
-/** Histórico em ordem de envio (mais antiga primeiro). */
-export async function listarMensagens(conversaId: string): Promise<Mensagem[]> {
-  await esperar();
-  const conversa = conversas.find((item) => item.id === conversaId);
-  if (!conversa) throw new ConversasServiceError('Conversa não encontrada.');
-  return conversa.mensagens.map((mensagem) => ({ ...mensagem }));
+function guardarNaLista(conversa: ConversaResumo) {
+  ultimaLista = [conversa, ...ultimaLista.filter((item) => item.id !== conversa.id)];
 }
 
-export function marcarComoLidas(conversaId: string) {
-  conversas = conversas.map((conversa) =>
-    conversa.id === conversaId
-      ? {
-          ...conversa,
-          mensagens: conversa.mensagens.map((mensagem) =>
-            mensagem.usuario_remetente_id === USUARIO_ATUAL_MOCK_ID
-              ? mensagem
-              : { ...mensagem, lida: true },
-          ),
-        }
-      : conversa,
+/** GET /conversas: atividade mais recente primeiro. */
+export async function listarConversas(): Promise<ConversaResumo[]> {
+  const token = await sessaoAtual();
+  const { conversas } = dadosOuErro(
+    await requisitar<{ conversas: ConversaResumo[] }>('/conversas', { token, method: 'GET' }),
+    'Não foi possível carregar suas conversas.',
   );
+  ultimaLista = conversas;
+  return conversas;
 }
 
-/** Envio local: acrescenta a mensagem ao histórico, sem servidor. */
-export async function enviarMensagem(conversaId: string, texto: string): Promise<Mensagem> {
-  const conteudo = texto.trim();
-  if (!conteudo) throw new ConversasServiceError('Digite uma mensagem.');
+/** A conversa como veio na última lista (para mostrar o cabeçalho na hora). */
+export function conversaEmCache(id: string): ConversaResumo | undefined {
+  return ultimaLista.find((conversa) => conversa.id === id);
+}
 
-  const conversa = conversas.find((item) => item.id === conversaId);
-  if (!conversa) throw new ConversasServiceError('Conversa não encontrada.');
+/** Cabeçalho do chat: usa a lista em memória ou busca a lista de novo. */
+export async function buscarConversa(id: string): Promise<ConversaResumo> {
+  await sessaoAtual();
+  const emCache = conversaEmCache(id);
+  if (emCache) return emCache;
 
-  const nova: Mensagem = {
-    id: gerarId('mensagem'),
-    conversa_id: conversaId,
-    usuario_remetente_id: USUARIO_ATUAL_MOCK_ID,
-    conteudo,
-    enviada_em: new Date().toISOString(),
-    lida: true,
-  };
-  conversa.mensagens = [...conversa.mensagens, nova];
-  return { ...nova };
+  const conversa = (await listarConversas()).find((item) => item.id === id);
+  if (!conversa) throw new ConversasServiceError('Conversa não encontrada.', 'nao_encontrada');
+  return conversa;
+}
+
+/** GET /conversas/{id}/mensagens: mais antiga primeiro. */
+export async function listarMensagens(conversaId: string): Promise<Mensagem[]> {
+  const token = await sessaoAtual();
+  const { mensagens } = dadosOuErro(
+    await requisitar<{ mensagens: Mensagem[] }>(
+      `/conversas/${encodeURIComponent(conversaId)}/mensagens`,
+      { token, method: 'GET' },
+    ),
+    'Não foi possível carregar as mensagens.',
+  );
+  return mensagens;
+}
+
+/** POST /conversas/{id}/leitura: marca como lidas as mensagens da outra pessoa. */
+export async function marcarComoLidas(conversaId: string): Promise<void> {
+  const token = await sessaoAtual();
+  dadosOuErro(
+    await requisitar<void>(`/conversas/${encodeURIComponent(conversaId)}/leitura`, {
+      token,
+      method: 'POST',
+    }),
+    'Não foi possível marcar as mensagens como lidas.',
+  );
+  ultimaLista = ultimaLista.map((conversa) =>
+    conversa.id === conversaId ? { ...conversa, nao_lidas: 0 } : conversa,
+  );
 }
 
 /**
- * Para os detalhes da publicação (UI-B04, botão de contato): devolve a conversa
- * já existente com essa pessoa sobre essa publicação ou cria uma vazia.
- * Uma conversa por publicação + participante, sem duplicar.
- * Uso: router.push(`/conversa/${abrirConversaDaPublicacao(publicacao, participante)}`)
+ * Id de uma mensagem nova (UUID v4). Gere um por mensagem e reuse nas novas
+ * tentativas: a API não grava a mesma mensagem duas vezes. Não precisa ser
+ * criptográfico; se colidir com o de outra pessoa a API responde conflito e o
+ * app gera outro.
  */
-export function abrirConversaDaPublicacao(
-  publicacao: PublicacaoConversa,
-  participante: ParticipanteConversa,
-): string {
-  const existente = conversas.find(
-    (conversa) =>
-      conversa.publicacao.id === publicacao.id &&
-      conversa.participante.usuario_id === participante.usuario_id,
-  );
-  if (existente) return existente.id;
+export function novoIdMensagem(): string {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
 
-  const nova: ConversaInterna = {
-    id: gerarId('conversa'),
-    publicacao: { ...publicacao },
-    participante: { ...participante },
-    mensagens: [],
-  };
-  conversas = [...conversas, nova];
-  return nova.id;
+/** POST /conversas/{id}/mensagens. */
+export async function enviarMensagem(
+  conversaId: string,
+  mensagemId: string,
+  texto: string,
+): Promise<Mensagem> {
+  const conteudo = texto.trim();
+  if (!conteudo) throw new ConversasServiceError('Digite uma mensagem.', 'validacao');
+
+  const token = await sessaoAtual();
+  return dadosOuErro(
+    await requisitar<Mensagem>(`/conversas/${encodeURIComponent(conversaId)}/mensagens`, {
+      token,
+      method: 'POST',
+      body: JSON.stringify({ id: mensagemId, conteudo }),
+    }),
+    'Não foi possível enviar a mensagem.',
+  );
+}
+
+/**
+ * Para os detalhes da publicação (botão de contato): devolve o id da conversa
+ * de quem está usando o app sobre essa publicação, criando-a se ainda não
+ * existir. Nunca duplica. Uso:
+ *
+ *   const id = await abrirConversaDaPublicacao(publicacao.id);
+ *   router.push({ pathname: '/conversa/[id]', params: { id } });
+ */
+export async function abrirConversaDaPublicacao(publicacaoId: string): Promise<string> {
+  const token = await sessaoAtual();
+  const conversa = dadosOuErro(
+    await requisitar<ConversaResumo>('/conversas', {
+      token,
+      method: 'POST',
+      body: JSON.stringify({ publicacao_id: publicacaoId }),
+    }),
+    'Não foi possível abrir a conversa agora.',
+  );
+  guardarNaLista(conversa);
+  return conversa.id;
 }

@@ -81,6 +81,9 @@ export const styles = StyleSheet.create({
   atalhos: {
     flexDirection: 'row',
     gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  publicar: {
     marginBottom: spacing.xxl,
   },
   atalho: {

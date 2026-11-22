@@ -108,6 +108,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <th scope="col"><code>ISS-32</code></th>
       <th scope="col"><code>ISS-33</code></th>
       <th scope="col"><code>ISS-34</code></th>
+      <th scope="col"><code>ISS-145</code></th>
+      <th scope="col"><code>ISS-146</code></th>
     </tr>
   </thead>
   <tbody>
@@ -124,6 +126,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -296,6 +300,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>OE-01</code></th>
@@ -365,6 +371,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -482,6 +490,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>OE-03</code></th>
@@ -554,6 +564,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -668,6 +680,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>OE-05</code></th>
@@ -761,6 +775,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>OE-06</code></th>
@@ -831,6 +847,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -947,6 +965,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>OE-08</code></th>
@@ -1024,6 +1044,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center"><strong>X</strong></td>
       <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -1133,6 +1155,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>HU-01</code></th>
@@ -1209,6 +1233,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -1319,6 +1345,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>HU-03</code></th>
@@ -1391,6 +1419,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>O</strong></td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -1505,6 +1535,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>HU-05</code></th>
@@ -1578,6 +1610,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -1691,6 +1725,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>HU-07</code></th>
@@ -1768,6 +1804,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -1877,6 +1915,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>HU-09</code></th>
@@ -1970,6 +2010,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center"><strong>X</strong></td>
     </tr>
     <tr>
       <th scope="row"><code>HU-10</code></th>
@@ -2041,6 +2083,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -2156,6 +2200,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>HU-12</code></th>
@@ -2231,6 +2277,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -2342,6 +2390,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>HU-14</code></th>
@@ -2435,6 +2485,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>HU-15</code></th>
@@ -2503,6 +2555,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -2621,6 +2675,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>HU-17</code></th>
@@ -2693,6 +2749,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -2807,6 +2865,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RF-01</code></th>
@@ -2897,6 +2957,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -2993,6 +3055,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RF-03</code></th>
@@ -3086,6 +3150,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center"><strong>X</strong></td>
     </tr>
     <tr>
       <th scope="row"><code>RF-04</code></th>
@@ -3176,6 +3242,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -3272,6 +3340,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RF-06</code></th>
@@ -3362,6 +3432,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -3458,6 +3530,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RF-08</code></th>
@@ -3543,6 +3617,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -3644,6 +3720,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RF-10</code></th>
@@ -3729,6 +3807,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -3830,6 +3910,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RF-12</code></th>
@@ -3915,6 +3997,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -4016,6 +4100,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RF-14</code></th>
@@ -4106,6 +4192,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -4202,6 +4290,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RF-16</code></th>
@@ -4292,6 +4382,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -4388,6 +4480,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-01</code></th>
@@ -4481,6 +4575,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-02</code></th>
@@ -4572,6 +4668,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>O</strong></td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
     </tr>
@@ -4667,6 +4765,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>O</strong></td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-04</code></th>
@@ -4758,6 +4858,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>O</strong></td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
     </tr>
@@ -4853,6 +4955,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>O</strong></td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-06</code></th>
@@ -4946,6 +5050,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>X</strong></td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-07</code></th>
@@ -5039,6 +5145,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-08</code></th>
@@ -5132,6 +5240,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-09</code></th>
@@ -5225,6 +5335,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-10</code></th>
@@ -5318,6 +5430,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-11</code></th>
@@ -5411,6 +5525,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-12</code></th>
@@ -5504,6 +5620,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center"><strong>X</strong></td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-13</code></th>
@@ -5597,6 +5715,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>O</strong></td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RNF-14</code></th>
@@ -5690,6 +5810,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>X</strong></td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RES-01</code></th>
@@ -5781,6 +5903,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
     </tr>
@@ -5876,6 +6000,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center"><strong>X</strong></td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RES-03</code></th>
@@ -5969,6 +6095,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>RES-04</code></th>
@@ -6036,6 +6164,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -6155,6 +6285,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-10</code></th>
@@ -6224,6 +6356,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -6341,6 +6475,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-12</code></th>
@@ -6412,6 +6548,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -6527,6 +6665,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-14</code></th>
@@ -6600,6 +6740,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -6713,6 +6855,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-16</code></th>
@@ -6788,6 +6932,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -6899,6 +7045,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-18</code></th>
@@ -6976,6 +7124,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -7085,6 +7235,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-20</code></th>
@@ -7164,6 +7316,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -7271,6 +7425,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-22</code></th>
@@ -7352,6 +7508,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -7457,6 +7615,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-24</code></th>
@@ -7540,6 +7700,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -7643,6 +7805,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-26</code></th>
@@ -7728,6 +7892,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -7829,6 +7995,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-28</code></th>
@@ -7916,6 +8084,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -8015,6 +8185,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-30</code></th>
@@ -8104,6 +8276,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
@@ -8201,6 +8375,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-32</code></th>
@@ -8292,6 +8468,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
     </tr>
@@ -8387,6 +8565,8 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center"><strong>●</strong></td>
       <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
     </tr>
     <tr>
       <th scope="row"><code>ISS-34</code></th>
@@ -8479,6 +8659,198 @@ A matriz foi organizada no formato **quadrado**, no qual os mesmos identificador
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
       <td align="center">&nbsp;</td>
+      <td align="center"><strong>●</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>ISS-145</code></th>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>O</strong></td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>●</strong></td>
+      <td align="center"><strong>O</strong></td>
+    </tr>
+    <tr>
+      <th scope="row"><code>ISS-146</code></th>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>X</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>O</strong></td>
+      <td align="center"><strong>O</strong></td>
+      <td align="center"><strong>O</strong></td>
+      <td align="center"><strong>O</strong></td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center">&nbsp;</td>
+      <td align="center"><strong>O</strong></td>
       <td align="center"><strong>●</strong></td>
     </tr>
   </tbody>

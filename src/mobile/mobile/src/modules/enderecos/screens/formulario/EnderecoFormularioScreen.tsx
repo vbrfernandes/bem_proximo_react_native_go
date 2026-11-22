@@ -13,7 +13,8 @@ import { EnderecoFormulario } from '../../components/EnderecoFormulario';
 import {
   buscarEndereco,
   definirAviso,
-  enderecoPrincipalId,
+  definirEnderecoPrincipal,
+  EnderecosServiceError,
   salvarEndereco,
 } from '../../services/enderecos';
 import {
@@ -26,7 +27,7 @@ import { styles } from '../enderecos.styles';
 
 /**
  * UI-F01 (#192) — Adicionar ou editar endereço.
- * Sem ?id, cria um endereço; com ?id, edita o existente.
+ * Sem ?id, cria um endereço; com ?id, edita o existente. Salva na API (#227).
  * Separada do cadastro inicial: não altera o modal de endereço do cadastro.
  */
 export default function EnderecoFormularioScreen() {
@@ -34,6 +35,7 @@ export default function EnderecoFormularioScreen() {
   const original = useMemo(() => (id ? buscarEndereco(id) : undefined), [id]);
   const naoEncontrado = Boolean(id) && !original;
   const editando = Boolean(original);
+  const podeTornarPrincipal = Boolean(original && !original.principal);
 
   const inicial = useMemo(() => enderecoParaFormulario(original), [original]);
   const [valores, setValores] = useState<DadosEndereco>(inicial);
@@ -81,19 +83,44 @@ export default function EnderecoFormularioScreen() {
     setSalvando(true);
     try {
       await salvarEndereco(formularioParaEndereco(valores), original?.id);
-      definirAviso(
-        original?.id === enderecoPrincipalId()
-          ? 'Endereço atualizado neste aparelho. Ele ainda não é salvo no servidor, então o perfil continua mostrando o endereço do cadastro.'
-          : editando
-            ? 'Endereço atualizado.'
-            : 'Endereço adicionado.',
-      );
+      definirAviso(editando ? 'Endereço atualizado.' : 'Endereço adicionado.');
       voltar();
-    } catch {
-      setErroGeral('Não foi possível salvar o endereço. Tente novamente.');
+    } catch (e) {
+      mostrarErro(e, 'Não foi possível salvar o endereço. Tente novamente.');
     } finally {
       salvandoRef.current = false;
       setSalvando(false);
+    }
+  }
+
+  async function tornarPrincipal() {
+    if (salvandoRef.current || !original) return;
+    if (alterado) {
+      setErroGeral('Salve ou cancele as alterações antes de trocar o endereço principal.');
+      return;
+    }
+
+    salvandoRef.current = true;
+    setSalvando(true);
+    try {
+      await definirEnderecoPrincipal(original.id);
+      definirAviso('Endereço principal atualizado. Ele passa a aparecer no seu perfil.');
+      voltar();
+    } catch (e) {
+      mostrarErro(e, 'Não foi possível trocar o endereço principal. Tente novamente.');
+    } finally {
+      salvandoRef.current = false;
+      setSalvando(false);
+    }
+  }
+
+  /** Mostra a mensagem do serviço e marca os campos recusados pela API. */
+  function mostrarErro(e: unknown, padrao: string) {
+    if (e instanceof EnderecosServiceError) {
+      setErroGeral(e.message);
+      if (e.campos) setErros(e.campos as ErrosEndereco);
+    } else {
+      setErroGeral(padrao);
     }
   }
 
@@ -139,6 +166,14 @@ export default function EnderecoFormularioScreen() {
                 <AppButton
                   title={salvando ? 'Salvando…' : 'Salvar endereço'}
                   onPress={() => void salvar()}
+                  disabled={salvando}
+                />
+              )}
+              {podeTornarPrincipal && (
+                <AppButton
+                  title="Tornar endereço principal"
+                  variant="outline"
+                  onPress={() => void tornarPrincipal()}
                   disabled={salvando}
                 />
               )}

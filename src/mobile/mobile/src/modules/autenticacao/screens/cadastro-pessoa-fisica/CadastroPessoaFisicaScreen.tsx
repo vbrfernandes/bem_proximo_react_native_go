@@ -36,6 +36,7 @@ import {
     validarSenha,
     validarTelefone,
 } from '@/modules/autenticacao/utils/validacoes';
+import { useBuscaCep } from '@/modules/enderecos/hooks/useBuscaCep';
 import { UI } from '@/styles/tokens';
 
 import { styles } from './cadastro-pessoa-fisica.styles';
@@ -75,6 +76,10 @@ export default function CadastroPessoaFisicaScreen() {
     const [endereco, setEndereco] = useState<EnderecoFormulario>(ENDERECO_VAZIO);
     const [rascunhoEndereco, setRascunhoEndereco] =
         useState<EnderecoFormulario>(ENDERECO_VAZIO);
+    // Ao terminar de digitar o CEP, preenche rua, bairro, cidade e UF (#227).
+    const buscaCep = useBuscaCep((dadosCep) =>
+        setRascunhoEndereco((anterior) => ({ ...anterior, ...dadosCep })),
+    );
 
     const [modalVisivel, setModalVisivel] = useState(false);
     const [erroModal, setErroModal] = useState<string | null>(null);
@@ -101,6 +106,7 @@ export default function CadastroPessoaFisicaScreen() {
 
     function abrirLocalizacao() {
         setRascunhoEndereco(endereco);
+        buscaCep.limpar();
         setErroModal(null);
         setModalVisivel(true);
     }
@@ -548,11 +554,27 @@ export default function CadastroPessoaFisicaScreen() {
                                                 ...anterior,
                                                 [campo.chave]: valor,
                                             }));
+                                            if (campo.chave === 'cep') {
+                                                buscaCep.aoDigitarCep(valor);
+                                            }
                                             setErroModal(null);
                                         }}
                                     />
                                 ))}
                             </ScrollView>
+
+                            {buscaCep.mensagem && (
+                                <Text
+                                    accessibilityLiveRegion="polite"
+                                    style={
+                                        buscaCep.erro
+                                            ? styles.errorText
+                                            : styles.modalDescription
+                                    }
+                                >
+                                    {buscaCep.mensagem}
+                                </Text>
+                            )}
 
                             {erroModal && (
                                 <Text style={styles.errorText}>

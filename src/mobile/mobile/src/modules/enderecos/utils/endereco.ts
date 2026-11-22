@@ -69,7 +69,9 @@ export function enderecoParaFormulario(endereco?: EnderecoUsuario): EnderecoForm
 
 /** "Rua dos Timbiras, 120 - Apto 202" */
 export function linhaRua(endereco: EnderecoInicial): string {
-  const base = `${endereco.logradouro}, ${endereco.numero}`;
+  // Endereços antigos podem ter só bairro, cidade e UF.
+  if (!endereco.logradouro) return 'Rua não informada';
+  const base = endereco.numero ? `${endereco.logradouro}, ${endereco.numero}` : endereco.logradouro;
   return endereco.complemento ? `${base} - ${endereco.complemento}` : base;
 }
 
@@ -80,5 +82,5 @@ export function linhaCidade(endereco: EnderecoInicial): string {
 
 /** "CEP 30140-071" */
 export function linhaCep(endereco: EnderecoInicial): string {
-  return `CEP ${formatarCEP(endereco.cep)}`;
+  return endereco.cep ? `CEP ${formatarCEP(endereco.cep)}` : 'CEP não informado';
 }

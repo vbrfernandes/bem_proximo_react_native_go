@@ -1,8 +1,8 @@
 {
-  "permissaoLocalizacao": "negada",
+  "centroPadrao": { "lat": -19.9208, "lng": -43.9378 },
   "marcadores": [
-    { "oportunidadeId": "demo-necessidade-alimentos", "x": 0.28, "y": 0.34 },
-    { "oportunidadeId": "demo-oferta-roupas", "x": 0.66, "y": 0.52 },
-    { "oportunidadeId": "demo-campanha-escola", "x": 0.42, "y": 0.72 }
+    { "oportunidadeId": "demo-necessidade-alimentos", "lat": -19.9208, "lng": -43.9378 },
+    { "oportunidadeId": "demo-oferta-roupas", "lat": -19.9310, "lng": -43.9270 },
+    { "oportunidadeId": "demo-campanha-escola", "lat": -19.8570, "lng": -43.9700 }
   ]
 }

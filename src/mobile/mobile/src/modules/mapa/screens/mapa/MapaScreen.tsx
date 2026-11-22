@@ -1,35 +1,79 @@
+import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import WebView from 'react-native-webview';
 
 import { AppButton } from '@/components/ui/AppButton';
-import { oportunidadesDestaqueMock, OportunidadeDestaqueMock } from '@/mocks/oportunidades';
 import mapaDados from '@/mocks/mapa.mock.json';
+import { oportunidadesDestaqueMock, OportunidadeDestaqueMock } from '@/mocks/oportunidades';
 import { UI, radius, spacing } from '@/styles/tokens';
 
+type Coordenada = { lat: number; lng: number };
+type Permissao = 'pendente' | 'concedida' | 'negada';
+type MarcadorMapa = { oportunidadeId: string; lat: number; lng: number; oportunidade: OportunidadeDestaqueMock };
+
 /**
- * Mapa de oportunidades (UI-B03, #179).
- * Não usa biblioteca de mapa nativa: os marcadores ficam posicionados sobre uma
- * área ilustrativa, para funcionar no Expo Go sem build nativo. Não lê a localização
- * do dispositivo e não envia nada para serviços externos.
+ * Mapa de oportunidades (UI-B03, #179) com OpenStreetMap via Leaflet, sem chave de API.
+ * A localização do aparelho fica no app e não é enviada a nenhum serviço. Os blocos do
+ * mapa vêm do OpenStreetMap, que recebe apenas a área exibida.
  */
 export default function MapaScreen() {
+  const [permissao, setPermissao] = useState<Permissao>('pendente');
+  const [posicao, setPosicao] = useState<Coordenada | null>(null);
   const [selecionadaId, setSelecionadaId] = useState<string | null>(null);
-  const permissao = mapaDados.permissaoLocalizacao as 'negada' | 'concedida';
 
-  const marcadores = useMemo(
+  useEffect(() => {
+    let ativo = true;
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (!ativo) return;
+      if (status !== 'granted') {
+        setPermissao('negada');
+        return;
+      }
+      setPermissao('concedida');
+      const atual = await Location.getCurrentPositionAsync({});
+      if (ativo) setPosicao({ lat: atual.coords.latitude, lng: atual.coords.longitude });
+    })();
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  const marcadores = useMemo<MarcadorMapa[]>(
     () =>
       mapaDados.marcadores
         .map((m) => {
           const oportunidade = oportunidadesDestaqueMock.find((o) => o.id === m.oportunidadeId);
           return oportunidade ? { ...m, oportunidade } : null;
         })
-        .filter((m): m is { oportunidadeId: string; x: number; y: number; oportunidade: OportunidadeDestaqueMock } => m !== null),
+        .filter((m): m is MarcadorMapa => m !== null),
     [],
   );
 
   const selecionada = marcadores.find((m) => m.oportunidadeId === selecionadaId)?.oportunidade ?? null;
+  const centro: Coordenada = posicao ?? mapaDados.centroPadrao;
+
+  const html = useMemo(
+    () =>
+      montarHtml(
+        centro,
+        posicao,
+        marcadores.map((m) => ({ id: m.oportunidadeId, lat: m.lat, lng: m.lng, icone: m.oportunidade.icone })),
+      ),
+    [centro, posicao, marcadores],
+  );
+
+  function aoReceberMensagem(evento: { nativeEvent: { data: string } }) {
+    try {
+      const dados = JSON.parse(evento.nativeEvent.data) as { tipo: string; id?: string };
+      if (dados.tipo === 'marcador' && dados.id) setSelecionadaId(dados.id);
+    } catch {
+      // Mensagens inesperadas são ignoradas.
+    }
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -40,31 +84,23 @@ export default function MapaScreen() {
           <View style={styles.aviso} accessibilityRole="alert">
             <Text style={styles.avisoTitulo}>Localização não autorizada</Text>
             <Text style={styles.avisoTexto}>
-              Sem o GPS, o mapa mostra oportunidades em uma área geral. Você pode autorizar a localização nas configurações ou continuar sem ela.
+              Sem o GPS, o mapa mostra Belo Horizonte. Você pode autorizar a localização nas configurações ou continuar sem ela.
             </Text>
-            <AppButton title="Revisar permissão" variant="outline" onPress={() => router.navigate('/autenticacao/permissao-localizacao')} />
+            <AppButton
+              title="Revisar permissão"
+              variant="outline"
+              onPress={() => router.navigate('/autenticacao/permissao-localizacao')}
+            />
           </View>
         )}
 
         <View style={styles.mapa} accessibilityLabel="Mapa de oportunidades">
-          <View style={styles.rua1} />
-          <View style={styles.rua2} />
-          {marcadores.map((m) => {
-            const ativo = m.oportunidadeId === selecionadaId;
-            return (
-              <Pressable
-                key={m.oportunidadeId}
-                accessibilityRole="button"
-                accessibilityLabel={`${m.oportunidade.titulo}, ${m.oportunidade.tipoLabel}`}
-                accessibilityState={{ selected: ativo }}
-                onPress={() => setSelecionadaId(m.oportunidadeId)}
-                style={[styles.marcador, { left: `${m.x * 100}%`, top: `${m.y * 100}%` }, ativo && styles.marcadorAtivo]}
-              >
-                <Text style={styles.marcadorTexto}>{m.oportunidade.icone}</Text>
-              </Pressable>
-            );
-          })}
-          <Text style={styles.legenda}>Área ilustrativa</Text>
+          <WebView
+            originWhitelist={['*']}
+            source={{ html }}
+            onMessage={aoReceberMensagem}
+            style={styles.webview}
+          />
         </View>
 
         {selecionada ? (
@@ -78,50 +114,68 @@ export default function MapaScreen() {
           <Text style={styles.dica}>Toque em um marcador para ver a publicação.</Text>
         )}
 
-        <AppButton title="Continuar buscando sem GPS" onPress={() => router.navigate('/principal/explorar')} />
+        <Pressable accessibilityRole="button" onPress={() => router.navigate('/principal/explorar')}>
+          <Text style={styles.link}>Continuar buscando sem GPS</Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+function montarHtml(
+  centro: Coordenada,
+  posicao: Coordenada | null,
+  marcadores: { id: string; lat: number; lng: number; icone: string }[],
+): string {
+  const dados = JSON.stringify({ centro, posicao, marcadores });
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body,#mapa{margin:0;height:100%;width:100%}</style>
+</head>
+<body>
+<div id="mapa"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var dados = ${dados};
+var mapa = L.map('mapa').setView([dados.centro.lat, dados.centro.lng], 13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap'
+}).addTo(mapa);
+dados.marcadores.forEach(function (m) {
+  var icone = L.divIcon({
+    className: '',
+    html: '<div style="font-size:26px;text-align:center">' + m.icone + '</div>',
+    iconSize: [34, 34],
+    iconAnchor: [17, 17]
+  });
+  L.marker([m.lat, m.lng], { icon: icone }).addTo(mapa).on('click', function () {
+    window.ReactNativeWebView.postMessage(JSON.stringify({ tipo: 'marcador', id: m.id }));
+  });
+});
+if (dados.posicao) {
+  L.circleMarker([dados.posicao.lat, dados.posicao.lng], {
+    radius: 8, color: '#0A415C', fillColor: '#0A415C', fillOpacity: 1
+  }).addTo(mapa);
+}
+</script>
+</body>
+</html>`;
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: UI.background },
   conteudo: { padding: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.md },
   titulo: { color: UI.navy, fontSize: 26, fontWeight: '700' },
-  aviso: {
-    backgroundColor: UI.softBackground,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
+  aviso: { backgroundColor: UI.softBackground, borderRadius: radius.card, padding: spacing.lg, gap: spacing.sm },
   avisoTitulo: { color: UI.navy, fontWeight: '700', fontSize: 16 },
   avisoTexto: { color: UI.muted, fontSize: 14, lineHeight: 20 },
-  mapa: {
-    height: 320,
-    borderRadius: radius.card,
-    backgroundColor: '#E9EFE7',
-    borderColor: UI.border,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  rua1: { position: 'absolute', left: 0, right: 0, top: '45%', height: 14, backgroundColor: '#FFFFFF' },
-  rua2: { position: 'absolute', top: 0, bottom: 0, left: '55%', width: 14, backgroundColor: '#FFFFFF' },
-  marcador: {
-    position: 'absolute',
-    width: 40,
-    height: 40,
-    marginLeft: -20,
-    marginTop: -20,
-    borderRadius: 20,
-    backgroundColor: UI.surface,
-    borderColor: UI.navy,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  marcadorAtivo: { borderColor: UI.orange, borderWidth: 3 },
-  marcadorTexto: { fontSize: 20 },
-  legenda: { position: 'absolute', right: spacing.sm, bottom: spacing.sm, color: UI.muted, fontSize: 12 },
+  mapa: { height: 340, borderRadius: radius.card, overflow: 'hidden', borderColor: UI.border, borderWidth: 1 },
+  webview: { flex: 1, backgroundColor: '#E9EFE7' },
   resumo: {
     backgroundColor: UI.surface,
     borderColor: UI.border,
@@ -135,4 +189,5 @@ const styles = StyleSheet.create({
   resumoTexto: { color: UI.muted, fontSize: 14, lineHeight: 20 },
   resumoLocal: { color: UI.navy, fontSize: 13, marginTop: spacing.xs },
   dica: { color: UI.muted, fontSize: 14 },
+  link: { color: UI.teal, fontWeight: '700', textAlign: 'center', paddingVertical: spacing.md },
 });

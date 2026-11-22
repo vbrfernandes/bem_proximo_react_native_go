@@ -92,6 +92,32 @@ func TestIntegracaoPerfilInstitucionalPostgres(t *testing.T) {
 		perfil.Avaliacoes[0].Nota != 5 {
 		t.Fatalf("avaliações persistidas incorretas: %+v", perfil.Avaliacoes)
 	}
+	// O principal vence a ordem de UUID; perfil e catálogo devem usar a mesma localidade.
+	exec("UPDATE public.endereco SET principal=FALSE WHERE usuario_id=$1::uuid", instituicaoID)
+	exec("INSERT INTO public.endereco(id,usuario_id,cep,logradouro,numero,bairro,cidade,estado,principal) VALUES ('ffffffff-ffff-4fff-afff-ffffffffffff',$1::uuid,'30140071','Outra Rua Privada','999','Funcionários','Belo Horizonte','MG',TRUE)", instituicaoID)
+	perfil, err = repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
+	if err != nil || perfil.Localidade != "Funcionários, Belo Horizonte, MG" {
+		t.Fatalf("principal não priorizado no perfil: %+v %v", perfil, err)
+	}
+	resumo, err := repo.Detalhar(ctx, instituicaoID, "instituicao")
+	if err != nil || resumo.Local != perfil.Localidade {
+		t.Fatalf("localidades divergentes: %+v %+v %v", resumo, perfil, err)
+	}
+	// Sem principal, usa o mesmo fallback determinístico do perfil da conta.
+	exec("UPDATE public.endereco SET principal=FALSE WHERE usuario_id=$1::uuid", instituicaoID)
+	exec("UPDATE public.endereco SET principal=TRUE WHERE usuario_id=$1::uuid AND bairro='Centro'", instituicaoID)
+	perfil, err = repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
+	resumo, erroResumo := repo.Detalhar(ctx, instituicaoID, "instituicao")
+	if err != nil || erroResumo != nil || perfil.Localidade != "Centro, Belo Horizonte, MG" || resumo.Local != perfil.Localidade {
+		t.Fatalf("troca de principal não refletida: %+v %+v %v %v", perfil, resumo, err, erroResumo)
+	}
+	exec("UPDATE public.endereco SET principal=FALSE WHERE usuario_id=$1::uuid", instituicaoID)
+	perfil, err = repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
+	resumo, erroResumo = repo.Detalhar(ctx, instituicaoID, "instituicao")
+	if err != nil || erroResumo != nil || resumo.Local != perfil.Localidade {
+		t.Fatalf("fallback divergente: %+v %+v %v %v", perfil, resumo, err, erroResumo)
+	}
+
 	exec("UPDATE public.publicacao SET status='PAUSADA' WHERE id=$1::uuid", publicacaoID)
 	perfil, err = repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
 	if err != nil || len(perfil.Publicacoes) != 0 {

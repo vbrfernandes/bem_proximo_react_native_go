@@ -487,7 +487,7 @@ interface Oportunidade {
   categoria: string;
   local: string;            // bairro/cidade/UF, nunca rua ou número
   status: string;           // publicações listadas estão ATIVAS
-  quantidade: number;
+  quantidade: number; // Número de tipos de itens; zero para instituições.
   prioridade?: string | null;
   instituicao_id?: string | null;
   criado_em: string;

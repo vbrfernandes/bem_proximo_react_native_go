@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WebView from 'react-native-webview';
 
@@ -25,25 +25,45 @@ export default function MapaScreen() {
   const [selecionadaId, setSelecionadaId] = useState<string | null>(null);
   const [falhaMapa, setFalhaMapa] = useState(false);
 
+  async function verificarPermissao() {
+    const { status } = await Location.getForegroundPermissionsAsync();
+    if (status !== 'granted') {
+      setPermissao('negada');
+      setPosicao(null);
+      return;
+    }
+    setPermissao('concedida');
+    try {
+      const atual = await Location.getCurrentPositionAsync({});
+      setPosicao({ lat: atual.coords.latitude, lng: atual.coords.longitude });
+    } catch {
+      // Sem posição disponível (GPS desligado ou emulador sem localização), o mapa segue nas doações.
+    }
+  }
+
+  async function revisarPermissao() {
+    const { canAskAgain } = await Location.getForegroundPermissionsAsync();
+    if (canAskAgain) {
+      await Location.requestForegroundPermissionsAsync();
+    } else {
+      await Linking.openSettings();
+    }
+    await verificarPermissao();
+  }
+
   useEffect(() => {
     let ativo = true;
     (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (!ativo) return;
-      if (status !== 'granted') {
-        setPermissao('negada');
-        return;
-      }
-      setPermissao('concedida');
-      try {
-        const atual = await Location.getCurrentPositionAsync({});
-        if (ativo) setPosicao({ lat: atual.coords.latitude, lng: atual.coords.longitude });
-      } catch {
-        // Sem posição disponível (GPS desligado ou emulador sem localização), o mapa segue nas doações.
-      }
+      await Location.requestForegroundPermissionsAsync();
+      if (ativo) await verificarPermissao();
     })();
+    // Ao voltar das configurações do aparelho, a permissão é verificada de novo.
+    const assinatura = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active' && ativo) void verificarPermissao();
+    });
     return () => {
       ativo = false;
+      assinatura.remove();
     };
   }, []);
 
@@ -75,6 +95,7 @@ export default function MapaScreen() {
     try {
       const dados = JSON.parse(evento.nativeEvent.data) as { tipo: string; id?: string };
       if (dados.tipo === 'marcador' && dados.id) setSelecionadaId(dados.id);
+      if (dados.tipo === 'falha') setFalhaMapa(true);
     } catch {
       // Mensagens inesperadas são ignoradas.
     }
@@ -94,7 +115,7 @@ export default function MapaScreen() {
             <AppButton
               title="Revisar permissão"
               variant="outline"
-              onPress={() => router.navigate('/autenticacao/permissao-localizacao')}
+              onPress={() => void revisarPermissao()}
             />
           </View>
         )}
@@ -149,8 +170,16 @@ function montarHtml(
 </head>
 <body>
 <div id="mapa"></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+function falhar() {
+  window.ReactNativeWebView.postMessage(JSON.stringify({ tipo: 'falha' }));
+}
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="falhar()"></script>
+<script>
+if (typeof L === 'undefined') {
+  falhar();
+} else {
 var dados = ${dados};
 var mapa = L.map('mapa').setView([dados.centro.lat, dados.centro.lng], 13);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -158,6 +187,9 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap'
 }).addTo(mapa);
 var pontos = dados.marcadores.map(function (m) { return [m.lat, m.lng]; });
+if (dados.posicao) {
+  pontos.push([dados.posicao.lat, dados.posicao.lng]);
+}
 if (pontos.length > 0) {
   mapa.fitBounds(pontos, { padding: [40, 40], maxZoom: 14 });
 }
@@ -176,6 +208,7 @@ if (dados.posicao) {
   L.circleMarker([dados.posicao.lat, dados.posicao.lng], {
     radius: 8, color: '#0A415C', fillColor: '#0A415C', fillOpacity: 1
   }).addTo(mapa);
+}
 }
 </script>
 </body>

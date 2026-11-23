@@ -21,6 +21,14 @@ Se a confirmação de e-mail ainda não disponibilizar sessão, o mobile espera 
 
 Se a identidade for criada no Supabase Auth, mas o POST de perfil falhar ou for interrompido, o mobile, ao recuperar uma sessão válida, consulta **GET /usuarios/me**. `200` indica perfil concluído; `404 PROFILE_NOT_FOUND` indica que a identidade Auth existe, mas o perfil da aplicação ainda precisa ser criado. Nesse caso, o mobile pode reenviar os dados pendentes a POST /usuarios/perfil **sem criar uma segunda identidade Auth**. Se o servidor concluiu o POST mas a resposta se perdeu, GET /usuarios/me confirma o resultado antes de novas tentativas. `409 PROFILE_ALREADY_EXISTS` no POST exige consultar GET /usuarios/me: `200` confirma o cadastro existente; não se deve repetir o POST indefinidamente. Outros `409` exigem correção do conflito. Em `409 DOCUMENT_ALREADY_EXISTS`, o CPF/CNPJ pertence a outra conta: o mobile chama **DELETE /usuarios/me/identidade-pendente** para apagar a identidade Auth recém-criada (que não tem perfil), descarta o rascunho, encerra a sessão local e orienta a pessoa a refazer o cadastro (seção 6.4).
 
+Na criação de uma identidade nova (#249), antes de `signUp`, o mobile chama **POST /cadastro/validar-documento**, sem autenticação, com `{ "tipo": "CPF" | "CNPJ", "documento": "valor normalizado" }`. O backend normaliza a máscara e valida formato e dígitos verificadores, consultando apenas a existência nas tabelas de perfil. Não recebe e-mail, senha ou token e não retorna dados do titular.
+
+Respostas: **204** permite prosseguir; **409 DOCUMENT_ALREADY_EXISTS** informa que o CPF/CNPJ está sendo utilizado por outra conta e orienta entrar ou recuperar a senha; **422 VALIDATION_ERROR** indica documento inválido; **429 RATE_LIMITED**, com `Retry-After`, limita tentativas; **503 SERVICE_UNAVAILABLE** indica falha/timeout da consulta. JSON inválido, campos extras ou corpo acima de 1 KiB são recusados com **400 BAD_REQUEST**. O mobile só prossegue com 204; falha de conexão, timeout de 15 segundos ou resposta inesperada interrompem a tentativa sem chamar Auth. O backend limita a consulta a 3 segundos e envia `Cache-Control: no-store`.
+
+A rota limita a 10 tentativas por 5 minutos por IP da conexão, em memória por processo, inclusive entradas inválidas. Não confia em `X-Forwarded-For`. Atrás de proxy, o endereço considerado é o do proxy; configurar limite por cliente no gateway confiável antes de exposição pública, compartilhado entre réplicas. A resposta permite inferir conflito do documento, mas nunca revela titular ou e-mail: o limite reduz enumeração, não a elimina. Não registrar corpos de requisição/documentos em logs.
+
+A consulta não reserva o documento e não impede uma chamada direta ao Supabase Auth. A unicidade transacional na gravação e o descarte da #214 continuam obrigatórios em concorrência. A retomada da #229 ocorre antes da consulta: uma identidade já criada não deve ser bloqueada na tentativa de recuperação. Não há migration nova nem hook de Auth nesta solução. Implantar primeiro a API com a rota e depois atualizar o app; se a rota não estiver disponível, o novo app bloqueia novos cadastros em vez de avançar silenciosamente. Não habilitar o hook da implementação anterior.
+
 O mobile mantém um **rascunho temporário de cadastro** apenas com dados estritamente necessários para retomar o POST. Ele nunca deve guardar senha, access token, refresh token nem outras credenciais. O rascunho deve receber proteção apropriada no dispositivo, ser removido após sucesso, poder ser descartado pelo usuário e ter política de expiração/limpeza. A implementação do rascunho deve ser conferida no serviço mobile; não faz parte do contrato HTTP. A transação do backend cobre usuario, especialização, instituicao quando aplicável e endereco inicial; a identidade Auth, criada separadamente, pode existir sem perfil até a retomada ou até ser descartada por DELETE /usuarios/me/identidade-pendente.
 
 ## 3. Convenções
@@ -71,7 +79,8 @@ POST, GET e PATCH retornam, quando aplicável, **o mesmo objeto de perfil**, sem
 | status | status_conta. |
 | criado_em, atualizado_em | Data/hora ISO 8601 com fuso. |
 | excluido_em | Data/hora ISO 8601 com fuso ou null. |
-| endereco | Objeto do endereço inicial com cep, logradouro, numero, bairro, cidade, estado e complemento opcional; não inclui coordenadas. |
+| endereco | Objeto do endereço **principal** com cep, logradouro, numero, bairro, cidade, estado e complemento opcional; não inclui coordenadas. Logo após o cadastro, é o endereço inicial. |
+| enderecos | Lista de todos os endereços do usuário, cada um com `id`, os campos de `endereco` e `principal` (boolean). O principal vem primeiro; os demais na ordem de criação. Mesmo formato de GET /usuarios/me/enderecos (seção 6.6). |
 | tipo_conta | CPF ou CNPJ. |
 | dados_cpf | Objeto { nome_completo: string, cpf: string } para CPF; senão null. |
 | dados_cnpj | Objeto { razao_social: string, nome_fantasia: string, cnpj: string } para CNPJ; senão null. |
@@ -81,7 +90,7 @@ CPF exige dados_cpf e dados_cnpj: null, instituicao: null. CNPJ exige dados_cnpj
 
 ## 6. Endpoints
 
-Todos exigem Bearer token. Nenhum recebe UUID na rota ou no corpo. A API usa somente a identidade validada do token.
+Todos exigem Bearer token. A API usa somente a identidade validada do token para saber de quem são os dados; nenhuma rota recebe UUID de usuário na rota ou no corpo. As rotas de endereço (seção 6.6) recebem na rota apenas o `id` do **endereço**, e só encontram endereços do próprio usuário.
 
 | Método e rota | Responsabilidade | Sucesso |
 |---|---|---|
@@ -90,6 +99,10 @@ Todos exigem Bearer token. Nenhum recebe UUID na rota ou no corpo. A API usa som
 | PATCH /usuarios/me | Editar campos permitidos do perfil existente. | 200 OK + perfil canônico atualizado. |
 | DELETE /usuarios/me/identidade-pendente | Apagar a identidade Supabase Auth da própria conta quando ela ainda não tem perfil (cadastro cancelado por CPF/CNPJ já em uso). | 204 No Content, sem corpo. |
 | DELETE /usuarios/me | Excluir logicamente a própria conta após reautenticação por senha (recurso opcional). | 204 No Content, sem corpo. |
+| GET /usuarios/me/enderecos | Listar os endereços do usuário, principal primeiro. | 200 OK + `{ "enderecos": [...] }`. |
+| POST /usuarios/me/enderecos | Adicionar um endereço. | 201 Created + endereço criado. |
+| PATCH /usuarios/me/enderecos/{id} | Editar campos de um endereço do próprio usuário. | 200 OK + endereço atualizado. |
+| PUT /usuarios/me/enderecos/{id}/principal | Tornar o endereço o principal do usuário. | 200 OK + endereço. |
 
 ### 6.1 POST /usuarios/perfil
 
@@ -277,9 +290,64 @@ Se a operação no Auth terminar, mas a atualização no PostgreSQL falhar, o co
 | 422 Unprocessable Entity | VALIDATION_ERROR | Query string não permitida. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha interna do servidor. |
 | 503 Service Unavailable | SERVICE_UNAVAILABLE | Supabase Auth administrativo indisponível. |
+
+### 6.6 Endereços do usuário (#227)
+
+O usuário pode ter vários endereços, e exatamente um deles é o **principal** (coluna `endereco.principal`, com índice único parcial que impede dois principais por usuário). O endereço criado no cadastro (6.1) já nasce principal. Endereços novos entram como não principais; o principal só muda por PUT /usuarios/me/enderecos/{id}/principal. O campo `endereco` do perfil (seção 5) é sempre o principal.
+
+Representação de um endereço:
+
+```json
+{
+  "id": "7f1d2c3b-4a5e-4f60-8b71-92a3b4c5d6e7",
+  "cep": "30140071",
+  "logradouro": "Rua dos Timbiras",
+  "numero": "120",
+  "complemento": "Apto 301",
+  "bairro": "Funcionários",
+  "cidade": "Belo Horizonte",
+  "estado": "MG",
+  "principal": false
+}
+```
+
+`complemento` é omitido quando não existe. Coordenadas não são aceitas nem retornadas. Endereços antigos podem ter apenas bairro, cidade e estado; nesse caso `cep`, `logradouro` e `numero` vêm como string vazia.
+
+Regras dos campos (as mesmas do endereço do cadastro, seção 3): `cep` com 8 dígitos sem máscara; `logradouro` até 200 caracteres; `numero` até 20; `bairro` e `cidade` até 100; `estado` com a sigla de uma UF (letras minúsculas são aceitas e gravadas em maiúsculas); `complemento` opcional até 100. Espaços nas pontas são removidos. Campos fora desta lista (inclusive `id`, `usuario_id` e `principal`) retornam 422 com `fields` apontando o campo.
+
+**GET /usuarios/me/enderecos** — sem corpo e sem query. 200 com `{ "enderecos": [ ... ] }`, principal primeiro e os demais na ordem de criação.
+
+**POST /usuarios/me/enderecos** — corpo com `cep`, `logradouro`, `numero`, `bairro`, `cidade` e `estado` obrigatórios e `complemento` opcional (omitido ou vazio = sem complemento; `null` não é aceito, como no cadastro). 201 com o endereço criado (`principal: false`). Cada usuário pode ter no máximo 10 endereços.
+
+**PATCH /usuarios/me/enderecos/{id}** — corpo com ao menos um dos campos acima; campo ausente não muda. `complemento: null` ou vazio remove o complemento. O resultado é validado completo, então um endereço antigo sem rua ou número só pode ser editado se ficar completo. Se CEP, rua, número, bairro, cidade ou UF mudarem, latitude e longitude antigas são apagadas. 200 com o endereço atualizado.
+
+**PUT /usuarios/me/enderecos/{id}/principal** — sem corpo. Desmarca o principal anterior e marca este na mesma transação. Repetir a chamada não muda nada. 200 com o endereço (`principal: true`).
+
+As escritas travam a linha do usuário até o fim da transação, então duas alterações de endereço da mesma conta não rodam ao mesmo tempo (limite e troca de principal ficam consistentes).
+
+Autorização: o `{id}` só encontra endereços do usuário do token. Endereço de outra pessoa, inexistente ou `id` que não é UUID retornam o mesmo 404 ADDRESS_NOT_FOUND, sem revelar se o endereço existe. Para usar um endereço numa publicação (#222), o backend deve conferir que ele pertence ao usuário antes de gravar `publicacao.endereco_id`; o pacote `enderecos` oferece `PertenceAoUsuario` para isso.
+
+| HTTP | code | Cenário |
+|---|---|---|
+| 200 / 201 | — | Sucesso, conforme a rota. |
+| 400 Bad Request | BAD_REQUEST | JSON malformado, corpo que não é objeto, Content-Type diferente de JSON ou corpo acima de 16 KB (POST/PATCH). |
+| 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado. |
+| 403 Forbidden | FORBIDDEN | Conta que não está ATIVA (EXCLUSAO_SOLICITADA ou EXCLUIDA): endereços só podem ser lidos e alterados por contas ativas. |
+| 404 Not Found | PROFILE_NOT_FOUND | Identidade ainda sem perfil de aplicação. |
+| 404 Not Found | ADDRESS_NOT_FOUND | Endereço inexistente, de outro usuário ou `id` inválido. |
+| 409 Conflict | ADDRESS_LIMIT_REACHED | POST com o usuário já tendo 10 endereços. |
+| 422 Unprocessable Entity | VALIDATION_ERROR | Query string presente, campo inválido, ausente, inesperado ou PATCH vazio. |
+| 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada. |
+
+Exemplo 422:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Dados inválidos.", "fields": { "cep": "CEP deve conter 8 dígitos.", "estado": "Informe a sigla de uma UF." } } }
+```
+
 ## 7. Padrão de sucesso, erro e HTTP
 
-Sucesso de POST, GET e PATCH retorna diretamente o perfil canônico. Não há envelope de sucesso. Os dois endpoints DELETE retornam 204 No Content, sem corpo.
+Sucesso de POST, GET e PATCH de perfil retorna diretamente o perfil canônico; as rotas de endereço retornam o endereço (ou `{ "enderecos": [...] }` na listagem), conforme a seção 6.6. Não há envelope de sucesso. Os dois endpoints DELETE retornam 204 No Content, sem corpo.
 
 Erro sempre usa esta estrutura:
 
@@ -299,12 +367,14 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 |---|---|---|
 | 400 Bad Request | BAD_REQUEST | JSON inválido em POST/PATCH ou corpo enviado em DELETE /usuarios/me. |
 | 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em qualquer endpoint. |
-| 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. |
+| 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. Nas rotas de endereço, qualquer status diferente de ATIVA (inclusive EXCLUSAO_SOLICITADA) também recebe 403 (seção 6.6). |
 | 403 Forbidden | RECENT_AUTH_REQUIRED | DELETE /usuarios/me sem confirmação recente de senha. |
-| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me sem perfil da aplicação. |
+| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me ou rota de endereço sem perfil da aplicação. |
+| 404 Not Found | ADDRESS_NOT_FOUND | Rota de endereço com `id` inexistente, de outro usuário ou inválido (seção 6.6). |
 | 404 Not Found | NOT_FOUND | Caminho de API inexistente. |
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. Em DELETE /usuarios/me/identidade-pendente, PROFILE_ALREADY_EXISTS indica que a conta já tem perfil. |
-| 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH ou query string em DELETE /usuarios/me. |
+| 409 Conflict | ADDRESS_LIMIT_REACHED | POST /usuarios/me/enderecos com o limite de 10 endereços atingido. |
+| 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH, query string em DELETE /usuarios/me ou nas rotas de endereço, ou PATCH de endereço vazio. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
 | 503 Service Unavailable | SERVICE_UNAVAILABLE | Falha no health, descarte de identidade pendente sem chave administrativa ou operação administrativa de exclusão lógica indisponível. |
 

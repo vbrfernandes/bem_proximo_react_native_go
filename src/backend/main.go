@@ -14,6 +14,7 @@ import (
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/auth"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/config"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/database"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/enderecos"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/httpapi"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/perfil"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/usuarios"
@@ -68,6 +69,7 @@ func run() error {
 	servicoPerfil := perfil.NovoServico(repositorioPerfil)
 
 	router := httpapi.NewRouter(pool, verifier)
+	httpapi.RegisterDocumentoCadastroRoute(router, usuarios.NovaConsultaDocumentoPostgres(pool))
 
 	// GET e PATCH /usuarios/me.
 	httpapi.RegisterPerfilRoutes(
@@ -124,6 +126,10 @@ func run() error {
 		repositorioUsuarios,
 		removedorIdentidade,
 	)
+
+	// Endereços do usuário logado (/usuarios/me/enderecos, #227).
+	servicoEnderecos := enderecos.NovoServico(enderecos.NovoRepositorioPostgres(pool))
+	httpapi.RegisterEnderecosRoutes(router, verifier, servicoEnderecos)
 
 	// Funcionalidade da PR #196.
 	// DELETE /usuarios/me.

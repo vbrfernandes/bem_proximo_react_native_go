@@ -1,7 +1,20 @@
+
 import type { PublicacaoMock } from "@/modules/explorar/explorar.mock";
 import { perfilCpfMock, perfilCnpjMock } from "@/mocks/usuarios";
 
-export type SituacaoPublicacao = "ativa" | "concluida" | "cancelada";
+// Valores do enum status_publicacao do banco.
+export type StatusPublicacao =
+  | "ATIVA"
+  | "PAUSADA"
+  | "CONCLUIDA"
+  | "CANCELADA"
+  | "EXPIRADA";
+
+// Abas da tela Minhas publicações.
+export type SituacaoPublicacao =
+  | "ativa"
+  | "concluida"
+  | "cancelada";
 
 export type InteressadoPublicacaoMock = {
   id: string;
@@ -10,18 +23,47 @@ export type InteressadoPublicacaoMock = {
   tempo: string;
 };
 
-export type PublicacaoPropriaMock = PublicacaoMock & {
+export type PublicacaoPropriaMock = Omit<
+  PublicacaoMock,
+  "status"
+> & {
   autorId: string;
-  situacao: SituacaoPublicacao;
+  status: StatusPublicacao;
   resumo: string;
   criadoEm: string;
 
-  // Informações adicionais da tela de detalhes.
   totalInteressados?: number;
   interessados?: InteressadoPublicacaoMock[];
 };
 
-// Usuário fictício usado exclusivamente nesta demonstração.
+// Converte o status do banco para o texto apresentado na tela.
+export function rotuloStatusPublicacao(
+  publicacao: Pick<PublicacaoPropriaMock, "tipo" | "status">,
+): string {
+  switch (publicacao.status) {
+    case "ATIVA":
+      if (publicacao.tipo === "pedido") return "Aberto";
+      if (publicacao.tipo === "campanha") return "Aberta";
+      if (publicacao.tipo === "instituicao") return "Ativa";
+      return "Disponível";
+
+    case "CONCLUIDA":
+      if (publicacao.tipo === "pedido") return "Atendido";
+      if (publicacao.tipo === "campanha") return "Encerrada";
+      return "Concluída";
+
+    case "CANCELADA":
+      return "Cancelada";
+
+    case "PAUSADA":
+      return "Pausada";
+
+    case "EXPIRADA":
+      return "Expirada";
+  }
+}
+
+// Usuário fictício usado exclusivamente na demonstração.
 export const USUARIO_FICTICIO_ID = perfilCpfMock.id;
 
 export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
@@ -36,13 +78,11 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     local: "Lourdes, BH",
     distancia: "0 km",
     quantidade: "2 cestas básicas",
-    status: "Disponível",
-    situacao: "ativa",
+    status: "ATIVA",
     resumo: "Oferta · 2 interessados",
     criadoEm: "2026-11-10T10:00:00Z",
 
     totalInteressados: 2,
-
     interessados: [
       {
         id: "interessado-01",
@@ -64,8 +104,7 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     local: "Belo Horizonte, MG",
     distancia: "0 km",
     quantidade: "1 cesta básica necessária",
-    status: "Aberto",
-    situacao: "ativa",
+    status: "ATIVA",
     resumo: "Pedido · 1 oferta de ajuda",
     totalInteressados: 1,
     interessados: [
@@ -78,6 +117,7 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     ],
     criadoEm: "2026-11-11T09:00:00Z",
   },
+
   {
     id: "minha-campanha-01",
     autorId: USUARIO_FICTICIO_ID,
@@ -89,11 +129,11 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     local: "Belo Horizonte, MG",
     distancia: "0 km",
     quantidade: "18 de 40 agasalhos",
-    status: "Aberta",
-    situacao: "ativa",
+    status: "ATIVA",
     resumo: "Campanha · 18 de 40 agasalhos",
     criadoEm: "2026-11-12T14:00:00Z",
   },
+
   {
     id: "minha-oferta-02",
     autorId: USUARIO_FICTICIO_ID,
@@ -105,76 +145,92 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     local: "Belo Horizonte, MG",
     distancia: "0 km",
     quantidade: "8 peças de roupa",
-    status: "Em andamento",
-    situacao: "ativa",
+    status: "ATIVA",
     resumo: "Oferta · entrega combinada",
     criadoEm: "2026-11-13T15:00:00Z",
   },
+
   {
     id: "minha-oferta-03",
     autorId: USUARIO_FICTICIO_ID,
     tipo: "oferta",
     titulo: "Doação de livros",
-    descricao: "Livros escolares entregues a uma instituição comunitária.",
+    descricao:
+      "Livros escolares entregues a uma instituição comunitária.",
     categoria: "Educação",
     local: "Belo Horizonte, MG",
     distancia: "0 km",
     quantidade: "12 livros doados",
-    status: "Concluída",
-    situacao: "concluida",
+    status: "CONCLUIDA",
     resumo: "Oferta · doação concluída",
     criadoEm: "2026-11-01T11:00:00Z",
   },
+
   {
     id: "minha-necessidade-02",
     autorId: USUARIO_FICTICIO_ID,
     tipo: "pedido",
     titulo: "Materiais escolares",
-    descricao: "Pedido cancelado de materiais escolares para estudantes.",
+    descricao:
+      "Pedido cancelado de materiais escolares para estudantes.",
     categoria: "Educação",
     local: "Belo Horizonte, MG",
     distancia: "0 km",
     quantidade: "20 kits escolares",
-    status: "Cancelada",
-    situacao: "cancelada",
+    status: "CANCELADA",
     resumo: "Pedido · cancelado",
     criadoEm: "2026-10-28T12:00:00Z",
   },
 
   // Registro pertencente a OUTRO usuário.
-  // Deve ser excluído da listagem e dos detalhes.
+  // Não deve aparecer na listagem nem nos detalhes.
   {
     id: "publicacao-outro-usuario",
     autorId: perfilCnpjMock.id,
     tipo: "oferta",
     titulo: "Oferta de outro usuário",
-    descricao: "Esta publicação não pertence ao usuário fictício.",
+    descricao:
+      "Esta publicação não pertence ao usuário fictício.",
     categoria: "Alimentos",
     local: "Belo Horizonte, MG",
     distancia: "0 km",
     quantidade: "10 itens",
-    status: "Disponível",
-    situacao: "ativa",
+    status: "ATIVA",
     resumo: "Oferta de outro usuário",
     criadoEm: "2026-11-14T10:00:00Z",
   },
 ];
 
+// Relaciona cada aba ao status correspondente.
+const STATUS_POR_ABA: Record<
+  SituacaoPublicacao,
+  StatusPublicacao
+> = {
+  ativa: "ATIVA",
+  concluida: "CONCLUIDA",
+  cancelada: "CANCELADA",
+};
+
+// Lista somente as publicações do usuário e da aba escolhida.
 export function listarMinhasPublicacoes(
   situacao: SituacaoPublicacao,
   usuarioId = USUARIO_FICTICIO_ID,
 ): PublicacaoPropriaMock[] {
   return minhasPublicacoesMock.filter(
     (publicacao) =>
-      publicacao.autorId === usuarioId && publicacao.situacao === situacao,
+      publicacao.autorId === usuarioId &&
+      publicacao.status === STATUS_POR_ABA[situacao],
   );
 }
 
+// Consulta uma publicação, verificando seu proprietário.
 export function buscarMinhaPublicacao(
   id: string,
   usuarioId = USUARIO_FICTICIO_ID,
 ): PublicacaoPropriaMock | undefined {
   return minhasPublicacoesMock.find(
-    (publicacao) => publicacao.id === id && publicacao.autorId === usuarioId,
+    (publicacao) =>
+      publicacao.id === id &&
+      publicacao.autorId === usuarioId,
   );
 }

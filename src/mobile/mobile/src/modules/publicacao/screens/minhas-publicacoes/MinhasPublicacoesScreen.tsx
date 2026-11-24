@@ -3,7 +3,6 @@ import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Image,
   Pressable,
@@ -16,6 +15,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
   listarMinhasPublicacoes,
+  rotuloStatusPublicacao,
   type SituacaoPublicacao,
 } from "@/modules/publicacao/mocks/minhasPublicacoes.mock";
 import { UI } from "@/styles/tokens";
@@ -84,7 +84,7 @@ export default function MinhasPublicacoesScreen() {
   }
 
   function novaPublicacao() {
-    router.push("/publicacao/nova");
+    router.push("/publicar");
   }
 
   function tentarNovamente() {
@@ -189,11 +189,12 @@ export default function MinhasPublicacoesScreen() {
             renderItem={({ item }) => (
               <PublicacaoCard
                 publicacao={item}
+                statusTexto={rotuloStatusPublicacao(item)}
                 compact
                 resumo={item.resumo}
                 onPress={() => abrirDetalhes(item.id)}
                 onEditar={
-                  item.situacao === "ativa"
+                  item.status === "ATIVA"
                     ? () => abrirEdicao(item.id)
                     : undefined
                 }

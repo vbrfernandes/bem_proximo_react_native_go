@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppButton } from "@/components/ui/AppButton";
 import {
   buscarMinhaPublicacao,
+  rotuloStatusPublicacao,
   type PublicacaoPropriaMock,
 } from "@/modules/publicacao/mocks/minhasPublicacoes.mock";
 import { UI } from "@/styles/tokens";
@@ -35,8 +36,8 @@ const TIPOS = {
 
 const SITUACOES = {
   oferta: ["Disponível", "Em andamento", "Concluída"],
-  pedido: ["Aberto", "Em andamento", "Concluído"],
-  campanha: ["Aberta", "Em andamento", "Concluída"],
+  pedido: ["Aberto", "Em andamento", "Atendido"],
+  campanha: ["Aberta", "Encerrada"],
   instituicao: ["Ativa", "Em andamento", "Concluída"],
 };
 
@@ -68,25 +69,30 @@ function iconeCategoria(categoria: string): SymbolViewProps["name"] {
 }
 
 function mensagemSituacao(publicacao: PublicacaoPropriaMock): string {
-  if (publicacao.situacao === "cancelada") {
-    return "Esta publicação foi cancelada.";
-  }
+  switch (publicacao.status) {
+    case "CANCELADA":
+      return "Esta publicação foi cancelada.";
 
-  if (publicacao.situacao === "concluida") {
-    return "Esta publicação foi concluída.";
-  }
+    case "CONCLUIDA":
+      return "Esta publicação foi concluída.";
 
-  if (publicacao.status === "Em andamento") {
-    return "Esta publicação está em andamento.";
+    case "PAUSADA":
+      return "Esta publicação está pausada.";
+
+    case "EXPIRADA":
+      return "O prazo desta publicação expirou.";
   }
 
   switch (publicacao.tipo) {
     case "oferta":
       return "Sua oferta está visível para pessoas próximas.";
+
     case "pedido":
       return "Seu pedido está visível para pessoas próximas.";
+
     case "campanha":
       return "Sua campanha está visível para pessoas próximas.";
+
     default:
       return "Sua publicação está visível.";
   }
@@ -124,15 +130,11 @@ export default function DetalhesPublicacaoScreen() {
     );
   }
 
-  const statusAtual = publicacao.status ?? "Não informado";
+  const statusAtual = rotuloStatusPublicacao(publicacao);
 
-  const opcoesBase = SITUACOES[publicacao.tipo];
+  const opcoesSituacao = SITUACOES[publicacao.tipo];
 
-  const opcoesSituacao = opcoesBase.includes(statusAtual)
-    ? opcoesBase
-    : [...opcoesBase, statusAtual];
-
-  const ativa = publicacao.situacao === "ativa";
+  const ativa = publicacao.status === "ATIVA";
 
   const interessados = publicacao.interessados ?? [];
   const totalInteressados = publicacao.totalInteressados ?? interessados.length;
@@ -368,6 +370,16 @@ export default function DetalhesPublicacaoScreen() {
                   </Pressable>
                 </View>
               ))
+            )}
+
+            {interessados.length === 0 && (
+              <View style={{ marginTop: 16 }}>
+                <AppButton
+                  title="Acompanhar publicação"
+                  variant="outline"
+                  onPress={() => irParaAcao("acompanhar")}
+                />
+              </View>
             )}
           </View>
         </ScrollView>

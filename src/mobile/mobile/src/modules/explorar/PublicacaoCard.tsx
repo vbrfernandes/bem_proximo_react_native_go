@@ -1,11 +1,5 @@
-
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { UI, spacing } from "@/styles/tokens";
 import type { PublicacaoMock } from "./explorar.mock";
@@ -15,6 +9,7 @@ interface Props {
   onPress?: () => void;
   compact?: boolean;
   resumo?: string;
+  statusTexto?: string;
   onEditar?: () => void;
 }
 
@@ -36,6 +31,8 @@ function obterCoresStatus(status: string) {
   switch (status) {
     case "Disponível":
     case "Concluída":
+    case "Atendido":
+    case "Encerrada":
       return {
         fundo: "#E1F3E7",
         texto: "#1E7144",
@@ -43,6 +40,7 @@ function obterCoresStatus(status: string) {
 
     case "Aberto":
     case "Em andamento":
+    case "Pausada":
       return {
         fundo: "#FFF0C4",
         texto: "#805000",
@@ -55,6 +53,7 @@ function obterCoresStatus(status: string) {
       };
 
     case "Cancelada":
+    case "Expirada":
       return {
         fundo: "#FCE7E5",
         texto: "#A12D29",
@@ -67,33 +66,33 @@ function obterCoresStatus(status: string) {
       };
   }
 }
-
 export default function PublicacaoCard({
   publicacao,
   onPress,
   compact = false,
   resumo,
   onEditar,
+  statusTexto,
 }: Props) {
   const cor = coresTipo[publicacao.tipo];
 
   if (compact) {
-    const status = publicacao.status ?? "";
+    const status = statusTexto ?? publicacao.status ?? "";
     const coresStatus = obterCoresStatus(status);
 
     const roupas = publicacao.categoria.toLowerCase().includes("roup");
 
     const icone: SymbolViewProps["name"] = roupas
       ? {
-          ios: "tshirt",
-          android: "checkroom",
-          web: "checkroom",
-        }
+        ios: "tshirt",
+        android: "checkroom",
+        web: "checkroom",
+      }
       : {
-          ios: "basket",
-          android: "shopping_basket",
-          web: "shopping_basket",
-        };
+        ios: "basket",
+        android: "shopping_basket",
+        web: "shopping_basket",
+      };
 
     return (
       <View style={styles.compactCard}>
@@ -107,25 +106,15 @@ export default function PublicacaoCard({
           ]}
         >
           <View style={styles.compactIconBox}>
-            <SymbolView
-              name={icone}
-              size={25}
-              tintColor={UI.muted}
-            />
+            <SymbolView name={icone} size={25} tintColor={UI.muted} />
           </View>
 
           <View style={styles.compactTexts}>
-            <Text
-              style={styles.compactTitle}
-              numberOfLines={2}
-            >
+            <Text style={styles.compactTitle} numberOfLines={2}>
               {publicacao.titulo}
             </Text>
 
-            <Text
-              style={styles.compactSubtitle}
-              numberOfLines={1}
-            >
+            <Text style={styles.compactSubtitle} numberOfLines={1}>
               {resumo ?? publicacao.descricao}
             </Text>
 
@@ -178,18 +167,8 @@ export default function PublicacaoCard({
   return (
     <Pressable style={styles.card} onPress={onPress}>
       <View style={styles.topo}>
-        <View
-          style={[
-            styles.etiqueta,
-            { backgroundColor: `${cor}18` },
-          ]}
-        >
-          <Text
-            style={[
-              styles.etiquetaTexto,
-              { color: cor },
-            ]}
-          >
+        <View style={[styles.etiqueta, { backgroundColor: `${cor}18` }]}>
+          <Text style={[styles.etiquetaTexto, { color: cor }]}>
             {nomesTipo[publicacao.tipo]}
           </Text>
         </View>
@@ -203,32 +182,20 @@ export default function PublicacaoCard({
 
       <Text style={styles.titulo}>{publicacao.titulo}</Text>
 
-      <Text style={styles.categoria}>
-        {publicacao.categoria}
-      </Text>
+      <Text style={styles.categoria}>{publicacao.categoria}</Text>
 
-      <Text style={styles.descricao}>
-        {publicacao.descricao}
-      </Text>
+      <Text style={styles.descricao}>{publicacao.descricao}</Text>
 
-      <Text style={styles.quantidade}>
-        {publicacao.quantidade}
-      </Text>
+      <Text style={styles.quantidade}>{publicacao.quantidade}</Text>
 
       <View style={styles.rodape}>
-        <Text style={styles.local}>
-          {publicacao.local}
-        </Text>
+        <Text style={styles.local}>{publicacao.local}</Text>
 
-        <Text style={styles.distancia}>
-          {publicacao.distancia}
-        </Text>
+        <Text style={styles.distancia}>{publicacao.distancia}</Text>
       </View>
 
       {publicacao.status ? (
-        <Text style={styles.status}>
-          {publicacao.status}
-        </Text>
+        <Text style={styles.status}>{publicacao.status}</Text>
       ) : null}
     </Pressable>
   );

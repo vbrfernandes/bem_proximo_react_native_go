@@ -1,69 +1,95 @@
+import { SymbolView } from 'expo-symbols';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppButton } from '@/components/ui/AppButton';
+import { CabecalhoPublicacao } from '@/modules/publicacao/components/CabecalhoPublicacao';
 import { radius, spacing, UI } from '@/styles/tokens';
 
 type Props = {
   titulo: string;
-  contexto?: string;
+  subtitulo: string;
   erro?: string;
   sucesso?: string;
   voltar: () => void;
-  rotuloVoltar: string;
-  children?: ReactNode;
+  rodape: ReactNode;
+  children: ReactNode;
 };
 
 export function FormularioFeedback({
-  titulo, contexto, erro, sucesso, voltar, rotuloVoltar, children,
+  titulo, subtitulo, erro, sucesso, voltar, rodape, children,
 }: Props) {
   return (
     <SafeAreaView style={estilos.tela}>
       <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
-          <Text style={estilos.titulo} accessibilityRole="header">{titulo}</Text>
-          <View style={estilos.cartao}>
-            {contexto && <Text style={estilos.rotulo}>{contexto}</Text>}
-            {sucesso ? (
-              <Text style={estilos.rotulo} accessibilityRole="alert">{sucesso}</Text>
-            ) : children}
-            {erro && <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text>}
-          </View>
-          <AppButton title={rotuloVoltar} variant="outline" onPress={voltar} />
+          <CabecalhoPublicacao titulo={titulo} subtitulo={subtitulo} onVoltar={voltar} compacto />
+          {children}
+          {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
+          {sucesso ? <Text style={estilosFeedback.rotulo} accessibilityRole="alert">{sucesso}</Text> : null}
         </ScrollView>
+        <View style={estilos.rodape}>{rodape}</View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
+export function CampoFeedback({
+  rotulo, placeholder, valor, onChangeText,
+}: {
+  rotulo: string;
+  placeholder: string;
+  valor: string;
+  onChangeText: (valor: string) => void;
+}) {
+  return (
+    <View style={estilos.campo}>
+      <SymbolView
+        name={{ ios: 'bubble.left', android: 'chat_bubble_outline', web: 'chat_bubble_outline' }}
+        size={18}
+        tintColor={UI.muted}
+      />
+      <View style={estilos.campoConteudo}>
+        <Text style={estilosFeedback.rotulo}>{rotulo}</Text>
+        <TextInput
+          accessibilityLabel={rotulo}
+          placeholder={placeholder}
+          placeholderTextColor={UI.muted}
+          style={estilos.input}
+          multiline
+          maxLength={500}
+          textAlignVertical="top"
+          value={valor}
+          onChangeText={onChangeText}
+        />
+      </View>
+    </View>
+  );
+}
+
 export const estilosFeedback = StyleSheet.create({
-  rotulo: { color: UI.navy, fontSize: 16, fontWeight: '700' },
+  rotulo: { color: UI.navy, fontSize: 15, fontWeight: '700' },
   ajuda: { color: UI.muted, fontSize: 14 },
-  campo: {
-    minHeight: 112,
-    borderWidth: 1,
-    borderColor: UI.border,
-    borderRadius: radius.input,
-    backgroundColor: UI.background,
-    color: UI.navy,
-    padding: spacing.md,
-    fontSize: 16,
-  },
-  erro: { color: UI.error, fontSize: 14 },
+  acaoTexto: { color: UI.teal, fontSize: 16, fontWeight: '700' },
+  acaoSecundaria: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });
 
 const estilos = StyleSheet.create({
-  ...estilosFeedback,
   tela: { flex: 1, backgroundColor: UI.background },
-  conteudo: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
-  titulo: { color: UI.navy, fontSize: 27, fontWeight: '800' },
-  cartao: {
-    backgroundColor: UI.surface,
+  conteudo: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.md },
+  rodape: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
+  erro: { color: UI.error, fontSize: 14 },
+  campo: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+    minHeight: 94,
+    padding: spacing.md,
     borderWidth: 1,
     borderColor: UI.border,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    gap: spacing.md,
+    borderRadius: radius.input,
+    backgroundColor: UI.surface,
   },
+  campoConteudo: { flex: 1, gap: spacing.xs },
+  input: { padding: 0, minHeight: 45, color: UI.navy, fontSize: 15 },
 });

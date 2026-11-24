@@ -1,34 +1,57 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
-import { estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
+import { CampoFeedback, estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
+import { doacaoConcluidaSimulada } from '@/mocks/doacoes';
+import { buscarConversa } from '@/modules/mensagens/services/conversas';
 import { radius, spacing, UI } from '@/styles/tokens';
 
-const motivos = ['Conteúdo inadequado', 'Informações falsas', 'Suspeita de fraude', 'Outro'];
-const limiteExplicacao = 500;
+const motivos = [
+  'Suspeita de golpe',
+  'Conteúdo inadequado',
+  'Informação falsa ou desatualizada',
+  'Item não permitido',
+  'Outro',
+] as const;
 
 export default function DenunciarPublicacaoScreen() {
-  const { tipo, id, titulo, simularErro } = useLocalSearchParams<{
+  const { tipo, id, titulo, autor, local, conversaId, simularErro } = useLocalSearchParams<{
     tipo: string;
     id: string;
     titulo?: string;
+    autor?: string;
+    local?: string;
+    conversaId?: string;
     simularErro?: string;
   }>();
   const [motivo, setMotivo] = useState('');
-  const [explicacao, setExplicacao] = useState('');
+  const [detalhes, setDetalhes] = useState('');
   const [erro, setErro] = useState('');
   const [falhaSimulada, setFalhaSimulada] = useState(false);
   const [enviado, setEnviado] = useState(false);
 
-  const tipoValido = tipo === 'pedido' || tipo === 'oferta' || tipo === 'campanha';
-  const alvoValido = tipoValido && typeof id === 'string' &&
+  const tipoPublicacao = tipo === 'pedido' || tipo === 'oferta' || tipo === 'campanha';
+  const publicacaoValida = tipoPublicacao && typeof id === 'string' &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const conversa = tipo === 'conversa' && typeof conversaId === 'string' ? buscarConversa(conversaId) : null;
+  const publicacaoDaConversa = conversa && conversa.publicacao.id === id ? conversa.publicacao : null;
+  const doacao = tipo === 'doacao' && id === doacaoConcluidaSimulada.id ? doacaoConcluidaSimulada : null;
+  const tituloPublico = typeof titulo === 'string' && titulo.trim() ? titulo : id;
+  const alvo = publicacaoDaConversa ?? doacao ?? (publicacaoValida ? { titulo: tituloPublico } : null);
+  const contexto = publicacaoDaConversa ? [publicacaoDaConversa.local]
+    : doacao ? [doacao.participante] : [autor, local];
+  const contextoPublico = contexto.filter(Boolean).join(' · ');
 
   function voltar() {
-    if (alvoValido) {
+    if (publicacaoValida) {
       router.dismissTo({ pathname: '/oportunidades/[tipo]/[id]', params: { tipo, id } });
+    } else if (publicacaoDaConversa && conversa) {
+      router.dismissTo({ pathname: '/conversa/[id]', params: { id: conversa.id } });
+    } else if (doacao) {
+      router.dismissTo({ pathname: '/doacoes/[id]/avaliar', params: { id: doacao.id } });
     } else if (router.canGoBack()) {
       router.back();
     } else {
@@ -41,10 +64,6 @@ export default function DenunciarPublicacaoScreen() {
       setErro('Selecione um motivo para a denúncia.');
       return;
     }
-    if (!explicacao.trim()) {
-      setErro('Explique o motivo da denúncia.');
-      return;
-    }
     if (simularErro === '1' && !falhaSimulada) {
       setFalhaSimulada(true);
       setErro('Falha simulada ao enviar a denúncia. Tente novamente.');
@@ -54,66 +73,120 @@ export default function DenunciarPublicacaoScreen() {
     setEnviado(true);
   }
 
+  const podeDenunciar = !!alvo && !enviado;
+
   return (
     <FormularioFeedback
-      titulo="Reportar publicação"
-      contexto={alvoValido ? `Publicação: ${typeof titulo === 'string' && titulo.trim() ? titulo : id}` : undefined}
-      erro={alvoValido ? erro : 'Identificador ou tipo de publicação inválido.'}
+      titulo={doacao ? 'Reportar irregularidade' : 'Reportar publicação'}
+      subtitulo={doacao
+        ? 'Conte por que esta doação parece suspeita, inadequada ou irregular.'
+        : 'Conte por que esta publicação parece suspeita, inadequada ou irregular. Nossa equipe vai analisar.'}
+      erro={alvo ? erro : 'Publicação ou doação indisponível para denúncia.'}
       sucesso={enviado ? 'Denúncia enviada na simulação.' : undefined}
       voltar={voltar}
-      rotuloVoltar={enviado || !alvoValido ? 'Voltar' : 'Cancelar'}
-    >
-      {alvoValido && (
+      rodape={
         <>
-          <Text style={estilosFeedback.ajuda}>Este envio é simulado.</Text>
-          <Text style={estilosFeedback.rotulo}>Motivo (obrigatório)</Text>
-          <View accessibilityRole="radiogroup" style={estilos.motivos}>
-            {motivos.map((opcao) => (
-              <Pressable
-                key={opcao}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: motivo === opcao }}
-                style={[estilos.motivo, motivo === opcao && estilos.escolhido]}
-                onPress={() => {
-                  setMotivo(opcao);
-                  setErro('');
-                }}
-              >
-                <Text style={estilosFeedback.rotulo}>{motivo === opcao ? '◉' : '○'} {opcao}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Text style={estilosFeedback.rotulo}>Explicação (obrigatória)</Text>
-          <TextInput
-            accessibilityLabel="Explicação obrigatória"
-            placeholder="Descreva o que aconteceu"
-            placeholderTextColor={UI.muted}
-            style={estilosFeedback.campo}
-            multiline
-            maxLength={limiteExplicacao}
-            textAlignVertical="top"
-            value={explicacao}
-            onChangeText={(texto) => {
-              setExplicacao(texto);
-              setErro('');
-            }}
-          />
-          <AppButton title="Enviar denúncia" onPress={enviar} />
+          {podeDenunciar ? <AppButton title="Enviar denúncia" variant="danger" onPress={enviar} /> : null}
+          <AppButton title={podeDenunciar ? 'Cancelar' : 'Voltar'} variant="outline" onPress={voltar} />
         </>
-      )}
+      }
+    >
+      {alvo ? (
+        <View style={estilos.publicacao}>
+          <View style={estilos.iconePublicacao}>
+            <SymbolView
+              name={{ ios: 'basket', android: 'shopping_basket', web: 'shopping_basket' }}
+              size={22}
+              tintColor={UI.muted}
+            />
+          </View>
+          <View style={estilos.identificacao}>
+            <Text style={estilosFeedback.rotulo}>{alvo.titulo}</Text>
+            {contextoPublico ? <Text style={estilosFeedback.ajuda}>{contextoPublico}</Text> : null}
+          </View>
+        </View>
+      ) : null}
+      {podeDenunciar ? (
+        <>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Motivo da denúncia" style={estilos.motivos}>
+            <Text style={estilosFeedback.rotulo}>Motivo</Text>
+            {motivos.map((opcao) => {
+              const selecionado = motivo === opcao;
+              return (
+                <Pressable
+                  key={opcao}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selecionado }}
+                  style={[estilos.motivo, selecionado && estilos.escolhido]}
+                  onPress={() => {
+                    setMotivo(opcao);
+                    setErro('');
+                  }}
+                >
+                  <View style={[estilos.radio, selecionado && estilos.radioSelecionado]}>
+                    {selecionado ? <View style={estilos.radioCentro} /> : null}
+                  </View>
+                  <Text style={[estilosFeedback.rotulo, estilos.motivoTexto]}>{opcao}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <CampoFeedback
+            rotulo="Detalhes (opcional)"
+            placeholder="Descreva o que aconteceu."
+            valor={detalhes}
+            onChangeText={setDetalhes}
+          />
+        </>
+      ) : null}
     </FormularioFeedback>
   );
 }
 
 const estilos = StyleSheet.create({
-  motivos: { gap: spacing.sm },
-  motivo: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
+  publicacao: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    backgroundColor: UI.surface,
     borderWidth: 1,
     borderColor: UI.border,
     borderRadius: radius.input,
   },
-  escolhido: { backgroundColor: UI.softBackground, borderColor: UI.teal },
+  iconePublicacao: {
+    width: 46,
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.button,
+    backgroundColor: UI.softBackground,
+  },
+  identificacao: { flex: 1, gap: spacing.xs },
+  motivos: { gap: spacing.sm },
+  motivo: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderWidth: 1,
+    borderColor: UI.border,
+    borderRadius: radius.input,
+    backgroundColor: UI.surface,
+  },
+  motivoTexto: { flex: 1 },
+  escolhido: { borderColor: UI.orange },
+  radio: {
+    width: 21,
+    height: 21,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: UI.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioSelecionado: { borderColor: UI.teal },
+  radioCentro: { width: 13, height: 13, borderRadius: 7, backgroundColor: UI.teal },
 });

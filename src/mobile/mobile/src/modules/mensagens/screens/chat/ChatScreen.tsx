@@ -135,6 +135,21 @@ export default function ChatScreen() {
               <Text style={styles.verificado}>✓ Perfil verificado</Text>
             )}
           </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Reportar publicação"
+            style={({ pressed }) => [styles.botaoVoltar, pressed && styles.pressed]}
+            onPress={() => router.push({
+              pathname: '/oportunidades/[tipo]/[id]/denunciar',
+              params: { tipo: 'conversa', id: conversa.publicacao.id, conversaId: conversa.id },
+            })}
+          >
+            <SymbolView
+              name={{ ios: 'exclamationmark.triangle', android: 'warning_amber', web: 'warning_amber' }}
+              size={20}
+              tintColor={UI.teal}
+            />
+          </Pressable>
         </View>
 
         {/* Publicação vinculada à conversa */}

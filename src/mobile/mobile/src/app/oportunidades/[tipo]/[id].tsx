@@ -153,7 +153,13 @@ export default function DetalheOportunidadeScreen() {
               variant="outline"
               onPress={() => router.push({
                 pathname: '/oportunidades/[tipo]/[id]/denunciar',
-                params: { tipo, id, titulo: detalhe.titulo },
+                params: {
+                  tipo,
+                  id,
+                  titulo: detalhe.titulo,
+                  autor: detalhe.autor_publico || '',
+                  local: detalhe.local || '',
+                },
               })}
             />
           </>

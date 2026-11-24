@@ -1,20 +1,24 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
-import { estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
+import { CampoFeedback, estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
 import { doacaoConcluidaSimulada } from '@/mocks/doacoes';
-import { UI } from '@/styles/tokens';
+import { Avatar } from '@/modules/mensagens/components/Avatar';
+import { spacing, UI } from '@/styles/tokens';
 
 const notas = [1, 2, 3, 4, 5];
-const limiteComentario = 500;
+const opcoes = ['Pontual', 'Cordial', 'Item como descrito', 'Combinou bem'] as const;
+type Opcao = (typeof opcoes)[number];
 
 export default function AvaliarDoacaoScreen() {
   const { id, simularErro } = useLocalSearchParams<{ id: string; simularErro?: string }>();
   const doacao = id === doacaoConcluidaSimulada.id ? doacaoConcluidaSimulada : null;
   const [nota, setNota] = useState(0);
   const [comentario, setComentario] = useState('');
+  const [opcoesSelecionadas, setOpcoesSelecionadas] = useState<Opcao[]>([]);
   const [erro, setErro] = useState('');
   const [falhaSimulada, setFalhaSimulada] = useState(false);
   const [enviado, setEnviado] = useState(false);
@@ -38,20 +42,36 @@ export default function AvaliarDoacaoScreen() {
     setEnviado(true);
   }
 
+  const podeAvaliar = !!doacao && !enviado;
+
   return (
     <FormularioFeedback
-      titulo="Avaliar doação"
-      contexto={doacao ? `${doacao.titulo} · Concluída` : undefined}
+      titulo="Como foi a doação?"
+      subtitulo="Sua avaliação ajuda outras pessoas a confiarem na plataforma."
       erro={doacao ? erro : 'Doação concluída indisponível para avaliação.'}
       sucesso={enviado ? 'Avaliação enviada na simulação.' : undefined}
       voltar={voltar}
-      rotuloVoltar={enviado || !doacao ? 'Voltar' : 'Pular avaliação'}
-    >
-      {doacao && (
+      rodape={
         <>
-          <Text style={estilosFeedback.ajuda}>Este envio é simulado.</Text>
-          <Text style={estilosFeedback.rotulo}>Como foi sua experiência? (obrigatório)</Text>
-          <View accessibilityRole="radiogroup" style={estilos.estrelas}>
+          {podeAvaliar ? <AppButton title="Enviar avaliação" onPress={enviar} /> : null}
+          <Pressable accessibilityRole="button" onPress={voltar} style={estilosFeedback.acaoSecundaria}>
+            <Text style={estilosFeedback.acaoTexto}>{podeAvaliar ? 'Pular' : 'Voltar'}</Text>
+          </Pressable>
+        </>
+      }
+    >
+      {doacao ? (
+        <View style={estilos.participante}>
+          <Avatar tamanho={54} />
+          <View style={estilos.identificacao}>
+            <Text style={estilos.nome}>{doacao.participante}</Text>
+            <Text style={estilosFeedback.ajuda}>{doacao.titulo}</Text>
+          </View>
+        </View>
+      ) : null}
+      {podeAvaliar && doacao ? (
+        <>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Nota da doação" style={estilos.estrelas}>
             {notas.map((valor) => (
               <Pressable
                 key={valor}
@@ -64,34 +84,81 @@ export default function AvaliarDoacaoScreen() {
                   setErro('');
                 }}
               >
-                <Text style={[estilos.estrela, valor <= nota && estilos.selecionada]}>
-                  {valor <= nota ? '★' : '☆'}
-                </Text>
+                <SymbolView
+                  name={{ ios: 'star', android: 'star_border', web: 'star_border' }}
+                  size={30}
+                  tintColor={valor <= nota ? UI.orange : '#A49D87'}
+                />
               </Pressable>
             ))}
           </View>
-          <Text style={estilosFeedback.rotulo}>Comentário (opcional)</Text>
-          <TextInput
-            accessibilityLabel="Comentário opcional"
-            placeholder="Conte como foi sua experiência"
-            placeholderTextColor={UI.muted}
-            style={estilosFeedback.campo}
-            multiline
-            maxLength={limiteComentario}
-            textAlignVertical="top"
-            value={comentario}
+          <View style={estilos.grupoOpcoes}>
+            {[opcoes.slice(0, 2), opcoes.slice(2)].map((linha) => (
+              <View key={linha[0]} style={estilos.opcoes}>
+                {linha.map((opcao) => {
+                  const selecionada = opcoesSelecionadas.includes(opcao);
+                  return (
+                    <Pressable
+                      key={opcao}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: selecionada }}
+                      style={[estilos.opcao, selecionada && estilos.opcaoSelecionada]}
+                      onPress={() => setOpcoesSelecionadas((atuais) => atuais.includes(opcao)
+                        ? atuais.filter((item) => item !== opcao)
+                        : [...atuais, opcao])}
+                    >
+                      <Text style={estilosFeedback.rotulo}>{opcao}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ))}
+          </View>
+          <CampoFeedback
+            rotulo="Comentário (opcional)"
+            placeholder="Conte como foi a experiência."
+            valor={comentario}
             onChangeText={setComentario}
           />
-          <AppButton title="Enviar avaliação" onPress={enviar} />
+          <Pressable
+            accessibilityRole="button"
+            style={estilos.reportar}
+            onPress={() => router.push({
+              pathname: '/oportunidades/[tipo]/[id]/denunciar',
+              params: { tipo: 'doacao', id: doacao.id },
+            })}
+          >
+            <SymbolView
+              name={{ ios: 'exclamationmark.triangle', android: 'warning_amber', web: 'warning_amber' }}
+              size={18}
+              tintColor={UI.muted}
+            />
+            <Text style={estilos.reportarTexto}>Reportar irregularidade</Text>
+          </Pressable>
         </>
-      )}
+      ) : null}
     </FormularioFeedback>
   );
 }
 
 const estilos = StyleSheet.create({
-  estrelas: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' },
+  participante: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.md },
+  identificacao: { flexShrink: 1, gap: spacing.xs },
+  nome: { color: UI.navy, fontSize: 17, fontWeight: '800' },
+  estrelas: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: spacing.xs },
   estrelaBotao: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
-  estrela: { color: UI.muted, fontSize: 34 },
-  selecionada: { color: UI.orange },
+  grupoOpcoes: { gap: spacing.sm },
+  opcoes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
+  opcao: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderWidth: 1,
+    borderColor: UI.border,
+    borderRadius: 24,
+    backgroundColor: UI.surface,
+  },
+  opcaoSelecionada: { backgroundColor: '#FFF2CF', borderColor: UI.orange },
+  reportar: { minHeight: 44, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm },
+  reportarTexto: { color: UI.muted, fontSize: 14, fontWeight: '700' },
 });

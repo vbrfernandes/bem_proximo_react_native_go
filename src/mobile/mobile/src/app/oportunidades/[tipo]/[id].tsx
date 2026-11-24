@@ -59,7 +59,10 @@ export default function DetalheOportunidadeScreen() {
   return (
     <SafeAreaView style={styles.tela}>
       <ScrollView contentContainerStyle={styles.conteudo}>
-        <Pressable accessibilityRole="button" style={styles.voltar} onPress={() => router.back()}>
+        <Pressable accessibilityRole="button" style={styles.voltar} onPress={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace('/principal/explorar');
+        }}>
           <Text style={styles.voltarTexto}>‹ Voltar a Explorar</Text>
         </Pressable>
 
@@ -107,8 +110,8 @@ export default function DetalheOportunidadeScreen() {
               <Text style={styles.secao}>Itens e quantidades</Text>
               {detalhe.itens.length === 0 ? (
                 <Text style={styles.secundario}>Nenhum item vinculado a esta publicação.</Text>
-              ) : detalhe.itens.map((item) => (
-                <View key={item.id} style={styles.item}>
+              ) : detalhe.itens.map((item, indice) => (
+                <View key={`${item.id}:${indice}`} style={styles.item}>
                   <Text style={styles.itemNome}>{item.nome}</Text>
                   <Text style={styles.paragrafo}>
                     {item.quantidade} {item.unidade} · {item.categoria}

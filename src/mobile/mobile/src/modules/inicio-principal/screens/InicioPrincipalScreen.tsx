@@ -175,6 +175,11 @@ export default function InicioPrincipalScreen() {
             </Pressable>
           </View>
 
+          {/* Fluxo C · Publicar (tela 19), como o botão "Doar ou receber" do protótipo. */}
+          <View style={styles.publicar}>
+            <AppButton title="Doar ou receber" onPress={() => router.push('/publicar')} />
+          </View>
+
           <View style={styles.secaoCabecalho}>
             <Text style={styles.secaoTitulo} accessibilityRole="header">
               Oportunidades em destaque

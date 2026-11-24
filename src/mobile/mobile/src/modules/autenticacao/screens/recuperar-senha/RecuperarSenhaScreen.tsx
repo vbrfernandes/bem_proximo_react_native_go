@@ -1,10 +1,11 @@
 
 import { SymbolView } from 'expo-symbols';
-import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { router, Stack, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   Alert,
+  BackHandler,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -22,6 +23,7 @@ import { AuthField } from '@/modules/autenticacao/components/AuthField';
 import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
 import { styles as estilosCodigo } from '@/modules/autenticacao/screens/confirmar-email/confirmar-email.styles';
 import {
+  atingiuLimiteRecuperacao,
   criarRecuperacaoSenha,
   mensagemErroRecuperacao,
 } from '@/modules/autenticacao/services/recuperarSenha';
@@ -86,6 +88,17 @@ export default function RecuperarSenhaScreen() {
     return () => clearInterval(intervalo);
   }, [reenviarEm]);
 
+  useFocusEffect(useCallback(() => {
+    if (Platform.OS !== 'android' || etapa !== 'senha') return;
+    const inscricao = BackHandler.addEventListener('hardwareBackPress', () => !!operacao.current);
+    return () => inscricao.remove();
+  }, [etapa]));
+
+  function iniciarEsperaReenvio() {
+    setSegundos(ESPERA_REENVIO_SEGUNDOS);
+    setReenviarEm(Date.now() + ESPERA_REENVIO_SEGUNDOS * 1000);
+  }
+
   function cancelar() {
     if (operacao.current) return;
     if (sessao) {
@@ -99,6 +112,7 @@ export default function RecuperarSenhaScreen() {
   async function executar(
     acao: (recuperacao: Recuperacao) => Promise<void>,
     mensagemPadrao: string,
+    mensagemConexao?: string,
   ) {
     if (operacao.current) return;
     const auth = cliente.current ??= criarRecuperacaoSenha();
@@ -109,7 +123,7 @@ export default function RecuperarSenhaScreen() {
     try {
       await pendente;
     } catch (falha) {
-      if (ativo.current) setErro(mensagemErroRecuperacao(falha, mensagemPadrao));
+      if (ativo.current) setErro(mensagemErroRecuperacao(falha, mensagemPadrao, mensagemConexao));
     } finally {
       operacao.current = null;
       if (ativo.current) setEnviando(false);
@@ -125,12 +139,16 @@ export default function RecuperarSenhaScreen() {
     if (Date.now() < reenviarEm) return;
 
     void executar(async (auth) => {
-      await auth.enviar(normalizado);
+      try {
+        await auth.enviar(normalizado);
+      } catch (falha) {
+        if (ativo.current && atingiuLimiteRecuperacao(falha)) iniciarEsperaReenvio();
+        throw falha;
+      }
       if (!ativo.current) return;
       setEmail(normalizado);
       setCodigo('');
-      setSegundos(ESPERA_REENVIO_SEGUNDOS);
-      setReenviarEm(Date.now() + ESPERA_REENVIO_SEGUNDOS * 1000);
+      iniciarEsperaReenvio();
       setEtapa('codigo');
     }, 'Não foi possível solicitar o código. Tente novamente.');
   }
@@ -163,30 +181,38 @@ export default function RecuperarSenhaScreen() {
       return;
     }
 
-    void executar(async (auth) => {
-      const resultado = await auth.salvar(senha);
-      if (!ativo.current) return;
-      if (resultado === 'senha_rejeitada') {
-        setErro('Escolha uma senha forte e diferente da anterior.');
-        return;
-      }
-      setSenha('');
-      setConfirmacao('');
-      cliente.current = null;
-      void auth.encerrar().catch(() => {});
-      if (resultado === 'sessao_expirada') {
-        setEtapa('codigo');
-        setErro('A sessão de recuperação expirou. Peça um novo código.');
-        return;
-      }
+    void executar(
+      async (auth) => {
+        const resultado = await auth.salvar(senha);
+        if (resultado !== 'senha_rejeitada') {
+          cliente.current = null;
+          void auth.encerrar().catch(() => {});
+        }
+        if (resultado === 'salva' && sessao) {
+          // A sessão local é removida pelo SDK antes da revogação no servidor.
+          // O layout redireciona ao login mesmo se a tela já tiver saído.
+          void supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+        }
 
-      if (sessao) {
-        // O SDK limpa a sessão local antes de tentar revogar o token no servidor.
-        await supabase.auth.signOut({ scope: 'local' });
-      }
-      if (ativo.current) router.dismissTo('/autenticacao/login');
-      Alert.alert('Senha redefinida', 'Entre com a sua nova senha.');
-    }, 'Não foi possível confirmar a redefinição. Verifique sua conexão e tente novamente.');
+        if (!ativo.current) return;
+        if (resultado === 'senha_rejeitada') {
+          setErro('Escolha uma senha forte e diferente da anterior.');
+          return;
+        }
+        setSenha('');
+        setConfirmacao('');
+        if (resultado === 'sessao_expirada') {
+          setEtapa('codigo');
+          setErro('A sessão de recuperação expirou. Peça um novo código.');
+          return;
+        }
+
+        if (!sessao) router.dismissTo('/autenticacao/login');
+        Alert.alert('Senha redefinida', 'Entre com a sua nova senha.');
+      },
+      'Não foi possível confirmar a redefinição. Antes de repetir, tente entrar com a nova senha.',
+      'A conexão falhou ou a solicitação demorou demais. Antes de repetir, tente entrar com a nova senha.',
+    );
   }
 
   const [titulo, descricao] = apresentacao[etapa];
@@ -196,6 +222,7 @@ export default function RecuperarSenhaScreen() {
       style={styles.safeArea}
       edges={['top', 'bottom', 'left', 'right']}
     >
+      <Stack.Screen options={{ gestureEnabled: etapa !== 'senha' || !enviando }} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -304,7 +331,11 @@ export default function RecuperarSenhaScreen() {
 
             <View style={styles.footer}>
               {etapa === 'email' && (
-                <AppButton title={enviando ? 'Solicitando…' : 'Enviar código'} onPress={enviarCodigo} disabled={enviando} />
+                <AppButton
+                  title={enviando ? 'Solicitando…' : segundos ? `Enviar código (${segundos}s)` : 'Enviar código'}
+                  onPress={enviarCodigo}
+                  disabled={enviando || segundos > 0}
+                />
               )}
               {etapa === 'codigo' && (
                 <>

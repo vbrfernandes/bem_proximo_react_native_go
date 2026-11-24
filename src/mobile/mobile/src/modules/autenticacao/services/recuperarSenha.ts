@@ -6,16 +6,22 @@ import {
 
 import { criarAuthRecuperacao } from './supabaseClient';
 
-export function mensagemErroRecuperacao(erro: unknown, mensagemPadrao: string): string {
-  if (isAuthRetryableFetchError(erro)) {
-    return 'Falha de conexão. Verifique sua internet e tente novamente.';
-  }
+export function atingiuLimiteRecuperacao(erro: unknown): boolean {
   const authErro = erro as AuthError | null;
-  if (
+  return (
     authErro?.status === 429 ||
     authErro?.code === 'over_request_rate_limit' ||
     authErro?.code === 'over_email_send_rate_limit'
-  ) {
+  );
+}
+
+export function mensagemErroRecuperacao(
+  erro: unknown,
+  mensagemPadrao: string,
+  mensagemConexao = 'Falha de conexão. Verifique sua internet e tente novamente.',
+): string {
+  if (isAuthRetryableFetchError(erro)) return mensagemConexao;
+  if (atingiuLimiteRecuperacao(erro)) {
     return 'Limite de tentativas atingido. Aguarde antes de tentar novamente.';
   }
   return mensagemPadrao;

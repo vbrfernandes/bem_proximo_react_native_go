@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { test } = require('node:test');
+const { setImmediate: esperarProximoCiclo } = require('node:timers/promises');
 const { compileFunction } = require('node:vm');
 const ts = require('typescript');
 
@@ -32,6 +33,7 @@ test('o OTP de recuperação usa uma sessão isolada, descartada no encerramento
   });
   const sessao = { access_token: 'token-de-teste', refresh_token: 'refresh-de-teste', expires_in: 3600, user: usuario };
   let codigoUsado = false;
+  let sinalPendente;
 
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     const caminho = new URL(url).pathname;
@@ -39,6 +41,14 @@ test('o OTP de recuperação usa uma sessão isolada, descartada no encerramento
     chamadas.push({ caminho, metodo: options.method, corpo });
     switch (caminho) {
       case '/auth/v1/recover':
+        if (corpo.email === 'sem-resposta@example.com') {
+          sinalPendente = options.signal;
+          return new Promise(() => {});
+        }
+        if (corpo.email === 'corpo-pendente@example.com') {
+          sinalPendente = options.signal;
+          return { status: 200, text: () => new Promise(() => {}) };
+        }
         if (corpo.email === 'limite@example.com') {
           return erroAuth('over_email_send_rate_limit', 429);
         }
@@ -121,6 +131,20 @@ test('o OTP de recuperação usa uma sessão isolada, descartada no encerramento
   ]);
   assert.equal(chamadasDe('/auth/v1/logout').length, 1);
   assert.deepEqual(eventos, ['INITIAL_SESSION']);
+
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  for (const email of ['sem-resposta@example.com', 'corpo-pendente@example.com']) {
+    sinalPendente = undefined;
+    const resultado = assert.rejects(recuperacao.enviar(email), (erro) => (
+      mensagemErroRecuperacao(erro, 'Erro', 'Mensagem de conexão da etapa') === 'Mensagem de conexão da etapa'
+    ));
+    await esperarProximoCiclo();
+    assert.equal(sinalPendente?.aborted, false);
+    t.mock.timers.tick(15_000);
+    await resultado;
+    assert.equal(sinalPendente.aborted, true);
+  }
+  await recuperacao.enviar(usuario.email);
 
   function chamadasDe(caminho) {
     return chamadas.filter((chamada) => chamada.caminho === caminho);

@@ -51,9 +51,41 @@ export const supabase = createClient(url, chavePublicavel, {
   },
 });
 
+const TIMEOUT_AUTH_RECUPERACAO_MS = 15_000;
+
+async function fetchAuthRecuperacao(entrada: RequestInfo | URL, opcoes?: RequestInit) {
+  const controlador = new AbortController();
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const limite = new Promise<never>((_, rejeitar) => {
+    temporizador = setTimeout(() => {
+      controlador.abort();
+      rejeitar(new Error('Tempo limite da recuperação de senha.'));
+    }, TIMEOUT_AUTH_RECUPERACAO_MS);
+  });
+
+  try {
+    const resposta = await Promise.race([
+      fetch(entrada, { ...opcoes, signal: controlador.signal }),
+      limite,
+    ]);
+    if ([204, 205, 304].includes(resposta.status)) return resposta;
+
+    // Mantém o prazo ativo enquanto o corpo da resposta do Auth é recebido.
+    const corpo = await Promise.race([resposta.text(), limite]);
+    return new Response(corpo, {
+      status: resposta.status,
+      statusText: resposta.statusText,
+      headers: resposta.headers,
+    });
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
 // Cada tentativa tem uma sessão em memória que o SessaoProvider não observa.
 export function criarAuthRecuperacao() {
   return createClient(conexao.url, conexao.chavePublicavel, {
+    global: { fetch: fetchAuthRecuperacao },
     auth: {
       storageKey: 'bem-proximo-recuperacao',
       persistSession: false,

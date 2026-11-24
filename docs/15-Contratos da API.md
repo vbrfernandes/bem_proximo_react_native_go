@@ -525,7 +525,10 @@ Requer `Authorization: Bearer <access_token>`. Parâmetros opcionais:
 | --- | --- | --- |
 | `tipo` | `pedido`, `oferta`, `campanha`, `instituicao` | Todos |
 | `busca` | Texto, até 120 caracteres | Sem busca |
-| `ordem` | `recentes` ou `titulo` | `recentes` |
+| `categoria` | Nome da categoria ou tipo institucional, até 100 caracteres, sem diferenciar maiúsculas de minúsculas | vazio |
+| `prioridade` | `URGENTE`, `ALTA`, `MEDIA`, `BAIXA` | vazio |
+| `localizacao` | Trecho da localidade pública, até 120 caracteres | vazio |
+| `ordem` | `recentes`, `titulo`, `prioridade` (maior prioridade, depois data e ID) | `recentes` |
 | `pagina` | Inteiro entre 1 e 10000 | 1 |
 | `limite` | Inteiro entre 1 e 50 | 20 |
 
@@ -543,6 +546,10 @@ Resposta 200:
 ```
 
 `dados` pode ser vazio; isso **não** é erro.
+
+Os filtros são aplicados antes da paginação. A categoria considera a categoria de exibição e as categorias de todos os itens. A prioridade considera a mais alta entre os itens e exclui instituições quando aplicada. A localidade considera apenas bairro, cidade e UF e trata `%`, `_` e `!` como texto literal.
+
+`distancia_maxima` retorna 422. Filtros por raio e ordenação por proximidade dependem da #220. O aplicativo usa opções locais de categoria até a integração com o catálogo e os contratos da #222.
 
 #### `GET /oportunidades/:tipo/:id`
 

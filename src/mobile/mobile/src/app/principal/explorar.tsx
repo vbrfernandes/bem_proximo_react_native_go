@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import FiltrosExplorar, { filtrosIniciais, type OpcoesFiltros } from '@/modules/explorar/FiltrosExplorar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { UI, spacing } from '@/styles/tokens';
 import { EstadoSemConexao } from '@/modules/comum/components/EstadoSemConexao';
+import { UI, spacing } from '@/styles/tokens';
 import PublicacaoCard from '@/modules/explorar/PublicacaoCard';
 import { consultarOportunidade, ErroConexaoOportunidades, listarOportunidades } from '@/modules/oportunidades/service';
-import type { Oportunidade, TipoOportunidade, OrdemOportunidades } from '@/modules/oportunidades/types';
+import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
 
 type Filtro = 'todos' | TipoOportunidade;
 const categoriasExplorar: { id: Filtro; label: string }[] = [
@@ -19,10 +20,10 @@ const categoriasExplorar: { id: Filtro; label: string }[] = [
 ];
 
 export default function ExplorarScreen() {
-  const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [filtros, setFiltros] = useState<OpcoesFiltros>(filtrosIniciais);
+  const [mostrarFiltros, setMostrarFiltros] = useState(false);
   const [busca, setBusca] = useState('');
   const [buscaAplicada, setBuscaAplicada] = useState('');
-  const [ordem, setOrdem] = useState<OrdemOportunidades>('recentes');
   const [publicacoes, setPublicacoes] = useState<Oportunidade[]>([]);
   const [proximaPagina, setProximaPagina] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -31,6 +32,16 @@ export default function ExplorarScreen() {
   const [revisao, setRevisao] = useState(0);
   const controlador = useRef<AbortController | null>(null);
   const emPaginacao = useRef(false);
+
+  const parametros = useCallback((pagina: number) => ({
+    ...(filtros.tipo !== 'todos' ? { tipo: filtros.tipo } : {}),
+    ...(filtros.categoria !== 'Todas' ? { categoria: filtros.categoria } : {}),
+    ...(filtros.prioridade !== 'Todas' ? { prioridade: filtros.prioridade } : {}),
+    ...(filtros.local.trim() ? { localizacao: filtros.local.trim() } : {}),
+    busca: buscaAplicada,
+    ordem: filtros.ordem,
+    pagina,
+  }), [filtros, buscaAplicada]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setBuscaAplicada(busca.trim()), 350);
@@ -48,12 +59,7 @@ export default function ExplorarScreen() {
     setPublicacoes([]);
     setProximaPagina(null);
 
-    listarOportunidades({
-      ...(filtro !== 'todos' ? { tipo: filtro } : {}),
-      busca: buscaAplicada,
-      ordem,
-      pagina: 1,
-    }, atual.signal)
+    listarOportunidades(parametros(1), atual.signal)
       .then((pagina) => {
         if (atual.signal.aborted) return;
         setPublicacoes(pagina.dados);
@@ -68,7 +74,7 @@ export default function ExplorarScreen() {
         if (!atual.signal.aborted) setCarregando(false);
       });
     return () => atual.abort();
-  }, [filtro, buscaAplicada, ordem, revisao]);
+  }, [parametros, revisao]);
 
   const carregarMais = useCallback(async (repetir = false) => {
     if (!proximaPagina || emPaginacao.current || carregando || (erro && !repetir)) return;
@@ -78,12 +84,7 @@ export default function ExplorarScreen() {
     setCarregandoMais(true);
     setErro(null);
     try {
-      const pagina = await listarOportunidades({
-        ...(filtro !== 'todos' ? { tipo: filtro } : {}),
-        busca: buscaAplicada,
-        ordem,
-        pagina: proximaPagina,
-      }, atual.signal);
+      const pagina = await listarOportunidades(parametros(proximaPagina), atual.signal);
       if (atual.signal.aborted) return;
       setPublicacoes((anteriores) => {
         const ids = new Set(anteriores.map((item) => `${item.tipo}:${item.id}`));
@@ -100,7 +101,7 @@ export default function ExplorarScreen() {
         setCarregandoMais(false);
       }
     }
-  }, [proximaPagina, carregando, erro, filtro, buscaAplicada, ordem]);
+  }, [proximaPagina, carregando, erro, parametros]);
 
   const abrirDetalhe = useCallback(async (item: Oportunidade) => {
     if (item.tipo === 'instituicao') {
@@ -151,11 +152,11 @@ export default function ExplorarScreen() {
             <Text style={styles.labelCategorias}>CATEGORIAS</Text>
             <View style={styles.categorias}>
               {categoriasExplorar.map((categoria) => {
-                const selecionada = filtro === categoria.id;
+                const selecionada = filtros.tipo === categoria.id;
                 return (
                   <Pressable
                     key={categoria.id}
-                    onPress={() => setFiltro(categoria.id)}
+                    onPress={() => setFiltros((atual) => ({ ...atual, tipo: categoria.id }))}
                     style={[styles.botaoCategoria, selecionada && styles.categoriaSelecionada]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: selecionada }}
@@ -172,47 +173,44 @@ export default function ExplorarScreen() {
               <View style={styles.ordenacao}>
                 <Text style={styles.ordenacaoLabel}>Ordenar:</Text>
                 <Pressable
-                  onPress={() => setOrdem((o) => o === 'recentes' ? 'titulo' : 'recentes')}
+                  onPress={() => setMostrarFiltros(true)}
                   style={styles.botaoOrdenacao}
                   accessibilityRole="button"
+                  accessibilityLabel="Abrir painel de filtros e ordenação"
                 >
-                  <Text style={styles.textoOrdenacao}>
-                    {ordem === 'recentes' ? 'Mais recentes' : 'Nome A–Z'} ⇅
-                  </Text>
+                  <Text style={styles.textoOrdenacao}>Filtros ⇅</Text>
                 </Pressable>
               </View>
             </View>
           </View>
         }
         ListEmptyComponent={
-          erro instanceof ErroConexaoOportunidades ? (
-            <EstadoSemConexao descricao={erro.message} aoTentarNovamente={() => setRevisao((n) => n + 1)} />
-          ) : (
-            <View style={styles.vazio}>
-              {carregando ? (
-                <Text style={styles.vazioTitulo}>Carregando oportunidades...</Text>
-              ) : erro ? (
-                <>
-                  <Text style={styles.vazioTitulo}>Não foi possível carregar</Text>
-                  <Text style={styles.vazioTexto}>{erro.message}</Text>
-                  <Pressable style={styles.botaoTentarNovamente} onPress={() => setRevisao((n) => n + 1)}>
-                    <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
-                  </Pressable>
-                </>
-              ) : (
-                <>
-                  <Text style={styles.vazioTitulo}>Nenhuma oportunidade encontrada</Text>
-                  <Text style={styles.vazioTexto}>Tente outra busca ou selecione uma categoria diferente.</Text>
-                </>
-              )}
-            </View>
-          )
+          <View style={styles.vazio}>
+            {carregando ? (
+              <Text style={styles.vazioTitulo}>Carregando oportunidades...</Text>
+            ) : erro instanceof ErroConexaoOportunidades ? (
+              <EstadoSemConexao descricao={erro.message} aoTentarNovamente={() => setRevisao((n) => n + 1)} />
+            ) : erro ? (
+              <>
+                <Text style={styles.vazioTitulo}>Não foi possível carregar</Text>
+                <Text style={styles.vazioTexto}>{erro.message}</Text>
+                <Pressable style={styles.botaoTentarNovamente} onPress={() => setRevisao((n) => n + 1)}>
+                  <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <Text style={styles.vazioTitulo}>Nenhuma oportunidade encontrada</Text>
+                <Text style={styles.vazioTexto}>Tente outra busca ou limpe os filtros selecionados.</Text>
+              </>
+            )}
+          </View>
         }
         ListFooterComponent={
           carregandoMais ? <Text style={styles.vazioTexto}>Carregando mais oportunidades...</Text>
             : erro instanceof ErroConexaoOportunidades && publicacoes.length > 0
               ? <EstadoSemConexao descricao={erro.message} aoTentarNovamente={() => void carregarMais(true)} />
-              : erro && publicacoes.length > 0
+            : erro && publicacoes.length > 0
               ? <View>
                   <Text style={styles.vazioTexto}>{erro.message}</Text>
                   <Pressable style={styles.botaoTentarNovamente} onPress={() => void carregarMais(true)}>
@@ -221,6 +219,16 @@ export default function ExplorarScreen() {
                 </View>
               : null
         }
+      />
+      <FiltrosExplorar
+        visivel={mostrarFiltros}
+        filtros={filtros}
+        onFechar={() => setMostrarFiltros(false)}
+        onAplicar={setFiltros}
+        onLimpar={() => {
+          setBusca('');
+          setBuscaAplicada('');
+        }}
       />
     </SafeAreaView>
   );

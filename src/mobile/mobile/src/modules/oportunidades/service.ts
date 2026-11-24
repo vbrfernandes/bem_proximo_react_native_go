@@ -65,6 +65,9 @@ export async function listarOportunidades(
   const parametros = new URLSearchParams();
   if (filtros.tipo) parametros.set('tipo', filtros.tipo);
   if (filtros.busca?.trim()) parametros.set('busca', filtros.busca.trim());
+  if (filtros.categoria?.trim()) parametros.set('categoria', filtros.categoria.trim());
+  if (filtros.prioridade) parametros.set('prioridade', filtros.prioridade);
+  if (filtros.localizacao?.trim()) parametros.set('localizacao', filtros.localizacao.trim());
   if (filtros.ordem) parametros.set('ordem', filtros.ordem);
   parametros.set('pagina', String(filtros.pagina ?? 1));
   parametros.set('limite', String(filtros.limite ?? 20));

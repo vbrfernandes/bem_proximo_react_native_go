@@ -73,6 +73,9 @@ func lerFiltros(c *gin.Context) (oportunidades.Filtros, bool) {
 	f := oportunidades.Filtros{
 		Tipo: strings.TrimSpace(c.DefaultQuery("tipo", "")),
 		Busca: strings.TrimSpace(c.DefaultQuery("busca", "")),
+		Categoria: strings.TrimSpace(c.Query("categoria")),
+		Prioridade: strings.TrimSpace(c.Query("prioridade")),
+		Localizacao: strings.TrimSpace(c.Query("localizacao")),
 		Ordem: c.DefaultQuery("ordem", "recentes"),
 		Pagina: 1,
 		Limite: 20,
@@ -81,12 +84,24 @@ func lerFiltros(c *gin.Context) (oportunidades.Filtros, bool) {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Tipo inválido.", nil)
 		return f, false
 	}
-	if f.Ordem != "recentes" && f.Ordem != "titulo" {
+	if f.Ordem != "recentes" && f.Ordem != "titulo" && f.Ordem != "prioridade" {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Ordenação inválida.", nil)
 		return f, false
 	}
 	if len([]rune(f.Busca)) > 120 {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Busca muito longa (máximo 120 caracteres).", nil)
+		return f, false
+	}
+	if f.Prioridade != "" && f.Prioridade != "URGENTE" && f.Prioridade != "ALTA" && f.Prioridade != "MEDIA" && f.Prioridade != "BAIXA" {
+		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Prioridade inválida.", nil)
+		return f, false
+	}
+	if len([]rune(f.Categoria)) > 100 || len([]rune(f.Localizacao)) > 120 {
+		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Filtro textual muito longo.", nil)
+		return f, false
+	}
+	if c.Query("distancia_maxima") != "" {
+		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Distância indisponível até a integração de geolocalização.", nil)
 		return f, false
 	}
 	if raw := c.Query("pagina"); raw != "" {

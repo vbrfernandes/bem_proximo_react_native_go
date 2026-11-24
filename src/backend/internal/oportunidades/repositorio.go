@@ -48,6 +48,9 @@ type Pagina struct {
 type Filtros struct {
  Tipo string
  Busca string
+ Categoria string
+ Prioridade string
+ Localizacao string
  Ordem string
  Pagina int
  Limite int
@@ -141,16 +144,24 @@ func lerOportunidade(rows pgx.Rows) (Oportunidade,error) {
 func (r *Repositorio) Listar(ctx context.Context,f Filtros) (Pagina,error) {
  order:="criado_em DESC,id DESC"
  if f.Ordem=="titulo" {order="titulo ASC,id ASC"}
+ if f.Ordem=="prioridade" {order="CASE prioridade WHEN 'URGENTE' THEN 0 WHEN 'ALTA' THEN 1 WHEN 'MEDIA' THEN 2 WHEN 'BAIXA' THEN 3 ELSE 4 END ASC,criado_em DESC,id DESC"}
  query:=consultaBase+" SELECT "+campos+` FROM oportunidades
  WHERE ($1='' OR tipo=$1)
-  AND ($2='' OR titulo ILIKE '%'||$2||'%' ESCAPE '!'  OR descricao ILIKE '%'||$2||'%' ESCAPE '!'
-   OR categoria ILIKE '%'||$2||'%' ESCAPE '!'  OR local ILIKE '%'||$2||'%' ESCAPE '!'
+  AND ($2='' OR titulo ILIKE '%'||$2||'%' ESCAPE '!' OR descricao ILIKE '%'||$2||'%' ESCAPE '!'
+   OR categoria ILIKE '%'||$2||'%' ESCAPE '!' OR local ILIKE '%'||$2||'%' ESCAPE '!'
    OR EXISTS (
     SELECT 1 FROM jsonb_array_elements(itens) AS item(dados)
     WHERE (item.dados->>'categoria') ILIKE '%'||$2||'%' ESCAPE '!'
    ))
- ORDER BY `+order+" LIMIT $3 OFFSET $4"
- rows,err:=r.pool.Query(ctx,query,f.Tipo,escaparBusca(strings.TrimSpace(f.Busca)),f.Limite+1,(f.Pagina-1)*f.Limite)
+  AND ($3='' OR LOWER(categoria)=LOWER($3)
+    OR EXISTS (
+      SELECT 1 FROM jsonb_array_elements(itens) AS item(dados)
+      WHERE LOWER(item.dados->>'categoria')=LOWER($3)
+    ))
+  AND ($4='' OR prioridade=$4)
+  AND ($5='' OR local ILIKE '%'||$5||'%' ESCAPE '!')
+ ORDER BY `+order+" LIMIT $6 OFFSET $7"
+ rows,err:=r.pool.Query(ctx,query,f.Tipo,escaparBusca(strings.TrimSpace(f.Busca)),strings.TrimSpace(f.Categoria),f.Prioridade,escaparBusca(strings.TrimSpace(f.Localizacao)),f.Limite+1,(f.Pagina-1)*f.Limite)
  if err!=nil{return Pagina{},fmt.Errorf("listar oportunidades: %w",err)}
  defer rows.Close()
  out:=Pagina{Dados:[]Oportunidade{},Pagina:f.Pagina,Limite:f.Limite}

@@ -95,6 +95,11 @@ jobs:
           BEMPROXIMO_TEST_DB_CONFIRM: sim
         run: go test ./internal/perfil -run '^TestIntegracaoExclusaoLogicaPostgres$' -count=1 -v
 
+      - name: Testar consultas reais de oportunidades no PostgreSQL efemero
+        env:
+          BEMPROXIMO_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bemproximo_ci?sslmode=disable
+          BEMPROXIMO_TEST_DB_CONFIRM: sim
+        run: go test ./internal/oportunidades -run '^TestIntegracaoConsultaPostgres$' -count=1 -v
       - name: Testar enderecos do usuario no PostgreSQL efemero
         env:
           BEMPROXIMO_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bemproximo_ci?sslmode=disable

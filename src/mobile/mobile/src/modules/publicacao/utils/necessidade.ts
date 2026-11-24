@@ -1,24 +1,16 @@
 /**
- * Estado, validação e montagem do formulário "Preciso receber" (RF-04, #181).
- * Funções puras: não dependem de tela nem de API.
+ * Estado, validação e montagem do formulário "Preciso receber" (RF-04, #181,
+ * integrado na #222). Funções puras: não dependem de tela nem de API.
  */
-import { buscarCategoria, buscarItem } from '../mocks/catalogo';
-import type { EnderecoPublicacao, NovaNecessidade, Prioridade } from '../tipos';
+import type { NovaPublicacaoApi, PrioridadeItem } from '@/types/api';
 
-export const LIMITES = {
-  tituloMin: 5,
-  tituloMax: 150, // PUBLICACAO.titulo é VARCHAR(150)
-  descricaoMin: 10,
-  descricaoMax: 1000,
-  quantidadeMax: 9999,
-} as const;
-
-export const OPCOES_PRIORIDADE: { valor: Prioridade; rotulo: string }[] = [
-  { valor: 'BAIXA', rotulo: 'Baixa' },
-  { valor: 'MEDIA', rotulo: 'Média' },
-  { valor: 'ALTA', rotulo: 'Alta' },
-  { valor: 'URGENTE', rotulo: 'Urgente' },
-];
+import {
+  LIMITES,
+  semEspacosExtras,
+  validarDescricao,
+  validarTitulo,
+  type Erros,
+} from './publicacao';
 
 export type Recorrencia = 'PONTUAL' | 'RECORRENTE';
 
@@ -29,115 +21,86 @@ export const OPCOES_RECORRENCIA: { valor: Recorrencia; rotulo: string }[] = [
 
 export interface FormularioNecessidade {
   categoriaId: string | null;
-  itemId: string | null;
+  /** Nome do item digitado pela pessoa (itens são livres). */
+  item: string;
   titulo: string;
   descricao: string;
   /** Texto digitado; só dígitos. */
   quantidade: string;
-  prioridade: Prioridade | null;
+  unidade: string;
+  prioridade: PrioridadeItem | null;
   recorrencia: Recorrencia;
+  /** null = sem localização (opcional). */
   enderecoId: string | null;
 }
 
-export type CampoNecessidade = keyof FormularioNecessidade;
-export type ErrosNecessidade = Partial<Record<CampoNecessidade, string>>;
-
-export function criarFormularioNecessidade(
-  categoriaId: string | null = null,
-  enderecoId: string | null = null,
-): FormularioNecessidade {
+export function criarFormularioNecessidade(categoriaId: string | null = null): FormularioNecessidade {
   return {
-    categoriaId: buscarCategoria(categoriaId) ? categoriaId : null,
-    itemId: null,
+    categoriaId,
+    item: '',
     titulo: '',
     descricao: '',
     quantidade: '',
+    unidade: 'un.',
     prioridade: null,
     recorrencia: 'PONTUAL',
-    enderecoId,
+    enderecoId: null,
   };
 }
 
-/** Mantém só dígitos e corta no tamanho máximo de 4 dígitos. */
-export function limparQuantidade(texto: string): string {
-  return texto.replace(/\D/g, '').slice(0, 4);
-}
-
-function semEspacosExtras(texto: string): string {
-  return texto.trim().replace(/\s+/g, ' ');
-}
-
-/** Devolve um erro por campo; objeto vazio quando está tudo certo. */
+/**
+ * Erros com os mesmos nomes da API (docs/15, seção 6.7), para os erros do
+ * servidor caírem nos mesmos campos: titulo, descricao, endereco_id,
+ * itens[0].categoria_id, itens[0].nome, itens[0].quantidade,
+ * itens[0].unidade e itens[0].prioridade.
+ */
 export function validarNecessidade(
   formulario: FormularioNecessidade,
-  enderecos: EnderecoPublicacao[],
-): ErrosNecessidade {
-  const erros: ErrosNecessidade = {};
+  categoriasValidas: Set<string>,
+  enderecosValidos: Set<string>,
+): Erros {
+  const erros: Erros = {};
 
-  if (!buscarCategoria(formulario.categoriaId)) {
-    erros.categoriaId = 'Escolha uma categoria.';
+  if (!formulario.categoriaId || !categoriasValidas.has(formulario.categoriaId)) {
+    erros['itens[0].categoria_id'] = 'Escolha uma categoria.';
   }
 
-  const item = buscarItem(formulario.itemId);
-  if (!item) {
-    erros.itemId = 'Escolha o item de que você precisa.';
-  } else if (item.categoria_id !== formulario.categoriaId) {
-    erros.itemId = 'Este item não pertence à categoria escolhida.';
-  }
+  const item = semEspacosExtras(formulario.item);
+  if (!item) erros['itens[0].nome'] = 'Informe o item de que você precisa.';
+  else if (item.length < LIMITES.itemNomeMin) erros['itens[0].nome'] = 'Nome do item muito curto.';
+  else if (item.length > LIMITES.itemNomeMax) erros['itens[0].nome'] = 'Nome do item muito longo.';
 
-  const titulo = semEspacosExtras(formulario.titulo);
-  if (!titulo) {
-    erros.titulo = 'Informe um título para o pedido.';
-  } else if (titulo.length < LIMITES.tituloMin) {
-    erros.titulo = `O título precisa ter pelo menos ${LIMITES.tituloMin} caracteres.`;
-  } else if (titulo.length > LIMITES.tituloMax) {
-    erros.titulo = `O título pode ter no máximo ${LIMITES.tituloMax} caracteres.`;
-  }
-
-  const descricao = formulario.descricao.trim();
-  if (!descricao) {
-    erros.descricao = 'Conte o que você precisa.';
-  } else if (descricao.length < LIMITES.descricaoMin) {
-    erros.descricao = `Descreva com pelo menos ${LIMITES.descricaoMin} caracteres.`;
-  } else if (descricao.length > LIMITES.descricaoMax) {
-    erros.descricao = `A descrição pode ter no máximo ${LIMITES.descricaoMax} caracteres.`;
-  }
+  const titulo = validarTitulo(formulario.titulo);
+  if (titulo) erros.titulo = titulo;
+  const descricao = validarDescricao(formulario.descricao);
+  if (descricao) erros.descricao = descricao;
 
   const quantidade = Number(formulario.quantidade);
-  if (!formulario.quantidade) {
-    erros.quantidade = 'Informe a quantidade.';
-  } else if (!Number.isInteger(quantidade) || quantidade < 1) {
-    erros.quantidade = 'A quantidade precisa ser maior que zero.';
+  if (!formulario.quantidade) erros['itens[0].quantidade'] = 'Informe a quantidade.';
+  else if (!Number.isInteger(quantidade) || quantidade < 1) {
+    erros['itens[0].quantidade'] = 'A quantidade precisa ser maior que zero.';
   } else if (quantidade > LIMITES.quantidadeMax) {
-    erros.quantidade = `A quantidade máxima é ${LIMITES.quantidadeMax}.`;
+    erros['itens[0].quantidade'] = `A quantidade máxima é ${LIMITES.quantidadeMax}.`;
   }
 
-  if (!formulario.prioridade) {
-    erros.prioridade = 'Escolha a urgência.';
-  }
+  if (!formulario.unidade.trim()) erros['itens[0].unidade'] = 'Escolha a unidade.';
+  if (!formulario.prioridade) erros['itens[0].prioridade'] = 'Escolha a urgência.';
 
-  // Localização é opcional (docs/02 e docs/05); só não pode apontar para um
-  // endereço que não é do usuário.
-  if (
-    formulario.enderecoId !== null &&
-    !enderecos.some((endereco) => endereco.id === formulario.enderecoId)
-  ) {
-    erros.enderecoId = 'Este endereço não está mais disponível. Escolha outro.';
+  // Localização é opcional; só não pode apontar para um endereço que não é da conta.
+  if (formulario.enderecoId !== null && !enderecosValidos.has(formulario.enderecoId)) {
+    erros.endereco_id = 'Este endereço não está mais disponível. Escolha outro.';
   }
 
   return erros;
 }
 
-/**
- * Monta o corpo que a #222 vai enviar à API.
- * Só chame depois de validarNecessidade() voltar sem erros.
- */
-export function montarNecessidade(formulario: FormularioNecessidade): NovaNecessidade {
-  const item = buscarItem(formulario.itemId);
-  if (!item || !formulario.prioridade) {
+/** Corpo do POST /publicacoes, sem o id (o hook de envio coloca). */
+export function montarNecessidade(
+  formulario: FormularioNecessidade,
+): Omit<Extract<NovaPublicacaoApi, { tipo: 'NECESSIDADE' }>, 'id'> {
+  if (!formulario.categoriaId || !formulario.prioridade) {
     throw new Error('Formulário de necessidade incompleto.');
   }
-
   return {
     tipo: 'NECESSIDADE',
     titulo: semEspacosExtras(formulario.titulo),
@@ -146,21 +109,19 @@ export function montarNecessidade(formulario: FormularioNecessidade): NovaNecess
     recorrente: formulario.recorrencia === 'RECORRENTE',
     itens: [
       {
-        item_id: item.id,
+        categoria_id: formulario.categoriaId,
+        nome: semEspacosExtras(formulario.item),
         quantidade: Number(formulario.quantidade),
-        unidade: item.unidade,
+        unidade: formulario.unidade.trim(),
         prioridade: formulario.prioridade,
       },
     ],
   };
 }
 
-/** Se o usuário mexeu em algo além dos valores iniciais. */
-export function formularioAlterado(
-  atual: FormularioNecessidade,
-  inicial: FormularioNecessidade,
-): boolean {
-  return (Object.keys(inicial) as CampoNecessidade[]).some(
+/** Se a pessoa mexeu em algo além dos valores iniciais. */
+export function formularioAlterado(atual: FormularioNecessidade, inicial: FormularioNecessidade): boolean {
+  return (Object.keys(inicial) as (keyof FormularioNecessidade)[]).some(
     (campo) => atual[campo] !== inicial[campo],
   );
 }

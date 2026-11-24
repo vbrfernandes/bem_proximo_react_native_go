@@ -114,6 +114,8 @@ var (
 	ErrDadosInvalidos = errors.New("dados de publicação inválidos")
 	// O id enviado já pertence a uma publicação de outra pessoa.
 	ErrIDEmUso = errors.New("id de publicação já usado")
+	// Nenhuma publicação gravada com esse id.
+	ErrEnvioNaoEncontrado = errors.New("publicação não encontrada")
 )
 
 // ErroValidacao lista os campos rejeitados (vai para error.fields).
@@ -126,6 +128,19 @@ func (e *ErroValidacao) Error() string { return ErrDadosInvalidos.Error() }
 // Unwrap permite errors.Is(err, ErrDadosInvalidos).
 func (e *ErroValidacao) Unwrap() error { return ErrDadosInvalidos }
 
+// ErroDataPassada é o corpo recusado só porque a validade ou o fim da campanha
+// ficou no passado. Se o id já é de uma publicação do mesmo usuário, é o app
+// repetindo um envio que foi gravado antes da data passar: vale a gravada.
+type ErroDataPassada struct {
+	ID        string
+	Validacao *ErroValidacao
+}
+
+func (e *ErroDataPassada) Error() string { return e.Validacao.Error() }
+
+// Unwrap mantém o 422 com error.fields quando não é repetição.
+func (e *ErroDataPassada) Unwrap() error { return e.Validacao }
+
 func erroCampo(campo, mensagem string) *ErroValidacao {
 	return &ErroValidacao{Campos: map[string]string{campo: mensagem}}
 }
@@ -136,4 +151,7 @@ type Repositorio interface {
 	// Criar grava a publicação. criada=false quando o mesmo usuário já tinha
 	// criado uma publicação com esse id (repetição do mesmo envio).
 	Criar(ctx context.Context, usuarioID string, nova NovaPublicacao) (pub Publicacao, criada bool, err error)
+	// BuscarEnvio devolve a publicação já gravada com esse id pelo usuário.
+	// ErrEnvioNaoEncontrado se não existe; ErrIDEmUso se é de outra pessoa.
+	BuscarEnvio(ctx context.Context, usuarioID, id string) (Publicacao, error)
 }

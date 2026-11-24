@@ -87,6 +87,15 @@ func tamanho(texto string) int { return utf8.RuneCountInString(texto) }
 // validador acumula os erros por campo.
 type validador struct {
 	erros map[string]string
+	// Campos recusados só por data no passado (ver ErroDataPassada).
+	passado map[string]bool
+}
+
+func (v *validador) erroPassado(campo, mensagem string) {
+	if _, existe := v.erros[campo]; !existe {
+		v.erros[campo] = mensagem
+		v.passado[campo] = true
+	}
 }
 
 func (v *validador) erro(campo, mensagem string) {
@@ -181,7 +190,7 @@ func DecodificarCriacao(corpo []byte, agora time.Time) (NovaPublicacao, error) {
 		return NovaPublicacao{}, err
 	}
 
-	v := &validador{erros: make(map[string]string)}
+	v := &validador{erros: make(map[string]string), passado: make(map[string]bool)}
 	var nova NovaPublicacao
 
 	// tipo primeiro: decide quais outros campos são aceitos.
@@ -258,7 +267,7 @@ func DecodificarCriacao(corpo []byte, agora time.Time) (NovaPublicacao, error) {
 			case !ok:
 				v.erro("validade", "Use uma data no formato AAAA-MM-DD.")
 			case data.Before(hoje):
-				v.erro("validade", "A validade não pode estar no passado.")
+				v.erroPassado("validade", "A validade não pode estar no passado.")
 			default:
 				// Vale até o fim do dia informado.
 				fim := data.Add(24*time.Hour - time.Second)
@@ -273,7 +282,7 @@ func DecodificarCriacao(corpo []byte, agora time.Time) (NovaPublicacao, error) {
 			case fim.Before(inicio):
 				v.erro("fim", "A data final deve ser igual ou posterior à inicial.")
 			case fim.Before(hoje):
-				v.erro("fim", "A campanha não pode terminar no passado.")
+				v.erroPassado("fim", "A campanha não pode terminar no passado.")
 			case fim.Sub(inicio) > CampanhaDiasMax*24*time.Hour:
 				v.erro("fim", fmt.Sprintf("A campanha pode durar no máximo %d dias.", CampanhaDiasMax))
 			}
@@ -284,7 +293,17 @@ func DecodificarCriacao(corpo []byte, agora time.Time) (NovaPublicacao, error) {
 	}
 
 	if len(v.erros) > 0 {
-		return NovaPublicacao{}, &ErroValidacao{Campos: v.erros}
+		erro := &ErroValidacao{Campos: v.erros}
+		soData := nova.ID != ""
+		for campo := range v.erros {
+			if !v.passado[campo] {
+				soData = false
+			}
+		}
+		if soData {
+			return NovaPublicacao{}, &ErroDataPassada{ID: nova.ID, Validacao: erro}
+		}
+		return NovaPublicacao{}, erro
 	}
 	return nova, nil
 }

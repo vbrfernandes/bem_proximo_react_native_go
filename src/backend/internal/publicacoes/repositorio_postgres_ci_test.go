@@ -143,6 +143,98 @@ func TestIntegracaoPublicacoesPostgres(t *testing.T) {
 		}
 	})
 
+	t.Run("reenvio no dia seguinte devolve a campanha gravada no último dia", func(t *testing.T) {
+		usuario := criarUsuarioCI(t, ctx, pool, "ATIVA")
+		hoje := time.Now().In(fusoBrasilia).Format("2006-01-02")
+		id := novoUUID(t)
+		corpo := fmt.Sprintf(`{"id":%q,"tipo":"CAMPANHA","titulo":"Campanha do último dia",
+			"descricao":"Campanha que termina hoje para testar o reenvio.","inicio":%q,"fim":%q,
+			"forma_entrega":"Retirada no ponto de coleta",
+			"itens":[{"categoria_id":%q,"nome":"Agasalho","quantidade":5,"unidade":"peça"}]}`,
+			id, hoje, hoje, "c0a7e0a1-0000-4000-8000-000000000002")
+		pub, criada, err := servico.Criar(ctx, usuario, []byte(corpo))
+		if err != nil || !criada {
+			t.Fatalf("criar campanha: criada=%v err=%v", criada, err)
+		}
+
+		// O app só reenvia no dia seguinte: o fim já está no passado.
+		amanha := NovoServico(NovoRepositorioPostgres(pool))
+		amanha.agora = func() time.Time { return time.Now().Add(24 * time.Hour) }
+
+		repetida, criada, err := amanha.Criar(ctx, usuario, []byte(corpo))
+		if err != nil || criada || repetida.ID != pub.ID {
+			t.Fatalf("reenvio deveria devolver a gravada: criada=%v err=%v %+v", criada, err, repetida)
+		}
+		contarLinhas(t, ctx, pool, `SELECT COUNT(*) FROM public.publicacao WHERE id = $1::uuid`, id, 1)
+
+		// Publicação nova com a mesma data continua recusada.
+		novaComDataPassada := strings.Replace(corpo, id, novoUUID(t), 1)
+		var erroCampos *ErroValidacao
+		if _, _, err := amanha.Criar(ctx, usuario, []byte(novaComDataPassada)); !errors.As(err, &erroCampos) ||
+			erroCampos.Campos["fim"] == "" {
+			t.Fatalf("data no passado deveria dar erro em fim: %v", err)
+		}
+
+		// O id é de outra pessoa: conflito, não a publicação dela.
+		outro := criarUsuarioCI(t, ctx, pool, "ATIVA")
+		if _, _, err := amanha.Criar(ctx, outro, []byte(corpo)); !errors.Is(err, ErrIDEmUso) {
+			t.Fatalf("esperava ErrIDEmUso, veio %v", err)
+		}
+
+		// Erro em outro campo além da data: continua 422, sem consultar o envio.
+		comOutroErro := strings.Replace(corpo, `"Campanha do último dia"`, `""`, 1)
+		if _, _, err := amanha.Criar(ctx, usuario, []byte(comOutroErro)); !errors.As(err, &erroCampos) ||
+			erroCampos.Campos["titulo"] == "" {
+			t.Fatalf("título vazio deveria continuar recusado: %v", err)
+		}
+	})
+
+	t.Run("mudança de status da conta e publicação não se cruzam", func(t *testing.T) {
+		usuario := criarUsuarioCI(t, ctx, pool, "ATIVA")
+
+		// Uma transação muda o status (como a exclusão da conta) e ainda não terminou.
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			t.Fatalf("iniciar transação: %v", err)
+		}
+		defer func() { _ = tx.Rollback(ctx) }()
+		if _, err := tx.Exec(ctx,
+			`UPDATE public.usuario SET status = 'EXCLUSAO_SOLICITADA'::public.status_conta WHERE id = $1::uuid`,
+			usuario); err != nil {
+			t.Fatalf("mudar status: %v", err)
+		}
+
+		corpo := fmt.Sprintf(`{"id":%q,"tipo":"OFERTA","titulo":"Doação durante exclusão",
+			"descricao":"Publicação enviada durante a exclusão da conta.",
+			"itens":[{"categoria_id":%q,"nome":"Arroz","quantidade":1,"unidade":"kg"}]}`,
+			novoUUID(t), categoriaValida)
+		resultado := make(chan error, 1)
+		go func() {
+			_, _, err := servico.Criar(ctx, usuario, []byte(corpo))
+			resultado <- err
+		}()
+
+		// A publicação espera a mudança de status terminar.
+		select {
+		case err := <-resultado:
+			t.Fatalf("a publicação não deveria terminar antes da mudança de status: %v", err)
+		case <-time.After(300 * time.Millisecond):
+		}
+
+		if err := tx.Commit(ctx); err != nil {
+			t.Fatalf("confirmar mudança de status: %v", err)
+		}
+		select {
+		case err := <-resultado:
+			if !errors.Is(err, ErrContaInativa) {
+				t.Fatalf("depois da exclusão a publicação deveria ser recusada: %v", err)
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatal("a publicação ficou presa esperando a mudança de status")
+		}
+		contarLinhas(t, ctx, pool, `SELECT COUNT(*) FROM public.publicacao WHERE usuario_id = $1::uuid`, usuario, 0)
+	})
+
 	t.Run("endereço de outra pessoa e categoria inexistente não gravam nada", func(t *testing.T) {
 		usuario := criarUsuarioCI(t, ctx, pool, "ATIVA")
 		outro := criarUsuarioCI(t, ctx, pool, "ATIVA")

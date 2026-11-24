@@ -60,14 +60,16 @@ func (r *RepositorioPostgres) ListarCategorias(ctx context.Context) ([]Categoria
 	return lista, nil
 }
 
-// verificarConta confirma que o perfil existe e está ATIVO. FOR KEY SHARE
-// impede que a conta seja apagada enquanto a publicação é gravada.
+// verificarConta confirma que o perfil existe e está ATIVO. FOR NO KEY UPDATE
+// segura a linha até o fim da transação: a exclusão da conta (ou qualquer
+// mudança de status) espera a publicação terminar de ser gravada, e quem vier
+// depois já vê a conta inativa. É o mesmo bloqueio usado nos endereços.
 func verificarConta(ctx context.Context, tx pgx.Tx, usuarioID string) error {
 	var status string
 	err := tx.QueryRow(ctx, `
 		SELECT status::text FROM public.usuario
 		WHERE id = $1::uuid
-		FOR KEY SHARE`, usuarioID).Scan(&status)
+		FOR NO KEY UPDATE`, usuarioID).Scan(&status)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrPerfilNaoEncontrado
 	}
@@ -136,6 +138,33 @@ func (r *RepositorioPostgres) Criar(
 		return Publicacao{}, false, fmt.Errorf("confirmar publicação: %w", err)
 	}
 	return pub, true, nil
+}
+
+// BuscarEnvio devolve a publicação que o usuário já gravou com esse id.
+func (r *RepositorioPostgres) BuscarEnvio(ctx context.Context, usuarioID, id string) (Publicacao, error) {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return Publicacao{}, fmt.Errorf("iniciar transação: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	if err := verificarConta(ctx, tx, usuarioID); err != nil {
+		return Publicacao{}, err
+	}
+	var dono string
+	err = tx.QueryRow(ctx,
+		`SELECT usuario_id::text FROM public.publicacao WHERE id = $1::uuid`, id,
+	).Scan(&dono)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Publicacao{}, ErrEnvioNaoEncontrado
+	}
+	if err != nil {
+		return Publicacao{}, fmt.Errorf("consultar publicação existente: %w", err)
+	}
+	if dono != usuarioID {
+		return Publicacao{}, ErrIDEmUso
+	}
+	return buscar(ctx, tx, id)
 }
 
 // repeticao trata um id que já existe: do mesmo usuário é o mesmo envio

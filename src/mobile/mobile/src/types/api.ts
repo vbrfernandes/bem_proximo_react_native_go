@@ -156,6 +156,9 @@ export type ApiErrorCode =
   | 'PROFILE_ALREADY_EXISTS'
   | 'DOCUMENT_ALREADY_EXISTS'
   | 'VALIDATION_ERROR'
+  | 'CONVERSATION_NOT_FOUND'
+  | 'PUBLICATION_NOT_FOUND'
+  | 'MESSAGE_ID_CONFLICT'
   | 'INTERNAL_ERROR';
 
 export interface ApiError {
@@ -167,9 +170,8 @@ export interface ApiError {
 }
 
 // ---------------------------------------------------------------------------
-// Conversas e mensagens (UI-E01, #188)
-// Alinhado às tabelas conversa, conversa_participante e mensagem (docs/05).
-// Ainda sem endpoints na API: usado pelos mocks até a integração (INT-06).
+// Conversas e mensagens (#188 telas, #224 integração)
+// Mesmo formato da API Go (docs/15, seção 6.8).
 // ---------------------------------------------------------------------------
 
 /** Linha da tabela `mensagem`. */
@@ -202,6 +204,8 @@ export interface ConversaResumo {
   id: string;
   publicacao: PublicacaoConversa;
   participante: ParticipanteConversa;
+  /** ISO 8601 com fuso. */
+  criada_em: string;
   ultima_mensagem: Mensagem | null;
   nao_lidas: number;
 }

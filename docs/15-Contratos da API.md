@@ -105,6 +105,12 @@ Todos exigem Bearer token. A API usa somente a identidade validada do token para
 | PUT /usuarios/me/enderecos/{id}/principal | Tornar o endereço o principal do usuário. | 200 OK + endereço. |
 | GET /categorias | Listar as categorias fixas para criar publicações. | 200 OK + `{ "categorias": [...] }`. |
 | POST /publicacoes | Criar necessidade, oferta ou campanha com seus itens (seção 6.7). | 201 Created + publicação; 200 OK se o mesmo `id` for reenviado. |
+| GET /conversas | Listar as conversas do usuário (seção 6.8). | 200 OK + `{ "conversas": [...] }`. |
+| GET /conversas/{id} | Uma conversa do usuário. | 200 OK + conversa. |
+| POST /conversas | Abrir (ou reabrir) a conversa sobre uma publicação. | 201 Created ou 200 OK + conversa. |
+| GET /conversas/{id}/mensagens | Histórico da conversa. | 200 OK + `{ "mensagens": [...] }`. |
+| POST /conversas/{id}/mensagens | Enviar mensagem. | 201 Created ou 200 OK (reenvio) + mensagem. |
+| POST /conversas/{id}/leitura | Marcar como lidas as mensagens da outra pessoa. | 204 No Content, sem corpo. |
 
 ### 6.1 POST /usuarios/perfil
 
@@ -419,7 +425,7 @@ Resposta (201 Created, ou 200 OK na repetição):
 
 Na resposta, `recorrente` só aparece em necessidades; `validade` (data e hora) em ofertas com validade; `inicio`, `fim` e `forma_entrega` em campanhas. `prioridade`, `condicao` e `tamanho` de cada item são omitidos quando vazios.
 
-**Repetição sem duplicar:** se a resposta se perder e o app enviar de novo o mesmo `id`, a API não grava nada e devolve **200 OK** com a publicação já criada. O conteúdo do segundo envio é ignorado. Se o `id` já pertence a uma publicação de outra pessoa, a resposta é 409 `PUBLICATION_ID_CONFLICT` e o app deve gerar um novo `id`.
+**Repetição sem duplicar:** se a resposta se perder e o app enviar de novo o mesmo `id`, a API não grava nada e devolve **200 OK** com a publicação já criada. O conteúdo do segundo envio é ignorado. Se o `id` já pertence a uma publicação de outra pessoa, a resposta é 409 `PUBLICATION_ID_CONFLICT` e o app deve gerar um novo `id`. Isso vale também depois que a validade ou o fim da campanha passou: se o único problema do corpo é a data no passado e o `id` é de uma publicação do mesmo usuário, a API devolve 200 com a publicação gravada (a regra de data vale só para publicação nova).
 
 | HTTP | code | Cenário |
 |---|---|---|
@@ -431,11 +437,63 @@ Na resposta, `recorrente` só aparece em necessidades; `validade` (data e hora) 
 | 404 Not Found | PROFILE_NOT_FOUND | Identidade ainda sem perfil de aplicação. |
 | 409 Conflict | PUBLICATION_ID_CONFLICT | `id` já usado por outra pessoa. |
 | 422 Unprocessable Entity | VALIDATION_ERROR | Query string presente, campo ausente, inválido, inesperado ou de outro tipo, item repetido, categoria inexistente ou endereço que não é do usuário. `fields` usa nomes como `titulo`, `endereco_id` e `itens[0].quantidade`. |
+### 6.8 Conversas e mensagens (#224)
+
+Toda conversa pertence a uma publicação e tem dois participantes: quem publicou e quem se interessou. Uma publicação pode ter várias conversas (uma por interessado), e o mesmo interessado nunca abre duas sobre a mesma publicação. Só os participantes enxergam a conversa: para qualquer outra pessoa, ela responde 404 `CONVERSATION_NOT_FOUND`, sem revelar que existe. Todas as rotas exigem conta **ATIVA**.
+
+As mensagens são gravadas no banco pela API Go (tabelas `conversa`, `conversa_participante` e `mensagem`). Não há Realtime: o app consulta de novo o histórico enquanto o chat está aberto e a lista quando a tela de mensagens volta ao foco.
+
+Representação de uma conversa (item da lista, vista pelo usuário do token):
+
+```json
+{
+  "id": "4f0c6f1e-8a3b-4c11-9d2e-7b6a5c4d3e21",
+  "publicacao": { "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "titulo": "Cesta básica para família", "local": "Centro, Belo Horizonte" },
+  "participante": { "usuario_id": "6b9e4616-f2ed-46b8-b819-be0e2a1c3d4f", "nome": "Ana Souza", "perfil_verificado": false },
+  "ultima_mensagem": {
+    "id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+    "conversa_id": "4f0c6f1e-8a3b-4c11-9d2e-7b6a5c4d3e21",
+    "usuario_remetente_id": "6b9e4616-f2ed-46b8-b819-be0e2a1c3d4f",
+    "conteudo": "Preciso sim, obrigada!",
+    "enviada_em": "2026-11-22T19:30:00Z",
+    "lida": false
+  },
+  "nao_lidas": 1,
+  "criada_em": "2026-11-22T19:00:00Z"
+}
+```
+
+`participante` é sempre a **outra** pessoa. O `nome` vem do nome completo (CPF) ou do nome fantasia (CNPJ); conta excluída aparece como "Conta excluída". `perfil_verificado` é `true` quando a outra conta é uma instituição (CNPJ com cadastro institucional). `local` mostra só bairro e cidade da publicação, ou vazio se ela não tem localização. `ultima_mensagem` é `null` em conversa sem mensagens. `nao_lidas` conta as mensagens da outra pessoa ainda não lidas.
+
+**GET /conversas** — sem corpo e sem query. 200 com `{ "conversas": [ ... ] }`, da atividade mais recente para a mais antiga (até 100).
+
+**GET /conversas/{id}** — sem corpo e sem query. 200 com a conversa no mesmo formato da lista, inclusive se ela estiver fora das 100 mais recentes. Usado pelo app para abrir o chat direto pelo id.
+
+**POST /conversas** — corpo `{ "publicacao_id": "..." }`. Devolve a conversa do usuário sobre essa publicação: **200** se ela já existia, **201** se foi criada agora. Conversa nova só para publicação `ATIVA` de conta `ATIVA`; publicação inexistente, encerrada ou de conta inativa responde 404 `PUBLICATION_NOT_FOUND`. Uma conversa já existente continua acessível mesmo se a publicação for encerrada depois. O dono não abre conversa sobre a própria publicação (422 em `publicacao_id`). Duas chamadas ao mesmo tempo resultam numa única conversa.
+
+**GET /conversas/{id}/mensagens** — sem corpo e sem query. 200 com `{ "mensagens": [ ... ] }`, as 200 mais recentes, da mais antiga para a mais nova.
+
+**POST /conversas/{id}/mensagens** — corpo `{ "id": "...", "conteudo": "..." }`. O `id` (UUID) é gerado pelo app antes do envio e reutilizado se for preciso tentar de novo: **201** com a mensagem criada, ou **200** com a mesma mensagem se ela já tinha sido gravada (sem duplicar). `conteudo` de 1 a 1000 caracteres, sem espaços nas pontas. Se o `id` já pertence a outra mensagem, 409 `MESSAGE_ID_CONFLICT`.
+
+**POST /conversas/{id}/leitura** — sem corpo. Marca como lidas as mensagens da outra pessoa nessa conversa. 204 No Content.
+
+| HTTP | code | Cenário |
+|---|---|---|
+| 200 / 201 / 204 | — | Sucesso, conforme a rota. |
+| 400 Bad Request | BAD_REQUEST | JSON malformado, corpo que não é objeto, Content-Type diferente de JSON ou corpo acima de 16 KB. |
+| 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado. |
+| 403 Forbidden | FORBIDDEN | Conta que não está ATIVA. |
+| 404 Not Found | PROFILE_NOT_FOUND | Identidade ainda sem perfil de aplicação. |
+| 404 Not Found | CONVERSATION_NOT_FOUND | Conversa inexistente, da qual o usuário não participa ou `id` inválido. |
+| 404 Not Found | PUBLICATION_NOT_FOUND | POST /conversas com publicação inexistente, encerrada ou de conta inativa. |
+| 409 Conflict | MESSAGE_ID_CONFLICT | `id` de mensagem já usado por outra mensagem. |
+| 422 Unprocessable Entity | VALIDATION_ERROR | Query string presente, campo ausente, inválido ou inesperado, mensagem vazia ou longa demais, conversa sobre a própria publicação. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada. |
 
 ## 7. Padrão de sucesso, erro e HTTP
 
-Sucesso de POST, GET e PATCH de perfil retorna diretamente o perfil canônico; as rotas de endereço retornam o endereço (ou `{ "enderecos": [...] }` na listagem), conforme a seção 6.6; POST /publicacoes retorna a publicação criada e GET /categorias retorna `{ "categorias": [...] }` (seção 6.7). Não há envelope de sucesso. Os dois endpoints DELETE retornam 204 No Content, sem corpo.
+Sucesso de POST, GET e PATCH de perfil retorna diretamente o perfil canônico; as rotas de endereço retornam o endereço (ou `{ "enderecos": [...] }` na listagem), conforme a seção 6.6; POST /publicacoes retorna a publicação criada e GET /categorias retorna `{ "categorias": [...] }` (seção 6.7); as rotas de conversa retornam a conversa, a mensagem ou as listas `{ "conversas": [...] }` e `{ "mensagens": [...] }` (seção 6.8). Não há envelope de sucesso. Os dois endpoints DELETE e POST /conversas/{id}/leitura retornam 204 No Content, sem corpo.
+
 
 Erro sempre usa esta estrutura:
 
@@ -455,15 +513,20 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 |---|---|---|
 | 400 Bad Request | BAD_REQUEST | JSON inválido em POST/PATCH ou corpo enviado em DELETE /usuarios/me. |
 | 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em qualquer endpoint. |
-| 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. Nas rotas de endereço e em POST /publicacoes, qualquer status diferente de ATIVA (inclusive EXCLUSAO_SOLICITADA) também recebe 403 (seções 6.6 e 6.7). |
+| 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. Nas rotas de endereço e de conversa e em POST /publicacoes, qualquer status diferente de ATIVA (inclusive EXCLUSAO_SOLICITADA) também recebe 403 (seções 6.6, 6.7 e 6.8). |
 | 403 Forbidden | RECENT_AUTH_REQUIRED | DELETE /usuarios/me sem confirmação recente de senha. |
-| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me, rota de endereço ou POST /publicacoes sem perfil da aplicação. |
+| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me, rota de endereço ou de conversa ou POST /publicacoes sem perfil da aplicação. |
+
 | 404 Not Found | ADDRESS_NOT_FOUND | Rota de endereço com `id` inexistente, de outro usuário ou inválido (seção 6.6). |
+| 404 Not Found | CONVERSATION_NOT_FOUND | Conversa inexistente ou da qual o usuário não participa (seção 6.8). |
+| 404 Not Found | PUBLICATION_NOT_FOUND | POST /conversas com publicação inexistente, encerrada ou de conta inativa (seção 6.8). |
 | 404 Not Found | NOT_FOUND | Caminho de API inexistente. |
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. Em DELETE /usuarios/me/identidade-pendente, PROFILE_ALREADY_EXISTS indica que a conta já tem perfil. |
 | 409 Conflict | ADDRESS_LIMIT_REACHED | POST /usuarios/me/enderecos com o limite de 10 endereços atingido. |
 | 409 Conflict | PUBLICATION_ID_CONFLICT | POST /publicacoes com `id` já usado por outra pessoa (seção 6.7). |
-| 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH, query string em DELETE /usuarios/me, nas rotas de endereço ou de publicação, ou PATCH de endereço vazio. |
+| 409 Conflict | MESSAGE_ID_CONFLICT | POST /conversas/{id}/mensagens com `id` já usado por outra mensagem (seção 6.8). |
+| 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH, query string em DELETE /usuarios/me ou nas rotas de endereço, de publicação e de conversa, PATCH de endereço vazio ou mensagem inválida. |
+
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
 | 503 Service Unavailable | SERVICE_UNAVAILABLE | Falha no health, descarte de identidade pendente sem chave administrativa ou operação administrativa de exclusão lógica indisponível. |
 
@@ -599,3 +662,133 @@ Os exemplos ilustram o contrato implementado e os tipos TypeScript. Os mocks sã
 ```
 
 Os tipos estão em `src/mobile/mobile/src/types/api.ts` e os mocks em `src/mobile/mobile/src/mocks/usuarios.ts`, fora de `src/app/` (reservado pelo Expo Router para telas). São contratos e fixtures; não realizam chamadas HTTP nem persistência.
+
+## 10. Oportunidades
+
+Contratos de listagem, pesquisa, filtros e detalhes da #221. A API Go usa PostgreSQL diretamente e autenticação Bearer validada pelo Supabase Auth.
+
+### Endpoints
+
+#### `GET /oportunidades`
+
+Requer `Authorization: Bearer <access_token>`. Parâmetros opcionais:
+
+| Parâmetro | Valores | Padrão |
+| --- | --- | --- |
+| `tipo` | `pedido`, `oferta`, `campanha`, `instituicao` | Todos |
+| `busca` | Texto, até 120 caracteres | Sem busca |
+| `categoria` | Nome da categoria ou tipo institucional, até 100 caracteres, sem diferenciar maiúsculas de minúsculas | vazio |
+| `prioridade` | `URGENTE`, `ALTA`, `MEDIA`, `BAIXA` | vazio |
+| `localizacao` | Trecho da localidade pública, até 120 caracteres | vazio |
+| `ordem` | `recentes`, `titulo`, `prioridade` (maior prioridade, depois data e ID) | `recentes` |
+| `pagina` | Inteiro entre 1 e 10000 | 1 |
+| `limite` | Inteiro entre 1 e 50 | 20 |
+
+Consulta parametrizada com `ILIKE` em título, descrição, localidade e em todas as categorias vinculadas aos itens da publicação. Para instituições, a busca também considera o tipo institucional. Ordenação determinística, com ID como segundo critério. Os caracteres `%`, `_` e `!` na busca são tratados como texto literal. Paginação por deslocamento; `proxima_pagina: null` indica o fim.
+
+Resposta 200:
+
+```json
+{
+  "dados": [],
+  "pagina": 1,
+  "limite": 20,
+  "proxima_pagina": null
+}
+```
+
+`dados` pode ser vazio; isso **não** é erro.
+
+Os filtros são aplicados antes da paginação. A categoria considera a categoria de exibição e as categorias de todos os itens. A prioridade considera a mais alta entre os itens e exclui instituições quando aplicada. A localidade considera apenas bairro, cidade e UF e trata `%`, `_` e `!` como texto literal.
+
+`distancia_maxima` retorna 422. Filtros por raio e ordenação por proximidade dependem da #220. O aplicativo usa opções locais de categoria até a integração com o catálogo e os contratos da #222.
+
+#### `GET /oportunidades/:tipo/:id`
+
+Requer Bearer. `tipo` pertence ao mesmo domínio; `id` é UUID de publicação ou usuário institucional. Retorna 200 com um objeto de oportunidade, 404 se o registro não existe/não pode ser exibido, 422 para parâmetros inválidos.
+
+No detalhe, `autor_publico` contém o nome fantasia de uma instituição ou o rótulo `Pessoa participante`. Para campanhas, `campanha` contém as datas (AAAA-MM-DD) e a forma de entrega. A listagem omite esses campos. O perfil completo de instituição usa `GET /instituicoes/:id`.
+
+Modelo de oportunidade, sem pressupor registros de exemplo:
+
+```ts
+interface Oportunidade {
+  id: string;
+  tipo: 'pedido' | 'oferta' | 'campanha' | 'instituicao';
+  titulo: string;
+  descricao: string;
+  categoria: string;
+  local: string;            // bairro/cidade/UF, nunca rua ou número
+  status: string;           // publicações listadas estão ATIVAS
+  quantidade: number; // Número de itens distintos por item_id; zero para instituições.
+  prioridade?: string | null;
+  instituicao_id?: string | null;
+  autor_publico?: string; // Somente no detalhe de publicação
+  campanha?: { inicio: string; fim: string; forma_entrega: string };
+  criado_em: string;
+  itens: Array<{
+    id: string; nome: string; quantidade: number; unidade: string; // id do item do catálogo
+    categoria: string; prioridade?: string | null;
+  }>;
+}
+```
+
+Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para autenticação ausente/inválida, 422 para filtros inválidos, 404 para recurso não encontrado e 500 para falha inesperada de consulta.
+
+### Regras de visibilidade e privacidade
+
+- Publicações são exibidas somente quando a situação é `ATIVA` e a conta autora está `ATIVA`; os tipos são identificados pelas especializações `necessidade`, `oferta` e `campanha`.
+- Instituições são listadas apenas se a conta institucional está `ATIVA`. A consulta pública utiliza exclusivamente o nome fantasia, tipo de instituição e localidade aproximada do endereço principal. Se não houver principal, usa o primeiro endereço com CEP, por criação e ID. Publicações mantêm a localidade do endereço vinculado à publicação.
+- **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; nenhuma distância é inferida.
+- A consulta de instituições atualmente não possui descrição ou avaliações persistidas vinculáveis no schema utilizado. O campo descrição fica vazio; avaliações serão integradas pela #226.
+- `ordem=proximidade` não é aceita nesta fase. Geolocalização/dados reais pertencem à #220.
+- Se a oportunidade foi concluída, cancelada, pausada ou removida, não aparece no catálogo público.
+
+### Alinhamento com outras entregas
+
+- #219 e #220 podem reutilizar `src/mobile/mobile/src/modules/oportunidades/types.ts` e `service.ts`.
+- #222 deve persistir `publicacao` e a especialização correspondente antes de o registro aparecer nas consultas; precisa alinhar os nomes dos campos e os valores de situação.
+- A interface de filtros da #178 usa a consulta real. As telas de detalhe usam IDs persistidos e ainda serão conciliadas com o layout da #180. O contato depende da #224.
+- O card de instituição abre o perfil público da etapa 5 da #221. Na entrega integrada da tela 49, o envio fica desativado até a #226. Consulte a seção [Perfil público da instituição](#11-perfil-público-da-instituição) deste documento.
+
+### Testes e validações
+
+Teste automatizado incluído: `src/backend/internal/httpapi/oportunidades_routes_test.go`, cobrindo validação de parâmetros de listagem.
+
+Cenários necessários em ambiente com banco de teste e dados persistidos (não afirmar executados sem evidência):
+1. Lista vazia quando não existem registros ativos.
+2. Uma necessidade, oferta e campanha ativos aparecem com seus itens; publicação pausada não aparece.
+3. Usuário excluído não tem suas publicações expostas.
+4. Instituição inativa não aparece; localização não inclui logradouro e número.
+5. Busca textual, filtro por tipo e ordenação funcionam.
+6. Paginação 20 + 1 retorna segunda página; não há duplicações em navegação normal.
+7. GET detalhe por UUID retorna 200 para ativo, 404 para inexistente/inativo.
+8. Falha de conexão, sessão ausente, timeout e lista vazia são distinguíveis no app.
+
+Rodar `go test ./...` em `src/backend` e `npx tsc --noEmit` em `src/mobile/mobile` e validar no Expo Go. Esses comandos ainda requerem execução e evidências.
+
+## 11. Perfil público da instituição
+
+### Contrato autenticado
+`GET /instituicoes/:id` com Bearer do Supabase Auth. `id` é UUID de `instituicao.usuario_cnpj_id`, igual ao ID do card de instituição em Explorar (#256).
+
+Resposta: `id`, `nome` (nome fantasia), `descricao` (vazia enquanto não existe coluna institucional), `tipo`, `localidade` (somente bairro/cidade/UF), `publicacoes` (até 30 itens de publicações **ATIVAS** do perfil) e `avaliacoes` (até 30 avaliações persistidas sem `doacao_id`). Resultados vazios retornam `[]`.
+
+Campos de publicações: `id`, `tipo`, `titulo`. Campos de avaliação: `id`, `nota`, `comentario`, `criada_em`. Não expor identidade de quem avaliou. Não devolver CPF, CNPJ, e-mail, telefone, nome de responsável, CEP, logradouro ou número.
+
+Códigos: **200** perfil ativo, **401** sem sessão, **422** UUID inválido, **404** inexistente/inativo, **500** erro de banco. Dados e avaliações são lidos diretamente do PostgreSQL, nunca simulados.
+
+**Critério provisório para classificação institucional:** `avaliacao.doacao_id IS NULL` e `avaliado_id` é a instituição. A issue #226 deve manter/confirmar esse contrato ao implementar a gravação de avaliações institucionais, para distingui-las de avaliações de doação.
+
+**Tela 49:** apenas interface. O envio de avaliação fica desativado até a #226 e nunca cria um registro local fictício.
+
+### Dependência de integração
+Esta PR (#257) fica **baseada na branch da PR #256** enquanto a #256 não estiver incorporada na `release`; não duplicar serviços HTTP e tipos de oportunidades. Assim que a #256 for mesclada, a #257 poderá ser direcionada à `release` e manter sua mudança isolada.
+
+### Validações
+- Testes de rota: 200, 401, 404, 422 e 500 em `perfil_instituicao_routes_test.go`.
+- CI Go e TypeScript das PRs; validação manual via Expo Go e consulta em banco de testes devem ser registradas antes do merge.
+
+A validação automática do backend executa `TestIntegracaoPerfilInstitucionalPostgres` no PostgreSQL efêmero da GitHub Actions; consulte o resultado na PR #257 antes do merge.
+
+O campo `localidade` do perfil institucional usa o endereço principal. Na ausência de principal, seleciona o primeiro endereço com CEP, ordenado por criação e ID. A resposta expõe somente bairro, cidade e UF.

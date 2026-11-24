@@ -19,6 +19,7 @@ import (
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/httpapi"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/oportunidades"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/perfil"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/publicacoes"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/usuarios"
 )
 
@@ -137,6 +138,10 @@ func run() error {
 	// Endereços do usuário logado (/usuarios/me/enderecos, #227).
 	servicoEnderecos := enderecos.NovoServico(enderecos.NovoRepositorioPostgres(pool))
 	httpapi.RegisterEnderecosRoutes(router, verifier, servicoEnderecos)
+
+	// Criação de necessidades, ofertas e campanhas e catálogo de categorias (#222).
+	servicoPublicacoes := publicacoes.NovoServico(publicacoes.NovoRepositorioPostgres(pool))
+	httpapi.RegisterPublicacoesRoutes(router, verifier, servicoPublicacoes)
 
 	// Conversas e mensagens entre quem publicou e quem se interessou (#224).
 	servicoConversas := conversas.NovoServico(conversas.NovoRepositorioPostgres(pool))

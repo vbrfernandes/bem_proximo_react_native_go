@@ -103,6 +103,12 @@ Todos exigem Bearer token. A API usa somente a identidade validada do token para
 | POST /usuarios/me/enderecos | Adicionar um endereço. | 201 Created + endereço criado. |
 | PATCH /usuarios/me/enderecos/{id} | Editar campos de um endereço do próprio usuário. | 200 OK + endereço atualizado. |
 | PUT /usuarios/me/enderecos/{id}/principal | Tornar o endereço o principal do usuário. | 200 OK + endereço. |
+| GET /conversas | Listar as conversas do usuário (seção 6.8). | 200 OK + `{ "conversas": [...] }`. |
+| GET /conversas/{id} | Uma conversa do usuário. | 200 OK + conversa. |
+| POST /conversas | Abrir (ou reabrir) a conversa sobre uma publicação. | 201 Created ou 200 OK + conversa. |
+| GET /conversas/{id}/mensagens | Histórico da conversa. | 200 OK + `{ "mensagens": [...] }`. |
+| POST /conversas/{id}/mensagens | Enviar mensagem. | 201 Created ou 200 OK (reenvio) + mensagem. |
+| POST /conversas/{id}/leitura | Marcar como lidas as mensagens da outra pessoa. | 204 No Content, sem corpo. |
 
 ### 6.1 POST /usuarios/perfil
 
@@ -345,9 +351,62 @@ Exemplo 422:
 { "error": { "code": "VALIDATION_ERROR", "message": "Dados inválidos.", "fields": { "cep": "CEP deve conter 8 dígitos.", "estado": "Informe a sigla de uma UF." } } }
 ```
 
+### 6.8 Conversas e mensagens (#224)
+
+Toda conversa pertence a uma publicação e tem dois participantes: quem publicou e quem se interessou. Uma publicação pode ter várias conversas (uma por interessado), e o mesmo interessado nunca abre duas sobre a mesma publicação. Só os participantes enxergam a conversa: para qualquer outra pessoa, ela responde 404 `CONVERSATION_NOT_FOUND`, sem revelar que existe. Todas as rotas exigem conta **ATIVA**.
+
+As mensagens são gravadas no banco pela API Go (tabelas `conversa`, `conversa_participante` e `mensagem`). Não há Realtime: o app consulta de novo o histórico enquanto o chat está aberto e a lista quando a tela de mensagens volta ao foco.
+
+Representação de uma conversa (item da lista, vista pelo usuário do token):
+
+```json
+{
+  "id": "4f0c6f1e-8a3b-4c11-9d2e-7b6a5c4d3e21",
+  "publicacao": { "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "titulo": "Cesta básica para família", "local": "Centro, Belo Horizonte" },
+  "participante": { "usuario_id": "6b9e4616-f2ed-46b8-b819-be0e2a1c3d4f", "nome": "Ana Souza", "perfil_verificado": false },
+  "ultima_mensagem": {
+    "id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+    "conversa_id": "4f0c6f1e-8a3b-4c11-9d2e-7b6a5c4d3e21",
+    "usuario_remetente_id": "6b9e4616-f2ed-46b8-b819-be0e2a1c3d4f",
+    "conteudo": "Preciso sim, obrigada!",
+    "enviada_em": "2026-11-22T19:30:00Z",
+    "lida": false
+  },
+  "nao_lidas": 1,
+  "criada_em": "2026-11-22T19:00:00Z"
+}
+```
+
+`participante` é sempre a **outra** pessoa. O `nome` vem do nome completo (CPF) ou do nome fantasia (CNPJ); conta excluída aparece como "Conta excluída". `perfil_verificado` é `true` quando a outra conta é uma instituição (CNPJ com cadastro institucional). `local` mostra só bairro e cidade da publicação, ou vazio se ela não tem localização. `ultima_mensagem` é `null` em conversa sem mensagens. `nao_lidas` conta as mensagens da outra pessoa ainda não lidas.
+
+**GET /conversas** — sem corpo e sem query. 200 com `{ "conversas": [ ... ] }`, da atividade mais recente para a mais antiga (até 100).
+
+**GET /conversas/{id}** — sem corpo e sem query. 200 com a conversa no mesmo formato da lista, inclusive se ela estiver fora das 100 mais recentes. Usado pelo app para abrir o chat direto pelo id.
+
+**POST /conversas** — corpo `{ "publicacao_id": "..." }`. Devolve a conversa do usuário sobre essa publicação: **200** se ela já existia, **201** se foi criada agora. Conversa nova só para publicação `ATIVA` de conta `ATIVA`; publicação inexistente, encerrada ou de conta inativa responde 404 `PUBLICATION_NOT_FOUND`. Uma conversa já existente continua acessível mesmo se a publicação for encerrada depois. O dono não abre conversa sobre a própria publicação (422 em `publicacao_id`). Duas chamadas ao mesmo tempo resultam numa única conversa.
+
+**GET /conversas/{id}/mensagens** — sem corpo e sem query. 200 com `{ "mensagens": [ ... ] }`, as 200 mais recentes, da mais antiga para a mais nova.
+
+**POST /conversas/{id}/mensagens** — corpo `{ "id": "...", "conteudo": "..." }`. O `id` (UUID) é gerado pelo app antes do envio e reutilizado se for preciso tentar de novo: **201** com a mensagem criada, ou **200** com a mesma mensagem se ela já tinha sido gravada (sem duplicar). `conteudo` de 1 a 1000 caracteres, sem espaços nas pontas. Se o `id` já pertence a outra mensagem, 409 `MESSAGE_ID_CONFLICT`.
+
+**POST /conversas/{id}/leitura** — sem corpo. Marca como lidas as mensagens da outra pessoa nessa conversa. 204 No Content.
+
+| HTTP | code | Cenário |
+|---|---|---|
+| 200 / 201 / 204 | — | Sucesso, conforme a rota. |
+| 400 Bad Request | BAD_REQUEST | JSON malformado, corpo que não é objeto, Content-Type diferente de JSON ou corpo acima de 16 KB. |
+| 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado. |
+| 403 Forbidden | FORBIDDEN | Conta que não está ATIVA. |
+| 404 Not Found | PROFILE_NOT_FOUND | Identidade ainda sem perfil de aplicação. |
+| 404 Not Found | CONVERSATION_NOT_FOUND | Conversa inexistente, da qual o usuário não participa ou `id` inválido. |
+| 404 Not Found | PUBLICATION_NOT_FOUND | POST /conversas com publicação inexistente, encerrada ou de conta inativa. |
+| 409 Conflict | MESSAGE_ID_CONFLICT | `id` de mensagem já usado por outra mensagem. |
+| 422 Unprocessable Entity | VALIDATION_ERROR | Query string presente, campo ausente, inválido ou inesperado, mensagem vazia ou longa demais, conversa sobre a própria publicação. |
+| 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada. |
+
 ## 7. Padrão de sucesso, erro e HTTP
 
-Sucesso de POST, GET e PATCH de perfil retorna diretamente o perfil canônico; as rotas de endereço retornam o endereço (ou `{ "enderecos": [...] }` na listagem), conforme a seção 6.6. Não há envelope de sucesso. Os dois endpoints DELETE retornam 204 No Content, sem corpo.
+Sucesso de POST, GET e PATCH de perfil retorna diretamente o perfil canônico; as rotas de endereço retornam o endereço (ou `{ "enderecos": [...] }` na listagem), conforme a seção 6.6; as rotas de conversa retornam a conversa, a mensagem ou as listas `{ "conversas": [...] }` e `{ "mensagens": [...] }` (seção 6.8). Não há envelope de sucesso. Os dois endpoints DELETE e POST /conversas/{id}/leitura retornam 204 No Content, sem corpo.
 
 Erro sempre usa esta estrutura:
 
@@ -367,14 +426,17 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 |---|---|---|
 | 400 Bad Request | BAD_REQUEST | JSON inválido em POST/PATCH ou corpo enviado em DELETE /usuarios/me. |
 | 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em qualquer endpoint. |
-| 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. Nas rotas de endereço, qualquer status diferente de ATIVA (inclusive EXCLUSAO_SOLICITADA) também recebe 403 (seção 6.6). |
+| 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. Nas rotas de endereço e de conversa, qualquer status diferente de ATIVA (inclusive EXCLUSAO_SOLICITADA) também recebe 403 (seções 6.6 e 6.8). |
 | 403 Forbidden | RECENT_AUTH_REQUIRED | DELETE /usuarios/me sem confirmação recente de senha. |
-| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me ou rota de endereço sem perfil da aplicação. |
+| 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me, rota de endereço ou de conversa sem perfil da aplicação. |
 | 404 Not Found | ADDRESS_NOT_FOUND | Rota de endereço com `id` inexistente, de outro usuário ou inválido (seção 6.6). |
+| 404 Not Found | CONVERSATION_NOT_FOUND | Conversa inexistente ou da qual o usuário não participa (seção 6.8). |
+| 404 Not Found | PUBLICATION_NOT_FOUND | POST /conversas com publicação inexistente, encerrada ou de conta inativa (seção 6.8). |
 | 404 Not Found | NOT_FOUND | Caminho de API inexistente. |
 | 409 Conflict | PROFILE_ALREADY_EXISTS, DOCUMENT_ALREADY_EXISTS | POST repetido para a mesma identidade, ou CPF/CNPJ vinculado a outra. Em DELETE /usuarios/me/identidade-pendente, PROFILE_ALREADY_EXISTS indica que a conta já tem perfil. |
 | 409 Conflict | ADDRESS_LIMIT_REACHED | POST /usuarios/me/enderecos com o limite de 10 endereços atingido. |
-| 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH, query string em DELETE /usuarios/me ou nas rotas de endereço, ou PATCH de endereço vazio. |
+| 409 Conflict | MESSAGE_ID_CONFLICT | POST /conversas/{id}/mensagens com `id` já usado por outra mensagem (seção 6.8). |
+| 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH, query string em DELETE /usuarios/me ou nas rotas de endereço e de conversa, PATCH de endereço vazio ou mensagem inválida. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
 | 503 Service Unavailable | SERVICE_UNAVAILABLE | Falha no health, descarte de identidade pendente sem chave administrativa ou operação administrativa de exclusão lógica indisponível. |
 

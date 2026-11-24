@@ -73,7 +73,9 @@ func run() error {
 	httpapi.RegisterDocumentoCadastroRoute(router, usuarios.NovaConsultaDocumentoPostgres(pool))
 
 	// #221: consultas reais de oportunidades para o fluxo Explorar.
-	httpapi.RegisterOportunidadesRoutes(router, verifier, oportunidades.NovoRepositorio(pool))
+	repoOportunidades := oportunidades.NovoRepositorio(pool)
+	httpapi.RegisterOportunidadesRoutes(router, verifier, repoOportunidades)
+	httpapi.RegisterPerfilInstitucionalRoute(router, verifier, repoOportunidades)
 
 	// GET e PATCH /usuarios/me.
 	httpapi.RegisterPerfilRoutes(

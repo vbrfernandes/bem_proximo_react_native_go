@@ -12,7 +12,7 @@
  */
 
 import { SymbolView } from "expo-symbols";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -96,9 +96,10 @@ export default function PerfilScreen({
     }
   }, []);
 
-  useEffect(() => {
+  // O perfil permanece montado ao abrir endereços; consulta novamente ao retornar.
+  useFocusEffect(useCallback(() => {
     void carregar();
-  }, [carregar]);
+  }, [carregar]));
 
   // E-mail alterado: recarrega o perfil (o banco já recebeu o e-mail novo pelo
   // trigger de auth.users) e avisa uma vez.

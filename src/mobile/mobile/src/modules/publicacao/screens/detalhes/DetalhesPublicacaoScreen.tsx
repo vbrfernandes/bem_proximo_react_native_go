@@ -256,7 +256,7 @@ export default function DetalhesPublicacaoScreen() {
                 web: "inventory_2",
               }}
               rotulo="Quantidade"
-              valor={publicacao.quantidade}
+              valor={publicacao.quantidadeTexto}
             />
 
             <View style={styles.separador} />

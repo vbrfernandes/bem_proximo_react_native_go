@@ -1,5 +1,4 @@
-
-import type { PublicacaoMock } from "@/modules/explorar/explorar.mock";
+import type { Oportunidade } from "@/modules/oportunidades/types";
 import { perfilCpfMock, perfilCnpjMock } from "@/mocks/usuarios";
 
 // Valores do enum status_publicacao do banco.
@@ -11,10 +10,7 @@ export type StatusPublicacao =
   | "EXPIRADA";
 
 // Abas da tela Minhas publicações.
-export type SituacaoPublicacao =
-  | "ativa"
-  | "concluida"
-  | "cancelada";
+export type SituacaoPublicacao = "ativa" | "concluida" | "cancelada";
 
 export type InteressadoPublicacaoMock = {
   id: string;
@@ -23,14 +19,11 @@ export type InteressadoPublicacaoMock = {
   tempo: string;
 };
 
-export type PublicacaoPropriaMock = Omit<
-  PublicacaoMock,
-  "status"
-> & {
+export type PublicacaoPropriaMock = Omit<Oportunidade, "status"> & {
   autorId: string;
   status: StatusPublicacao;
   resumo: string;
-  criadoEm: string;
+  quantidadeTexto: string;
 
   totalInteressados?: number;
   interessados?: InteressadoPublicacaoMock[];
@@ -76,11 +69,20 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Cesta básica com alimentos não perecíveis disponível para doação.",
     categoria: "Alimentos",
     local: "Lourdes, BH",
-    distancia: "0 km",
-    quantidade: "2 cestas básicas",
+    quantidade: 1,
+    quantidadeTexto: "2 cestas básicas",
+    itens: [
+      {
+        id: "item-01",
+        nome: "Cesta básica",
+        quantidade: 2,
+        unidade: "unidade",
+        categoria: "Alimentos",
+      },
+    ],
     status: "ATIVA",
     resumo: "Oferta · 2 interessados",
-    criadoEm: "2026-11-10T10:00:00Z",
+    criado_em: "2026-11-10T10:00:00Z",
 
     totalInteressados: 2,
     interessados: [
@@ -102,8 +104,17 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Solicitação de alimentos essenciais para famílias em situação de vulnerabilidade.",
     categoria: "Alimentos",
     local: "Belo Horizonte, MG",
-    distancia: "0 km",
-    quantidade: "1 cesta básica necessária",
+    quantidade: 1,
+    quantidadeTexto: "1 cesta básica necessária",
+    itens: [
+      {
+        id: "item-02",
+        nome: "Cesta básica",
+        quantidade: 1,
+        unidade: "unidade",
+        categoria: "Alimentos",
+      },
+    ],
     status: "ATIVA",
     resumo: "Pedido · 1 oferta de ajuda",
     totalInteressados: 1,
@@ -115,7 +126,7 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
         tempo: "há 1 h",
       },
     ],
-    criadoEm: "2026-11-11T09:00:00Z",
+    criado_em: "2026-11-11T09:00:00Z",
   },
 
   {
@@ -127,11 +138,20 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Campanha de arrecadação de agasalhos para pessoas em situação de vulnerabilidade.",
     categoria: "Roupas",
     local: "Belo Horizonte, MG",
-    distancia: "0 km",
-    quantidade: "18 de 40 agasalhos",
+    quantidade: 1,
+    quantidadeTexto: "18 de 40 agasalhos",
+    itens: [
+      {
+        id: "item-03",
+        nome: "Agasalho",
+        quantidade: 40,
+        unidade: "unidade",
+        categoria: "Roupas",
+      },
+    ],
     status: "ATIVA",
     resumo: "Campanha · 18 de 40 agasalhos",
-    criadoEm: "2026-11-12T14:00:00Z",
+    criado_em: "2026-11-12T14:00:00Z",
   },
 
   {
@@ -143,11 +163,20 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Roupas de inverno disponíveis para doação com entrega combinada.",
     categoria: "Roupas",
     local: "Belo Horizonte, MG",
-    distancia: "0 km",
-    quantidade: "8 peças de roupa",
+    quantidade: 1,
+    quantidadeTexto: "8 peças de roupa",
+    itens: [
+      {
+        id: "item-04",
+        nome: "Roupa de inverno",
+        quantidade: 8,
+        unidade: "peça",
+        categoria: "Roupas",
+      },
+    ],
     status: "ATIVA",
     resumo: "Oferta · entrega combinada",
-    criadoEm: "2026-11-13T15:00:00Z",
+    criado_em: "2026-11-13T15:00:00Z",
   },
 
   {
@@ -155,15 +184,23 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     autorId: USUARIO_FICTICIO_ID,
     tipo: "oferta",
     titulo: "Doação de livros",
-    descricao:
-      "Livros escolares entregues a uma instituição comunitária.",
+    descricao: "Livros escolares entregues a uma instituição comunitária.",
     categoria: "Educação",
     local: "Belo Horizonte, MG",
-    distancia: "0 km",
-    quantidade: "12 livros doados",
+    quantidade: 1,
+    quantidadeTexto: "12 livros doados",
+    itens: [
+      {
+        id: "item-05",
+        nome: "Livro",
+        quantidade: 12,
+        unidade: "unidade",
+        categoria: "Educação",
+      },
+    ],
     status: "CONCLUIDA",
     resumo: "Oferta · doação concluída",
-    criadoEm: "2026-11-01T11:00:00Z",
+    criado_em: "2026-11-01T11:00:00Z",
   },
 
   {
@@ -171,15 +208,23 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     autorId: USUARIO_FICTICIO_ID,
     tipo: "pedido",
     titulo: "Materiais escolares",
-    descricao:
-      "Pedido cancelado de materiais escolares para estudantes.",
+    descricao: "Pedido cancelado de materiais escolares para estudantes.",
     categoria: "Educação",
     local: "Belo Horizonte, MG",
-    distancia: "0 km",
-    quantidade: "20 kits escolares",
+    quantidade: 1,
+    quantidadeTexto: "20 kits escolares",
+    itens: [
+      {
+        id: "item-06",
+        nome: "Kit escolar",
+        quantidade: 20,
+        unidade: "unidade",
+        categoria: "Educação",
+      },
+    ],
     status: "CANCELADA",
     resumo: "Pedido · cancelado",
-    criadoEm: "2026-10-28T12:00:00Z",
+    criado_em: "2026-10-28T12:00:00Z",
   },
 
   // Registro pertencente a OUTRO usuário.
@@ -189,23 +234,28 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     autorId: perfilCnpjMock.id,
     tipo: "oferta",
     titulo: "Oferta de outro usuário",
-    descricao:
-      "Esta publicação não pertence ao usuário fictício.",
+    descricao: "Esta publicação não pertence ao usuário fictício.",
     categoria: "Alimentos",
     local: "Belo Horizonte, MG",
-    distancia: "0 km",
-    quantidade: "10 itens",
+    quantidade: 1,
+    quantidadeTexto: "10 itens",
+    itens: [
+      {
+        id: "item-07",
+        nome: "Item",
+        quantidade: 10,
+        unidade: "unidade",
+        categoria: "Alimentos",
+      },
+    ],
     status: "ATIVA",
     resumo: "Oferta de outro usuário",
-    criadoEm: "2026-11-14T10:00:00Z",
+    criado_em: "2026-11-14T10:00:00Z",
   },
 ];
 
 // Relaciona cada aba ao status correspondente.
-const STATUS_POR_ABA: Record<
-  SituacaoPublicacao,
-  StatusPublicacao
-> = {
+const STATUS_POR_ABA: Record<SituacaoPublicacao, StatusPublicacao> = {
   ativa: "ATIVA",
   concluida: "CONCLUIDA",
   cancelada: "CANCELADA",
@@ -229,8 +279,6 @@ export function buscarMinhaPublicacao(
   usuarioId = USUARIO_FICTICIO_ID,
 ): PublicacaoPropriaMock | undefined {
   return minhasPublicacoesMock.find(
-    (publicacao) =>
-      publicacao.id === id &&
-      publicacao.autorId === usuarioId,
+    (publicacao) => publicacao.id === id && publicacao.autorId === usuarioId,
   );
 }

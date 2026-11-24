@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppButton } from '@/components/ui/AppButton';
 import { consultarOportunidade } from '@/modules/oportunidades/service';
 import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
 import { UI, spacing } from '@/styles/tokens';
@@ -147,6 +148,14 @@ export default function DetalheOportunidadeScreen() {
               <Text style={styles.botaoTexto}>Entrar em contato</Text>
             </Pressable>
             <Text style={styles.aviso}>O contato ainda não está disponível. Nenhuma mensagem é enviada.</Text>
+            <AppButton
+              title="Reportar publicação"
+              variant="outline"
+              onPress={() => router.push({
+                pathname: '/oportunidades/[tipo]/[id]/denunciar',
+                params: { tipo, id, titulo: detalhe.titulo },
+              })}
+            />
           </>
         )}
       </ScrollView>

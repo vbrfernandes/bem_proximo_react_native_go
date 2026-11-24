@@ -86,6 +86,13 @@ export default function PrecisoReceberScreen() {
 
   async function publicar() {
     if (envio.enviando) return;
+    // Envio anterior sem resposta: recupera ele antes de validar o formulário.
+    if (envio.envioIncerto) {
+      setErrosLocais({});
+      const recuperada = await envio.repetirEnvioIncerto();
+      if (recuperada) irParaConfirmacao(recuperada, dados.enderecos);
+      return;
+    }
     const novosErros = validarNecessidade(
       formulario,
       new Set(dados.categorias.map((c) => c.id)),

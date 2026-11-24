@@ -23,24 +23,25 @@ export function useEnvioPublicacao() {
   // Corpo enviado cujo resultado não se sabe (pode ter sido gravado).
   const semResposta = useRef<NovaPublicacaoApi | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [envioIncerto, setEnvioIncerto] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [camposApi, setCamposApi] = useState<Record<string, string>>({});
 
-  const enviar = useCallback(
-    async (corpo: CorpoSemId<NovaPublicacaoApi>): Promise<PublicacaoApi | null> => {
+  const executar = useCallback(
+    async (tentativa: NovaPublicacaoApi): Promise<PublicacaoApi | null> => {
       setEnviando(true);
       setErro(null);
       setCamposApi({});
-      const tentativa =
-        semResposta.current ?? ({ ...corpo, id: id.current } as NovaPublicacaoApi);
       try {
         const publicacao = await criarPublicacao(tentativa);
         semResposta.current = null;
+        setEnvioIncerto(false);
         return publicacao;
       } catch (e) {
         const resultadoIncerto =
           !(e instanceof PublicacaoServiceError) || e.motivo === 'conexao' || e.motivo === 'servidor';
         semResposta.current = resultadoIncerto ? tentativa : null;
+        setEnvioIncerto(resultadoIncerto);
         if (e instanceof PublicacaoServiceError) {
           if (e.motivo === 'conflito') id.current = novoIdPublicacao();
           setCamposApi(e.campos ?? {});
@@ -56,6 +57,23 @@ export function useEnvioPublicacao() {
     [],
   );
 
+  /** Envia o formulário (ou repete o envio incerto, se houver). */
+  const enviar = useCallback(
+    (corpo: CorpoSemId<NovaPublicacaoApi>): Promise<PublicacaoApi | null> =>
+      executar(semResposta.current ?? ({ ...corpo, id: id.current } as NovaPublicacaoApi)),
+    [executar],
+  );
+
+  /**
+   * Repete o envio incerto sem passar pelo formulário. As telas chamam isto
+   * antes das validações locais: uma campanha gravada no último dia pode ser
+   * recuperada no dia seguinte, quando a data já não passaria na validação.
+   */
+  const repetirEnvioIncerto = useCallback(async (): Promise<PublicacaoApi | null> => {
+    if (!semResposta.current) return null;
+    return executar(semResposta.current);
+  }, [executar]);
+
   /** A pessoa mexeu num campo: o erro da API daquele campo some. */
   const limparCampoApi = useCallback((campo: string) => {
     setCamposApi((atual) => {
@@ -66,5 +84,5 @@ export function useEnvioPublicacao() {
     });
   }, []);
 
-  return { enviar, enviando, erro, camposApi, limparCampoApi };
+  return { enviar, repetirEnvioIncerto, envioIncerto, enviando, erro, camposApi, limparCampoApi };
 }

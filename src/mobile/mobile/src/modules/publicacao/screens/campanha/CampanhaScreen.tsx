@@ -117,6 +117,13 @@ export default function CampanhaScreen() {
 
   async function publicar() {
     if (envio.enviando) return;
+    // Envio anterior sem resposta: recupera ele antes de validar o formulário.
+    if (envio.envioIncerto) {
+      setErrosLocais({});
+      const recuperada = await envio.repetirEnvioIncerto();
+      if (recuperada) irParaConfirmacao(recuperada, dados.enderecos);
+      return;
+    }
     const novosErros: Erros = validarItens(itens, new Set(dados.categorias.map((c) => c.id)));
     const erroTitulo = validarTitulo(titulo);
     if (erroTitulo) novosErros.titulo = erroTitulo;

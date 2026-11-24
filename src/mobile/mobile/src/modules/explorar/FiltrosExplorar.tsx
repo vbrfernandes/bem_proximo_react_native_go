@@ -11,16 +11,15 @@ import {
 
 import { UI, spacing } from "@/styles/tokens";
 import { AppButton } from "@/components/ui/AppButton";
-import type { CategoriaPublicacao } from "./explorar.mock";
+import type { TipoOportunidade, OrdemOportunidades, PrioridadeOportunidades } from "@/modules/oportunidades/types";
 
-export type OrdemExplorar = "proximidade" | "recentes" | "prioridade" | "nome";
+export type OrdemExplorar = OrdemOportunidades;
 
 export interface OpcoesFiltros {
-  tipo: "todos" | CategoriaPublicacao;
+  tipo: "todos" | TipoOportunidade;
   categoria: string;
-  prioridade: "Todas" | "Alta" | "Média" | "Baixa";
+  prioridade: "Todas" | PrioridadeOportunidades;
   local: string;
-  distanciaMaxima: number | null;
   ordem: OrdemExplorar;
 }
 
@@ -53,13 +52,18 @@ const opcoesCategoria = [
   "Móveis",
 ];
 
-const opcoesPrioridade = ["Todas", "Alta", "Média", "Baixa"] as const;
+const opcoesPrioridade = [
+  { id: "Todas", label: "Todas" },
+  { id: "URGENTE", label: "Urgente" },
+  { id: "ALTA", label: "Alta" },
+  { id: "MEDIA", label: "Média" },
+  { id: "BAIXA", label: "Baixa" },
+] as const;
 
 const opcoesOrdem: { id: OrdemExplorar; label: string }[] = [
-  { id: "proximidade", label: "Mais próximos" },
   { id: "recentes", label: "Mais recentes" },
   { id: "prioridade", label: "Maior prioridade" },
-  { id: "nome", label: "Nome A–Z" },
+  { id: "titulo", label: "Nome A–Z" },
 ];
 
 export const filtrosIniciais: OpcoesFiltros = {
@@ -67,8 +71,7 @@ export const filtrosIniciais: OpcoesFiltros = {
   categoria: "Todas",
   prioridade: "Todas",
   local: "",
-  distanciaMaxima: null,
-  ordem: "proximidade",
+  ordem: "recentes",
 };
 
 export default function FiltrosExplorar({
@@ -102,11 +105,7 @@ export default function FiltrosExplorar({
 
   function aplicar() {
     onAplicar(rascunho);
-
-    if (limparBuscaPendente) {
-      onLimpar();
-    }
-
+    if (limparBuscaPendente) onLimpar();
     setLimparBuscaPendente(false);
     onFechar();
   }
@@ -174,8 +173,8 @@ export default function FiltrosExplorar({
             <Text style={styles.label}>PRIORIDADE</Text>
             <View style={styles.opcoes}>
               {opcoesPrioridade.map((prioridade) =>
-                opcao(prioridade, rascunho.prioridade === prioridade, () =>
-                  atualizar("prioridade", prioridade),
+                opcao(prioridade.label, rascunho.prioridade === prioridade.id, () =>
+                  atualizar("prioridade", prioridade.id),
                 ),
               )}
             </View>
@@ -190,29 +189,9 @@ export default function FiltrosExplorar({
               accessibilityLabel="Filtrar por bairro ou cidade"
             />
 
-            <Text style={styles.distancia}>
-              {rascunho.distanciaMaxima === null
-                ? "Sem limite de distância"
-                : `Até ${rascunho.distanciaMaxima} km`}
-            </Text>
-
-            <View style={styles.opcoes}>
-              {opcao("Sem limite", rascunho.distanciaMaxima === null, () =>
-                atualizar("distanciaMaxima", null),
-              )}
-
-              {[1, 2, 3, 4, 5].map((distancia) =>
-                opcao(
-                  `${distancia} km`,
-                  rascunho.distanciaMaxima === distancia,
-                  () => atualizar("distanciaMaxima", distancia),
-                ),
-              )}
-            </View>
-
             <Text style={styles.ajuda}>
-              Distâncias simuladas para demonstração. Não representam sua
-              localização real.
+              Filtro por raio e proximidade exigem localização real (#220);
+              distâncias simuladas não são utilizadas.
             </Text>
 
             <Text style={styles.label}>ORDENAR POR</Text>
@@ -245,7 +224,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     backgroundColor: "rgba(0,0,0,0.45)",
   },
-
   inputLocal: {
     backgroundColor: UI.surface,
     borderWidth: 1,

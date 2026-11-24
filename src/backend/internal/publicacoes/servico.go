@@ -2,6 +2,7 @@ package publicacoes
 
 import (
 	"context"
+	"errors"
 	"time"
 )
 
@@ -27,6 +28,21 @@ func (s *Servico) ListarCategorias(ctx context.Context) ([]Categoria, error) {
 // o mesmo envio já tinha sido gravado (o app repetiu a requisição).
 func (s *Servico) Criar(ctx context.Context, usuarioID string, corpo []byte) (Publicacao, bool, error) {
 	nova, err := DecodificarCriacao(corpo, s.agora())
+
+	// A regra de data vale só para publicação nova: um reenvio do mesmo id,
+	// gravado antes da data passar, devolve a publicação gravada (200).
+	var passado *ErroDataPassada
+	if errors.As(err, &passado) {
+		pub, errBusca := s.repositorio.BuscarEnvio(ctx, usuarioID, passado.ID)
+		switch {
+		case errBusca == nil:
+			return pub, false, nil
+		case errors.Is(errBusca, ErrEnvioNaoEncontrado):
+			return Publicacao{}, false, err
+		default:
+			return Publicacao{}, false, errBusca
+		}
+	}
 	if err != nil {
 		return Publicacao{}, false, err
 	}

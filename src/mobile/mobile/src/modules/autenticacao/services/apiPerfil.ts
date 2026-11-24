@@ -23,7 +23,7 @@ type CorpoErro = {
   error?: { code?: string; fields?: Record<string, string> };
 };
 
-async function requisitar<T>(
+export async function requisitar<T>(
   caminho: string,
   init: RequestInit & { token: string },
 ): Promise<ResultadoApi<T>> {

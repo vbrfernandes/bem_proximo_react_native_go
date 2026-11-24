@@ -14,6 +14,11 @@ type repositorioFalso struct {
 
 func (r *repositorioFalso) Listar(context.Context, string) ([]Conversa, error) { return nil, nil }
 
+func (r *repositorioFalso) Buscar(_ context.Context, _ string, conversaID string) (Conversa, error) {
+	r.conversa = conversaID
+	return Conversa{}, nil
+}
+
 func (r *repositorioFalso) Abrir(_ context.Context, _ string, publicacaoID string) (Conversa, bool, error) {
 	r.publicacao = publicacaoID
 	return Conversa{}, true, nil
@@ -105,6 +110,9 @@ func TestEnviarValidaMensagem(t *testing.T) {
 func TestIDDeConversaInvalidoEhNaoEncontrada(t *testing.T) {
 	s := NovoServico(&repositorioFalso{})
 	ctx := context.Background()
+	if _, err := s.Buscar(ctx, "u", "nao-e-uuid"); !errors.Is(err, ErrConversaNaoEncontrada) {
+		t.Fatalf("buscar: %v", err)
+	}
 	if _, err := s.ListarMensagens(ctx, "u", "nao-e-uuid"); !errors.Is(err, ErrConversaNaoEncontrada) {
 		t.Fatalf("listar: %v", err)
 	}

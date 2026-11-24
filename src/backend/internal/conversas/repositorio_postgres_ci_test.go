@@ -112,6 +112,16 @@ func TestIntegracaoConversasPostgres(t *testing.T) {
 			t.Fatalf("resumo do dono incorreto: %+v", listaDono[0])
 		}
 
+		// A mesma conversa buscada pelo id, vista por cada participante.
+		unicaDono, err := s.Buscar(ctx, dono, conversa.ID)
+		if err != nil || unicaDono.Participante.UsuarioID != interessado || unicaDono.NaoLidas != 1 {
+			t.Fatalf("buscar pelo dono: %+v %v", unicaDono, err)
+		}
+		unicaInteressado, err := s.Buscar(ctx, interessado, strings.ToUpper(conversa.ID))
+		if err != nil || unicaInteressado.Participante.UsuarioID != dono {
+			t.Fatalf("buscar pelo interessado: %+v %v", unicaInteressado, err)
+		}
+
 		historico, err := s.ListarMensagens(ctx, dono, conversa.ID)
 		if err != nil || len(historico) != 2 || historico[0].ID != m1.ID {
 			t.Fatalf("histórico: %+v %v", historico, err)
@@ -136,6 +146,9 @@ func TestIntegracaoConversasPostgres(t *testing.T) {
 			t.Fatalf("abrir: %v", err)
 		}
 
+		if _, err := s.Buscar(ctx, intruso, conversa.ID); !errors.Is(err, ErrConversaNaoEncontrada) {
+			t.Fatalf("buscar: %v", err)
+		}
 		if _, err := s.ListarMensagens(ctx, intruso, conversa.ID); !errors.Is(err, ErrConversaNaoEncontrada) {
 			t.Fatalf("listar: %v", err)
 		}

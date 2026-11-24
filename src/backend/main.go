@@ -17,6 +17,7 @@ import (
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/database"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/enderecos"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/httpapi"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/oportunidades"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/perfil"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/usuarios"
 )
@@ -71,6 +72,11 @@ func run() error {
 
 	router := httpapi.NewRouter(pool, verifier)
 	httpapi.RegisterDocumentoCadastroRoute(router, usuarios.NovaConsultaDocumentoPostgres(pool))
+
+	// #221: consultas reais de oportunidades para o fluxo Explorar.
+	repoOportunidades := oportunidades.NovoRepositorio(pool)
+	httpapi.RegisterOportunidadesRoutes(router, verifier, repoOportunidades)
+	httpapi.RegisterPerfilInstitucionalRoute(router, verifier, repoOportunidades)
 
 	// GET e PATCH /usuarios/me.
 	httpapi.RegisterPerfilRoutes(

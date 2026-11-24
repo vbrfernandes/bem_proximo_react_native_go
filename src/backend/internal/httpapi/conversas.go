@@ -13,6 +13,7 @@ import (
 // ServicoConversas reúne as rotas de conversas e mensagens (#224).
 type ServicoConversas interface {
 	Listar(ctx context.Context, usuarioID string) ([]conversas.Conversa, error)
+	Buscar(ctx context.Context, usuarioID, conversaID string) (conversas.Conversa, error)
 	Abrir(ctx context.Context, usuarioID string, corpo []byte) (conversas.Conversa, bool, error)
 	ListarMensagens(ctx context.Context, usuarioID, conversaID string) ([]conversas.Mensagem, error)
 	Enviar(ctx context.Context, usuarioID, conversaID string, corpo []byte) (conversas.Mensagem, bool, error)
@@ -41,6 +42,7 @@ func RegisterConversasRoutes(
 	protegidas := ProtectedRoutes(router, Authenticate(verificador))
 	protegidas.GET("/conversas", listarConversas(servico))
 	protegidas.POST("/conversas", abrirConversa(servico))
+	protegidas.GET("/conversas/:id", buscarConversa(servico))
 	protegidas.GET("/conversas/:id/mensagens", listarMensagens(servico))
 	protegidas.POST("/conversas/:id/mensagens", enviarMensagem(servico))
 	protegidas.POST("/conversas/:id/leitura", marcarComoLidas(servico))
@@ -58,6 +60,21 @@ func listarConversas(servico ServicoConversas) gin.HandlerFunc {
 			return
 		}
 		c.JSON(http.StatusOK, listaConversasResposta{Conversas: lista})
+	}
+}
+
+func buscarConversa(servico ServicoConversas) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		usuarioID, ok := usuarioDaRequisicao(c)
+		if !ok {
+			return
+		}
+		conversa, err := servico.Buscar(c.Request.Context(), usuarioID, c.Param("id"))
+		if err != nil {
+			respostaErroConversa(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, conversa)
 	}
 }
 

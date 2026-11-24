@@ -91,6 +91,9 @@ func erroCampo(campo, mensagem string) *ErroValidacao {
 // usuário do token e só enxerga conversas das quais ele participa.
 type Repositorio interface {
 	Listar(ctx context.Context, usuarioID string) ([]Conversa, error)
+	// Buscar devolve uma conversa da qual o usuário participa, mesmo fora das
+	// ConversasMax mais recentes.
+	Buscar(ctx context.Context, usuarioID, conversaID string) (Conversa, error)
 	// Abrir devolve a conversa do usuário sobre a publicação, criando-a se
 	// ainda não existir (criada=true).
 	Abrir(ctx context.Context, usuarioID, publicacaoID string) (conversa Conversa, criada bool, err error)

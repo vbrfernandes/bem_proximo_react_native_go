@@ -47,7 +47,14 @@ function trocarDono(novoDono: string | null) {
   ultimaLista = [];
 }
 
-async function sessaoAtual(): Promise<string> {
+// Sair ou trocar de conta descarta a memória da conta anterior.
+supabase.auth.onAuthStateChange((_evento, sessao) => {
+  trocarDono(sessao?.user.id ?? null);
+});
+
+type Sessao = { token: string; usuarioId: string };
+
+async function sessaoAtual(): Promise<Sessao> {
   const { data } = await supabase.auth.getSession();
   const sessao = data.session;
   if (!sessao) {
@@ -55,7 +62,17 @@ async function sessaoAtual(): Promise<string> {
     throw new ConversasServiceError(MENSAGEM_SESSAO, 'sessao');
   }
   trocarDono(sessao.user.id);
-  return sessao.access_token;
+  return { token: sessao.access_token, usuarioId: sessao.user.id };
+}
+
+/**
+ * Uma resposta que chega depois de o usuário trocar de conta é da conta
+ * anterior: não entra na memória e não é devolvida para a tela.
+ */
+function conferirDono(usuarioId: string) {
+  if (donoId !== usuarioId) {
+    throw new ConversasServiceError(MENSAGEM_SESSAO, 'sessao');
+  }
 }
 
 /** Id de quem está usando o app (o da última sessão consultada). */
@@ -103,16 +120,21 @@ function dadosOuErro<T>(resultado: ResultadoApi<T>, padrao: string): T {
 }
 
 function guardarNaLista(conversa: ConversaResumo) {
-  ultimaLista = [conversa, ...ultimaLista.filter((item) => item.id !== conversa.id)];
+  if (ultimaLista.some((item) => item.id === conversa.id)) {
+    ultimaLista = ultimaLista.map((item) => (item.id === conversa.id ? conversa : item));
+    return;
+  }
+  ultimaLista = [conversa, ...ultimaLista];
 }
 
 /** GET /conversas: atividade mais recente primeiro. */
 export async function listarConversas(): Promise<ConversaResumo[]> {
-  const token = await sessaoAtual();
+  const { token, usuarioId } = await sessaoAtual();
   const { conversas } = dadosOuErro(
     await requisitar<{ conversas: ConversaResumo[] }>('/conversas', { token, method: 'GET' }),
     'Não foi possível carregar suas conversas.',
   );
+  conferirDono(usuarioId);
   ultimaLista = conversas;
   return conversas;
 }
@@ -122,20 +144,24 @@ export function conversaEmCache(id: string): ConversaResumo | undefined {
   return ultimaLista.find((conversa) => conversa.id === id);
 }
 
-/** Cabeçalho do chat: usa a lista em memória ou busca a lista de novo. */
+/** GET /conversas/{id}: cabeçalho do chat, inclusive de conversas antigas. */
 export async function buscarConversa(id: string): Promise<ConversaResumo> {
-  await sessaoAtual();
-  const emCache = conversaEmCache(id);
-  if (emCache) return emCache;
-
-  const conversa = (await listarConversas()).find((item) => item.id === id);
-  if (!conversa) throw new ConversasServiceError('Conversa não encontrada.', 'nao_encontrada');
+  const { token, usuarioId } = await sessaoAtual();
+  const conversa = dadosOuErro(
+    await requisitar<ConversaResumo>(`/conversas/${encodeURIComponent(id)}`, {
+      token,
+      method: 'GET',
+    }),
+    'Não foi possível abrir a conversa.',
+  );
+  conferirDono(usuarioId);
+  guardarNaLista(conversa);
   return conversa;
 }
 
 /** GET /conversas/{id}/mensagens: mais antiga primeiro. */
 export async function listarMensagens(conversaId: string): Promise<Mensagem[]> {
-  const token = await sessaoAtual();
+  const { token, usuarioId } = await sessaoAtual();
   const { mensagens } = dadosOuErro(
     await requisitar<{ mensagens: Mensagem[] }>(
       `/conversas/${encodeURIComponent(conversaId)}/mensagens`,
@@ -143,12 +169,13 @@ export async function listarMensagens(conversaId: string): Promise<Mensagem[]> {
     ),
     'Não foi possível carregar as mensagens.',
   );
+  conferirDono(usuarioId);
   return mensagens;
 }
 
 /** POST /conversas/{id}/leitura: marca como lidas as mensagens da outra pessoa. */
 export async function marcarComoLidas(conversaId: string): Promise<void> {
-  const token = await sessaoAtual();
+  const { token, usuarioId } = await sessaoAtual();
   dadosOuErro(
     await requisitar<void>(`/conversas/${encodeURIComponent(conversaId)}/leitura`, {
       token,
@@ -156,6 +183,7 @@ export async function marcarComoLidas(conversaId: string): Promise<void> {
     }),
     'Não foi possível marcar as mensagens como lidas.',
   );
+  conferirDono(usuarioId);
   ultimaLista = ultimaLista.map((conversa) =>
     conversa.id === conversaId ? { ...conversa, nao_lidas: 0 } : conversa,
   );
@@ -183,8 +211,8 @@ export async function enviarMensagem(
   const conteudo = texto.trim();
   if (!conteudo) throw new ConversasServiceError('Digite uma mensagem.', 'validacao');
 
-  const token = await sessaoAtual();
-  return dadosOuErro(
+  const { token, usuarioId } = await sessaoAtual();
+  const mensagem = dadosOuErro(
     await requisitar<Mensagem>(`/conversas/${encodeURIComponent(conversaId)}/mensagens`, {
       token,
       method: 'POST',
@@ -192,6 +220,8 @@ export async function enviarMensagem(
     }),
     'Não foi possível enviar a mensagem.',
   );
+  conferirDono(usuarioId);
+  return mensagem;
 }
 
 /**
@@ -203,7 +233,7 @@ export async function enviarMensagem(
  *   router.push({ pathname: '/conversa/[id]', params: { id } });
  */
 export async function abrirConversaDaPublicacao(publicacaoId: string): Promise<string> {
-  const token = await sessaoAtual();
+  const { token, usuarioId } = await sessaoAtual();
   const conversa = dadosOuErro(
     await requisitar<ConversaResumo>('/conversas', {
       token,
@@ -212,6 +242,7 @@ export async function abrirConversaDaPublicacao(publicacaoId: string): Promise<s
     }),
     'Não foi possível abrir a conversa agora.',
   );
+  conferirDono(usuarioId);
   guardarNaLista(conversa);
   return conversa.id;
 }

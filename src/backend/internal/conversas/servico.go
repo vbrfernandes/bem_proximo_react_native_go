@@ -71,6 +71,15 @@ func (s *Servico) Listar(ctx context.Context, usuarioID string) ([]Conversa, err
 	return s.repositorio.Listar(ctx, usuarioID)
 }
 
+// Buscar devolve uma conversa do usuário pelo id.
+func (s *Servico) Buscar(ctx context.Context, usuarioID, conversaID string) (Conversa, error) {
+	conversaID = strings.TrimSpace(conversaID)
+	if !idValido(conversaID) {
+		return Conversa{}, ErrConversaNaoEncontrada
+	}
+	return s.repositorio.Buscar(ctx, usuarioID, strings.ToLower(conversaID))
+}
+
 // Abrir lê {"publicacao_id": "..."} e devolve a conversa do usuário sobre
 // essa publicação, criando-a se ainda não existir.
 func (s *Servico) Abrir(ctx context.Context, usuarioID string, corpo []byte) (Conversa, bool, error) {

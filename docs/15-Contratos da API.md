@@ -104,6 +104,7 @@ Todos exigem Bearer token. A API usa somente a identidade validada do token para
 | PATCH /usuarios/me/enderecos/{id} | Editar campos de um endereço do próprio usuário. | 200 OK + endereço atualizado. |
 | PUT /usuarios/me/enderecos/{id}/principal | Tornar o endereço o principal do usuário. | 200 OK + endereço. |
 | GET /conversas | Listar as conversas do usuário (seção 6.8). | 200 OK + `{ "conversas": [...] }`. |
+| GET /conversas/{id} | Uma conversa do usuário. | 200 OK + conversa. |
 | POST /conversas | Abrir (ou reabrir) a conversa sobre uma publicação. | 201 Created ou 200 OK + conversa. |
 | GET /conversas/{id}/mensagens | Histórico da conversa. | 200 OK + `{ "mensagens": [...] }`. |
 | POST /conversas/{id}/mensagens | Enviar mensagem. | 201 Created ou 200 OK (reenvio) + mensagem. |
@@ -380,6 +381,8 @@ Representação de uma conversa (item da lista, vista pelo usuário do token):
 
 **GET /conversas** — sem corpo e sem query. 200 com `{ "conversas": [ ... ] }`, da atividade mais recente para a mais antiga (até 100).
 
+**GET /conversas/{id}** — sem corpo e sem query. 200 com a conversa no mesmo formato da lista, inclusive se ela estiver fora das 100 mais recentes. Usado pelo app para abrir o chat direto pelo id.
+
 **POST /conversas** — corpo `{ "publicacao_id": "..." }`. Devolve a conversa do usuário sobre essa publicação: **200** se ela já existia, **201** se foi criada agora. Conversa nova só para publicação `ATIVA` de conta `ATIVA`; publicação inexistente, encerrada ou de conta inativa responde 404 `PUBLICATION_NOT_FOUND`. Uma conversa já existente continua acessível mesmo se a publicação for encerrada depois. O dono não abre conversa sobre a própria publicação (422 em `publicacao_id`). Duas chamadas ao mesmo tempo resultam numa única conversa.
 
 **GET /conversas/{id}/mensagens** — sem corpo e sem query. 200 com `{ "mensagens": [ ... ] }`, as 200 mais recentes, da mais antiga para a mais nova.
@@ -569,3 +572,133 @@ Os exemplos ilustram o contrato implementado e os tipos TypeScript. Os mocks sã
 ```
 
 Os tipos estão em `src/mobile/mobile/src/types/api.ts` e os mocks em `src/mobile/mobile/src/mocks/usuarios.ts`, fora de `src/app/` (reservado pelo Expo Router para telas). São contratos e fixtures; não realizam chamadas HTTP nem persistência.
+
+## 10. Oportunidades
+
+Contratos de listagem, pesquisa, filtros e detalhes da #221. A API Go usa PostgreSQL diretamente e autenticação Bearer validada pelo Supabase Auth.
+
+### Endpoints
+
+#### `GET /oportunidades`
+
+Requer `Authorization: Bearer <access_token>`. Parâmetros opcionais:
+
+| Parâmetro | Valores | Padrão |
+| --- | --- | --- |
+| `tipo` | `pedido`, `oferta`, `campanha`, `instituicao` | Todos |
+| `busca` | Texto, até 120 caracteres | Sem busca |
+| `categoria` | Nome da categoria ou tipo institucional, até 100 caracteres, sem diferenciar maiúsculas de minúsculas | vazio |
+| `prioridade` | `URGENTE`, `ALTA`, `MEDIA`, `BAIXA` | vazio |
+| `localizacao` | Trecho da localidade pública, até 120 caracteres | vazio |
+| `ordem` | `recentes`, `titulo`, `prioridade` (maior prioridade, depois data e ID) | `recentes` |
+| `pagina` | Inteiro entre 1 e 10000 | 1 |
+| `limite` | Inteiro entre 1 e 50 | 20 |
+
+Consulta parametrizada com `ILIKE` em título, descrição, localidade e em todas as categorias vinculadas aos itens da publicação. Para instituições, a busca também considera o tipo institucional. Ordenação determinística, com ID como segundo critério. Os caracteres `%`, `_` e `!` na busca são tratados como texto literal. Paginação por deslocamento; `proxima_pagina: null` indica o fim.
+
+Resposta 200:
+
+```json
+{
+  "dados": [],
+  "pagina": 1,
+  "limite": 20,
+  "proxima_pagina": null
+}
+```
+
+`dados` pode ser vazio; isso **não** é erro.
+
+Os filtros são aplicados antes da paginação. A categoria considera a categoria de exibição e as categorias de todos os itens. A prioridade considera a mais alta entre os itens e exclui instituições quando aplicada. A localidade considera apenas bairro, cidade e UF e trata `%`, `_` e `!` como texto literal.
+
+`distancia_maxima` retorna 422. Filtros por raio e ordenação por proximidade dependem da #220. O aplicativo usa opções locais de categoria até a integração com o catálogo e os contratos da #222.
+
+#### `GET /oportunidades/:tipo/:id`
+
+Requer Bearer. `tipo` pertence ao mesmo domínio; `id` é UUID de publicação ou usuário institucional. Retorna 200 com um objeto de oportunidade, 404 se o registro não existe/não pode ser exibido, 422 para parâmetros inválidos.
+
+No detalhe, `autor_publico` contém o nome fantasia de uma instituição ou o rótulo `Pessoa participante`. Para campanhas, `campanha` contém as datas (AAAA-MM-DD) e a forma de entrega. A listagem omite esses campos. O perfil completo de instituição usa `GET /instituicoes/:id`.
+
+Modelo de oportunidade, sem pressupor registros de exemplo:
+
+```ts
+interface Oportunidade {
+  id: string;
+  tipo: 'pedido' | 'oferta' | 'campanha' | 'instituicao';
+  titulo: string;
+  descricao: string;
+  categoria: string;
+  local: string;            // bairro/cidade/UF, nunca rua ou número
+  status: string;           // publicações listadas estão ATIVAS
+  quantidade: number; // Número de itens distintos por item_id; zero para instituições.
+  prioridade?: string | null;
+  instituicao_id?: string | null;
+  autor_publico?: string; // Somente no detalhe de publicação
+  campanha?: { inicio: string; fim: string; forma_entrega: string };
+  criado_em: string;
+  itens: Array<{
+    id: string; nome: string; quantidade: number; unidade: string; // id do item do catálogo
+    categoria: string; prioridade?: string | null;
+  }>;
+}
+```
+
+Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para autenticação ausente/inválida, 422 para filtros inválidos, 404 para recurso não encontrado e 500 para falha inesperada de consulta.
+
+### Regras de visibilidade e privacidade
+
+- Publicações são exibidas somente quando a situação é `ATIVA` e a conta autora está `ATIVA`; os tipos são identificados pelas especializações `necessidade`, `oferta` e `campanha`.
+- Instituições são listadas apenas se a conta institucional está `ATIVA`. A consulta pública utiliza exclusivamente o nome fantasia, tipo de instituição e localidade aproximada do endereço principal. Se não houver principal, usa o primeiro endereço com CEP, por criação e ID. Publicações mantêm a localidade do endereço vinculado à publicação.
+- **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; nenhuma distância é inferida.
+- A consulta de instituições atualmente não possui descrição ou avaliações persistidas vinculáveis no schema utilizado. O campo descrição fica vazio; avaliações serão integradas pela #226.
+- `ordem=proximidade` não é aceita nesta fase. Geolocalização/dados reais pertencem à #220.
+- Se a oportunidade foi concluída, cancelada, pausada ou removida, não aparece no catálogo público.
+
+### Alinhamento com outras entregas
+
+- #219 e #220 podem reutilizar `src/mobile/mobile/src/modules/oportunidades/types.ts` e `service.ts`.
+- #222 deve persistir `publicacao` e a especialização correspondente antes de o registro aparecer nas consultas; precisa alinhar os nomes dos campos e os valores de situação.
+- A interface de filtros da #178 usa a consulta real. As telas de detalhe usam IDs persistidos e ainda serão conciliadas com o layout da #180. O contato depende da #224.
+- O card de instituição abre o perfil público da etapa 5 da #221. Na entrega integrada da tela 49, o envio fica desativado até a #226. Consulte a seção [Perfil público da instituição](#11-perfil-público-da-instituição) deste documento.
+
+### Testes e validações
+
+Teste automatizado incluído: `src/backend/internal/httpapi/oportunidades_routes_test.go`, cobrindo validação de parâmetros de listagem.
+
+Cenários necessários em ambiente com banco de teste e dados persistidos (não afirmar executados sem evidência):
+1. Lista vazia quando não existem registros ativos.
+2. Uma necessidade, oferta e campanha ativos aparecem com seus itens; publicação pausada não aparece.
+3. Usuário excluído não tem suas publicações expostas.
+4. Instituição inativa não aparece; localização não inclui logradouro e número.
+5. Busca textual, filtro por tipo e ordenação funcionam.
+6. Paginação 20 + 1 retorna segunda página; não há duplicações em navegação normal.
+7. GET detalhe por UUID retorna 200 para ativo, 404 para inexistente/inativo.
+8. Falha de conexão, sessão ausente, timeout e lista vazia são distinguíveis no app.
+
+Rodar `go test ./...` em `src/backend` e `npx tsc --noEmit` em `src/mobile/mobile` e validar no Expo Go. Esses comandos ainda requerem execução e evidências.
+
+## 11. Perfil público da instituição
+
+### Contrato autenticado
+`GET /instituicoes/:id` com Bearer do Supabase Auth. `id` é UUID de `instituicao.usuario_cnpj_id`, igual ao ID do card de instituição em Explorar (#256).
+
+Resposta: `id`, `nome` (nome fantasia), `descricao` (vazia enquanto não existe coluna institucional), `tipo`, `localidade` (somente bairro/cidade/UF), `publicacoes` (até 30 itens de publicações **ATIVAS** do perfil) e `avaliacoes` (até 30 avaliações persistidas sem `doacao_id`). Resultados vazios retornam `[]`.
+
+Campos de publicações: `id`, `tipo`, `titulo`. Campos de avaliação: `id`, `nota`, `comentario`, `criada_em`. Não expor identidade de quem avaliou. Não devolver CPF, CNPJ, e-mail, telefone, nome de responsável, CEP, logradouro ou número.
+
+Códigos: **200** perfil ativo, **401** sem sessão, **422** UUID inválido, **404** inexistente/inativo, **500** erro de banco. Dados e avaliações são lidos diretamente do PostgreSQL, nunca simulados.
+
+**Critério provisório para classificação institucional:** `avaliacao.doacao_id IS NULL` e `avaliado_id` é a instituição. A issue #226 deve manter/confirmar esse contrato ao implementar a gravação de avaliações institucionais, para distingui-las de avaliações de doação.
+
+**Tela 49:** apenas interface. O envio de avaliação fica desativado até a #226 e nunca cria um registro local fictício.
+
+### Dependência de integração
+Esta PR (#257) fica **baseada na branch da PR #256** enquanto a #256 não estiver incorporada na `release`; não duplicar serviços HTTP e tipos de oportunidades. Assim que a #256 for mesclada, a #257 poderá ser direcionada à `release` e manter sua mudança isolada.
+
+### Validações
+- Testes de rota: 200, 401, 404, 422 e 500 em `perfil_instituicao_routes_test.go`.
+- CI Go e TypeScript das PRs; validação manual via Expo Go e consulta em banco de testes devem ser registradas antes do merge.
+
+A validação automática do backend executa `TestIntegracaoPerfilInstitucionalPostgres` no PostgreSQL efêmero da GitHub Actions; consulte o resultado na PR #257 antes do merge.
+
+O campo `localidade` do perfil institucional usa o endereço principal. Na ausência de principal, seleciona o primeiro endereço com CEP, ordenado por criação e ID. A resposta expõe somente bairro, cidade e UF.

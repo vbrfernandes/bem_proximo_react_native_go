@@ -164,6 +164,15 @@ func (r *RepositorioPostgres) Listar(ctx context.Context, usuarioID string) ([]C
 	return lista, nil
 }
 
+// Buscar devolve a conversa vista pelo participante; para quem não participa
+// ela não existe.
+func (r *RepositorioPostgres) Buscar(ctx context.Context, usuarioID, conversaID string) (Conversa, error) {
+	if err := verificarConta(ctx, r.db, usuarioID); err != nil {
+		return Conversa{}, err
+	}
+	return buscarConversa(ctx, r.db, usuarioID, conversaID)
+}
+
 func buscarConversa(ctx context.Context, db consultor, usuarioID, conversaID string) (Conversa, error) {
 	c, err := lerConversa(db.QueryRow(ctx, consultaConversas+` WHERE c.id = $2::uuid`, usuarioID, conversaID))
 	if errors.Is(err, pgx.ErrNoRows) {

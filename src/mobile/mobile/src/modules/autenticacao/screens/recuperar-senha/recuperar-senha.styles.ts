@@ -1,7 +1,7 @@
 
 import { StyleSheet } from 'react-native';
 
-import { radius, UI } from '@/styles/tokens';
+import { UI } from '@/styles/tokens';
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -79,31 +79,14 @@ export const styles = StyleSheet.create({
     marginBottom: 22,
   },
 
-  informationCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    paddingHorizontal: 17,
-    paddingVertical: 18,
-    backgroundColor: UI.softBackground,
-    borderRadius: radius.card,
+  fields: {
+    gap: 16,
   },
 
-  informationContent: {
-    flex: 1,
-    gap: 4,
-  },
-
-  informationTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: UI.navy,
-  },
-
-  informationDescription: {
-    fontSize: 14,
-    lineHeight: 21,
-    color: UI.muted,
+  error: {
+    marginTop: 12,
+    color: UI.error,
+    textAlign: 'center',
   },
 
   footer: {

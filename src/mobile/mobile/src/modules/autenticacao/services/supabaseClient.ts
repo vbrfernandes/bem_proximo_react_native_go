@@ -13,6 +13,8 @@ if (!url || !chavePublicavel) {
   );
 }
 
+const conexao = { url, chavePublicavel };
+
 // Na renderização do servidor (web) não há armazenamento disponível. Falhas de
 // leitura e escrita viram ausência de sessão, sem derrubar a página.
 const armazenamentoTolerante = {
@@ -48,6 +50,18 @@ export const supabase = createClient(url, chavePublicavel, {
     detectSessionInUrl: false,
   },
 });
+
+// Cada tentativa tem uma sessão em memória que o SessaoProvider não observa.
+export function criarAuthRecuperacao() {
+  return createClient(conexao.url, conexao.chavePublicavel, {
+    auth: {
+      storageKey: 'bem-proximo-recuperacao',
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  }).auth;
+}
 
 // Mantém a renovação do token ativa apenas enquanto o aplicativo está em primeiro plano.
 if (Platform.OS !== 'web') {

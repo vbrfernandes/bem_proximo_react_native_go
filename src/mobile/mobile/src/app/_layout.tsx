@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -8,8 +8,11 @@ import { SessaoProvider, useSessao } from '@/modules/autenticacao/contexts/Sessa
 import { UI } from '@/styles/tokens';
 
 function Navegacao() {
-  const { sessao, carregando } = useSessao();
+  const { sessao, carregando, sessaoEncerrada } = useSessao();
 
+  useEffect(() => {
+    if (!carregando && sessaoEncerrada) router.replace('/autenticacao/login');
+  }, [carregando, sessaoEncerrada]);
   useEffect(() => {
     if (!carregando) void SplashScreen.hideAsync();
   }, [carregando]);
@@ -28,10 +31,20 @@ function Navegacao() {
       contentStyle: { backgroundColor: UI.background },
     }}>
       <Stack.Screen name="index" />
+      <Stack.Protected guard={!sessao}>
+        <Stack.Screen name="boas-vindas" />
+        <Stack.Screen name="autenticacao/login" />
+        <Stack.Screen name="autenticacao/cadastro" />
+        <Stack.Screen name="autenticacao/cadastro-pessoa-fisica" />
+        <Stack.Screen name="autenticacao/cadastro-organizacao" />
+        <Stack.Screen name="autenticacao/confirmar-email" />
+      </Stack.Protected>
       <Stack.Protected guard={!!sessao}>
         <Stack.Screen name="principal" />
         <Stack.Screen name="perfil" />
         <Stack.Screen name="conversa/[id]" />
+        <Stack.Screen name="instituicoes/[id]/index" />
+        <Stack.Screen name="instituicoes/[id]/avaliar" />
       </Stack.Protected>
     </Stack>
   );

@@ -143,6 +143,36 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 		t.Fatalf("quantidades físicas e unidades devem ser preservadas: %+v", detalhe.Itens)
 	}
 
+	// Linhas repetidas do mesmo item contam uma vez, mesmo com outra unidade.
+	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade) VALUES ($1::uuid,$2::uuid,7,'caixas')", publicacao, item)
+	// Itens distintos com o mesmo nome continuam sendo tipos distintos.
+	executar("UPDATE public.item SET nome='Cobertor' WHERE id=$1::uuid", itemSecundario)
+	repetidos, err := repo.Detalhar(ctx, publicacao, "pedido")
+	if err != nil || repetidos.Quantidade != 2 || len(repetidos.Itens) != 3 {
+		t.Fatalf("contagem distinta deve ignorar linhas repetidas sem agrupar por nome: %+v %v", repetidos, err)
+	}
+	ids := map[string]bool{}
+	for _, registro := range repetidos.Itens {
+		ids[registro.ID] = true
+	}
+	if len(ids) != 2 || !ids[item] || !ids[itemSecundario] {
+		t.Fatalf("ids devem identificar o catálogo de itens: %+v", repetidos.Itens)
+	}
+
+	// Curingas na busca são literais, não devem ampliar os resultados.
+	literal := filtros
+	literal.Busca = titulo + "%_!"
+	vazia, err := repo.Listar(ctx, literal)
+	if err != nil || len(vazia.Dados) != 0 {
+		t.Fatalf("busca literal indevida: %+v %v", vazia, err)
+	}
+	executar("UPDATE public.publicacao SET titulo=$2 WHERE id=$1::uuid", publicacao, literal.Busca)
+	encontrada, err := repo.Listar(ctx, literal)
+	if err != nil || len(encontrada.Dados) != 1 || encontrada.Dados[0].ID != publicacao {
+		t.Fatalf("busca literal deve encontrar símbolos persistidos: %+v %v", encontrada, err)
+	}
+	executar("UPDATE public.publicacao SET titulo=$2 WHERE id=$1::uuid", publicacao, titulo)
+
 	// 21 registros exclusivos: verifica prioridades, desempate, páginas sem repetição e filtro antes do limite.
 	const prefixo = "Paginacao CI Exclusiva"
 	for indice := 0; indice < 21; indice++ {

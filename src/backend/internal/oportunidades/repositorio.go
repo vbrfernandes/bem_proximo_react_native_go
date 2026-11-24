@@ -36,6 +36,14 @@ type Oportunidade struct {
  InstituicaoID *string `json:"instituicao_id,omitempty"`
  CriadoEm time.Time `json:"criado_em"`
  Itens []Item `json:"itens"`
+ AutorPublico string `json:"autor_publico,omitempty"`
+ Campanha *DadosCampanha `json:"campanha,omitempty"`
+}
+
+type DadosCampanha struct {
+ Inicio string `json:"inicio"`
+ Fim string `json:"fim"`
+ FormaEntrega string `json:"forma_entrega"`
 }
 
 type Pagina struct {
@@ -186,6 +194,35 @@ func (r *Repositorio) Detalhar(ctx context.Context,id,tipo string) (Oportunidade
  }
  item,err:=lerOportunidade(rows)
  if err!=nil{return Oportunidade{},fmt.Errorf("ler detalhe: %w",err)}
+ // O detalhe institucional permanece atendido pelo contrato original;
+ // campos de publicação só são consultados para pedido, oferta e campanha.
+ if tipo=="instituicao" {return item,nil}
+ // Os campos adicionais existem somente no detalhe, não na listagem.
+ // Não se expõe nome civil, documento, responsável, contato ou endereço exato.
+ rows.Close()
+ var nomeFantasia *string
+ var inicio *string
+ var fim *string
+ var formaEntrega *string
+ err=r.pool.QueryRow(ctx,`
+  SELECT cj.nome_fantasia, ca.inicio::text, ca.fim::text, ca.forma_entrega
+  FROM public.publicacao p
+  JOIN public.usuario u ON u.id=p.usuario_id AND u.status='ATIVA'
+  LEFT JOIN public.instituicao i ON i.usuario_cnpj_id=p.usuario_id
+  LEFT JOIN public.usuario_cnpj cj ON cj.usuario_id=i.usuario_cnpj_id
+  LEFT JOIN public.campanha ca ON ca.publicacao_id=p.id
+  WHERE p.id=$1::uuid AND p.status='ATIVA'
+ `,id).Scan(&nomeFantasia,&inicio,&fim,&formaEntrega)
+ if errors.Is(err,pgx.ErrNoRows) {return Oportunidade{},ErrNaoEncontrada}
+ if err!=nil{return Oportunidade{},fmt.Errorf("ler dados públicos do detalhe: %w",err)}
+ if nomeFantasia!=nil && strings.TrimSpace(*nomeFantasia)!="" {
+  item.AutorPublico=*nomeFantasia
+ } else {
+  item.AutorPublico="Pessoa participante"
+ }
+ if tipo=="campanha" && inicio!=nil && fim!=nil && formaEntrega!=nil {
+  item.Campanha=&DadosCampanha{Inicio:*inicio,Fim:*fim,FormaEntrega:*formaEntrega}
+ }
  return item,nil
 }
 

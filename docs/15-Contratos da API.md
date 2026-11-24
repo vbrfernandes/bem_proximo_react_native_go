@@ -513,7 +513,7 @@ Os tipos estão em `src/mobile/mobile/src/types/api.ts` e os mocks em `src/mobil
 
 ## 10. Oportunidades
 
-Implementação inicial das etapas 1 e 2, a partir da branch `release`. A API Go usa PostgreSQL diretamente e autenticação Bearer validada pelo Supabase Auth.
+Contratos de listagem, pesquisa, filtros e detalhes da #221. A API Go usa PostgreSQL diretamente e autenticação Bearer validada pelo Supabase Auth.
 
 ### Endpoints
 
@@ -555,6 +555,8 @@ Os filtros são aplicados antes da paginação. A categoria considera a categori
 
 Requer Bearer. `tipo` pertence ao mesmo domínio; `id` é UUID de publicação ou usuário institucional. Retorna 200 com um objeto de oportunidade, 404 se o registro não existe/não pode ser exibido, 422 para parâmetros inválidos.
 
+No detalhe, `autor_publico` contém o nome fantasia de uma instituição ou o rótulo `Pessoa participante`. Para campanhas, `campanha` contém as datas (AAAA-MM-DD) e a forma de entrega. A listagem omite esses campos. O perfil completo de instituição usa `GET /instituicoes/:id`.
+
 Modelo de oportunidade, sem pressupor registros de exemplo:
 
 ```ts
@@ -569,6 +571,8 @@ interface Oportunidade {
   quantidade: number; // Número de itens distintos por item_id; zero para instituições.
   prioridade?: string | null;
   instituicao_id?: string | null;
+  autor_publico?: string; // Somente no detalhe de publicação
+  campanha?: { inicio: string; fim: string; forma_entrega: string };
   criado_em: string;
   itens: Array<{
     id: string; nome: string; quantidade: number; unidade: string; // id do item do catálogo
@@ -592,8 +596,8 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 
 - #219 e #220 podem reutilizar `src/mobile/mobile/src/modules/oportunidades/types.ts` e `service.ts`.
 - #222 deve persistir `publicacao` e a especialização correspondente antes de o registro aparecer nas consultas; precisa alinhar os nomes dos campos e os valores de situação.
-- #178 receberá a integração dos filtros adicionais; #180 ficará responsável pela navegação para telas completas de detalhe.
-- #246 fornece a interface institucional; sua consulta pública real ficará na etapa 5 da #221. Na entrega integrada da tela 49, o envio fica desativado até a #226. Consulte a seção [Perfil público da instituição](#11-perfil-público-da-instituição) deste documento.
+- A interface de filtros da #178 usa a consulta real. As telas de detalhe usam IDs persistidos e ainda serão conciliadas com o layout da #180. O contato depende da #224.
+- O card de instituição abre o perfil público da etapa 5 da #221. Na entrega integrada da tela 49, o envio fica desativado até a #226. Consulte a seção [Perfil público da instituição](#11-perfil-público-da-instituição) deste documento.
 
 ### Testes e validações
 

@@ -2,6 +2,7 @@ package oportunidades
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -48,6 +49,7 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	const categoriaSecundaria = "550e8400-e29b-41d4-a716-44665544e956"
 	const itemSecundario = "550e8400-e29b-41d4-a716-44665544e957"
 	const titulo = "Consulta CI Exclusiva Cobertores"
+	const campanhaID = "550e8400-e29b-41d4-a716-44665544e958"
 
 	// Limpa tanto na conclusão quanto em erros: cascatas removem publicações.
 	defer func() {
@@ -72,6 +74,10 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	executar("INSERT INTO public.publicacao(id,usuario_id,endereco_id,titulo,descricao) VALUES ($1::uuid,$2::uuid,$3::uuid,$4,$5)",
 		publicacao, usuario, endereco, titulo, "Acolhimento para o inverno")
 	executar("INSERT INTO public.necessidade(publicacao_id) VALUES ($1::uuid)", publicacao)
+	executar("INSERT INTO public.publicacao(id,usuario_id,endereco_id,titulo,descricao) VALUES ($1::uuid,$2::uuid,$3::uuid,$4,$5)",
+		campanhaID, usuario, endereco, "Campanha CI Teste", "Arrecadação local de materiais")
+	executar("INSERT INTO public.campanha(publicacao_id,inicio,fim,forma_entrega) VALUES ($1::uuid,$2::date,$3::date,$4)",
+		campanhaID, "2026-11-01", "2026-12-01", "Retirada agendada")
 	executar("INSERT INTO public.categoria(id,nome) VALUES ($1::uuid,$2)", categoria, "Vestuário")
 	executar("INSERT INTO public.item(id,categoria_id,nome) VALUES ($1::uuid,$2::uuid,$3)", item, categoria, "Cobertor")
 	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade) VALUES ($1::uuid,$2::uuid,3,'unidades','ALTA')", publicacao, item)
@@ -136,6 +142,24 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	if err != nil || detalhe.ID != publicacao {
 		t.Fatalf("detalhe persistido: %+v, %v", detalhe, err)
 	}
+	if detalhe.AutorPublico != "Pessoa participante" || detalhe.Campanha != nil {
+		t.Fatalf("detalhe pedido deve preservar privacidade e não conter dados de campanha: %+v", detalhe)
+	}
+	campanha, err := repo.Detalhar(ctx, campanhaID, "campanha")
+	if err != nil || campanha.ID != campanhaID || campanha.Campanha == nil {
+		t.Fatalf("detalhe da campanha persistida indisponível: %+v, %v", campanha, err)
+	}
+	if campanha.Campanha.Inicio != "2026-11-01" || campanha.Campanha.Fim != "2026-12-01" ||
+		campanha.Campanha.FormaEntrega != "Retirada agendada" {
+		t.Fatalf("campos de campanha inconsistentes: %+v", campanha.Campanha)
+	}
+	if _, err = repo.Detalhar(ctx, campanhaID, "pedido"); !errors.Is(err, ErrNaoEncontrada) {
+		t.Fatalf("tipo incorreto da campanha deveria ser 404: %v", err)
+	}
+	executar("UPDATE public.publicacao SET status='CANCELADA' WHERE id=$1::uuid", campanhaID)
+	if _, err = repo.Detalhar(ctx, campanhaID, "campanha"); !errors.Is(err, ErrNaoEncontrada) {
+		t.Fatalf("campanha cancelada deveria retornar 404: %v", err)
+	}
 	if detalhe.Quantidade != 2 || listaCategoria.Dados[0].Quantidade != 2 {
 		t.Fatalf("quantidade deve contar tipos de itens: lista=%+v detalhe=%+v", listaCategoria, detalhe)
 	}
@@ -172,6 +196,23 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 		t.Fatalf("busca literal deve encontrar símbolos persistidos: %+v %v", encontrada, err)
 	}
 	executar("UPDATE public.publicacao SET titulo=$2 WHERE id=$1::uuid", publicacao, titulo)
+
+	// Autor institucional deve expor somente nome fantasia, nunca dados privados.
+	executar("INSERT INTO public.usuario_cnpj(usuario_id,cnpj,razao_social,nome_fantasia) VALUES ($1::uuid,'11444777000161','Razao Privada CI','Fantasia Publica CI')", usuario)
+	executar("INSERT INTO public.instituicao(usuario_cnpj_id,tipo_instituicao,nome_responsavel) VALUES ($1::uuid,'ONG','Responsavel Privado CI')", usuario)
+	institucional, err := repo.Detalhar(ctx, publicacao, "pedido")
+	if err != nil || institucional.AutorPublico != "Fantasia Publica CI" || institucional.InstituicaoID == nil || *institucional.InstituicaoID != usuario {
+		t.Fatalf("autor institucional incorreto: %+v %v", institucional, err)
+	}
+	resposta, err := json.Marshal(institucional)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, privado := range []string{"11444777000161", "Razao Privada CI", "Responsavel Privado CI", "integracao-oportunidades@example.org", "Rua Privada CI", "30130009"} {
+		if strings.Contains(string(resposta), privado) {
+			t.Fatalf("resposta pública expôs %q", privado)
+		}
+	}
 
 	// 21 registros exclusivos: verifica prioridades, desempate, páginas sem repetição e filtro antes do limite.
 	const prefixo = "Paginacao CI Exclusiva"

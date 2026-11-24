@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import FiltrosExplorar, { filtrosIniciais, type OpcoesFiltros } from '@/modules/explorar/FiltrosExplorar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EstadoSemConexao } from '@/modules/comum/components/EstadoSemConexao';
 import { UI, spacing } from '@/styles/tokens';
 import PublicacaoCard from '@/modules/explorar/PublicacaoCard';
-import { consultarOportunidade, ErroConexaoOportunidades, listarOportunidades } from '@/modules/oportunidades/service';
+import { ErroConexaoOportunidades, listarOportunidades } from '@/modules/oportunidades/service';
 import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
 
 type Filtro = 'todos' | TipoOportunidade;
@@ -103,24 +103,15 @@ export default function ExplorarScreen() {
     }
   }, [proximaPagina, carregando, erro, parametros]);
 
-  const abrirDetalhe = useCallback(async (item: Oportunidade) => {
+  const abrirDetalhe = useCallback((item: Oportunidade) => {
     if (item.tipo === 'instituicao') {
       router.push({ pathname: '/instituicoes/[id]', params: { id: item.id } });
       return;
     }
-    try {
-      // Detalhes completos (#180) ainda terão rota própria.
-      // Até lá, o resumo é consultado novamente no banco (nunca apresentado como mock).
-      const detalhe = await consultarOportunidade(item.tipo, item.id);
-      Alert.alert(detalhe.titulo, [
-        detalhe.descricao,
-        detalhe.categoria ? `Categoria: ${detalhe.categoria}` : '',
-        detalhe.local ? `Localidade: ${detalhe.local}` : '',
-        `Situação: ${detalhe.status}`,
-      ].filter(Boolean).join('\n\n'));
-    } catch (e) {
-      Alert.alert('Não foi possível abrir', e instanceof Error ? e.message : 'Tente novamente.');
-    }
+    router.push({
+      pathname: '/oportunidades/[tipo]/[id]',
+      params: { tipo: item.tipo, id: item.id },
+    });
   }, []);
 
   return (
@@ -128,7 +119,7 @@ export default function ExplorarScreen() {
       <FlatList
         data={publicacoes}
         keyExtractor={(item) => `${item.tipo}:${item.id}`}
-        renderItem={({ item }) => <PublicacaoCard publicacao={item} onPress={() => void abrirDetalhe(item)} />}
+        renderItem={({ item }) => <PublicacaoCard publicacao={item} onPress={() => abrirDetalhe(item)} />}
         contentContainerStyle={styles.lista}
         showsVerticalScrollIndicator={false}
         onEndReached={() => void carregarMais()}

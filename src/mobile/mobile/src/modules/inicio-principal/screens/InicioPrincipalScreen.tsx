@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
@@ -45,7 +45,7 @@ export default function InicioPrincipalScreen() {
   const [destaques, setDestaques] = useState<EstadoDestaques>({
     estado: "carregando",
   });
-  const [revisao, setRevisao] = useState(0);
+  const consultaAtual = useRef<AbortController | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -68,44 +68,48 @@ export default function InicioPrincipalScreen() {
     }, []),
   );
 
+  const carregarDestaques = useCallback(() => {
+    consultaAtual.current?.abort();
+    const consulta = new AbortController();
+    consultaAtual.current = consulta;
+    const { signal } = consulta;
+    setDestaques({ estado: "carregando" });
+
+    void Promise.all([
+      listarOportunidades({ tipo: "campanha", limite: 1 }, signal),
+      listarOportunidades({ tipo: "pedido", limite: 2 }, signal),
+      listarOportunidades({ tipo: "oferta", limite: 2 }, signal),
+      listarOportunidades({ tipo: "instituicao", limite: 2 }, signal),
+    ])
+      .then(([campanhas, necessidades, ofertas, instituicoes]) => {
+        if (signal.aborted) return;
+        setDestaques({
+          estado: "pronto",
+          dados: {
+            campanha: campanhas.dados[0],
+            necessidades: necessidades.dados,
+            ofertas: ofertas.dados,
+            instituicoes: instituicoes.dados,
+          },
+        });
+      })
+      .catch((erro: unknown) => {
+        if (signal.aborted) return;
+        consulta.abort();
+        setDestaques({
+          estado: "erro",
+          semConexao: erro instanceof ErroConexaoOportunidades,
+        });
+      });
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
-      const consulta = new AbortController();
-      const { signal } = consulta;
-      setDestaques({ estado: "carregando" });
-
-      void Promise.all([
-        listarOportunidades({ tipo: "campanha", limite: 1 }, signal),
-        listarOportunidades({ tipo: "pedido", limite: 2 }, signal),
-        listarOportunidades({ tipo: "oferta", limite: 2 }, signal),
-        listarOportunidades({ tipo: "instituicao", limite: 2 }, signal),
-      ])
-        .then(([campanhas, necessidades, ofertas, instituicoes]) => {
-          if (signal.aborted) return;
-          setDestaques({
-            estado: "pronto",
-            dados: {
-              campanha: campanhas.dados[0],
-              necessidades: necessidades.dados,
-              ofertas: ofertas.dados,
-              instituicoes: instituicoes.dados,
-            },
-          });
-        })
-        .catch((erro: unknown) => {
-          if (signal.aborted) return;
-          consulta.abort();
-          setDestaques({
-            estado: "erro",
-            semConexao: erro instanceof ErroConexaoOportunidades,
-          });
-        });
-
-      return () => consulta.abort();
-    }, [revisao]),
+      carregarDestaques();
+      return () => consultaAtual.current?.abort();
+    }, [carregarDestaques]),
   );
 
-  const tentarNovamente = () => setRevisao((valor) => valor + 1);
   const dados = destaques.estado === "pronto" ? destaques.dados : null;
   const campanha = dados?.campanha;
 
@@ -251,13 +255,13 @@ export default function InicioPrincipalScreen() {
           )}
           {destaques.estado === "erro" && (
             destaques.semConexao ? (
-              <EstadoSemConexao aoTentarNovamente={tentarNovamente} />
+              <EstadoSemConexao aoTentarNovamente={carregarDestaques} />
             ) : (
               <View style={styles.listaCompacta} accessibilityLiveRegion="polite">
                 <Text style={styles.textoVazio}>
                   Não foi possível carregar as oportunidades.
                 </Text>
-                <AppButton title="Tentar novamente" onPress={tentarNovamente} />
+                <AppButton title="Tentar novamente" onPress={carregarDestaques} />
               </View>
             )
           )}

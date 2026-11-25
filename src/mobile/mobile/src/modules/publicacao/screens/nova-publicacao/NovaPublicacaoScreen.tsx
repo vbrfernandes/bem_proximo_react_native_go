@@ -1,5 +1,4 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,29 +8,36 @@ import { AvisoPublicacao } from '../../components/AvisoPublicacao';
 import { CabecalhoPublicacao } from '../../components/CabecalhoPublicacao';
 import { CategoriaGrid } from '../../components/CategoriaGrid';
 import { TipoPublicacaoCard } from '../../components/TipoPublicacaoCard';
-import { categoriasMock } from '../../mocks/catalogo';
-import { abrirFormularioIndisponivel, sairDoFluxo } from '../../navegacao';
+import { abrirFormulario, sairDoFluxo } from '../../navegacao';
+import { listarCategorias } from '../../services/publicacoes';
 import type { TipoPublicacao } from '../../tipos';
+import type { CategoriaPublicacao } from '@/types/api';
 import { styles } from './nova-publicacao.styles';
 
 /**
- * Tela 19 — Nova publicação (UI-C01, #181).
- * Escolhe o tipo e, opcionalmente, a categoria, que já chega marcada no formulário.
- * Só "Preciso receber" tem formulário nesta issue; os outros mostram um aviso.
+ * Tela 19 — Nova publicação (UI-C01 #181, integrada na INT-04 #222).
+ * Escolhe o tipo e, opcionalmente, a categoria (fixa, vinda da API), que já
+ * chega marcada no formulário de necessidade, oferta ou campanha.
  */
 export default function NovaPublicacaoScreen() {
   const [tipo, setTipo] = useState<TipoPublicacao>('necessidade');
   const [categoria, setCategoria] = useState<string | null>(null);
+  const [categorias, setCategorias] = useState<CategoriaPublicacao[]>([]);
+  const [semCategorias, setSemCategorias] = useState(false);
+
+  // A categoria aqui é só um atalho: se não carregar, escolhe no formulário.
+  useEffect(() => {
+    let ativo = true;
+    listarCategorias()
+      .then((lista) => ativo && setCategorias(lista))
+      .catch(() => ativo && setSemCategorias(true));
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   function continuar() {
-    if (tipo !== 'necessidade') {
-      abrirFormularioIndisponivel(tipo);
-      return;
-    }
-    router.push({
-      pathname: '/publicar/necessidade',
-      params: categoria ? { categoria } : {},
-    });
+    abrirFormulario(tipo, categoria);
   }
 
   return (
@@ -79,9 +85,13 @@ export default function NovaPublicacaoScreen() {
           <Text style={styles.secaoTitulo} accessibilityRole="header">
             Categorias
           </Text>
-          <Text style={styles.secaoTexto}>Opcional: você também pode escolher no formulário.</Text>
+          <Text style={styles.secaoTexto}>
+            {semCategorias
+              ? 'Não foi possível carregar as categorias agora. Você escolhe no formulário.'
+              : 'Opcional: você também pode escolher no formulário.'}
+          </Text>
           <CategoriaGrid
-            categorias={categoriasMock}
+            categorias={categorias}
             selecionada={categoria}
             onAlternar={(id) => setCategoria((atual) => (atual === id ? null : id))}
           />

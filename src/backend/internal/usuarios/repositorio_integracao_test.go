@@ -72,10 +72,23 @@ func TestIntegracaoPostgresPersistencia(t *testing.T) {
 			t.Fatal("gerador CPF ficticio invalido")
 		}
 
+		consulta := NovaConsultaDocumentoPostgres(outer)
+		documento := ""
+		if cadastro.DadosCPF != nil {
+			documento = cadastro.DadosCPF.CPF
+		} else {
+			documento = cadastro.DadosCNPJ.CNPJ
+		}
+		if ocupado, err := consulta.DocumentoEmUso(ctx, string(cadastro.TipoConta), documento); err != nil || ocupado {
+			t.Fatalf("documento novo deve estar disponível: ocupado=%v erro=%v", ocupado, err)
+		}
 		if err := repo.Criar(ctx, identidade, cadastro); err != nil {
 			t.Fatalf("persistir CPF na transacao: %v", err)
 		}
 		verificarRegistros(t, ctx, outer, identidade.UserID, 1, 1, 0, 0, 1)
+		if ocupado, err := consulta.DocumentoEmUso(ctx, string(cadastro.TipoConta), documento); err != nil || !ocupado {
+			t.Fatalf("documento persistido deve estar ocupado: ocupado=%v erro=%v", ocupado, err)
+		}
 
 		// Simula repeticao do mesmo POST e garante que a primeira escrita
 		// permaneceu integra: a segunda transacao aninhada faz rollback.
@@ -92,10 +105,23 @@ func TestIntegracaoPostgresPersistencia(t *testing.T) {
 
 		cadastro := cadastroONG()
 		repo := &RepositorioPostgres{pool: outer}
+		consulta := NovaConsultaDocumentoPostgres(outer)
+		documento := ""
+		if cadastro.DadosCPF != nil {
+			documento = cadastro.DadosCPF.CPF
+		} else {
+			documento = cadastro.DadosCNPJ.CNPJ
+		}
+		if ocupado, err := consulta.DocumentoEmUso(ctx, string(cadastro.TipoConta), documento); err != nil || ocupado {
+			t.Fatalf("documento novo deve estar disponível: ocupado=%v erro=%v", ocupado, err)
+		}
 		if err := repo.Criar(ctx, identidade, cadastro); err != nil {
 			t.Fatalf("persistir CNPJ institucional na transacao: %v", err)
 		}
 		verificarRegistros(t, ctx, outer, identidade.UserID, 1, 0, 1, 1, 1)
+		if ocupado, err := consulta.DocumentoEmUso(ctx, string(cadastro.TipoConta), documento); err != nil || !ocupado {
+			t.Fatalf("documento persistido deve estar ocupado: ocupado=%v erro=%v", ocupado, err)
+		}
 
 		var responsavel string
 		err := outer.QueryRow(ctx, `

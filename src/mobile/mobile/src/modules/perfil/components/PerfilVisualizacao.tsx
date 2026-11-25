@@ -18,8 +18,9 @@ import { styles } from "./PerfilVisualizacao.styles";
 type PerfilVisualizacaoProps = {
   perfil: PerfilUsuario;
   onEditar: () => void;
-  onMinhasPublicacoes?: () => void;
+  onMinhasPublicacoes: () => void;
   onAlterarSenha: () => void;
+  onEnderecos: () => void;
   onAlterarEmail: () => void;
   onMensagens: () => void;
   onPrivacidade?: () => void;
@@ -90,6 +91,11 @@ const ICONES_ATALHOS = {
     android: "lock",
     web: "lock",
   },
+  enderecos: {
+    ios: "mappin.and.ellipse",
+    android: "location_on",
+    web: "location_on",
+  },
   privacidade: {
     ios: "hand.raised",
     android: "shield",
@@ -106,8 +112,9 @@ function mostrarIndisponivel(titulo: string) {
 export function PerfilVisualizacao({
   perfil,
   onEditar,
-  onAlterarSenha,
   onMinhasPublicacoes,
+  onAlterarSenha,
+  onEnderecos,
   onAlterarEmail,
   onMensagens,
   onPrivacidade,
@@ -231,10 +238,7 @@ export function PerfilVisualizacao({
             <AcessoRapido
               titulo="Minhas publicações"
               icone={ICONES_ATALHOS.publicacoes}
-              onPress={
-                onMinhasPublicacoes ??
-                (() => mostrarIndisponivel("Minhas publicações"))
-              }
+              onPress={onMinhasPublicacoes}
             />
           </View>
 
@@ -273,6 +277,12 @@ export function PerfilVisualizacao({
               onPress={
                 onPrivacidade ?? (() => mostrarIndisponivel("Privacidade"))
               }
+            />
+
+            <AcessoRapido
+              titulo="Meus endereços"
+              icone={ICONES_ATALHOS.enderecos}
+              onPress={onEnderecos}
             />
           </View>
         </View>

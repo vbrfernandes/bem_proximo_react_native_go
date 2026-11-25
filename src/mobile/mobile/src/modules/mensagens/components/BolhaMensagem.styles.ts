@@ -32,6 +32,23 @@ export const styles = StyleSheet.create({
     borderColor: UI.border,
     borderBottomLeftRadius: 4,
   },
+  bolhaEnviando: {
+    opacity: 0.6,
+  },
+  bolhaFalhou: {
+    borderColor: UI.error,
+  },
+  // O Pressable envolve a bolha: ele que limita a largura.
+  bolhaToque: {
+    maxWidth: '80%',
+    alignItems: 'flex-end',
+  },
+  bolhaInteira: {
+    maxWidth: '100%',
+  },
+  pressed: {
+    opacity: 0.75,
+  },
   texto: {
     fontSize: 15,
     lineHeight: 21,
@@ -41,5 +58,8 @@ export const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     fontSize: 11,
     color: UI.muted,
+  },
+  rodapeFalhou: {
+    color: UI.error,
   },
 });

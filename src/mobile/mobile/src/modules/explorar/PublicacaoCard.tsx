@@ -3,14 +3,16 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { UI, spacing } from "@/styles/tokens";
 import type { Oportunidade } from "@/modules/oportunidades/types";
+import type { PublicacaoMock } from "@/modules/explorar/explorar.mock";
 
 interface Props {
-  publicacao: Oportunidade;
+  publicacao: Oportunidade | PublicacaoMock;
   onPress?: () => void;
   compact?: boolean;
   resumo?: string;
   statusTexto?: string;
   onEditar?: () => void;
+  mostrarSeta?: boolean;
 }
 
 const coresTipo = {
@@ -29,6 +31,24 @@ const nomesTipo = {
 
 function obterCoresStatus(status: string) {
   switch (status) {
+    case "URGENTE":
+    case "Urgente":
+    case "ALTA":
+    case "Alta":
+      return {
+        fundo: "#FCE7E5",
+        texto: "#A12D29",
+      };
+
+    case "MEDIA":
+    case "Média":
+    case "BAIXA":
+    case "Baixa":
+      return {
+        fundo: "#FFF0C4",
+        texto: "#805000",
+      };
+
     case "Disponível":
     case "Concluída":
     case "Atendido":
@@ -73,9 +93,12 @@ export default function PublicacaoCard({
   resumo,
   onEditar,
   statusTexto,
+  mostrarSeta = false,
 }: Props) {
   const cor = coresTipo[publicacao.tipo];
-  const tiposDeItem = publicacao.quantidade;
+
+  const tiposDeItem =
+    typeof publicacao.quantidade === "number" ? publicacao.quantidade : 0;
   let resumoItens = "Sem itens informados";
 
   if (publicacao.tipo === "instituicao") {
@@ -94,15 +117,15 @@ export default function PublicacaoCard({
 
     const icone: SymbolViewProps["name"] = roupas
       ? {
-        ios: "tshirt",
-        android: "checkroom",
-        web: "checkroom",
-      }
+          ios: "tshirt",
+          android: "checkroom",
+          web: "checkroom",
+        }
       : {
-        ios: "basket",
-        android: "shopping_basket",
-        web: "shopping_basket",
-      };
+          ios: "basket",
+          android: "shopping_basket",
+          web: "shopping_basket",
+        };
 
     return (
       <View style={styles.compactCard}>
@@ -146,6 +169,18 @@ export default function PublicacaoCard({
               </View>
             )}
           </View>
+
+          {mostrarSeta && (
+            <SymbolView
+              name={{
+                ios: "chevron.right",
+                android: "chevron_right",
+                web: "chevron_right",
+              }}
+              size={18}
+              tintColor={UI.muted}
+            />
+          )}
         </Pressable>
 
         {onEditar && (

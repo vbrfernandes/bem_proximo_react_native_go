@@ -1,29 +1,77 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { router } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import FiltrosExplorar, { filtrosIniciais, type OpcoesFiltros } from '@/modules/explorar/FiltrosExplorar';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { SymbolView } from "expo-symbols";
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import FiltrosExplorar, {
+  filtrosIniciais,
+  type OpcoesFiltros,
+} from "@/modules/explorar/FiltrosExplorar";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { EstadoSemConexao } from '@/modules/comum/components/EstadoSemConexao';
-import { UI, spacing } from '@/styles/tokens';
-import PublicacaoCard from '@/modules/explorar/PublicacaoCard';
-import { ErroConexaoOportunidades, listarOportunidades } from '@/modules/oportunidades/service';
-import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
+import { EstadoSemConexao } from "@/modules/comum/components/EstadoSemConexao";
+import { UI, spacing } from "@/styles/tokens";
+import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
+import {
+  ErroConexaoOportunidades,
+  listarOportunidades,
+} from "@/modules/oportunidades/service";
+import type {
+  Oportunidade,
+  TipoOportunidade,
+} from "@/modules/oportunidades/types";
 
-type Filtro = 'todos' | TipoOportunidade;
-const categoriasExplorar: { id: Filtro; label: string }[] = [
-  { id: 'todos', label: 'Todos' },
-  { id: 'pedido', label: 'Pedidos' },
-  { id: 'oferta', label: 'Ofertas' },
-  { id: 'campanha', label: 'Campanhas' },
-  { id: 'instituicao', label: 'Instituições' },
+const categoriasExplorar: {
+  id: TipoOportunidade;
+  label: string;
+}[] = [
+  { id: "pedido", label: "Pedidos" },
+  { id: "oferta", label: "Ofertas" },
+  { id: "campanha", label: "Campanhas" },
+  { id: "instituicao", label: "Instituições" },
 ];
 
+function rotuloSituacao(item: Oportunidade): string {
+  if (item.tipo === "pedido") {
+    switch (item.prioridade) {
+      case "URGENTE":
+        return "Urgente";
+      case "ALTA":
+        return "Alta";
+      case "MEDIA":
+        return "Média";
+      case "BAIXA":
+        return "Baixa";
+      default:
+        return "Pedido";
+    }
+  }
+
+  if (item.tipo === "instituicao") {
+    return "Instituição";
+  }
+
+  return item.status === "ATIVA" ? "Ativa" : item.status;
+}
+
 export default function ExplorarScreen() {
+  const { origem, abrirFiltros, acesso } = useLocalSearchParams<{
+    origem?: string;
+    abrirFiltros?: string;
+    acesso?: string;
+  }>();
+
   const [filtros, setFiltros] = useState<OpcoesFiltros>(filtrosIniciais);
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
-  const [busca, setBusca] = useState('');
-  const [buscaAplicada, setBuscaAplicada] = useState('');
+  const [busca, setBusca] = useState("");
+  const [buscaAplicada, setBuscaAplicada] = useState("");
   const [publicacoes, setPublicacoes] = useState<Oportunidade[]>([]);
   const [proximaPagina, setProximaPagina] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -33,15 +81,38 @@ export default function ExplorarScreen() {
   const controlador = useRef<AbortController | null>(null);
   const emPaginacao = useRef(false);
 
-  const parametros = useCallback((pagina: number) => ({
-    ...(filtros.tipo !== 'todos' ? { tipo: filtros.tipo } : {}),
-    ...(filtros.categoria !== 'Todas' ? { categoria: filtros.categoria } : {}),
-    ...(filtros.prioridade !== 'Todas' ? { prioridade: filtros.prioridade } : {}),
-    ...(filtros.local.trim() ? { localizacao: filtros.local.trim() } : {}),
-    busca: buscaAplicada,
-    ordem: filtros.ordem,
-    pagina,
-  }), [filtros, buscaAplicada]);
+  // Cada acesso pelo Início inicia uma consulta global.
+  // O parâmetro "acesso" distingue novas navegações.
+  useEffect(() => {
+    if (!acesso) return;
+
+    const veioDoInicio =
+      origem === "inicio" || origem === "proximos" || origem === "filtros";
+
+    if (!veioDoInicio) return;
+
+    setFiltros({ ...filtrosIniciais });
+    setBusca("");
+    setBuscaAplicada("");
+    setMostrarFiltros(abrirFiltros === "1");
+  }, [origem, abrirFiltros, acesso]);
+
+  const parametros = useCallback(
+    (pagina: number) => ({
+      ...(filtros.tipo !== "todos" ? { tipo: filtros.tipo } : {}),
+      ...(filtros.categoria !== "Todas"
+        ? { categoria: filtros.categoria }
+        : {}),
+      ...(filtros.prioridade !== "Todas"
+        ? { prioridade: filtros.prioridade }
+        : {}),
+      ...(filtros.local.trim() ? { localizacao: filtros.local.trim() } : {}),
+      busca: buscaAplicada,
+      ordem: filtros.ordem,
+      pagina,
+    }),
+    [filtros, buscaAplicada],
+  );
 
   useEffect(() => {
     const timeout = setTimeout(() => setBuscaAplicada(busca.trim()), 350);
@@ -67,7 +138,11 @@ export default function ExplorarScreen() {
       })
       .catch((e: unknown) => {
         if (!atual.signal.aborted) {
-          setErro(e instanceof Error ? e : new Error('Falha ao carregar oportunidades.'));
+          setErro(
+            e instanceof Error
+              ? e
+              : new Error("Falha ao carregar oportunidades."),
+          );
         }
       })
       .finally(() => {
@@ -76,40 +151,63 @@ export default function ExplorarScreen() {
     return () => atual.abort();
   }, [parametros, revisao]);
 
-  const carregarMais = useCallback(async (repetir = false) => {
-    if (!proximaPagina || emPaginacao.current || carregando || (erro && !repetir)) return;
-    const atual = controlador.current;
-    if (!atual || atual.signal.aborted) return;
-    emPaginacao.current = true;
-    setCarregandoMais(true);
-    setErro(null);
-    try {
-      const pagina = await listarOportunidades(parametros(proximaPagina), atual.signal);
-      if (atual.signal.aborted) return;
-      setPublicacoes((anteriores) => {
-        const ids = new Set(anteriores.map((item) => `${item.tipo}:${item.id}`));
-        return [...anteriores, ...pagina.dados.filter((item) => !ids.has(`${item.tipo}:${item.id}`))];
-      });
-      setProximaPagina(pagina.proxima_pagina);
-    } catch (e) {
-      if (!atual.signal.aborted) {
-        setErro(e instanceof Error ? e : new Error('Falha ao carregar mais oportunidades.'));
+  const carregarMais = useCallback(
+    async (repetir = false) => {
+      if (
+        !proximaPagina ||
+        emPaginacao.current ||
+        carregando ||
+        (erro && !repetir)
+      )
+        return;
+      const atual = controlador.current;
+      if (!atual || atual.signal.aborted) return;
+      emPaginacao.current = true;
+      setCarregandoMais(true);
+      setErro(null);
+      try {
+        const pagina = await listarOportunidades(
+          parametros(proximaPagina),
+          atual.signal,
+        );
+        if (atual.signal.aborted) return;
+        setPublicacoes((anteriores) => {
+          const ids = new Set(
+            anteriores.map((item) => `${item.tipo}:${item.id}`),
+          );
+          return [
+            ...anteriores,
+            ...pagina.dados.filter(
+              (item) => !ids.has(`${item.tipo}:${item.id}`),
+            ),
+          ];
+        });
+        setProximaPagina(pagina.proxima_pagina);
+      } catch (e) {
+        if (!atual.signal.aborted) {
+          setErro(
+            e instanceof Error
+              ? e
+              : new Error("Falha ao carregar mais oportunidades."),
+          );
+        }
+      } finally {
+        if (!atual.signal.aborted) {
+          emPaginacao.current = false;
+          setCarregandoMais(false);
+        }
       }
-    } finally {
-      if (!atual.signal.aborted) {
-        emPaginacao.current = false;
-        setCarregandoMais(false);
-      }
-    }
-  }, [proximaPagina, carregando, erro, parametros]);
+    },
+    [proximaPagina, carregando, erro, parametros],
+  );
 
   const abrirDetalhe = useCallback((item: Oportunidade) => {
-    if (item.tipo === 'instituicao') {
-      router.push({ pathname: '/instituicoes/[id]', params: { id: item.id } });
+    if (item.tipo === "instituicao") {
+      router.push({ pathname: "/instituicoes/[id]", params: { id: item.id } });
       return;
     }
     router.push({
-      pathname: '/oportunidades/[tipo]/[id]',
+      pathname: "/oportunidades/[tipo]/[id]",
       params: { tipo: item.tipo, id: item.id },
     });
   }, []);
@@ -119,57 +217,138 @@ export default function ExplorarScreen() {
       <FlatList
         data={publicacoes}
         keyExtractor={(item) => `${item.tipo}:${item.id}`}
-        renderItem={({ item }) => <PublicacaoCard publicacao={item} onPress={() => abrirDetalhe(item)} />}
+        renderItem={({ item }) => (
+          <PublicacaoCard
+            publicacao={item}
+            compact
+            mostrarSeta
+            resumo={item.local || "Local não informado"}
+            statusTexto={rotuloSituacao(item)}
+            onPress={() => abrirDetalhe(item)}
+          />
+        )}
         contentContainerStyle={styles.lista}
         showsVerticalScrollIndicator={false}
         onEndReached={() => void carregarMais()}
         onEndReachedThreshold={0.4}
         ListHeaderComponent={
           <View>
-            <Text style={styles.titulo} accessibilityRole="header">Explorar</Text>
-            <Text style={styles.subtitulo}>Encontre oportunidades para ajudar e transformar vidas.</Text>
-            <View style={styles.buscaContainer}>
-              <Text style={styles.iconeBusca}>⌕</Text>
-              <TextInput
-                style={styles.inputBusca}
-                placeholder="Buscar oportunidades..."
-                placeholderTextColor={UI.muted}
-                maxLength={120}
-                value={busca}
-                onChangeText={setBusca}
-                accessibilityLabel="Buscar oportunidades"
-              />
+            <Text style={styles.titulo} accessibilityRole="header">
+              Explorar
+            </Text>
+
+            {/* Busca real pela API */}
+            <View style={styles.linhaBusca}>
+              <View style={styles.buscaContainer}>
+                <SymbolView
+                  name={{
+                    ios: "magnifyingglass",
+                    android: "search",
+                    web: "search",
+                  }}
+                  size={20}
+                  tintColor={UI.muted}
+                />
+
+                <TextInput
+                  style={styles.inputBusca}
+                  placeholder="Palavra-chave, categoria ou local"
+                  placeholderTextColor={UI.muted}
+                  maxLength={120}
+                  value={busca}
+                  onChangeText={setBusca}
+                  accessibilityLabel="Pesquisar oportunidades"
+                />
+              </View>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Abrir filtros"
+                onPress={() => setMostrarFiltros(true)}
+                style={styles.botaoAbrirFiltros}
+              >
+                <SymbolView
+                  name={{
+                    ios: "slider.horizontal.3",
+                    android: "tune",
+                    web: "tune",
+                  }}
+                  size={22}
+                  tintColor={UI.navy}
+                />
+              </Pressable>
             </View>
-            <Text style={styles.labelCategorias}>CATEGORIAS</Text>
-            <View style={styles.categorias}>
-              {categoriasExplorar.map((categoria) => {
-                const selecionada = filtros.tipo === categoria.id;
-                return (
-                  <Pressable
-                    key={categoria.id}
-                    onPress={() => setFiltros((atual) => ({ ...atual, tipo: categoria.id }))}
-                    style={[styles.botaoCategoria, selecionada && styles.categoriaSelecionada]}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: selecionada }}
-                  >
-                    <Text style={[styles.textoCategoria, selecionada && styles.textoCategoriaSelecionada]}>
-                      {categoria.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+
+            {/* Quatro categorias do protótipo */}
+            <View style={styles.faixaCategorias}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.categorias}
+              >
+                {categoriasExplorar.map((categoria) => {
+                  const selecionada = filtros.tipo === categoria.id;
+
+                  return (
+                    <Pressable
+                      key={categoria.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: selecionada }}
+                      onPress={() =>
+                        setFiltros((atual) => ({
+                          ...atual,
+                          tipo: categoria.id,
+                        }))
+                      }
+                      style={[
+                        styles.botaoCategoria,
+                        selecionada && styles.categoriaSelecionada,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.textoCategoria,
+                          selecionada && styles.textoCategoriaSelecionada,
+                        ]}
+                      >
+                        {categoria.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
             </View>
+
+            {/* A busca global não exige uma quinta aba */}
+            {filtros.tipo === "todos" && (
+              <Text style={styles.todasCategoriasAviso}>
+                Buscando em todas as categorias
+              </Text>
+            )}
+
+            {/* Resultados reais e ordenação da API */}
             <View style={styles.resultados}>
-              <Text style={styles.resultadosTexto}>{publicacoes.length} oportunidades exibidas</Text>
+              <Text style={styles.resultadosTexto}>
+                {publicacoes.length} oportunidades exibidas
+              </Text>
+
               <View style={styles.ordenacao}>
                 <Text style={styles.ordenacaoLabel}>Ordenar:</Text>
+
                 <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Alterar ordenação"
                   onPress={() => setMostrarFiltros(true)}
                   style={styles.botaoOrdenacao}
-                  accessibilityRole="button"
-                  accessibilityLabel="Abrir painel de filtros e ordenação"
                 >
-                  <Text style={styles.textoOrdenacao}>Filtros ⇅</Text>
+                  <Text style={styles.textoOrdenacao}>
+                    {filtros.ordem === "recentes"
+                      ? "Mais recentes"
+                      : filtros.ordem === "titulo"
+                        ? "Nome A–Z"
+                        : "Maior prioridade"}{" "}
+                    ⌄
+                  </Text>
                 </Pressable>
               </View>
             </View>
@@ -178,37 +357,65 @@ export default function ExplorarScreen() {
         ListEmptyComponent={
           <View style={styles.vazio}>
             {carregando ? (
-              <Text style={styles.vazioTitulo}>Carregando oportunidades...</Text>
+              <Text style={styles.vazioTitulo}>
+                Carregando oportunidades...
+              </Text>
             ) : erro instanceof ErroConexaoOportunidades ? (
-              <EstadoSemConexao descricao={erro.message} aoTentarNovamente={() => setRevisao((n) => n + 1)} />
+              <EstadoSemConexao
+                descricao={erro.message}
+                aoTentarNovamente={() => setRevisao((n) => n + 1)}
+              />
             ) : erro ? (
               <>
-                <Text style={styles.vazioTitulo}>Não foi possível carregar</Text>
+                <Text style={styles.vazioTitulo}>
+                  Não foi possível carregar
+                </Text>
                 <Text style={styles.vazioTexto}>{erro.message}</Text>
-                <Pressable style={styles.botaoTentarNovamente} onPress={() => setRevisao((n) => n + 1)}>
-                  <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
+                <Pressable
+                  style={styles.botaoTentarNovamente}
+                  onPress={() => setRevisao((n) => n + 1)}
+                >
+                  <Text style={styles.textoTentarNovamente}>
+                    Tentar novamente
+                  </Text>
                 </Pressable>
               </>
             ) : (
               <>
-                <Text style={styles.vazioTitulo}>Nenhuma oportunidade encontrada</Text>
-                <Text style={styles.vazioTexto}>Tente outra busca ou limpe os filtros selecionados.</Text>
+                <Text style={styles.vazioTitulo}>
+                  Nenhuma oportunidade encontrada
+                </Text>
+                <Text style={styles.vazioTexto}>
+                  Tente outra busca ou limpe os filtros selecionados.
+                </Text>
               </>
             )}
           </View>
         }
         ListFooterComponent={
-          carregandoMais ? <Text style={styles.vazioTexto}>Carregando mais oportunidades...</Text>
-            : erro instanceof ErroConexaoOportunidades && publicacoes.length > 0
-              ? <EstadoSemConexao descricao={erro.message} aoTentarNovamente={() => void carregarMais(true)} />
-            : erro && publicacoes.length > 0
-              ? <View>
-                  <Text style={styles.vazioTexto}>{erro.message}</Text>
-                  <Pressable style={styles.botaoTentarNovamente} onPress={() => void carregarMais(true)}>
-                    <Text style={styles.textoTentarNovamente}>Tentar novamente</Text>
-                  </Pressable>
-                </View>
-              : null
+          carregandoMais ? (
+            <Text style={styles.vazioTexto}>
+              Carregando mais oportunidades...
+            </Text>
+          ) : erro instanceof ErroConexaoOportunidades &&
+            publicacoes.length > 0 ? (
+            <EstadoSemConexao
+              descricao={erro.message}
+              aoTentarNovamente={() => void carregarMais(true)}
+            />
+          ) : erro && publicacoes.length > 0 ? (
+            <View>
+              <Text style={styles.vazioTexto}>{erro.message}</Text>
+              <Pressable
+                style={styles.botaoTentarNovamente}
+                onPress={() => void carregarMais(true)}
+              >
+                <Text style={styles.textoTentarNovamente}>
+                  Tentar novamente
+                </Text>
+              </Pressable>
+            </View>
+          ) : null
         }
       />
       <FiltrosExplorar
@@ -217,8 +424,8 @@ export default function ExplorarScreen() {
         onFechar={() => setMostrarFiltros(false)}
         onAplicar={setFiltros}
         onLimpar={() => {
-          setBusca('');
-          setBuscaAplicada('');
+          setBusca("");
+          setBuscaAplicada("");
         }}
       />
     </SafeAreaView>
@@ -271,66 +478,92 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     marginBottom: spacing.xs,
   },
-  subtitulo: {
-    color: UI.muted,
-    fontSize: 14,
-    lineHeight: 21,
-    marginBottom: spacing.lg,
+
+  linhaBusca: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 14,
   },
+
   buscaContainer: {
+    flex: 1,
+    minWidth: 0,
+    height: 54,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: UI.surface,
     borderWidth: 1,
     borderColor: UI.border,
-    borderRadius: 15,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.lg,
+    borderRadius: 28,
+    paddingHorizontal: 14,
+    gap: 10,
   },
-  iconeBusca: {
-    fontSize: 25,
-    color: UI.muted,
-    marginRight: spacing.sm,
+
+  botaoAbrirFiltros: {
+    width: 49,
+    height: 49,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: UI.border,
+    backgroundColor: UI.surface,
+    alignItems: "center",
+    justifyContent: "center",
   },
+
   inputBusca: {
     flex: 1,
     height: 50,
     color: UI.navy,
     fontSize: 14,
   },
-  labelCategorias: {
-    color: UI.muted,
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1,
-    marginBottom: spacing.sm,
-  },
-  categorias: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-  botaoCategoria: {
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    borderRadius: 22,
-    backgroundColor: UI.surface,
+
+  faixaCategorias: {
     borderWidth: 1,
     borderColor: UI.border,
+    borderRadius: 17,
+    backgroundColor: UI.surface,
+    marginBottom: 12,
+    overflow: "hidden",
   },
+
+  categorias: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    padding: 4,
+  },
+
+  botaoCategoria: {
+    paddingHorizontal: 11,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+
   categoriaSelecionada: {
-    backgroundColor: UI.navigation,
-    borderColor: UI.navigation,
+    backgroundColor: "#FFF2CA",
+    borderColor: UI.orange,
   },
+
   textoCategoria: {
-    color: UI.navy,
+    color: UI.muted,
     fontSize: 12,
     fontWeight: "700",
   },
+
   textoCategoriaSelecionada: {
-    color: "#FFFFFF",
+    color: UI.navy,
   },
+
+  todasCategoriasAviso: {
+    color: UI.muted,
+    fontSize: 12,
+    marginBottom: 12,
+  },
+
   resultados: {
     marginBottom: spacing.md,
     flexDirection: "row",

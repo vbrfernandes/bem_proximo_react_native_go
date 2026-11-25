@@ -7,12 +7,12 @@ import WebView from 'react-native-webview';
 
 import { AppButton } from '@/components/ui/AppButton';
 import mapaDados from '@/mocks/mapa.mock.json';
-import { oportunidadesDestaqueMock, OportunidadeDestaqueMock } from '@/mocks/oportunidades';
+import { publicacoesMock, type PublicacaoMock } from '@/modules/explorar/explorar.mock';
 import { UI, radius, spacing } from '@/styles/tokens';
 
 type Coordenada = { lat: number; lng: number };
 type Permissao = 'pendente' | 'concedida' | 'negada';
-type MarcadorMapa = { oportunidadeId: string; lat: number; lng: number; oportunidade: OportunidadeDestaqueMock };
+type MarcadorMapa = { id: string; lat: number; lng: number; icone: string; publicacao: PublicacaoMock };
 
 /**
  * Lê a posição do aparelho. Se a leitura precisa falhar, usa a última posição conhecida.
@@ -87,14 +87,14 @@ export default function MapaScreen() {
     () =>
       mapaDados.marcadores
         .map((m) => {
-          const oportunidade = oportunidadesDestaqueMock.find((o) => o.id === m.oportunidadeId);
-          return oportunidade ? { ...m, oportunidade } : null;
+          const publicacao = publicacoesMock.find((p) => p.id === m.id);
+          return publicacao ? { ...m, publicacao } : null;
         })
         .filter((m): m is MarcadorMapa => m !== null),
     [],
   );
 
-  const selecionada = marcadores.find((m) => m.oportunidadeId === selecionadaId)?.oportunidade ?? null;
+  const selecionada = marcadores.find((m) => m.id === selecionadaId)?.publicacao ?? null;
   const centro: Coordenada = posicao ?? mapaDados.centroPadrao;
 
   const html = useMemo(
@@ -102,7 +102,7 @@ export default function MapaScreen() {
       montarHtml(
         centro,
         posicao,
-        marcadores.map((m) => ({ id: m.oportunidadeId, lat: m.lat, lng: m.lng, icone: m.oportunidade.icone })),
+        marcadores.map((m) => ({ id: m.id, lat: m.lat, lng: m.lng, icone: m.icone })),
       ),
     [centro, posicao, marcadores],
   );
@@ -153,7 +153,7 @@ export default function MapaScreen() {
 
         {selecionada ? (
           <View style={styles.resumo} accessibilityRole="summary">
-            <Text style={styles.resumoTipo}>{selecionada.tipoLabel}</Text>
+            <Text style={styles.resumoTipo}>{(mapaDados.rotulosTipo as Record<string, string>)[selecionada.tipo]}</Text>
             <Text style={styles.resumoTitulo}>{selecionada.titulo}</Text>
             <Text style={styles.resumoTexto}>{selecionada.descricao}</Text>
             <Text style={styles.resumoLocal}>{selecionada.local}</Text>

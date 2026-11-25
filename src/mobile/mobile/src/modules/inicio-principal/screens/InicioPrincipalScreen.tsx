@@ -5,13 +5,12 @@ import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Text, View } fr
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppButton } from "@/components/ui/AppButton";
-import { EstadoSemConexao } from "@/modules/comum/components/EstadoSemConexao";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
   ErroConexaoOportunidades,
   listarOportunidades,
 } from "@/modules/oportunidades/service";
-import type { Oportunidade } from "@/modules/oportunidades/types";
+import type { Oportunidade, TipoOportunidade } from "@/modules/oportunidades/types";
 import { obterPerfil } from "@/modules/perfil/services/perfil";
 import { UI } from "@/styles/tokens";
 
@@ -28,90 +27,77 @@ function abrirOportunidade(item: Oportunidade) {
   });
 }
 
-type Destaques = {
-  campanha?: Oportunidade;
-  necessidades: Oportunidade[];
-  ofertas: Oportunidade[];
-  instituicoes: Oportunidade[];
-};
+const secoes = [
+  { tipo: "campanha", titulo: "Campanhas em destaque", vazio: "Nenhuma campanha disponível.", limite: 1 },
+  { tipo: "pedido", titulo: "Necessidades", vazio: "Nenhuma necessidade disponível.", limite: 2 },
+  { tipo: "oferta", titulo: "Ofertas disponíveis", vazio: "Nenhuma oferta disponível.", limite: 2 },
+  { tipo: "instituicao", titulo: "Instituições", vazio: "Nenhuma instituição disponível.", limite: 2 },
+] as const;
 
-type EstadoDestaques =
+type EstadoSecao =
   | { estado: "carregando" }
-  | { estado: "erro"; semConexao: boolean }
-  | { estado: "pronto"; dados: Destaques };
+  | { estado: "erro"; mensagem: string }
+  | { estado: "pronto"; itens: Oportunidade[] };
 
 export default function InicioPrincipalScreen() {
   const [nome, setNome] = useState("");
-  const [destaques, setDestaques] = useState<EstadoDestaques>({
-    estado: "carregando",
-  });
-  const consultaAtual = useRef<AbortController | null>(null);
+  const [destaques, setDestaques] = useState<Partial<Record<TipoOportunidade, EstadoSecao>>>({});
+  const consultas = useRef<Partial<Record<TipoOportunidade, AbortController>>>({});
+  const consultaPerfil = useRef<AbortController | null>(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      let ativo = true;
-      void obterPerfil()
-        .then((perfil) => {
-          if (!ativo) return;
-          setNome(
-            perfil.tipo_conta === "CPF"
-              ? perfil.dados_cpf.nome_completo.trim().split(/\s+/)[0]
-              : perfil.dados_cnpj.nome_fantasia.trim(),
-          );
-        })
-        .catch(() => {
-          if (ativo) setNome("");
-        });
-      return () => {
-        ativo = false;
-      };
-    }, []),
-  );
-
-  const carregarDestaques = useCallback(() => {
-    consultaAtual.current?.abort();
+  const atualizarPerfil = useCallback(() => {
+    consultaPerfil.current?.abort();
     const consulta = new AbortController();
-    consultaAtual.current = consulta;
-    const { signal } = consulta;
-    setDestaques({ estado: "carregando" });
+    consultaPerfil.current = consulta;
 
-    void Promise.all([
-      listarOportunidades({ tipo: "campanha", limite: 1 }, signal),
-      listarOportunidades({ tipo: "pedido", limite: 2 }, signal),
-      listarOportunidades({ tipo: "oferta", limite: 2 }, signal),
-      listarOportunidades({ tipo: "instituicao", limite: 2 }, signal),
-    ])
-      .then(([campanhas, necessidades, ofertas, instituicoes]) => {
-        if (signal.aborted) return;
-        setDestaques({
-          estado: "pronto",
-          dados: {
-            campanha: campanhas.dados[0],
-            necessidades: necessidades.dados,
-            ofertas: ofertas.dados,
-            instituicoes: instituicoes.dados,
-          },
-        });
+    void obterPerfil()
+      .then((perfil) => {
+        if (consulta.signal.aborted) return;
+        setNome(
+          perfil.tipo_conta === "CPF"
+            ? perfil.dados_cpf.nome_completo.trim().split(/\s+/)[0]
+            : perfil.dados_cnpj.nome_fantasia.trim(),
+        );
       })
-      .catch((erro: unknown) => {
-        if (signal.aborted) return;
-        consulta.abort();
-        setDestaques({
-          estado: "erro",
-          semConexao: erro instanceof ErroConexaoOportunidades,
-        });
+      .catch(() => {
+        if (!consulta.signal.aborted) setNome("");
       });
+  }, []);
+
+  const carregarSecao = useCallback(({ tipo, limite }: (typeof secoes)[number]) => {
+    consultas.current[tipo]?.abort();
+    const consulta = new AbortController();
+    consultas.current[tipo] = consulta;
+
+    function atualizar(estado: EstadoSecao) {
+      if (consulta.signal.aborted) return;
+      setDestaques((anteriores) => ({ ...anteriores, [tipo]: estado }));
+    }
+
+    atualizar({ estado: "carregando" });
+    void listarOportunidades({ tipo, limite }, consulta.signal)
+      .then(({ dados }) => atualizar({ estado: "pronto", itens: dados }))
+      .catch((erro: unknown) =>
+        atualizar({
+          estado: "erro",
+          mensagem: erro instanceof ErroConexaoOportunidades
+            ? erro.message
+            : "Não foi possível carregar esta seção.",
+        }),
+      );
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      carregarDestaques();
-      return () => consultaAtual.current?.abort();
-    }, [carregarDestaques]),
-  );
+      atualizarPerfil();
+      secoes.forEach(carregarSecao);
 
-  const dados = destaques.estado === "pronto" ? destaques.dados : null;
-  const campanha = dados?.campanha;
+      return () => {
+        consultaPerfil.current?.abort();
+        Object.values(consultas.current).forEach((consulta) => consulta.abort());
+      };
+    }, [atualizarPerfil, carregarSecao]),
+  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
@@ -247,83 +233,79 @@ export default function InicioPrincipalScreen() {
             </Pressable>
           </View>
 
-          {destaques.estado === "carregando" && (
-            <View style={styles.listaCompacta} accessibilityLiveRegion="polite">
-              <ActivityIndicator color={UI.teal} />
-              <Text style={styles.textoVazio}>Carregando oportunidades…</Text>
-            </View>
-          )}
-          {destaques.estado === "erro" && (
-            destaques.semConexao ? (
-              <EstadoSemConexao aoTentarNovamente={carregarDestaques} />
-            ) : (
-              <View style={styles.listaCompacta} accessibilityLiveRegion="polite">
-                <Text style={styles.textoVazio}>
-                  Não foi possível carregar as oportunidades.
-                </Text>
-                <AppButton title="Tentar novamente" onPress={carregarDestaques} />
-              </View>
-            )
-          )}
+          {secoes.map((secao) => {
+            const { tipo, titulo, vazio } = secao;
+            const resultado = destaques[tipo];
 
-          {dados && (
-            <>
-              {/* Campanha em destaque */}
-              <Text style={styles.secaoTitulo}>Campanhas em destaque</Text>
+            return (
+              <View key={tipo} style={styles.listaCompacta}>
+                <View style={styles.cabecalhoSecao}>
+                  <Text style={styles.secaoTitulo} accessibilityRole="header">{titulo}</Text>
+                  {tipo === "pedido" && (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() =>
+                        router.navigate({
+                          pathname: "/principal/explorar",
+                          params: { origem: "inicio", acesso: String(Date.now()) },
+                        })
+                      }
+                    >
+                      <Text style={styles.verTudo}>Ver tudo</Text>
+                    </Pressable>
+                  )}
+                </View>
 
-              {campanha ? (
-                <Pressable
-                  style={styles.campanhaCard}
-                  onPress={() => abrirOportunidade(campanha)}
-                  accessibilityRole="button"
-                >
-                  <View style={styles.campanhaImagem}>
-                    <SymbolView
-                      name={{ ios: "megaphone", android: "campaign", web: "campaign" }}
-                      tintColor={UI.muted}
-                      size={32}
+                {(!resultado || resultado.estado === "carregando") && (
+                  <View accessibilityLiveRegion="polite">
+                    <ActivityIndicator color={UI.teal} />
+                    <Text style={styles.textoVazio}>Carregando…</Text>
+                  </View>
+                )}
+
+                {resultado?.estado === "erro" && (
+                  <View accessibilityLiveRegion="polite">
+                    <Text style={styles.textoVazio}>{resultado.mensagem}</Text>
+                    <AppButton
+                      title={`Tentar novamente: ${titulo}`}
+                      onPress={() => {
+                        carregarSecao(secao);
+                        atualizarPerfil();
+                      }}
                     />
                   </View>
+                )}
 
-                  <View style={styles.campanhaTopo}>
-                    <Text style={styles.campanhaTitulo}>{campanha.titulo}</Text>
-                    <View style={styles.etiquetaCampanha}>
-                      <Text style={styles.etiquetaCampanhaTexto}>Campanha</Text>
-                    </View>
-                  </View>
-
-                  {!!campanha.local && (
-                    <Text style={styles.campanhaLocal}>{campanha.local}</Text>
-                  )}
-                </Pressable>
-              ) : (
-                <Text style={styles.textoVazio}>Nenhuma campanha disponível.</Text>
-              )}
-
-              {[
-                { titulo: "Necessidades", itens: dados.necessidades, vazio: "Nenhuma necessidade disponível." },
-                { titulo: "Ofertas disponíveis", itens: dados.ofertas, vazio: "Nenhuma oferta disponível." },
-                { titulo: "Instituições", itens: dados.instituicoes, vazio: "Nenhuma instituição disponível." },
-              ].map(({ titulo, itens, vazio }) => (
-                <View key={titulo} style={styles.listaCompacta}>
-                  <View style={styles.cabecalhoSecao}>
-                    <Text style={styles.secaoTitulo}>{titulo}</Text>
-                    {titulo === "Necessidades" && (
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() =>
-                          router.navigate({
-                            pathname: "/principal/explorar",
-                            params: { origem: "inicio", acesso: String(Date.now()) },
-                          })
-                        }
-                      >
-                        <Text style={styles.verTudo}>Ver tudo</Text>
-                      </Pressable>
-                    )}
-                  </View>
-                  {itens.length === 0 && <Text style={styles.textoVazio}>{vazio}</Text>}
-                  {itens.map((item) => (
+                {resultado?.estado === "pronto" && (
+                  resultado.itens.length === 0 ? (
+                    <Text style={styles.textoVazio}>{vazio}</Text>
+                  ) : resultado.itens.map((item) => item.tipo === "campanha" ? (
+                    <Pressable
+                      key={item.id}
+                      style={styles.campanhaCard}
+                      onPress={() => abrirOportunidade(item)}
+                      accessibilityRole="button"
+                    >
+                      <View style={styles.campanhaImagem}>
+                        <SymbolView
+                          name={{ ios: "megaphone", android: "campaign", web: "campaign" }}
+                          tintColor={UI.muted}
+                          size={32}
+                        />
+                      </View>
+    
+                      <View style={styles.campanhaTopo}>
+                        <Text style={styles.campanhaTitulo}>{item.titulo}</Text>
+                        <View style={styles.etiquetaCampanha}>
+                          <Text style={styles.etiquetaCampanhaTexto}>Campanha</Text>
+                        </View>
+                      </View>
+    
+                      {!!item.local && (
+                        <Text style={styles.campanhaLocal}>{item.local}</Text>
+                      )}
+                    </Pressable>
+                  ) : (
                     <PublicacaoCard
                       key={item.id}
                       publicacao={item}
@@ -337,11 +319,11 @@ export default function InicioPrincipalScreen() {
                       }
                       onPress={() => abrirOportunidade(item)}
                     />
-                  ))}
-                </View>
-              ))}
-            </>
-          )}
+                  ))
+                )}
+              </View>
+            );
+          })}
 
           {/* Fluxos existentes preservados */}
           <View style={styles.rodapeAcoes}>

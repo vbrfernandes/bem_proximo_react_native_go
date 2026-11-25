@@ -1,28 +1,58 @@
-import { rotuloCidadeBairro, rotuloEnderecoCompleto } from '../mocks/enderecos';
-import type { EnderecoPublicacao } from '../tipos';
+import type { EnderecoUsuario } from '@/types/api';
+
 import { AvisoPublicacao } from './AvisoPublicacao';
 import { CampoSelecao } from './CampoSelecao';
 
 /** Valor interno da opção "sem localização" na lista. */
 const SEM_LOCALIZACAO = 'sem-localizacao';
 
+/** "Bairro, Cidade": o que fica visível para outras pessoas na publicação. */
+export function rotuloCidadeBairro(endereco: EnderecoUsuario): string {
+  return [endereco.bairro, endereco.cidade].filter(Boolean).join(', ');
+}
+
+/** Linha completa, mostrada só para quem está publicando. */
+function rotuloEnderecoCompleto(endereco: EnderecoUsuario): string {
+  const rua = [endereco.logradouro, endereco.numero].filter(Boolean).join(', ');
+  const complemento = endereco.complemento ? ' · ' + endereco.complemento : '';
+  return rua ? rua + complemento : rotuloCidadeBairro(endereco);
+}
+
 type SeletorEnderecoProps = {
-  enderecos: EnderecoPublicacao[];
+  enderecos: EnderecoUsuario[];
   /** null = publicar sem localização. */
   selecionado: string | null;
   onSelecionar: (id: string | null) => void;
   erro?: string;
+  /** Mensagem quando a lista de endereços não pôde ser carregada. */
+  erroCarregamento?: string | null;
+  rotulo?: string;
 };
 
 /**
- * Escolha opcional do endereço da publicação (telas 20 a 22).
- * A localização é opcional (docs/02 e docs/05): sem endereço, a publicação
- * existe normalmente, só não aparece no mapa.
- * Mostra só bairro e cidade como valor, que é o que fica público; a rua aparece
- * apenas para quem está publicando, como detalhe.
- * Preparado para a UI-F01: a lista vem por props, então a #222 só troca a origem.
+ * Escolha opcional do endereço da publicação (telas 20 a 22), com os
+ * endereços salvos na conta (#227). A localização é opcional (docs/02 e
+ * docs/05): sem endereço, a publicação existe normalmente, só não aparece no
+ * mapa. O valor mostra só bairro e cidade, que é o que fica público.
  */
-export function SeletorEndereco({ enderecos, selecionado, onSelecionar, erro }: SeletorEnderecoProps) {
+export function SeletorEndereco({
+  enderecos,
+  selecionado,
+  onSelecionar,
+  erro,
+  erroCarregamento,
+  rotulo = 'Cidade / Bairro (opcional)',
+}: SeletorEnderecoProps) {
+  if (erroCarregamento) {
+    return (
+      <AvisoPublicacao
+        tipo="alerta"
+        titulo="Endereços indisponíveis"
+        texto={`${erroCarregamento} Você ainda pode publicar sem localização.`}
+      />
+    );
+  }
+
   if (enderecos.length === 0) {
     return (
       <AvisoPublicacao
@@ -34,21 +64,16 @@ export function SeletorEndereco({ enderecos, selecionado, onSelecionar, erro }: 
 
   return (
     <CampoSelecao
-      rotulo="Cidade / Bairro (opcional)"
+      rotulo={rotulo}
       tituloLista="Onde a publicação aparece"
       icone={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }}
       placeholder="Sem localização"
       opcoes={[
-        {
-          valor: SEM_LOCALIZACAO,
-          rotulo: 'Sem localização',
-          detalhe: 'Não aparece no mapa',
-        },
+        { valor: SEM_LOCALIZACAO, rotulo: 'Sem localização', detalhe: 'Não aparece no mapa' },
         ...enderecos.map((endereco) => ({
           valor: endereco.id,
           rotulo: rotuloCidadeBairro(endereco),
-          detalhe:
-            rotuloEnderecoCompleto(endereco) + (endereco.principal ? ' · Principal' : ''),
+          detalhe: rotuloEnderecoCompleto(endereco) + (endereco.principal ? ' · Principal' : ''),
         })),
       ]}
       selecionado={selecionado ?? SEM_LOCALIZACAO}

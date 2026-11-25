@@ -1,6 +1,5 @@
-
-import { StyleSheet } from 'react-native';
-import { spacing, UI } from '@/styles/tokens';
+import { StyleSheet } from "react-native";
+import { spacing, UI } from "@/styles/tokens";
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -10,22 +9,22 @@ export const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    alignItems: 'center',
+    alignItems: "center",
     paddingHorizontal: 20,
     paddingTop: 8,
     paddingBottom: 36,
   },
 
   content: {
-    width: '100%',
+    width: "100%",
     maxWidth: 460,
   },
 
   brandRow: {
     minHeight: 70,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 12,
   },
 
@@ -35,14 +34,14 @@ export const styles = StyleSheet.create({
   },
 
   perfilAtalho: {
-    position: 'absolute',
+    position: "absolute",
     right: 0,
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: '#E9E5D9',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#E9E5D9",
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   busca: {
@@ -51,8 +50,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: UI.border,
     borderRadius: 28,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
     paddingHorizontal: 16,
     marginBottom: 12,
@@ -66,7 +65,7 @@ export const styles = StyleSheet.create({
   },
 
   acoesBusca: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
     marginBottom: 22,
   },
@@ -78,27 +77,40 @@ export const styles = StyleSheet.create({
     backgroundColor: UI.surface,
     minHeight: 44,
     paddingHorizontal: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 7,
   },
 
   acaoBuscaAtiva: {
     borderColor: UI.orange,
-    backgroundColor: '#FFF2CA',
+    backgroundColor: "#FFF2CA",
   },
 
   acaoBuscaTexto: {
     color: UI.navy,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: "700",
   },
 
   secaoTitulo: {
     color: UI.navy,
     fontSize: 19,
-    fontWeight: '800',
+    fontWeight: "800",
     marginBottom: 12,
+  },
+
+  dadosExemplo: {
+    alignSelf: "flex-start",
+    color: "#805000",
+    backgroundColor: "#FFF0C4",
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.4,
+    marginBottom: 10,
   },
 
   campanhaCard: {
@@ -112,11 +124,11 @@ export const styles = StyleSheet.create({
 
   campanhaImagem: {
     height: 128,
-    backgroundColor: '#E9E5D9',
+    backgroundColor: "#E9E5D9",
     borderRadius: 13,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
+    justifyContent: "center",
+    alignItems: "center",
+    flexDirection: "row",
     gap: 8,
     marginBottom: 12,
   },
@@ -124,13 +136,13 @@ export const styles = StyleSheet.create({
   campanhaImagemTexto: {
     color: UI.muted,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
   },
 
   campanhaTopo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
   },
 
@@ -138,20 +150,20 @@ export const styles = StyleSheet.create({
     flex: 1,
     color: UI.navy,
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: "800",
   },
 
   etiquetaCampanha: {
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    backgroundColor: '#DFECF2',
+    backgroundColor: "#DFECF2",
   },
 
   etiquetaCampanhaTexto: {
     color: UI.teal,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: "700",
   },
 
   campanhaLocal: {
@@ -164,12 +176,12 @@ export const styles = StyleSheet.create({
   barraProgresso: {
     height: 8,
     borderRadius: 10,
-    backgroundColor: '#E9E5D9',
-    overflow: 'hidden',
+    backgroundColor: "#E9E5D9",
+    overflow: "hidden",
   },
 
   preenchimentoProgresso: {
-    height: '100%',
+    height: "100%",
     borderRadius: 10,
     backgroundColor: UI.orange,
   },
@@ -177,21 +189,21 @@ export const styles = StyleSheet.create({
   campanhaProgressoTexto: {
     color: UI.navy,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: "700",
     marginTop: 8,
   },
 
   cabecalhoSecao: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
   },
 
   verTudo: {
     color: UI.teal,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: "800",
     marginBottom: 12,
   },
 
@@ -216,7 +228,7 @@ export const styles = StyleSheet.create({
   avisoTitulo: {
     color: UI.navy,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: "800",
     marginBottom: 5,
   },
 

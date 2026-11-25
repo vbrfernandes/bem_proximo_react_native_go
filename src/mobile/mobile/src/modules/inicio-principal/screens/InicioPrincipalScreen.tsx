@@ -16,7 +16,7 @@ import { styles } from "./inicio-principal.styles";
 function abrirResumo(item: PublicacaoMock) {
   Alert.alert(
     item.titulo,
-    `${item.descricao}\n\nLocal: ${item.local}\nDistância demonstrativa: ${item.distancia}`,
+    `${item.descricao}\n\nLocal informado no exemplo: ${item.local}\n\nDados de exemplo. Esta publicação não foi consultada na API.`,
     [{ text: "Fechar" }],
   );
 }
@@ -84,7 +84,15 @@ export default function InicioPrincipalScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Pesquisar oportunidades"
-            onPress={() => router.navigate("/principal/explorar")}
+            onPress={() =>
+              router.navigate({
+                pathname: "/principal/explorar",
+                params: {
+                  origem: "inicio",
+                  acesso: String(Date.now()),
+                },
+              })
+            }
             style={styles.busca}
           >
             <SymbolView
@@ -104,9 +112,33 @@ export default function InicioPrincipalScreen() {
           {/* Ações de localização e filtros */}
           <View style={styles.acoesBusca}>
             <Pressable
-              style={[styles.acaoBusca, styles.acaoBuscaAtiva]}
-              onPress={() => router.navigate("/principal/explorar")}
+              style={styles.acaoBusca}
               accessibilityRole="button"
+              accessibilityLabel="Próximos: opções de localização"
+              onPress={() =>
+                Alert.alert(
+                  "Proximidade em desenvolvimento",
+                  "A ordenação por distância real depende da integração de localização (#220). Por enquanto, você pode pesquisar oportunidades por bairro ou cidade.",
+                  [
+                    {
+                      text: "Cancelar",
+                      style: "cancel",
+                    },
+                    {
+                      text: "Filtrar por local",
+                      onPress: () =>
+                        router.navigate({
+                          pathname: "/principal/explorar",
+                          params: {
+                            origem: "proximos",
+                            abrirFiltros: "1",
+                            acesso: String(Date.now()),
+                          },
+                        }),
+                    },
+                  ],
+                )
+              }
             >
               <SymbolView
                 name={{
@@ -125,7 +157,11 @@ export default function InicioPrincipalScreen() {
               onPress={() =>
                 router.navigate({
                   pathname: "/principal/explorar",
-                  params: { abrirFiltros: "1" },
+                  params: {
+                    origem: "filtros",
+                    abrirFiltros: "1",
+                    acesso: String(Date.now()),
+                  },
                 })
               }
               accessibilityRole="button"
@@ -152,6 +188,8 @@ export default function InicioPrincipalScreen() {
               onPress={() => abrirResumo(campanha)}
               accessibilityRole="button"
             >
+              <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
+
               <View style={styles.campanhaImagem}>
                 <SymbolView
                   name={{
@@ -208,18 +246,33 @@ export default function InicioPrincipalScreen() {
             <Text style={styles.secaoTitulo}>Necessidades perto de você</Text>
 
             <Pressable
-              onPress={() => router.navigate("/principal/explorar")}
+              onPress={() =>
+                router.navigate({
+                  pathname: "/principal/explorar",
+                  params: {
+                    origem: "inicio",
+                    acesso: String(Date.now()),
+                  },
+                })
+              }
               accessibilityRole="button"
             >
               <Text style={styles.verTudo}>Ver tudo</Text>
             </Pressable>
           </View>
 
+          {/* Identificação dos dados demonstrativos */}
+          <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
+
           <View style={styles.listaCompacta}>
             {necessidades.map((item) => (
               <PublicacaoCard
                 key={item.id}
                 publicacao={item}
+                compact
+                mostrarSeta
+                resumo={item.local}
+                statusTexto={item.prioridade ?? "Pedido"}
                 onPress={() => abrirResumo(item)}
               />
             ))}
@@ -228,11 +281,18 @@ export default function InicioPrincipalScreen() {
           {/* Ofertas */}
           <Text style={styles.secaoTitulo}>Ofertas disponíveis</Text>
 
+          {/* Identificação dos dados demonstrativos */}
+          <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
+
           <View style={styles.listaCompacta}>
             {ofertas.map((item) => (
               <PublicacaoCard
                 key={item.id}
                 publicacao={item}
+                compact
+                mostrarSeta
+                resumo={item.local}
+                statusTexto={item.status ?? "Exemplo"}
                 onPress={() => abrirResumo(item)}
               />
             ))}
@@ -241,11 +301,18 @@ export default function InicioPrincipalScreen() {
           {/* Instituições */}
           <Text style={styles.secaoTitulo}>Instituições</Text>
 
+          {/* Identificação dos dados demonstrativos */}
+          <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
+
           <View style={styles.listaCompacta}>
             {instituicoes.map((item) => (
               <PublicacaoCard
                 key={item.id}
                 publicacao={item}
+                compact
+                mostrarSeta
+                resumo={item.local}
+                statusTexto="Instituição"
                 onPress={() => abrirResumo(item)}
               />
             ))}
@@ -254,9 +321,12 @@ export default function InicioPrincipalScreen() {
           {/* Identificação dos dados de demonstração */}
           <View style={styles.aviso}>
             <Text style={styles.avisoTitulo}>Conteúdo de demonstração</Text>
+
             <Text style={styles.avisoTexto}>
-              As oportunidades e distâncias exibidas são exemplos. A consulta de
-              publicações reais será integrada em outra etapa.
+              Os cards, a campanha e os indicadores desta tela são exemplos
+              ilustrativos. A tela Explorar consulta oportunidades reais pela
+              API. A proximidade real depende da integração de localização
+              (#220).
             </Text>
           </View>
 

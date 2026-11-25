@@ -16,6 +16,7 @@ import {
   salvarRascunho,
 } from "./rascunhoCadastro";
 import { supabase } from "./supabaseClient";
+import { validarDocumentoCadastro } from "./apiDocumento";
 
 export type EnderecoCadastro = {
   cep: string;
@@ -119,6 +120,9 @@ export function montarCorpoPerfil(dados: DadosCadastro) {
 }
 
 function mensagemSignUp(codigo?: string): string {
+  if (codigo === "over_request_rate_limit") {
+    return "Muitas tentativas de cadastro. Aguarde alguns minutos e tente novamente.";
+  }
   if (codigo === "weak_password") {
     return "A senha não atende à política de segurança.";
   }
@@ -481,6 +485,30 @@ export async function cadastrarConta(
   // chama signUp (nem gera outro código) por ela (#229).
   if (!retomada && opcoes.aindaValida && !opcoes.aindaValida()) {
     return { status: "erro", mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+  }
+  if (!retomada) {
+    const documento = dados.tipo === "CPF"
+      ? normalizarCPF(dados.cpf)
+      : normalizarCNPJ(dados.cnpj);
+    const validacao = await validarDocumentoCadastro(dados.tipo, documento);
+    if (opcoes.aindaValida && !opcoes.aindaValida()) {
+      return { status: "erro", mensagem: MENSAGEM_TENTATIVA_SUBSTITUIDA };
+    }
+    if (validacao !== "disponivel") {
+      const mensagem = {
+        em_uso: `Este ${dados.tipo} já está sendo utilizado por outra conta. Entre na sua conta ou recupere a senha.`,
+        invalido: "Confira o CPF ou CNPJ informado e tente novamente.",
+        limite: "Muitas tentativas de cadastro. Aguarde alguns minutos e tente novamente.",
+        indisponivel: "Não foi possível validar o documento. Verifique sua conexão e tente novamente.",
+      }[validacao];
+      return {
+        status: "erro",
+        mensagem,
+        ...((validacao === "em_uso" || validacao === "invalido")
+          ? { campos: { [dados.tipo === "CPF" ? "cpf" : "cnpj"]: mensagem } }
+          : {}),
+      };
+    }
   }
   const sessao = retomada ?? (await obterSessao(dados));
 

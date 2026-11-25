@@ -15,6 +15,27 @@ type Permissao = 'pendente' | 'concedida' | 'negada';
 type MarcadorMapa = { oportunidadeId: string; lat: number; lng: number; oportunidade: OportunidadeDestaqueMock };
 
 /**
+ * Lê a posição do aparelho. Se a leitura precisa falhar, usa a última posição conhecida.
+ * Se nenhuma estiver disponível, devolve null e o mapa segue nas doações.
+ */
+async function obterPosicao(): Promise<Coordenada | null> {
+  for (const accuracy of [Location.Accuracy.High, Location.Accuracy.Balanced]) {
+    try {
+      const atual = await Location.getCurrentPositionAsync({ accuracy });
+      return { lat: atual.coords.latitude, lng: atual.coords.longitude };
+    } catch {
+      // Tenta a próxima precisão.
+    }
+  }
+  try {
+    const ultima = await Location.getLastKnownPositionAsync();
+    return ultima ? { lat: ultima.coords.latitude, lng: ultima.coords.longitude } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Mapa de oportunidades (UI-B03, #179) com OpenStreetMap via Leaflet, sem chave de API.
  * A localização do aparelho fica no app e não é enviada a nenhum serviço. Os blocos do
  * mapa vêm do OpenStreetMap, que recebe apenas a área exibida.
@@ -33,12 +54,7 @@ export default function MapaScreen() {
       return;
     }
     setPermissao('concedida');
-    try {
-      const atual = await Location.getCurrentPositionAsync({});
-      setPosicao({ lat: atual.coords.latitude, lng: atual.coords.longitude });
-    } catch {
-      // Sem posição disponível (GPS desligado ou emulador sem localização), o mapa segue nas doações.
-    }
+    setPosicao(await obterPosicao());
   }
 
   async function revisarPermissao() {

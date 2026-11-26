@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WebView from 'react-native-webview';
@@ -45,16 +45,23 @@ export default function MapaScreen() {
   const [posicao, setPosicao] = useState<Coordenada | null>(null);
   const [selecionadaId, setSelecionadaId] = useState<string | null>(null);
   const [falhaMapa, setFalhaMapa] = useState(false);
+  // Evita mudar o estado depois que a tela foi fechada.
+  const montada = useRef(true);
+  // Última permissão aplicada: só recarrega o mapa quando ela muda.
+  const ultimaPermissao = useRef<Permissao>('pendente');
 
   async function verificarPermissao() {
     const { status } = await Location.getForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      setPermissao('negada');
+    if (!montada.current) return;
+    const atual: Permissao = status === 'granted' ? 'concedida' : 'negada';
+    ultimaPermissao.current = atual;
+    setPermissao(atual);
+    if (atual === 'negada') {
       setPosicao(null);
       return;
     }
-    setPermissao('concedida');
-    setPosicao(await obterPosicao());
+    const novaPosicao = await obterPosicao();
+    if (montada.current) setPosicao(novaPosicao);
   }
 
   async function revisarPermissao() {
@@ -64,21 +71,27 @@ export default function MapaScreen() {
     } else {
       await Linking.openSettings();
     }
-    await verificarPermissao();
+    if (montada.current) await verificarPermissao();
   }
 
   useEffect(() => {
-    let ativo = true;
+    montada.current = true;
     (async () => {
       await Location.requestForegroundPermissionsAsync();
-      if (ativo) await verificarPermissao();
+      if (montada.current) await verificarPermissao();
     })();
-    // Ao voltar das configurações do aparelho, a permissão é verificada de novo.
+    // Ao voltar para o app, só atualiza o mapa se a permissão mudou (por exemplo,
+    // depois de liberar nas configurações). Assim o zoom e a seleção não se perdem.
     const assinatura = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active' && ativo) void verificarPermissao();
+      if (estado !== 'active' || !montada.current) return;
+      void (async () => {
+        const { status } = await Location.getForegroundPermissionsAsync();
+        const atual: Permissao = status === 'granted' ? 'concedida' : 'negada';
+        if (montada.current && atual !== ultimaPermissao.current) await verificarPermissao();
+      })();
     });
     return () => {
-      ativo = false;
+      montada.current = false;
       assinatura.remove();
     };
   }, []);

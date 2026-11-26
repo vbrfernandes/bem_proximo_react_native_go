@@ -1,936 +1,537 @@
+import { router, useLocalSearchParams } from "expo-router";
 
-import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useContext, useRef, useState, type ReactNode } from "react";
+
+import { SymbolView } from "expo-symbols";
+
 import {
-    Alert,
-    BackHandler,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    Switch,
-    Text,
-    View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+  VisualEdicaoOfertaContext,
+  visualStyles,
+} from "../../components/visualEdicaoOferta";
 
-import { AppButton } from '@/components/ui/AppButton';
-import { UI } from '@/styles/tokens';
-
-import { AvisoPublicacao } from '../../components/AvisoPublicacao';
-import { CabecalhoPublicacao } from '../../components/CabecalhoPublicacao';
-import { CampoSelecao } from '../../components/CampoSelecao';
-import { CampoTexto } from '../../components/CampoTexto';
-import { GrupoOpcoes } from '../../components/GrupoOpcoes';
-import { SeletorEndereco } from '../../components/SeletorEndereco';
 import {
-    buscarPublicacaoEdicao,
-    enderecosEdicaoMock,
-    type NecessidadeEdicaoMock,
-    type OfertaEdicaoMock,
-} from '../../mocks/publicacoesEdicao';
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { AppButton } from "@/components/ui/AppButton";
+import { UI } from "@/styles/tokens";
+
+import { AvisoPublicacao } from "../../components/AvisoPublicacao";
+import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
+import { CamposOferta } from "../../components/CamposOferta";
+import { CamposNecessidade } from "../../components/CamposNecessidade";
+
+import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
+
 import {
-    buscarCategoria,
-    buscarItem,
-    categoriasMock,
-    itensDaCategoria,
-} from '../../mocks/catalogo';
-import { simularSalvarEdicao } from '../../services/edicaoSimulada';
+  buscarMinhaPublicacao,
+  USUARIO_FICTICIO_ID,
+  type PublicacaoPropriaMock,
+} from "../../mocks/minhasPublicacoes.mock";
+
 import {
-    formularioAlterado,
-    LIMITES,
-    limparQuantidade,
-    OPCOES_PRIORIDADE,
-    OPCOES_RECORRENCIA,
-    validarNecessidade,
-    type CampoNecessidade,
-    type ErrosNecessidade,
-    type FormularioNecessidade,
-} from '../../utils/necessidade';
-import { quantidadeValida } from '../../utils/validarOferta';
-import { styles } from './editar-publicacao.styles';
+  categoriaIdPorNome,
+  categoriasEdicaoMock,
+  dadosEdicaoMock,
+  enderecosEdicaoMock,
+  unidadeEdicao,
+} from "../../mocks/dadosEdicao.mock";
 
-type ErrosEdicaoOferta = Partial<Record<
-    'categoriaId' | 'itemId' | 'titulo' |
-    'descricao' | 'quantidade' | 'enderecoId',
-    string
->>;
+import {
+  simularSalvarEdicao,
+  type DadosEdicao,
+} from "../../services/edicaoSimulada";
 
-// Valida a oferta antes de simular o salvamento.
-function validarEdicaoOferta(
-    formulario: OfertaEdicaoMock,
-): ErrosEdicaoOferta {
-    const erros: ErrosEdicaoOferta = {};
+import {
+  CAMPO_API,
+  formularioAlterado,
+  montarNecessidade,
+  validarNecessidade,
+  type FormularioNecessidade,
+} from "../../utils/necessidade";
 
-    if (!buscarCategoria(formulario.categoriaId)) {
-        erros.categoriaId = 'Selecione uma categoria.';
-    }
+import { validarOferta, type RascunhoOferta } from "../../utils/oferta";
 
-    const item = buscarItem(formulario.itemId);
+import {
+  itensParaApi,
+  OPCOES_PRIORIDADE,
+  semEspacosExtras,
+  temErros,
+  type Erros,
+} from "../../utils/publicacao";
 
-    if (!item || item.categoria_id !== formulario.categoriaId) {
-        erros.itemId = 'Selecione um item da categoria escolhida.';
-    }
+import { styles } from "../formulario-publicacao.styles";
+import { edicaoStyles } from "./editar-publicacao.styles";
 
-    const titulo = formulario.titulo.trim();
+const categoriasValidas = new Set(
+  categoriasEdicaoMock.map((categoria) => categoria.id),
+);
 
-    if (
-        titulo.length < LIMITES.tituloMin ||
-        titulo.length > LIMITES.tituloMax
-    ) {
-        erros.titulo = `Informe um título entre ${LIMITES.tituloMin} e ${LIMITES.tituloMax} caracteres.`;
-    }
+const enderecosValidos = new Set(
+  enderecosEdicaoMock.map((endereco) => endereco.id),
+);
 
-    const descricao = formulario.descricao.trim();
-
-    if (
-        descricao.length < LIMITES.descricaoMin ||
-        descricao.length > LIMITES.descricaoMax
-    ) {
-        erros.descricao = `Informe uma descrição entre ${LIMITES.descricaoMin} e ${LIMITES.descricaoMax} caracteres.`;
-    }
-
-    if (
-        !formulario.quantidade ||
-        !quantidadeValida(Number(formulario.quantidade))
-    ) {
-        erros.quantidade = 'Informe uma quantidade inteira de 1 a 999.';
-    }
-
-    if (
-        formulario.enderecoId !== null &&
-        !enderecosEdicaoMock.some(
-            (endereco) => endereco.id === formulario.enderecoId,
-        )
-    ) {
-        erros.enderecoId = 'Escolha um endereço disponível.';
-    }
-
-    if (formulario.mostrarNoMapa && !formulario.enderecoId) {
-        erros.enderecoId = 'Selecione um endereço para aparecer no mapa.';
-    }
-
-    return erros;
+function voltar() {
+  if (router.canGoBack()) {
+    router.back();
+  } else {
+    router.replace("/publicacao/minhas");
+  }
 }
 
-// Volta à lista; funciona também quando a edição é aberta diretamente.
-function voltarParaLista() {
-    if (router.canGoBack()) {
-        router.back();
-    } else {
-        router.replace('/editar-publicacao');
-    }
+// Estado de erros compartilhado entre os dois formulários.
+function useErrosEdicao() {
+  const [erros, setErros] = useState<Erros>({});
+
+  function limparErro(campo: string) {
+    setErros((atual) => {
+      if (!atual[campo]) return atual;
+
+      const proximo = { ...atual };
+
+      delete proximo[campo];
+
+      return proximo;
+    });
+  }
+
+  return {
+    erros,
+    setErros,
+    limparErro,
+  };
 }
 
-// Intercepta o botão físico de voltar no Android.
-function useVoltarAndroid(aoVoltar: () => void) {
-    useEffect(() => {
-        const assinatura = BackHandler.addEventListener(
-            'hardwareBackPress',
-            () => {
-                aoVoltar();
-                return true;
-            },
-        );
+// Converte a publicação escolhida no rascunho de oferta.
+function criarRascunhoOferta(
+  publicacao: PublicacaoPropriaMock,
+): RascunhoOferta {
+  return {
+    titulo: publicacao.titulo,
+    descricao: publicacao.descricao,
+    enderecoId: publicacao.enderecoId ?? null,
 
-        return () => assinatura.remove();
-    }, [aoVoltar]);
+    itens: publicacao.itens.map((item) => ({
+      chave: item.id,
+      categoriaId: categoriaIdPorNome(item.categoria),
+      nome: item.nome,
+      quantidade: String(item.quantidade),
+      unidade: unidadeEdicao(item.unidade),
+      condicao: item.condicao ?? null,
+    })),
+  };
 }
 
-// Estrutura visual compartilhada pelas duas edições.
+// Converte a publicação escolhida no formulário de necessidade.
+function criarRascunhoNecessidade(
+  publicacao: PublicacaoPropriaMock,
+): FormularioNecessidade {
+  const item = publicacao.itens[0];
+
+  return {
+    titulo: publicacao.titulo,
+    descricao: publicacao.descricao,
+
+    categoriaId: categoriaIdPorNome(item.categoria),
+    item: item.nome,
+    quantidade: String(item.quantidade),
+    unidade: unidadeEdicao(item.unidade),
+
+    prioridade:
+      OPCOES_PRIORIDADE.find((opcao) => opcao.valor === item.prioridade)
+        ?.valor ?? null,
+
+    recorrencia: publicacao.recorrente ? "RECORRENTE" : "PONTUAL",
+
+    enderecoId: publicacao.enderecoId ?? null,
+  };
+}
+
+type PaginaEdicaoProps = {
+  publicacaoId: string;
+  titulo: string;
+  subtitulo: string;
+  alterado: boolean;
+  comErros: boolean;
+  falhar: boolean;
+  preparar: () => DadosEdicao | null;
+  children: ReactNode;
+};
+
+/**
+ * Layout, confirmação de descarte e salvamento
+ * compartilhados pelas edições de oferta e necessidade.
+ */
 function PaginaEdicao({
-    titulo,
-    subtitulo,
-    salvar,
-    sair,
-    salvando,
-    comErros,
-    children,
-}: {
-    titulo: string;
-    subtitulo: string;
-    salvar: () => void;
-    sair: () => void;
-    salvando: boolean;
-    comErros: boolean;
-    children: ReactNode;
-}) {
-    return (
-        <SafeAreaView
-            style={styles.safeArea}
-            edges={['top', 'bottom', 'left', 'right']}
+  publicacaoId,
+  titulo,
+  subtitulo,
+  alterado,
+  comErros,
+  falhar,
+  preparar,
+  children,
+}: PaginaEdicaoProps) {
+  const visualEdicao = useContext(VisualEdicaoOfertaContext);
+
+  const [salvando, setSalvando] = useState(false);
+  const [salvo, setSalvo] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState<string | null>(null);
+
+  const enviandoRef = useRef(false);
+
+  const pedirSaida = useSaidaComConfirmacao(alterado && !salvo, salvando, {
+    onSair: voltar,
+    titulo: "Descartar alterações?",
+    mensagem: "As alterações não salvas serão perdidas.",
+  });
+
+  async function salvar() {
+    if (enviandoRef.current || salvo) return;
+
+    setErroEnvio(null);
+
+    const dados = preparar();
+
+    if (!dados) return;
+
+    enviandoRef.current = true;
+    setSalvando(true);
+
+    try {
+      await simularSalvarEdicao(publicacaoId, dados, falhar);
+
+      setSalvo(true);
+    } catch {
+      setErroEnvio("Não foi possível simular o salvamento. Tente novamente.");
+    } finally {
+      enviandoRef.current = false;
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={["top", "bottom", "left", "right"]}
+    >
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={[
+            styles.scrollContent,
+            visualEdicao && visualStyles.scrollContent,
+          ]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-            <KeyboardAvoidingView
-                style={styles.flex}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            >
-                <ScrollView
-                    style={styles.flex}
-                    contentContainerStyle={styles.scroll}
-                    keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}
+          <View style={styles.content}>
+            <CabecalhoPublicacao
+              titulo={titulo}
+              subtitulo={subtitulo}
+              onVoltar={pedirSaida}
+            />
+
+            {salvo ? (
+              <>
+                <AvisoPublicacao
+                  titulo="Alterações salvas"
+                  texto="A publicação foi atualizada apenas na demonstração. Nenhum dado foi enviado à API."
+                />
+
+                <View
+                  style={[styles.acoes, visualEdicao && visualStyles.acoes]}
                 >
-                    <View style={styles.content}>
-                        <CabecalhoPublicacao
-                            titulo={titulo}
-                            subtitulo={subtitulo}
-                            onVoltar={sair}
-                        />
-
-                        {children}
-
-                        {comErros ? (
-                            <View style={styles.aviso}>
-                                <AvisoPublicacao
-                                    tipo="alerta"
-                                    titulo="Revise os campos destacados"
-                                    texto="Corrija as informações antes de simular o salvamento."
-                                />
-                            </View>
-                        ) : null}
-
-                        <View style={styles.acoes}>
-                            <AppButton
-                                title={salvando ? 'Salvando...' : 'Salvar alterações'}
-                                onPress={salvar}
-                                disabled={salvando}
-                            />
-
-                            <Pressable
-                                accessibilityRole="button"
-                                accessibilityLabel="Cancelar edição"
-                                accessibilityState={{ disabled: salvando }}
-                                disabled={salvando}
-                                onPress={sair}
-                                style={styles.cancelar}
-                            >
-                                <Text style={styles.cancelarTexto}>
-                                    Cancelar edição
-                                </Text>
-                            </Pressable>
-                        </View>
-                    </View>
-                </ScrollView>
-            </KeyboardAvoidingView>
-        </SafeAreaView>
-    );
-}
-
-// --------------------------------------------------
-// EDIÇÃO DE OFERTA
-// --------------------------------------------------
-
-function EditarOferta({
-    publicacao,
-}: {
-    publicacao: OfertaEdicaoMock;
-}) {
-    const [formulario, setFormulario] =
-        useState<OfertaEdicaoMock>({ ...publicacao });
-
-    const [erros, setErros] = useState<ErrosEdicaoOferta>({});
-    const [salvando, setSalvando] = useState(false);
-
-    function alterar<C extends keyof OfertaEdicaoMock>(
-        campo: C,
-        valor: OfertaEdicaoMock[C],
-    ) {
-        setFormulario((atual) => ({
-            ...atual,
-            [campo]: valor,
-        }));
-
-        setErros((atual) => ({
-            ...atual,
-            [campo]: undefined,
-        }));
-    }
-
-    const pedirSaida = useCallback(() => {
-        if (salvando) return;
-
-        const semAlteracoes =
-            JSON.stringify(formulario) === JSON.stringify(publicacao);
-
-        if (semAlteracoes) {
-            voltarParaLista();
-            return;
-        }
-
-        Alert.alert(
-            'Descartar alterações?',
-            'As edições não salvas serão perdidas.',
-            [
-                {
-                    text: 'Continuar editando',
-                    style: 'cancel',
-                },
-                {
-                    text: 'Descartar',
-                    style: 'destructive',
-                    onPress: voltarParaLista,
-                },
-            ],
-        );
-    }, [formulario, publicacao, salvando]);
-
-    useVoltarAndroid(pedirSaida);
-
-    async function salvar() {
-        if (salvando) return;
-
-        const proximosErros = validarEdicaoOferta(formulario);
-        setErros(proximosErros);
-
-        if (Object.keys(proximosErros).length > 0) return;
-
-        setSalvando(true);
-
-        try {
-            await simularSalvarEdicao({
-                id: publicacao.id,
-                tipo: 'oferta',
-            });
-
-            Alert.alert(
-                'Edição simulada',
-                'Oferta validada. Nenhuma alteração foi gravada no banco ou na API.',
-                [
-                    {
-                        text: 'Voltar às publicações',
-                        onPress: voltarParaLista,
-                    },
-                ],
-            );
-        } catch {
-            Alert.alert(
-                'Erro',
-                'Não foi possível simular o salvamento.',
-            );
-        } finally {
-            setSalvando(false);
-        }
-    }
-
-    const item = buscarItem(formulario.itemId);
-
-    return (
-        <PaginaEdicao
-            titulo="Editar oferta"
-            subtitulo="Atualize as informações para manter sua oferta correta."
-            salvar={() => void salvar()}
-            sair={pedirSaida}
-            salvando={salvando}
-            comErros={Object.keys(erros).length > 0}
-        >
-            <View style={styles.formulario}>
-                <CampoSelecao
-                    rotulo="Categoria"
-                    icone={{
-                        ios: 'basket',
-                        android: 'shopping_basket',
-                        web: 'shopping_basket',
-                    }}
-                    placeholder="Escolha uma categoria"
-                    opcoes={categoriasMock.map((categoria) => ({
-                        valor: categoria.id,
-                        rotulo: categoria.nome,
-                    }))}
-                    selecionado={formulario.categoriaId}
-                    onSelecionar={(categoriaId) => {
-                        setFormulario((atual) => ({
-                            ...atual,
-                            categoriaId,
-                            itemId:
-                                buscarItem(atual.itemId)?.categoria_id === categoriaId
-                                    ? atual.itemId
-                                    : null,
-                        }));
-
-                        setErros((atual) => ({
-                            ...atual,
-                            categoriaId: undefined,
-                            itemId: undefined,
-                        }));
-                    }}
-                    erro={erros.categoriaId}
-                />
-
-                <CampoSelecao
-                    rotulo="Item"
-                    icone={{
-                        ios: 'shippingbox',
-                        android: 'inventory_2',
-                        web: 'inventory_2',
-                    }}
-                    placeholder="Escolha um item"
-                    opcoes={itensDaCategoria(formulario.categoriaId).map(
-                        (itemCatalogo) => ({
-                            valor: itemCatalogo.id,
-                            rotulo: itemCatalogo.nome,
-                            detalhe: itemCatalogo.unidade,
-                        }),
-                    )}
-                    selecionado={formulario.itemId}
-                    onSelecionar={(valor) => alterar('itemId', valor)}
-                    erro={erros.itemId}
-                />
-
-                <CampoTexto
-                    rotulo="Título da oferta"
-                    icone={{
-                        ios: 'pencil',
-                        android: 'edit',
-                        web: 'edit',
-                    }}
-                    valor={formulario.titulo}
-                    onChangeText={(valor) => alterar('titulo', valor)}
-                    maxLength={LIMITES.tituloMax}
-                    erro={erros.titulo}
-                />
-
-                <CampoTexto
-                    rotulo="Descrição"
-                    icone={{
-                        ios: 'text.bubble',
-                        android: 'chat_bubble_outline',
-                        web: 'chat_bubble_outline',
-                    }}
-                    valor={formulario.descricao}
-                    onChangeText={(valor) => alterar('descricao', valor)}
-                    multilinha
-                    maxLength={LIMITES.descricaoMax}
-                    erro={erros.descricao}
-                />
-
-                <View style={styles.linha}>
-                    <View style={styles.coluna}>
-                        <CampoTexto
-                            rotulo="Quantidade"
-                            icone={{
-                                ios: 'tag',
-                                android: 'sell',
-                                web: 'sell',
-                            }}
-                            valor={formulario.quantidade}
-                            onChangeText={(valor) =>
-                                alterar(
-                                    'quantidade',
-                                    limparQuantidade(valor).slice(0, 3),
-                                )
-                            }
-                            teclado="number-pad"
-                            maxLength={3}
-                            sufixo={item?.unidade}
-                            compacto
-                            erro={erros.quantidade}
-                        />
-                    </View>
-
-                    <View style={styles.coluna}>
-                        <CampoSelecao
-                            rotulo="Condição"
-                            icone={{
-                                ios: 'checkmark.shield',
-                                android: 'verified_user',
-                                web: 'verified_user',
-                            }}
-                            placeholder="Selecione"
-                            compacto
-                            opcoes={[
-                                { valor: 'NOVO', rotulo: 'Novo' },
-                                { valor: 'BOM_ESTADO', rotulo: 'Bom estado' },
-                                { valor: 'USADO', rotulo: 'Usado' },
-                            ]}
-                            selecionado={formulario.condicao}
-                            onSelecionar={(valor) =>
-                                alterar(
-                                    'condicao',
-                                    valor as OfertaEdicaoMock['condicao'],
-                                )
-                            }
-                        />
-                    </View>
+                  <AppButton title="Voltar" onPress={voltar} />
                 </View>
+              </>
+            ) : (
+              <>
+                {salvando ? (
+                  <ActivityIndicator
+                    color={UI.teal}
+                    size="large"
+                    style={styles.carregando}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      edicaoStyles.cartao,
+                      visualEdicao && visualStyles.cartaoFormulario,
+                    ]}
+                  >
+                    {children}
+                  </View>
+                )}
 
-                <SeletorEndereco
-                    enderecos={enderecosEdicaoMock}
-                    selecionado={formulario.enderecoId}
-                    onSelecionar={(enderecoId) => {
-                        setFormulario((atual) => ({
-                            ...atual,
-                            enderecoId,
-                            mostrarNoMapa:
-                                enderecoId !== null && atual.mostrarNoMapa,
-                        }));
+                {erroEnvio || comErros ? (
+                  <View style={styles.aviso}>
+                    <AvisoPublicacao
+                      tipo="alerta"
+                      titulo="Não foi possível salvar"
+                      texto={erroEnvio ?? "Revise os campos destacados."}
+                    />
+                  </View>
+                ) : null}
 
-                        setErros((atual) => ({
-                            ...atual,
-                            enderecoId: undefined,
-                        }));
+                <View
+                  style={[styles.acoes, visualEdicao && visualStyles.acoes]}
+                >
+                  <AppButton
+                    title={salvando ? "Salvando..." : "Salvar alterações"}
+                    onPress={() => void salvar()}
+                    disabled={salvando}
+                  />
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Cancelar edição"
+                    accessibilityState={{
+                      disabled: salvando,
                     }}
-                    erro={erros.enderecoId}
-                />
+                    disabled={salvando}
+                    onPress={pedirSaida}
+                    style={({ pressed }) => [
+                      edicaoStyles.cancelar,
+                      visualEdicao && visualStyles.cancelar,
+                      salvando && edicaoStyles.desabilitado,
+                      pressed && { opacity: 0.75 },
+                    ]}
+                  >
+                    {visualEdicao && (
+                      <SymbolView
+                        name={{
+                          ios: "xmark",
+                          android: "close",
+                          web: "close",
+                        }}
+                        size={19}
+                        tintColor={UI.error}
+                      />
+                    )}
 
-
-                <View style={{ gap: 8 }}>
-                    <Text style={styles.secao}>Contato</Text>
-
-                    <View
-                        style={styles.contatoLinha}
-                        accessibilityRole="radiogroup"
-                        accessibilityLabel="Forma de contato"
+                    <Text
+                      style={[
+                        edicaoStyles.cancelarTexto,
+                        visualEdicao && visualStyles.cancelarTexto,
+                      ]}
                     >
-                        {([
-                            {
-                                valor: 'CHAT',
-                                rotulo: 'Chat',
-                                icone: {
-                                    ios: 'message',
-                                    android: 'chat_bubble_outline',
-                                    web: 'chat_bubble_outline',
-                                },
-                            },
-                            {
-                                valor: 'TELEFONE',
-                                rotulo: 'Telefone',
-                                icone: {
-                                    ios: 'phone',
-                                    android: 'call',
-                                    web: 'call',
-                                },
-                            },
-                            {
-                                valor: 'EMAIL',
-                                rotulo: 'E-mail',
-                                icone: {
-                                    ios: 'envelope',
-                                    android: 'mail_outline',
-                                    web: 'mail_outline',
-                                },
-                            },
-                        ] as const).map((opcao) => {
-                            const selecionado = formulario.contato === opcao.valor;
-
-                            return (
-                                <Pressable
-                                    key={opcao.valor}
-                                    accessibilityRole="radio"
-                                    accessibilityLabel={opcao.rotulo}
-                                    accessibilityState={{ selected: selecionado }}
-                                    onPress={() => alterar('contato', opcao.valor)}
-                                    style={[
-                                        styles.contatoBotao,
-                                        selecionado && styles.contatoBotaoAtivo,
-                                    ]}
-                                >
-                                    <SymbolView
-                                        name={opcao.icone}
-                                        size={19}
-                                        tintColor={UI.navy}
-                                    />
-
-                                    <Text style={styles.contatoTexto}>
-                                        {opcao.rotulo}
-                                    </Text>
-                                </Pressable>
-                            );
-                        })}
-                    </View>
-                </View>
-
-
-                <Text style={styles.secao}>
-                    Fotos (simuladas, opcional)
-                </Text>
-
-                <View style={styles.fotos}>
-                    {[0, 1, 2].map((indice) => {
-                        const preenchida = indice < formulario.fotos;
-
-                        return (
-                            <Pressable
-                                key={indice}
-                                accessibilityRole="button"
-                                accessibilityLabel={
-                                    preenchida
-                                        ? 'Remover foto simulada'
-                                        : 'Adicionar foto simulada'
-                                }
-                                onPress={() =>
-                                    alterar(
-                                        'fotos',
-                                        preenchida
-                                            ? indice
-                                            : Math.min(indice + 1, 3),
-                                    )
-                                }
-                                style={[
-                                    styles.foto,
-                                    preenchida && styles.fotoAtiva,
-                                ]}
-                            >
-                                <SymbolView
-                                    name={
-                                        preenchida
-                                            ? {
-                                                ios: 'photo',
-                                                android: 'image',
-                                                web: 'image',
-                                            }
-                                            : {
-                                                ios: 'plus',
-                                                android: 'add',
-                                                web: 'add',
-                                            }
-                                    }
-                                    tintColor={UI.muted}
-                                    size={25}
-                                />
-
-                                <Text style={styles.textoFoto}>
-                                    {preenchida ? 'Remover' : 'Adicionar'}
-                                </Text>
-                            </Pressable>
-                        );
-                    })}
-                </View>
-            </View>
-
-            <View style={styles.mapa}>
-                <View style={styles.mapaInfo}>
-                    <Text style={styles.secao}>
-                        Mostrar no mapa
+                      Cancelar edição
                     </Text>
-
-                    <Text style={styles.mapaDescricao}>
-                        {formulario.enderecoId
-                            ? 'Sua oferta poderá aparecer para pessoas próximas.'
-                            : 'Escolha um endereço para ativar.'}
-                    </Text>
+                  </Pressable>
                 </View>
+              </>
+            )}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
 
-                <Switch
-                    accessibilityLabel="Mostrar oferta no mapa"
-                    value={formulario.mostrarNoMapa}
-                    onValueChange={(valor) =>
-                        alterar('mostrarNoMapa', valor)
-                    }
-                    disabled={!formulario.enderecoId}
-                    trackColor={{
-                        false: UI.border,
-                        true: UI.orange,
-                    }}
-                    thumbColor={UI.surface}
-                />
-            </View>
-        </PaginaEdicao>
+type FormularioEdicaoProps = {
+  publicacao: PublicacaoPropriaMock;
+  falhar: boolean;
+};
+
+// --------------------------------------------------
+// EDITAR OFERTA
+// --------------------------------------------------
+
+function EditarOferta({ publicacao, falhar }: FormularioEdicaoProps) {
+  const [inicial] = useState(() => criarRascunhoOferta(publicacao));
+
+  const [formulario, setFormulario] = useState<RascunhoOferta>(inicial);
+
+  const { erros, setErros, limparErro } = useErrosEdicao();
+
+  function alterar<C extends keyof RascunhoOferta>(
+    campo: C,
+    valor: RascunhoOferta[C],
+  ) {
+    setFormulario((atual) => ({
+      ...atual,
+      [campo]: valor,
+    }));
+  }
+
+  function preparar(): DadosEdicao | null {
+    const novosErros = validarOferta(
+      formulario,
+      categoriasValidas,
+      enderecosValidos,
     );
+
+    setErros(novosErros);
+
+    if (temErros(novosErros)) {
+      return null;
+    }
+
+    return {
+      tipo: "OFERTA",
+      titulo: semEspacosExtras(formulario.titulo),
+      descricao: formulario.descricao.trim(),
+      endereco_id: formulario.enderecoId,
+
+      itens: itensParaApi(formulario.itens, (item) =>
+        item.condicao ? { condicao: item.condicao } : {},
+      ),
+    };
+  }
+
+  const alterado = JSON.stringify(formulario) !== JSON.stringify(inicial);
+
+  return (
+    <VisualEdicaoOfertaContext.Provider value={true}>
+      <PaginaEdicao
+        publicacaoId={publicacao.id}
+        titulo="Editar oferta"
+        subtitulo="Atualize as informações para manter sua oferta correta."
+        alterado={alterado}
+        comErros={temErros(erros)}
+        falhar={falhar}
+        preparar={preparar}
+      >
+        <CamposOferta
+          dados={dadosEdicaoMock}
+          titulo={formulario.titulo}
+          descricao={formulario.descricao}
+          itens={formulario.itens}
+          enderecoId={formulario.enderecoId}
+          erros={erros}
+          setTitulo={(valor) => alterar("titulo", valor)}
+          setDescricao={(valor) => alterar("descricao", valor)}
+          setItens={(valor) => alterar("itens", valor)}
+          setEnderecoId={(valor) => alterar("enderecoId", valor)}
+          limparErro={limparErro}
+        />
+      </PaginaEdicao>
+    </VisualEdicaoOfertaContext.Provider>
+  );
 }
 
 // --------------------------------------------------
-// EDIÇÃO DE NECESSIDADE
+// EDITAR NECESSIDADE
 // --------------------------------------------------
 
-function EditarNecessidade({
-    publicacao,
-}: {
-    publicacao: NecessidadeEdicaoMock;
-}) {
-    const inicial = publicacao.formulario;
+function EditarNecessidade({ publicacao, falhar }: FormularioEdicaoProps) {
+  const [inicial] = useState(() => criarRascunhoNecessidade(publicacao));
 
-    const [formulario, setFormulario] =
-        useState<FormularioNecessidade>({ ...inicial });
+  const [formulario, setFormulario] = useState<FormularioNecessidade>(inicial);
 
-    const [erros, setErros] = useState<ErrosNecessidade>({});
-    const [salvando, setSalvando] = useState(false);
+  const { erros, setErros, limparErro } = useErrosEdicao();
 
-    function alterar<C extends CampoNecessidade>(
-        campo: C,
-        valor: FormularioNecessidade[C],
-    ) {
-        setFormulario((atual) => ({
-            ...atual,
-            [campo]: valor,
-        }));
+  function alterar<C extends keyof FormularioNecessidade>(
+    campo: C,
+    valor: FormularioNecessidade[C],
+  ) {
+    setFormulario((atual) => ({
+      ...atual,
+      [campo]: valor,
+    }));
 
-        setErros((atual) => ({
-            ...atual,
-            [campo]: undefined,
-        }));
-    }
+    limparErro(CAMPO_API[campo]);
+  }
 
-    const pedirSaida = useCallback(() => {
-        if (salvando) return;
-
-        if (!formularioAlterado(formulario, inicial)) {
-            voltarParaLista();
-            return;
-        }
-
-        Alert.alert(
-            'Descartar alterações?',
-            'As edições não salvas serão perdidas.',
-            [
-                {
-                    text: 'Continuar editando',
-                    style: 'cancel',
-                },
-                {
-                    text: 'Descartar',
-                    style: 'destructive',
-                    onPress: voltarParaLista,
-                },
-            ],
-        );
-    }, [formulario, inicial, salvando]);
-
-    useVoltarAndroid(pedirSaida);
-
-    async function salvar() {
-        if (salvando) return;
-
-        const proximosErros = validarNecessidade(
-            formulario,
-            enderecosEdicaoMock,
-        );
-
-        setErros(proximosErros);
-
-        if (Object.keys(proximosErros).length > 0) return;
-
-        setSalvando(true);
-
-        try {
-            await simularSalvarEdicao({
-                id: publicacao.id,
-                tipo: 'necessidade',
-            });
-
-            Alert.alert(
-                'Edição simulada',
-                'Necessidade validada. Nenhuma alteração foi gravada no banco ou na API.',
-                [
-                    {
-                        text: 'Voltar às publicações',
-                        onPress: voltarParaLista,
-                    },
-                ],
-            );
-        } catch {
-            Alert.alert(
-                'Erro',
-                'Não foi possível simular o salvamento.',
-            );
-        } finally {
-            setSalvando(false);
-        }
-    }
-
-    return (
-        <PaginaEdicao
-            titulo="Editar necessidade"
-            subtitulo="Atualize as informações do que você precisa receber."
-            salvar={() => void salvar()}
-            sair={pedirSaida}
-            salvando={salvando}
-            comErros={Object.keys(erros).length > 0}
-        >
-            <View style={styles.formulario}>
-                <CampoSelecao
-                    rotulo="Categoria"
-                    icone={{
-                        ios: 'basket',
-                        android: 'shopping_basket',
-                        web: 'shopping_basket',
-                    }}
-                    placeholder="Escolha uma categoria"
-                    opcoes={categoriasMock.map((categoria) => ({
-                        valor: categoria.id,
-                        rotulo: categoria.nome,
-                    }))}
-                    selecionado={formulario.categoriaId}
-                    onSelecionar={(categoriaId) => {
-                        setFormulario((atual) => ({
-                            ...atual,
-                            categoriaId,
-                            itemId:
-                                buscarItem(atual.itemId)?.categoria_id === categoriaId
-                                    ? atual.itemId
-                                    : null,
-                        }));
-
-                        setErros((atual) => ({
-                            ...atual,
-                            categoriaId: undefined,
-                            itemId: undefined,
-                        }));
-                    }}
-                    erro={erros.categoriaId}
-                />
-
-                <CampoSelecao
-                    rotulo="Item"
-                    icone={{
-                        ios: 'shippingbox',
-                        android: 'inventory_2',
-                        web: 'inventory_2',
-                    }}
-                    placeholder="Escolha um item"
-                    opcoes={itensDaCategoria(formulario.categoriaId).map(
-                        (item) => ({
-                            valor: item.id,
-                            rotulo: item.nome,
-                            detalhe: item.unidade,
-                        }),
-                    )}
-                    selecionado={formulario.itemId}
-                    onSelecionar={(valor) =>
-                        alterar('itemId', valor)
-                    }
-                    erro={erros.itemId}
-                />
-
-                <CampoTexto
-                    rotulo="Título do pedido"
-                    icone={{
-                        ios: 'pencil',
-                        android: 'edit',
-                        web: 'edit',
-                    }}
-                    valor={formulario.titulo}
-                    onChangeText={(valor) =>
-                        alterar('titulo', valor)
-                    }
-                    maxLength={LIMITES.tituloMax}
-                    erro={erros.titulo}
-                />
-
-                <CampoTexto
-                    rotulo="Descrição"
-                    icone={{
-                        ios: 'text.bubble',
-                        android: 'chat_bubble_outline',
-                        web: 'chat_bubble_outline',
-                    }}
-                    valor={formulario.descricao}
-                    onChangeText={(valor) =>
-                        alterar('descricao', valor)
-                    }
-                    multilinha
-                    maxLength={LIMITES.descricaoMax}
-                    erro={erros.descricao}
-                />
-
-                <View style={styles.linha}>
-                    <View style={styles.coluna}>
-                        <CampoTexto
-                            rotulo="Quantidade"
-                            icone={{
-                                ios: 'tag',
-                                android: 'sell',
-                                web: 'sell',
-                            }}
-                            valor={formulario.quantidade}
-                            onChangeText={(valor) =>
-                                alterar('quantidade', limparQuantidade(valor))
-                            }
-                            teclado="number-pad"
-                            maxLength={4}
-                            sufixo={
-                                buscarItem(formulario.itemId)?.unidade
-                            }
-                            compacto
-                            erro={erros.quantidade}
-                        />
-                    </View>
-
-                    <View style={styles.coluna}>
-                        <CampoSelecao
-                            rotulo="Urgência"
-                            icone={{
-                                ios: 'exclamationmark.triangle',
-                                android: 'warning',
-                                web: 'warning',
-                            }}
-                            placeholder="Selecione"
-                            compacto
-                            opcoes={OPCOES_PRIORIDADE}
-                            selecionado={formulario.prioridade}
-                            onSelecionar={(valor) =>
-                                alterar(
-                                    'prioridade',
-                                    valor as FormularioNecessidade['prioridade'],
-                                )
-                            }
-                            erro={erros.prioridade}
-                        />
-                    </View>
-                </View>
-
-                <GrupoOpcoes
-                    rotulo="Recorrência"
-                    opcoes={OPCOES_RECORRENCIA}
-                    selecionado={formulario.recorrencia}
-                    onSelecionar={(valor) =>
-                        alterar('recorrencia', valor)
-                    }
-                />
-
-                <SeletorEndereco
-                    enderecos={enderecosEdicaoMock}
-                    selecionado={formulario.enderecoId}
-                    onSelecionar={(valor) =>
-                        alterar('enderecoId', valor)
-                    }
-                    erro={erros.enderecoId}
-                />
-            </View>
-        </PaginaEdicao>
+  function preparar(): DadosEdicao | null {
+    const novosErros = validarNecessidade(
+      formulario,
+      categoriasValidas,
+      enderecosValidos,
     );
+
+    setErros(novosErros);
+
+    if (temErros(novosErros)) {
+      return null;
+    }
+
+    return montarNecessidade(formulario);
+  }
+
+  return (
+  <VisualEdicaoOfertaContext.Provider value={true}>
+    <PaginaEdicao
+      publicacaoId={publicacao.id}
+      titulo="Editar necessidade"
+      subtitulo="Atualize as informações do que você precisa receber."
+      alterado={formularioAlterado(formulario, inicial)}
+      comErros={temErros(erros)}
+      falhar={falhar}
+      preparar={preparar}
+    >
+      <CamposNecessidade
+        dados={dadosEdicaoMock}
+        formulario={formulario}
+        erros={erros}
+        alterar={alterar}
+      />
+    </PaginaEdicao>
+  </VisualEdicaoOfertaContext.Provider>
+);
 }
 
 // --------------------------------------------------
-// ROTA DINÂMICA: seleciona a publicação pelo ID
+// PROTEÇÃO DA ROTA E ESCOLHA DO FORMULÁRIO
 // --------------------------------------------------
 
 export default function EditarPublicacaoScreen() {
-    const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, demo } = useLocalSearchParams<{
+    id?: string;
+    demo?: string;
+  }>();
 
-    const publicacao = buscarPublicacaoEdicao(id ?? '');
+  const publicacao = buscarMinhaPublicacao(
+    typeof id === "string" ? id : "",
+    USUARIO_FICTICIO_ID,
+  );
 
-    if (!publicacao) {
-        return (
-            <SafeAreaView style={styles.safeArea}>
-                <View style={{ padding: 24, gap: 18 }}>
-                    <Text
-                        style={{
-                            color: UI.error,
-                            fontSize: 18,
-                        }}
-                    >
-                        Publicação simulada não encontrada.
-                    </Text>
+  if (
+    !publicacao ||
+    publicacao.autorId !== USUARIO_FICTICIO_ID ||
+    publicacao.status !== "ATIVA" ||
+    (publicacao.tipo !== "oferta" && publicacao.tipo !== "pedido") ||
+    (publicacao.tipo === "pedido" && publicacao.itens.length !== 1)
+  ) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={edicaoStyles.indisponivel}>
+          <Text style={edicaoStyles.tituloIndisponivel}>
+            Publicação não editável
+          </Text>
 
-                    <AppButton
-                        title="Voltar"
-                        onPress={voltarParaLista}
-                    />
-                </View>
-            </SafeAreaView>
-        );
-    }
+          <Text style={edicaoStyles.descricaoIndisponivel}>
+            Esta publicação não foi encontrada ou não está disponível para
+            edição.
+          </Text>
 
-    return publicacao.tipo === 'oferta' ? (
-        <EditarOferta
-            key={publicacao.id}
-            publicacao={publicacao}
-        />
-    ) : (
-        <EditarNecessidade
-            key={publicacao.id}
-            publicacao={publicacao}
-        />
+          <AppButton title="Voltar às publicações" onPress={voltar} />
+        </View>
+      </SafeAreaView>
     );
+  }
+
+  const falhar = demo === "erro";
+
+  return publicacao.tipo === "oferta" ? (
+    <EditarOferta key={publicacao.id} publicacao={publicacao} falhar={falhar} />
+  ) : (
+    <EditarNecessidade
+      key={publicacao.id}
+      publicacao={publicacao}
+      falhar={falhar}
+    />
+  );
 }

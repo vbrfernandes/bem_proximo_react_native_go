@@ -1,4 +1,6 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
+
+import { useCallback, useState } from "react";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import {
   Image,
@@ -109,6 +111,14 @@ function voltar() {
 export default function DetalhesPublicacaoScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
 
+  const [, atualizar] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      atualizar((atual) => atual + 1);
+    }, []),
+  );
+
   const publicacao = buscarMinhaPublicacao(id ?? "");
 
   if (!publicacao) {
@@ -148,6 +158,21 @@ export default function DetalhesPublicacaoScreen() {
 
   function irParaAcao(acao: Acao) {
     if (!publicacao) return;
+
+    if (acao === "editar") {
+      if (publicacao.status !== "ATIVA") return;
+
+      if (publicacao.tipo === "oferta" || publicacao.tipo === "pedido") {
+        router.push({
+          pathname: "/publicacao/editar/[id]",
+          params: {
+            id: publicacao.id,
+          },
+        });
+
+        return;
+      }
+    }
 
     router.push({
       pathname: "/publicacao/acao",

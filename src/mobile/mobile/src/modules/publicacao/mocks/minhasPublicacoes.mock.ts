@@ -1,5 +1,6 @@
 import type { Oportunidade } from "@/modules/oportunidades/types";
 import { perfilCpfMock, perfilCnpjMock } from "@/mocks/usuarios";
+import type { CondicaoItem } from "@/types/api";
 
 // Valores do enum status_publicacao do banco.
 export type StatusPublicacao =
@@ -19,11 +20,18 @@ export type InteressadoPublicacaoMock = {
   tempo: string;
 };
 
-export type PublicacaoPropriaMock = Omit<Oportunidade, "status"> & {
+export type PublicacaoPropriaMock = Omit<Oportunidade, "status" | "itens"> & {
   autorId: string;
   status: StatusPublicacao;
   resumo: string;
   quantidadeTexto: string;
+
+  enderecoId?: string | null;
+  recorrente?: boolean;
+
+  itens: (Oportunidade["itens"][number] & {
+    condicao?: CondicaoItem | null;
+  })[];
 
   totalInteressados?: number;
   interessados?: InteressadoPublicacaoMock[];
@@ -69,6 +77,7 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Cesta básica com alimentos não perecíveis disponível para doação.",
     categoria: "Alimentos",
     local: "Lourdes, BH",
+    enderecoId: "demo-lourdes",
     quantidade: 1,
     quantidadeTexto: "2 cestas básicas",
     itens: [
@@ -78,6 +87,7 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
         quantidade: 2,
         unidade: "unidade",
         categoria: "Alimentos",
+        condicao: "NOVO",
       },
     ],
     status: "ATIVA",
@@ -104,6 +114,8 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Solicitação de alimentos essenciais para famílias em situação de vulnerabilidade.",
     categoria: "Alimentos",
     local: "Belo Horizonte, MG",
+    enderecoId: "demo-bh",
+    recorrente: false,
     quantidade: 1,
     quantidadeTexto: "1 cesta básica necessária",
     itens: [
@@ -113,6 +125,7 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
         quantidade: 1,
         unidade: "unidade",
         categoria: "Alimentos",
+        prioridade: "MEDIA",
       },
     ],
     status: "ATIVA",
@@ -163,11 +176,13 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Roupas de inverno disponíveis para doação com entrega combinada.",
     categoria: "Roupas",
     local: "Belo Horizonte, MG",
+    enderecoId: "demo-bh",
     quantidade: 1,
     quantidadeTexto: "8 peças de roupa",
     itens: [
       {
         id: "item-04",
+        condicao: "USADO_BOM_ESTADO",
         nome: "Roupa de inverno",
         quantidade: 8,
         unidade: "peça",

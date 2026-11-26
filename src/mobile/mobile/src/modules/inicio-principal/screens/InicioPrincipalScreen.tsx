@@ -1,72 +1,56 @@
-import { router, useFocusEffect } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
-import { useCallback, useState } from 'react';
+import { router } from "expo-router";
+import { SymbolView } from "expo-symbols";
+import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { AppButton } from "@/components/ui/AppButton";
+import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
-  Image,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+  publicacoesMock,
+  type PublicacaoMock,
+} from "@/modules/explorar/explorar.mock";
+import { UI } from "@/styles/tokens";
 
-import { AppButton } from '@/components/ui/AppButton';
-import {
-  oportunidadesDestaqueMock,
-  type TipoOportunidade,
-} from '@/mocks/oportunidades';
-import { obterPerfil } from '@/modules/perfil/services/perfil';
-import { UI, spacing } from '@/styles/tokens';
+import { styles } from "./inicio-principal.styles";
 
-import { styles } from './inicio-principal.styles';
-
-type Filtro = 'todas' | TipoOportunidade;
-
-const filtros: { valor: Filtro; rotulo: string }[] = [
-  { valor: 'todas', rotulo: 'Todas' },
-  { valor: 'necessidade', rotulo: 'Pedidos' },
-  { valor: 'oferta', rotulo: 'Ofertas' },
-  { valor: 'campanha', rotulo: 'Campanhas' },
-];
-
-/**
- * UI-00: início do usuário. O conteúdo de oportunidades é demonstrativo;
- * a listagem e seus detalhes serão integrados nas issues do fluxo B.
- */
-export default function InicioPrincipalScreen() {
-  const [primeiroNome, setPrimeiroNome] = useState<string | null>(null);
-  const [filtro, setFiltro] = useState<Filtro>('todas');
-
-  // Reaproveita o serviço atual de perfil (ainda mockado).
-  // Ao voltar do perfil, recupera eventuais edições feitas na mesma sessão.
-  useFocusEffect(
-    useCallback(() => {
-      let ativo = true;
-      void obterPerfil()
-        .then((perfil) => {
-          if (!ativo) return;
-          const nomeCompleto =
-            perfil.tipo_conta === 'CPF'
-              ? perfil.dados_cpf.nome_completo
-              : perfil.dados_cnpj.nome_fantasia;
-          setPrimeiroNome(nomeCompleto.trim().split(/\s+/)[0] || null);
-        })
-        .catch(() => {
-          if (ativo) setPrimeiroNome(null);
-        });
-      return () => {
-        ativo = false;
-      };
-    }, []),
+function abrirResumo(item: PublicacaoMock) {
+  Alert.alert(
+    item.titulo,
+    `${item.descricao}\n\nLocal informado no exemplo: ${item.local}\n\nDados de exemplo. Esta publicação não foi consultada na API.`,
+    [{ text: "Fechar" }],
   );
+}
 
-  const oportunidades =
-    filtro === 'todas'
-      ? oportunidadesDestaqueMock
-      : oportunidadesDestaqueMock.filter((item) => item.tipo === filtro);
+export default function InicioPrincipalScreen() {
+  const campanha = publicacoesMock.find((item) => item.tipo === "campanha");
+
+  const necessidades = publicacoesMock
+    .filter((item) => item.tipo === "pedido")
+    .slice(0, 2);
+
+  const ofertas = publicacoesMock
+    .filter((item) => item.tipo === "oferta")
+    .slice(0, 2);
+
+  const instituicoes = publicacoesMock
+    .filter((item) => item.tipo === "instituicao")
+    .slice(0, 2);
+
+  const percentualCampanha =
+    campanha?.progressoAtual != null && campanha.progressoMeta
+      ? Math.max(
+          0,
+          Math.min(
+            100,
+            Math.round(
+              (campanha.progressoAtual / campanha.progressoMeta) * 100,
+            ),
+          ),
+        )
+      : null;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -74,7 +58,7 @@ export default function InicioPrincipalScreen() {
         <View style={styles.content}>
           <View style={styles.brandRow}>
             <Image
-              source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
+              source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
               style={styles.logo}
               resizeMode="contain"
               accessibilityLabel="Bem Próximo"
@@ -82,201 +66,282 @@ export default function InicioPrincipalScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Abrir meu perfil"
-              onPress={() => router.navigate('/principal/perfil')}
+              onPress={() => router.navigate("/principal/perfil")}
               style={({ pressed }) => [
                 styles.perfilAtalho,
                 pressed && styles.pressed,
               ]}
             >
               <SymbolView
-                name={{ ios: 'person.fill', android: 'person', web: 'person' }}
+                name={{ ios: "person.fill", android: "person", web: "person" }}
                 size={23}
                 tintColor={UI.teal}
               />
             </Pressable>
           </View>
 
-          <View style={styles.introducao}>
-            <Text style={styles.boasVindas}>
-              {primeiroNome ? 'Olá, ' + primeiroNome + '!' : 'Olá!'}
-            </Text>
-            <Text style={styles.titulo} accessibilityRole="header">
-              O bem começa por perto.
-            </Text>
-            <Text style={styles.subtitulo}>
-              Encontre quem precisa de ajuda e descubra oportunidades de doação.
-            </Text>
-          </View>
-
+          {/* Pesquisa */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Buscar oportunidades"
-            onPress={() => router.navigate('/principal/explorar')}
-            style={({ pressed }) => [
-              styles.busca,
-              pressed && styles.pressed,
-            ]}
+            accessibilityLabel="Pesquisar oportunidades"
+            onPress={() =>
+              router.navigate({
+                pathname: "/principal/explorar",
+                params: {
+                  origem: "inicio",
+                  acesso: String(Date.now()),
+                },
+              })
+            }
+            style={styles.busca}
           >
             <SymbolView
               name={{
-                ios: 'magnifyingglass',
-                android: 'search',
-                web: 'search',
+                ios: "magnifyingglass",
+                android: "search",
+                web: "search",
               }}
-              tintColor={UI.teal}
-              size={22}
+              tintColor={UI.muted}
+              size={21}
             />
-            <Text style={styles.buscaTexto}>Buscar itens, doações ou campanhas</Text>
+            <Text style={styles.buscaTexto}>
+              Pesquisar pedidos, instituições ou locais...
+            </Text>
           </Pressable>
 
-          <View style={styles.atalhos}>
+          {/* Ações de localização e filtros */}
+          <View style={styles.acoesBusca}>
             <Pressable
+              style={styles.acaoBusca}
               accessibilityRole="button"
-              accessibilityLabel="Explorar oportunidades"
-              onPress={() => router.navigate('/principal/explorar')}
-              style={({ pressed }) => [
-                styles.atalho,
-                pressed && styles.pressed,
-              ]}
+              accessibilityLabel="Próximos: opções de localização"
+              onPress={() =>
+                Alert.alert(
+                  "Proximidade em desenvolvimento",
+                  "A ordenação por distância real depende da integração de localização (#220). Por enquanto, você pode pesquisar oportunidades por bairro ou cidade.",
+                  [
+                    {
+                      text: "Cancelar",
+                      style: "cancel",
+                    },
+                    {
+                      text: "Filtrar por local",
+                      onPress: () =>
+                        router.navigate({
+                          pathname: "/principal/explorar",
+                          params: {
+                            origem: "proximos",
+                            abrirFiltros: "1",
+                            acesso: String(Date.now()),
+                          },
+                        }),
+                    },
+                  ],
+                )
+              }
             >
-              <View style={styles.atalhoIcone}>
+              <SymbolView
+                name={{
+                  ios: "mappin",
+                  android: "location_on",
+                  web: "location_on",
+                }}
+                tintColor={UI.navy}
+                size={19}
+              />
+              <Text style={styles.acaoBuscaTexto}>Próximos</Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.acaoBusca}
+              onPress={() =>
+                router.navigate({
+                  pathname: "/principal/explorar",
+                  params: {
+                    origem: "filtros",
+                    abrirFiltros: "1",
+                    acesso: String(Date.now()),
+                  },
+                })
+              }
+              accessibilityRole="button"
+            >
+              <SymbolView
+                name={{
+                  ios: "slider.horizontal.3",
+                  android: "tune",
+                  web: "tune",
+                }}
+                tintColor={UI.navy}
+                size={19}
+              />
+              <Text style={styles.acaoBuscaTexto}>Filtros</Text>
+            </Pressable>
+          </View>
+
+          {/* Campanha em destaque */}
+          <Text style={styles.secaoTitulo}>Campanhas em destaque</Text>
+
+          {campanha ? (
+            <Pressable
+              style={styles.campanhaCard}
+              onPress={() => abrirResumo(campanha)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
+
+              <View style={styles.campanhaImagem}>
                 <SymbolView
                   name={{
-                    ios: 'heart.fill',
-                    android: 'favorite',
-                    web: 'favorite',
+                    ios: "photo",
+                    android: "image",
+                    web: "image",
                   }}
-                  tintColor={UI.teal}
-                  size={24}
+                  tintColor={UI.muted}
+                  size={23}
                 />
+                <Text style={styles.campanhaImagemTexto}>
+                  Imagem da campanha
+                </Text>
               </View>
-              <Text style={styles.atalhoTitulo}>Quero ajudar</Text>
-              <Text style={styles.atalhoDescricao}>Explorar oportunidades</Text>
+
+              <View style={styles.campanhaTopo}>
+                <Text style={styles.campanhaTitulo}>{campanha.titulo}</Text>
+                <View style={styles.etiquetaCampanha}>
+                  <Text style={styles.etiquetaCampanhaTexto}>Campanha</Text>
+                </View>
+              </View>
+
+              <Text style={styles.campanhaLocal}>
+                {campanha.instituicao ? `${campanha.instituicao} · ` : ""}
+                {campanha.local}
+              </Text>
+
+              {percentualCampanha !== null && (
+                <View>
+                  <View style={styles.barraProgresso}>
+                    <View
+                      style={[
+                        styles.preenchimentoProgresso,
+                        {
+                          width: `${percentualCampanha}%` as `${number}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+
+                  <Text style={styles.campanhaProgressoTexto}>
+                    {campanha.quantidade}
+                    {campanha.prazo ? ` · até ${campanha.prazo}` : ""}
+                  </Text>
+                </View>
+              )}
             </Pressable>
+          ) : (
+            <Text style={styles.textoVazio}>Nenhuma campanha disponível.</Text>
+          )}
+
+          {/* Necessidades */}
+          <View style={styles.cabecalhoSecao}>
+            <Text style={styles.secaoTitulo}>Necessidades perto de você</Text>
 
             <Pressable
+              onPress={() =>
+                router.navigate({
+                  pathname: "/principal/explorar",
+                  params: {
+                    origem: "inicio",
+                    acesso: String(Date.now()),
+                  },
+                })
+              }
               accessibilityRole="button"
-              accessibilityLabel="Ver oportunidades no mapa"
-              onPress={() => router.navigate('/principal/mapa')}
-              style={({ pressed }) => [
-                styles.atalho,
-                pressed && styles.pressed,
-              ]}
             >
-              <View style={styles.atalhoIcone}>
-                <SymbolView
-                  name={{ ios: 'map.fill', android: 'map', web: 'map' }}
-                  tintColor={UI.teal}
-                  size={24}
-                />
-              </View>
-              <Text style={styles.atalhoTitulo}>Perto de mim</Text>
-              <Text style={styles.atalhoDescricao}>Abrir o mapa</Text>
+              <Text style={styles.verTudo}>Ver tudo</Text>
             </Pressable>
           </View>
 
-          {/* Fluxo C · Publicar (tela 19), como o botão "Doar ou receber" do protótipo. */}
-          <View style={styles.publicar}>
-            <AppButton title="Doar ou receber" onPress={() => router.push('/publicar')} />
-          </View>
+          {/* Identificação dos dados demonstrativos */}
+          <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
 
-          <View style={styles.secaoCabecalho}>
-            <Text style={styles.secaoTitulo} accessibilityRole="header">
-              Oportunidades em destaque
-            </Text>
-            <Text style={styles.secaoDescricao}>
-              Veja exemplos de pedidos, ofertas e campanhas.
-            </Text>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.filtros}
-            accessibilityLabel="Filtrar oportunidades de demonstração"
-          >
-            {filtros.map((opcao) => {
-              const selecionado = filtro === opcao.valor;
-              return (
-                <Pressable
-                  key={opcao.valor}
-                  accessibilityRole="button"
-                  accessibilityLabel={'Filtrar: ' + opcao.rotulo}
-                  accessibilityState={{ selected: selecionado }}
-                  onPress={() => setFiltro(opcao.valor)}
-                  style={({ pressed }) => [
-                    styles.filtro,
-                    selecionado && styles.filtroAtivo,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.filtroTexto,
-                      selecionado && styles.filtroTextoAtivo,
-                    ]}
-                  >
-                    {opcao.rotulo}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          <View style={styles.lista}>
-            {oportunidades.map((item) => (
-              <View key={item.id} style={styles.card}>
-                <View style={styles.cardCabecalho}>
-                  <View style={styles.categoria}>
-                    <Text style={styles.categoriaIcone}>{item.icone}</Text>
-                    <Text style={styles.categoriaTexto}>{item.categoria}</Text>
-                  </View>
-                  <View style={styles.tipoMarcador}>
-                    <Text style={styles.tipoTexto}>{item.tipoLabel}</Text>
-                  </View>
-                </View>
-
-                <Text style={styles.cardTitulo}>{item.titulo}</Text>
-                <Text style={styles.cardDescricao}>{item.descricao}</Text>
-
-                <View style={styles.cardRodape}>
-                  <SymbolView
-                    name={{
-                      ios: 'mappin',
-                      android: 'location_on',
-                      web: 'location_on',
-                    }}
-                    tintColor={UI.muted}
-                    size={17}
-                  />
-                  <Text style={styles.cardLocal} numberOfLines={2}>
-                    {item.local}
-                  </Text>
-                </View>
-              </View>
+          <View style={styles.listaCompacta}>
+            {necessidades.map((item) => (
+              <PublicacaoCard
+                key={item.id}
+                publicacao={item}
+                compact
+                mostrarSeta
+                resumo={item.local}
+                statusTexto={item.prioridade ?? "Pedido"}
+                onPress={() => abrirResumo(item)}
+              />
             ))}
           </View>
 
+          {/* Ofertas */}
+          <Text style={styles.secaoTitulo}>Ofertas disponíveis</Text>
+
+          {/* Identificação dos dados demonstrativos */}
+          <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
+
+          <View style={styles.listaCompacta}>
+            {ofertas.map((item) => (
+              <PublicacaoCard
+                key={item.id}
+                publicacao={item}
+                compact
+                mostrarSeta
+                resumo={item.local}
+                statusTexto={item.status ?? "Exemplo"}
+                onPress={() => abrirResumo(item)}
+              />
+            ))}
+          </View>
+
+          {/* Instituições */}
+          <Text style={styles.secaoTitulo}>Instituições</Text>
+
+          {/* Identificação dos dados demonstrativos */}
+          <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
+
+          <View style={styles.listaCompacta}>
+            {instituicoes.map((item) => (
+              <PublicacaoCard
+                key={item.id}
+                publicacao={item}
+                compact
+                mostrarSeta
+                resumo={item.local}
+                statusTexto="Instituição"
+                onPress={() => abrirResumo(item)}
+              />
+            ))}
+          </View>
+
+          {/* Identificação dos dados de demonstração */}
           <View style={styles.aviso}>
             <Text style={styles.avisoTitulo}>Conteúdo de demonstração</Text>
+
             <Text style={styles.avisoTexto}>
-              Estes exemplos não são doações reais. A pesquisa e os detalhes
-              serão integrados nas próximas etapas.
+              Os cards, a campanha e os indicadores desta tela são exemplos
+              ilustrativos. A tela Explorar consulta oportunidades reais pela
+              API. A proximidade real depende da integração de localização
+              (#220).
             </Text>
           </View>
 
-          <View style={styles.acaoFinal}>
+          {/* Fluxos existentes preservados */}
+          <View style={styles.rodapeAcoes}>
             <AppButton
-              title="Explorar oportunidades"
-              onPress={() => router.navigate('/principal/explorar')}
+              title="Doar ou receber"
+              onPress={() => router.push("/publicar")}
             />
-            <View style={{ marginTop: spacing.md }}>
-              <AppButton
-                title="Criar campanha"
-                variant="outline"
-                onPress={() => router.navigate('/publicacao/campanha')}
-              />
-            </View>
+
+            <AppButton
+              title="Criar campanha"
+              variant="outline"
+              onPress={() => router.navigate("/publicacao/campanha")}
+            />
           </View>
         </View>
       </ScrollView>

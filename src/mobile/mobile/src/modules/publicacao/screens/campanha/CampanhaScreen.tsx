@@ -1,305 +1,300 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
+import { UI } from '@/styles/tokens';
+
+import { AvisoPublicacao } from '../../components/AvisoPublicacao';
+import { CabecalhoPublicacao } from '../../components/CabecalhoPublicacao';
+import { CampoSelecao } from '../../components/CampoSelecao';
+import { CampoTexto } from '../../components/CampoTexto';
+import { ItensEditor } from '../../components/ItensEditor';
+import { SeletorEndereco } from '../../components/SeletorEndereco';
+import { useDadosPublicacao } from '../../hooks/useDadosPublicacao';
+import { useEnvioPublicacao } from '../../hooks/useEnvioPublicacao';
+import { useSaidaComConfirmacao } from '../../hooks/useSaidaComConfirmacao';
+import { irParaConfirmacao } from '../../navegacao';
 import {
-  formasEntregaMock,
-  itensCampanhaMock,
-  locaisColetaMock,
-} from '@/modules/publicacao/mocks/campanha.mock';
-import {
-  ErrosCampanha,
-  QUANTIDADE_MAXIMA,
-  RascunhoCampanha,
-  validarCampanha,
-} from '@/modules/publicacao/utils/validarCampanha';
-import { UI, radius, spacing } from '@/styles/tokens';
+  dataParaIso,
+  hojeIso,
+  itensParaApi,
+  itemVazio,
+  LIMITES,
+  mascaraData,
+  semEspacosExtras,
+  temErros,
+  validarDescricao,
+  validarItens,
+  validarTitulo,
+  type Erros,
+  type RascunhoItem,
+} from '../../utils/publicacao';
+import { styles } from '../formulario-publicacao.styles';
+
+/** Formas de entrega oferecidas na tela; a API grava o texto escolhido. */
+const FORMAS_ENTREGA = [
+  { valor: 'Retirada no ponto de coleta', rotulo: 'Retirada no ponto de coleta' },
+  { valor: 'Entrega combinada com o responsável', rotulo: 'Entrega combinada com o responsável' },
+];
+
+const DIAS_MAXIMOS = 366;
 
 /**
- * Tela de publicação de campanha (UI-C03, #183).
- * Envio simulado: ao validar, segue para a confirmação com os dados da campanha.
- * Não grava no banco nem chama a API.
+ * Tela 22 — Criar campanha (UI-C03 #183, integrada na INT-04 #222, RF-06).
+ * Título, descrição, período, itens livres, forma de entrega e local de coleta
+ * opcional. Publicar grava de verdade (POST /publicacoes).
  */
 export default function CampanhaScreen() {
-  const [rascunho, setRascunho] = useState<RascunhoCampanha>({
-    titulo: '',
-    descricao: '',
-    dataInicio: '',
-    dataFim: '',
-    itens: [],
-    formaEntregaId: null,
-    localId: null,
-  });
-  const [erros, setErros] = useState<ErrosCampanha>({});
+  const { categoria } = useLocalSearchParams<{ categoria?: string }>();
+  const dados = useDadosPublicacao();
+  const envio = useEnvioPublicacao();
 
-  function alterar<K extends keyof RascunhoCampanha>(campo: K, valor: RascunhoCampanha[K]) {
-    setRascunho((anterior) => ({ ...anterior, [campo]: valor }));
-    setErros((anterior) => ({ ...anterior, [campoDeErro(campo)]: undefined }));
-  }
+  const [itensIniciais] = useState(() => [itemVazio(categoria ?? null)]);
+  const [titulo, setTitulo] = useState('');
+  const [descricao, setDescricao] = useState('');
+  const [inicio, setInicio] = useState('');
+  const [fim, setFim] = useState('');
+  const [itens, setItens] = useState<RascunhoItem[]>(itensIniciais);
+  const [formaEntrega, setFormaEntrega] = useState<string | null>(null);
+  const [enderecoId, setEnderecoId] = useState<string | null>(null);
+  const [errosLocais, setErrosLocais] = useState<Erros>({});
 
-  function quantidadeDo(itemId: string): number {
-    return rascunho.itens.find((item) => item.itemId === itemId)?.quantidade ?? 0;
-  }
+  // Categoria vinda da tela 19 que não existe no catálogo é descartada.
+  useEffect(() => {
+    if (dados.carregando) return;
+    const validas = new Set(dados.categorias.map((c) => c.id));
+    setItens((atual) =>
+      atual.some((item) => item.categoriaId && !validas.has(item.categoriaId))
+        ? atual.map((item) =>
+            item.categoriaId && !validas.has(item.categoriaId) ? { ...item, categoriaId: null } : item,
+          )
+        : atual,
+    );
+  }, [dados.carregando, dados.categorias]);
 
-  function definirQuantidade(itemId: string, quantidade: number) {
-    setRascunho((anterior) => {
-      const semItem = anterior.itens.filter((item) => item.itemId !== itemId);
-      if (quantidade <= 0) return { ...anterior, itens: semItem };
-      return {
-        ...anterior,
-        itens: [...semItem, { itemId, quantidade: Math.min(quantidade, QUANTIDADE_MAXIMA) }],
-      };
+  const alterado = useMemo(
+    () =>
+      titulo !== '' ||
+      descricao !== '' ||
+      inicio !== '' ||
+      fim !== '' ||
+      formaEntrega !== null ||
+      enderecoId !== null ||
+      itens !== itensIniciais,
+    [titulo, descricao, inicio, fim, formaEntrega, enderecoId, itens, itensIniciais],
+  );
+  const pedirSaida = useSaidaComConfirmacao(alterado, envio.enviando);
+  const erros: Erros = { ...errosLocais, ...envio.camposApi };
+
+  function limparErro(campo: string) {
+    setErrosLocais((atual) => {
+      if (!atual[campo]) return atual;
+      const proximo = { ...atual };
+      delete proximo[campo];
+      return proximo;
     });
-    setErros((anterior) => ({ ...anterior, itens: undefined, quantidades: undefined }));
+    envio.limparCampoApi(campo);
   }
 
-  function enviar() {
-    const novosErros = validarCampanha(rascunho);
-    setErros(novosErros);
-    if (Object.keys(novosErros).length > 0) return;
+  function validarPeriodo(novosErros: Erros): { inicioIso: string; fimIso: string } | null {
+    const inicioIso = dataParaIso(inicio);
+    const fimIso = dataParaIso(fim);
+    if (!inicioIso) novosErros.inicio = 'Use uma data válida (DD/MM/AAAA).';
+    if (!fimIso) novosErros.fim = 'Use uma data válida (DD/MM/AAAA).';
+    if (!inicioIso || !fimIso) return null;
 
-    const nomes = rascunho.itens.map((selecionado) => {
-      const item = itensCampanhaMock.find((i) => i.id === selecionado.itemId);
-      return `${selecionado.quantidade}× ${item?.nome ?? ''}`;
-    });
-
-    const forma = formasEntregaMock.find((f) => f.id === rascunho.formaEntregaId)?.rotulo ?? '';
-    const local = locaisColetaMock.find((l) => l.id === rascunho.localId)?.rotulo ?? '';
-
-    router.push({
-      pathname: '/publicacao/confirmacao',
-      params: {
-        tipo: 'campanha',
-        titulo: rascunho.titulo.trim(),
-        resumo: JSON.stringify([
-          `Período: ${rascunho.dataInicio} a ${rascunho.dataFim}`,
-          `Itens: ${nomes.join(', ')}`,
-          `Descrição: ${rascunho.descricao.trim()}`,
-          `Entrega: ${forma}`,
-          `Local: ${local}`,
-        ]),
-      },
-    });
+    // Comparar AAAA-MM-DD como texto equivale a comparar as datas.
+    if (fimIso < inicioIso) novosErros.fim = 'A data final deve ser igual ou depois da inicial.';
+    else if (fimIso < hojeIso()) novosErros.fim = 'A campanha não pode terminar no passado.';
+    else {
+      const dias = (Date.parse(fimIso) - Date.parse(inicioIso)) / 86_400_000;
+      if (dias > DIAS_MAXIMOS) novosErros.fim = `A campanha pode durar no máximo ${DIAS_MAXIMOS} dias.`;
+    }
+    return { inicioIso, fimIso };
   }
+
+  async function publicar() {
+    if (envio.enviando) return;
+    // Envio anterior sem resposta: recupera ele antes de validar o formulário.
+    if (envio.envioIncerto) {
+      setErrosLocais({});
+      const recuperada = await envio.repetirEnvioIncerto();
+      if (recuperada) irParaConfirmacao(recuperada, dados.enderecos);
+      return;
+    }
+    const novosErros: Erros = validarItens(itens, new Set(dados.categorias.map((c) => c.id)));
+    const erroTitulo = validarTitulo(titulo);
+    if (erroTitulo) novosErros.titulo = erroTitulo;
+    const erroDescricao = validarDescricao(descricao);
+    if (erroDescricao) novosErros.descricao = erroDescricao;
+    const periodo = validarPeriodo(novosErros);
+    if (!formaEntrega) novosErros.forma_entrega = 'Escolha a forma de entrega.';
+    if (enderecoId !== null && !dados.enderecos.some((e) => e.id === enderecoId)) {
+      novosErros.endereco_id = 'Este endereço não está mais disponível. Escolha outro.';
+    }
+    setErrosLocais(novosErros);
+    if (temErros(novosErros) || !periodo || !formaEntrega) return;
+
+    const publicacao = await envio.enviar({
+      tipo: 'CAMPANHA',
+      titulo: semEspacosExtras(titulo),
+      descricao: descricao.trim(),
+      endereco_id: enderecoId,
+      inicio: periodo.inicioIso,
+      fim: periodo.fimIso,
+      forma_entrega: formaEntrega,
+      itens: itensParaApi(itens),
+    });
+    if (publicacao) irParaConfirmacao(publicacao, dados.enderecos);
+  }
+
+  const mensagemErro = envio.erro ?? (temErros(erros) ? 'Revise os campos destacados.' : null);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.back()}>
-          <Text style={styles.voltar}>‹ Voltar</Text>
-        </Pressable>
-
-        <Text style={styles.titulo} accessibilityRole="header">Criar campanha</Text>
-        <Text style={styles.subtitulo}>Reúna itens para uma arrecadação com prazo definido.</Text>
-
-        <Campo rotulo="Título" erro={erros.titulo}>
-          <TextInput
-            style={[styles.input, erros.titulo && styles.inputErro]}
-            placeholder="Ex.: Campanha de inverno"
-            placeholderTextColor={UI.muted}
-            value={rascunho.titulo}
-            onChangeText={(valor) => alterar('titulo', valor)}
-            accessibilityLabel="Título da campanha"
-          />
-        </Campo>
-
-        <Campo rotulo="Descrição" erro={erros.descricao}>
-          <TextInput
-            style={[styles.input, styles.multilinha, erros.descricao && styles.inputErro]}
-            placeholder="Explique o objetivo da campanha"
-            placeholderTextColor={UI.muted}
-            multiline
-            value={rascunho.descricao}
-            onChangeText={(valor) => alterar('descricao', valor)}
-            accessibilityLabel="Descrição da campanha"
-          />
-        </Campo>
-
-        <Campo rotulo="Período (DD/MM/AAAA)" erro={erros.periodo}>
-          <View style={styles.linhaDatas}>
-            <TextInput
-              style={[styles.input, styles.metade, erros.periodo && styles.inputErro]}
-              placeholder="DD/MM/AAAA"
-              placeholderTextColor={UI.muted}
-              value={rascunho.dataInicio}
-              onChangeText={(valor) => alterar('dataInicio', valor)}
-              autoCapitalize="none"
-              accessibilityLabel="Data de início"
+    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.content}>
+            <CabecalhoPublicacao
+              titulo="Criar campanha"
+              subtitulo="Reúna doações de vários itens até uma data final."
+              onVoltar={pedirSaida}
             />
-            <TextInput
-              style={[styles.input, styles.metade, erros.periodo && styles.inputErro]}
-              placeholder="DD/MM/AAAA"
-              placeholderTextColor={UI.muted}
-              value={rascunho.dataFim}
-              onChangeText={(valor) => alterar('dataFim', valor)}
-              autoCapitalize="none"
-              accessibilityLabel="Data de fim"
-            />
-          </View>
-        </Campo>
 
-        <Text style={styles.rotulo}>Itens necessários</Text>
-        {itensCampanhaMock.map((item) => {
-          const quantidade = quantidadeDo(item.id);
-          return (
-            <View key={item.id} style={styles.linhaItem}>
-              <Text style={styles.nomeItem}>{item.nome}</Text>
-              <View style={styles.stepper}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Diminuir ${item.nome}`}
-                  onPress={() => definirQuantidade(item.id, quantidade - 1)}
-                  style={styles.stepperBotao}
-                >
-                  <Text style={styles.stepperTexto}>−</Text>
-                </Pressable>
-                <Text style={styles.quantidade} accessibilityLabel={`Quantidade de ${item.nome}`}>
-                  {quantidade}
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Aumentar ${item.nome}`}
-                  onPress={() => definirQuantidade(item.id, quantidade + 1)}
-                  style={styles.stepperBotao}
-                >
-                  <Text style={styles.stepperTexto}>+</Text>
-                </Pressable>
+            {dados.carregando ? (
+              <ActivityIndicator size="large" color={UI.teal} style={styles.carregando} />
+            ) : dados.erroCategorias ? (
+              <View style={styles.campos}>
+                <AvisoPublicacao tipo="alerta" titulo="Não foi possível abrir o formulário" texto={dados.erroCategorias} />
+                <AppButton title="Tentar de novo" onPress={() => void dados.recarregar()} />
               </View>
-            </View>
-          );
-        })}
-        {erros.itens && <Text style={styles.erro}>{erros.itens}</Text>}
-        {erros.quantidades && <Text style={styles.erro}>{erros.quantidades}</Text>}
+            ) : (
+              <>
+                <View style={styles.campos}>
+                  <CampoTexto
+                    rotulo="Título da campanha"
+                    icone={{ ios: 'pencil', android: 'edit', web: 'edit' }}
+                    placeholder="Ex.: Campanha do agasalho"
+                    valor={titulo}
+                    onChangeText={(valor) => {
+                      setTitulo(valor);
+                      limparErro('titulo');
+                    }}
+                    maxLength={LIMITES.tituloMax}
+                    erro={erros.titulo}
+                  />
 
-        <Text style={styles.rotulo}>Forma de entrega</Text>
-        {formasEntregaMock.map((forma) => {
-          const ativa = rascunho.formaEntregaId === forma.id;
-          return (
-            <Pressable
-              key={forma.id}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: ativa }}
-              onPress={() => alterar('formaEntregaId', forma.id)}
-              style={[styles.opcao, ativa && styles.opcaoAtiva]}
-            >
-              <Text style={styles.opcaoTexto}>{forma.rotulo}</Text>
-            </Pressable>
-          );
-        })}
-        {erros.entrega && <Text style={styles.erro}>{erros.entrega}</Text>}
+                  <CampoTexto
+                    rotulo="Descrição"
+                    icone={{ ios: 'text.bubble', android: 'chat_bubble_outline', web: 'chat_bubble_outline' }}
+                    placeholder="Explique o objetivo da campanha e para quem vão as doações."
+                    valor={descricao}
+                    onChangeText={(valor) => {
+                      setDescricao(valor);
+                      limparErro('descricao');
+                    }}
+                    maxLength={LIMITES.descricaoMax}
+                    multilinha
+                    mostrarContador
+                    erro={erros.descricao}
+                  />
 
-        <Text style={styles.rotulo}>Local de coleta</Text>
-        {locaisColetaMock.map((local) => {
-          const ativo = rascunho.localId === local.id;
-          return (
-            <Pressable
-              key={local.id}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: ativo }}
-              onPress={() => alterar('localId', local.id)}
-              style={[styles.opcao, ativo && styles.opcaoAtiva]}
-            >
-              <Text style={styles.opcaoTexto}>{local.rotulo}</Text>
-              <Text style={styles.enderecoLinha}>{local.linha}</Text>
-            </Pressable>
-          );
-        })}
-        {erros.local && <Text style={styles.erro}>{erros.local}</Text>}
+                  <View style={styles.linha}>
+                    <View style={styles.coluna}>
+                      <CampoTexto
+                        rotulo="Início"
+                        icone={{ ios: 'calendar', android: 'calendar_today', web: 'calendar_today' }}
+                        placeholder="DD/MM/AAAA"
+                        valor={inicio}
+                        onChangeText={(valor) => {
+                          setInicio(mascaraData(valor));
+                          limparErro('inicio');
+                        }}
+                        teclado="number-pad"
+                        maxLength={10}
+                        compacto
+                        erro={erros.inicio}
+                      />
+                    </View>
+                    <View style={styles.coluna}>
+                      <CampoTexto
+                        rotulo="Fim"
+                        icone={{ ios: 'calendar', android: 'event', web: 'event' }}
+                        placeholder="DD/MM/AAAA"
+                        valor={fim}
+                        onChangeText={(valor) => {
+                          setFim(mascaraData(valor));
+                          limparErro('fim');
+                        }}
+                        teclado="number-pad"
+                        maxLength={10}
+                        compacto
+                        erro={erros.fim}
+                      />
+                    </View>
+                  </View>
 
-        <AppButton title="Publicar campanha" onPress={enviar} />
-      </ScrollView>
+                  <ItensEditor
+                    titulo="Itens necessários"
+                    itens={itens}
+                    onChange={setItens}
+                    categorias={dados.categorias}
+                    erros={erros}
+                    onLimparErro={limparErro}
+                  />
+
+                  <CampoSelecao
+                    rotulo="Forma de entrega"
+                    icone={{ ios: 'shippingbox', android: 'local_shipping', web: 'local_shipping' }}
+                    placeholder="Selecione"
+                    opcoes={FORMAS_ENTREGA}
+                    selecionado={formaEntrega}
+                    onSelecionar={(valor) => {
+                      setFormaEntrega(valor);
+                      limparErro('forma_entrega');
+                    }}
+                    erro={erros.forma_entrega}
+                  />
+
+                  <SeletorEndereco
+                    rotulo="Local de coleta (opcional)"
+                    enderecos={dados.enderecos}
+                    erroCarregamento={dados.erroEnderecos}
+                    selecionado={enderecoId}
+                    onSelecionar={(valor) => {
+                      setEnderecoId(valor);
+                      limparErro('endereco_id');
+                    }}
+                    erro={erros.endereco_id}
+                  />
+                </View>
+
+                {mensagemErro ? (
+                  <View style={styles.aviso}>
+                    <AvisoPublicacao tipo="alerta" titulo="Não foi possível publicar" texto={mensagemErro} />
+                  </View>
+                ) : null}
+
+                <View style={styles.acoes}>
+                  <AppButton
+                    title={envio.enviando ? 'Publicando...' : 'Publicar campanha'}
+                    onPress={() => void publicar()}
+                    disabled={envio.enviando}
+                  />
+                  <AppButton title="Cancelar" variant="outline" onPress={pedirSaida} disabled={envio.enviando} />
+                </View>
+              </>
+            )}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
-
-function campoDeErro(campo: keyof RascunhoCampanha): keyof ErrosCampanha {
-  switch (campo) {
-    case 'titulo':
-      return 'titulo';
-    case 'descricao':
-      return 'descricao';
-    case 'dataInicio':
-    case 'dataFim':
-      return 'periodo';
-    case 'formaEntregaId':
-      return 'entrega';
-    case 'localId':
-      return 'local';
-    default:
-      return 'itens';
-  }
-}
-
-function Campo({ rotulo, erro, children }: { rotulo: string; erro?: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.campo}>
-      <Text style={styles.rotulo}>{rotulo}</Text>
-      {children}
-      {erro && <Text style={styles.erro}>{erro}</Text>}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: UI.background },
-  content: { padding: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.sm },
-  voltar: { color: UI.teal, fontSize: 16, fontWeight: '600' },
-  titulo: { color: UI.navy, fontSize: 26, fontWeight: '700', marginTop: spacing.sm },
-  subtitulo: { color: UI.muted, fontSize: 15, lineHeight: 22, marginBottom: spacing.md },
-  campo: { gap: spacing.xs },
-  rotulo: { color: UI.navy, fontSize: 15, fontWeight: '600', marginTop: spacing.md },
-  input: {
-    backgroundColor: UI.surface,
-    borderColor: UI.border,
-    borderWidth: 1,
-    borderRadius: radius.input,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    fontSize: 15,
-    color: UI.navy,
-  },
-  multilinha: { minHeight: 80, textAlignVertical: 'top' },
-  inputErro: { borderColor: UI.error },
-  linhaDatas: { flexDirection: 'row', gap: spacing.sm },
-  metade: { flex: 1 },
-  erro: { color: UI.error, fontSize: 13 },
-  linhaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: UI.surface,
-    borderRadius: radius.button,
-    padding: spacing.md,
-  },
-  nomeItem: { color: UI.navy, fontSize: 15, flex: 1 },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  stepperBotao: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: UI.softBackground,
-  },
-  stepperTexto: { color: UI.navy, fontSize: 18, fontWeight: '700' },
-  quantidade: { minWidth: 28, textAlign: 'center', color: UI.navy, fontWeight: '700' },
-  opcao: {
-    backgroundColor: UI.surface,
-    borderColor: UI.border,
-    borderWidth: 1,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-  },
-  opcaoAtiva: { borderColor: UI.orange, borderWidth: 2 },
-  opcaoTexto: { color: UI.navy, fontWeight: '600' },
-  enderecoLinha: { color: UI.muted, fontSize: 13, marginTop: spacing.xs },
-});

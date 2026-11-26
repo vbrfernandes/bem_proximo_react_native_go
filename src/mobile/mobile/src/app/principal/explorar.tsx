@@ -1,213 +1,299 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import {
-  Alert,
   FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-import { UI, spacing } from "@/styles/tokens";
-import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import FiltrosExplorar, {
   filtrosIniciais,
   type OpcoesFiltros,
 } from "@/modules/explorar/FiltrosExplorar";
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import { EstadoSemConexao } from "@/modules/comum/components/EstadoSemConexao";
+import { UI, spacing } from "@/styles/tokens";
+import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
-  categoriasExplorar,
-  publicacoesMock,
-} from "@/modules/explorar/explorar.mock";
+  ErroConexaoOportunidades,
+  listarOportunidades,
+} from "@/modules/oportunidades/service";
+import type {
+  Oportunidade,
+  TipoOportunidade,
+} from "@/modules/oportunidades/types";
+
+const categoriasExplorar: {
+  id: TipoOportunidade;
+  label: string;
+}[] = [
+  { id: "pedido", label: "Pedidos" },
+  { id: "oferta", label: "Ofertas" },
+  { id: "campanha", label: "Campanhas" },
+  { id: "instituicao", label: "Instituições" },
+];
+
+function rotuloSituacao(item: Oportunidade): string {
+  if (item.tipo === "pedido") {
+    switch (item.prioridade) {
+      case "URGENTE":
+        return "Urgente";
+      case "ALTA":
+        return "Alta";
+      case "MEDIA":
+        return "Média";
+      case "BAIXA":
+        return "Baixa";
+      default:
+        return "Pedido";
+    }
+  }
+
+  if (item.tipo === "instituicao") {
+    return "Instituição";
+  }
+
+  return item.status === "ATIVA" ? "Ativa" : item.status;
+}
 
 export default function ExplorarScreen() {
+  const { origem, abrirFiltros, acesso } = useLocalSearchParams<{
+    origem?: string;
+    abrirFiltros?: string;
+    acesso?: string;
+  }>();
+
   const [filtros, setFiltros] = useState<OpcoesFiltros>(filtrosIniciais);
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
   const [busca, setBusca] = useState("");
-  const [estadoCarregamento, setEstadoCarregamento] = useState<
-    "carregando" | "sucesso" | "erro"
-  >("carregando");
+  const [buscaAplicada, setBuscaAplicada] = useState("");
+  const [publicacoes, setPublicacoes] = useState<Oportunidade[]>([]);
+  const [proximaPagina, setProximaPagina] = useState<number | null>(null);
+  const [carregando, setCarregando] = useState(true);
+  const [carregandoMais, setCarregandoMais] = useState(false);
+  const [erro, setErro] = useState<Error | null>(null);
+  const [revisao, setRevisao] = useState(0);
+  const controlador = useRef<AbortController | null>(null);
+  const emPaginacao = useRef(false);
 
-  const [tentandoNovamente, setTentandoNovamente] = useState(false);
-
-  type ModoTeste = "normal" | "falha-uma-vez" | "falha-sempre";
-
-  const [modoTeste, setModoTeste] = useState<ModoTeste>("normal");
-  const falhaJaSimulada = useRef(false);
+  // Cada acesso pelo Início inicia uma consulta global.
+  // O parâmetro "acesso" distingue novas navegações.
   useEffect(() => {
-    if (estadoCarregamento !== "carregando") return;
+    if (!acesso) return;
 
-    const temporizador = setTimeout(() => {
-      const falhou =
-        modoTeste === "falha-sempre" ||
-        (modoTeste === "falha-uma-vez" && !falhaJaSimulada.current);
+    const veioDoInicio =
+      origem === "inicio" || origem === "proximos" || origem === "filtros";
 
-      if (modoTeste === "falha-uma-vez" && falhou) {
-        falhaJaSimulada.current = true;
-      }
+    if (!veioDoInicio) return;
 
-      setTentandoNovamente(false);
-      setEstadoCarregamento(falhou ? "erro" : "sucesso");
-    }, 800);
+    setFiltros({ ...filtrosIniciais });
+    setBusca("");
+    setBuscaAplicada("");
+    setMostrarFiltros(abrirFiltros === "1");
+  }, [origem, abrirFiltros, acesso]);
 
-    return () => clearTimeout(temporizador);
-  }, [estadoCarregamento, modoTeste]);
+  const parametros = useCallback(
+    (pagina: number) => ({
+      ...(filtros.tipo !== "todos" ? { tipo: filtros.tipo } : {}),
+      ...(filtros.categoria !== "Todas"
+        ? { categoria: filtros.categoria }
+        : {}),
+      ...(filtros.prioridade !== "Todas"
+        ? { prioridade: filtros.prioridade }
+        : {}),
+      ...(filtros.local.trim() ? { localizacao: filtros.local.trim() } : {}),
+      busca: buscaAplicada,
+      ordem: filtros.ordem,
+      pagina,
+    }),
+    [filtros, buscaAplicada],
+  );
 
-  function tentarNovamente() {
-    if (tentandoNovamente) return;
+  useEffect(() => {
+    const timeout = setTimeout(() => setBuscaAplicada(busca.trim()), 350);
+    return () => clearTimeout(timeout);
+  }, [busca]);
 
-    setTentandoNovamente(true);
-    setEstadoCarregamento("carregando");
-  }
+  useEffect(() => {
+    const atual = new AbortController();
+    controlador.current?.abort();
+    controlador.current = atual;
+    emPaginacao.current = false;
+    setCarregando(true);
+    setCarregandoMais(false);
+    setErro(null);
+    setPublicacoes([]);
+    setProximaPagina(null);
 
-  function selecionarModoTeste(novoModo: ModoTeste) {
-    falhaJaSimulada.current = false;
-    setTentandoNovamente(false);
-    setModoTeste(novoModo);
-    setEstadoCarregamento("carregando");
-  }
+    listarOportunidades(parametros(1), atual.signal)
+      .then((pagina) => {
+        if (atual.signal.aborted) return;
+        setPublicacoes(pagina.dados);
+        setProximaPagina(pagina.proxima_pagina);
+      })
+      .catch((e: unknown) => {
+        if (!atual.signal.aborted) {
+          setErro(
+            e instanceof Error
+              ? e
+              : new Error("Falha ao carregar oportunidades."),
+          );
+        }
+      })
+      .finally(() => {
+        if (!atual.signal.aborted) setCarregando(false);
+      });
+    return () => atual.abort();
+  }, [parametros, revisao]);
 
-  const publicacoesFiltradas = useMemo(() => {
-    const resultado = publicacoesMock.filter((publicacao) => {
-      const correspondeTipo =
-        filtros.tipo === "todos" || publicacao.tipo === filtros.tipo;
-
-      const correspondeCategoria =
-        filtros.categoria === "Todas" ||
-        publicacao.categoria.toLowerCase() === filtros.categoria.toLowerCase();
-
-      const correspondePrioridade =
-        filtros.prioridade === "Todas" ||
-        publicacao.prioridade === filtros.prioridade;
-
-      const correspondeLocal =
-        !filtros.local.trim() ||
-        publicacao.local
-          .toLowerCase()
-          .includes(filtros.local.trim().toLowerCase());
-
-      const distancia = Number(
-        publicacao.distancia.replace(",", ".").replace(" km", ""),
-      );
-
-      const correspondeDistancia =
-        filtros.distanciaMaxima === null ||
-        distancia <= filtros.distanciaMaxima;
-
-      const textoBusca = busca.trim().toLowerCase();
-
-      const correspondeBusca =
-        !textoBusca ||
-        publicacao.titulo.toLowerCase().includes(textoBusca) ||
-        publicacao.descricao.toLowerCase().includes(textoBusca) ||
-        publicacao.categoria.toLowerCase().includes(textoBusca) ||
-        publicacao.local.toLowerCase().includes(textoBusca);
-
-      return (
-        correspondeTipo &&
-        correspondeCategoria &&
-        correspondePrioridade &&
-        correspondeLocal &&
-        correspondeDistancia &&
-        correspondeBusca
-      );
-    });
-
-    return resultado.sort((a, b) => {
-      if (filtros.ordem === "prioridade") {
-        const prioridades = { Alta: 3, Média: 2, Baixa: 1 };
-
-        return (
-          (prioridades[b.prioridade ?? "Baixa"] ?? 0) -
-          (prioridades[a.prioridade ?? "Baixa"] ?? 0)
+  const carregarMais = useCallback(
+    async (repetir = false) => {
+      if (
+        !proximaPagina ||
+        emPaginacao.current ||
+        carregando ||
+        (erro && !repetir)
+      )
+        return;
+      const atual = controlador.current;
+      if (!atual || atual.signal.aborted) return;
+      emPaginacao.current = true;
+      setCarregandoMais(true);
+      setErro(null);
+      try {
+        const pagina = await listarOportunidades(
+          parametros(proximaPagina),
+          atual.signal,
         );
-      }
-      if (filtros.ordem === "recentes") {
-        return new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime();
-      }
-      if (filtros.ordem === "proximidade") {
-        const distanciaA = Number(
-          a.distancia.replace(",", ".").replace(" km", ""),
-        );
-        const distanciaB = Number(
-          b.distancia.replace(",", ".").replace(" km", ""),
-        );
-
-        return distanciaA - distanciaB;
-      }
-
-      if (filtros.ordem === "nome") {
-        return a.titulo.localeCompare(b.titulo, "pt-BR", {
-          sensitivity: "base",
+        if (atual.signal.aborted) return;
+        setPublicacoes((anteriores) => {
+          const ids = new Set(
+            anteriores.map((item) => `${item.tipo}:${item.id}`),
+          );
+          return [
+            ...anteriores,
+            ...pagina.dados.filter(
+              (item) => !ids.has(`${item.tipo}:${item.id}`),
+            ),
+          ];
         });
+        setProximaPagina(pagina.proxima_pagina);
+      } catch (e) {
+        if (!atual.signal.aborted) {
+          setErro(
+            e instanceof Error
+              ? e
+              : new Error("Falha ao carregar mais oportunidades."),
+          );
+        }
+      } finally {
+        if (!atual.signal.aborted) {
+          emPaginacao.current = false;
+          setCarregandoMais(false);
+        }
       }
+    },
+    [proximaPagina, carregando, erro, parametros],
+  );
 
-      return 0;
+  const abrirDetalhe = useCallback((item: Oportunidade) => {
+    if (item.tipo === "instituicao") {
+      router.push({ pathname: "/instituicoes/[id]", params: { id: item.id } });
+      return;
+    }
+    router.push({
+      pathname: "/oportunidades/[tipo]/[id]",
+      params: { tipo: item.tipo, id: item.id },
     });
-  }, [filtros, busca]);
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
-      {estadoCarregamento === "carregando" && !tentandoNovamente ? (
-        <View style={styles.estadoContainer}>
-          <Text style={styles.estadoTitulo}>Carregando oportunidades...</Text>
-        </View>
-      ) : estadoCarregamento === "erro" || tentandoNovamente ? (
-        <EstadoSemConexao
-          tentando={tentandoNovamente}
-          aoTentarNovamente={tentarNovamente}
-        />
-      ) : (
-        <FlatList
-          data={publicacoesFiltradas}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <PublicacaoCard
-              publicacao={item}
-              onPress={() => {
-                Alert.alert(
-                  item.titulo,
-                  `${item.descricao}\n\nCategoria: ${item.categoria}\nLocal: ${item.local}`,
-                  [{ text: "Fechar" }],
-                );
-              }}
-            />
-          )}
-          contentContainerStyle={styles.lista}
-          showsVerticalScrollIndicator={false}
-          ListHeaderComponent={
-            <View>
-              <Text style={styles.titulo} accessibilityRole="header">
-                Explorar
-              </Text>
+      <FlatList
+        data={publicacoes}
+        keyExtractor={(item) => `${item.tipo}:${item.id}`}
+        renderItem={({ item }) => (
+          <PublicacaoCard
+            publicacao={item}
+            compact
+            mostrarSeta
+            resumo={item.local || "Local não informado"}
+            statusTexto={rotuloSituacao(item)}
+            onPress={() => abrirDetalhe(item)}
+          />
+        )}
+        contentContainerStyle={styles.lista}
+        showsVerticalScrollIndicator={false}
+        onEndReached={() => void carregarMais()}
+        onEndReachedThreshold={0.4}
+        ListHeaderComponent={
+          <View>
+            <Text style={styles.titulo} accessibilityRole="header">
+              Explorar
+            </Text>
 
-              <Text style={styles.subtitulo}>
-                Encontre oportunidades para ajudar e transformar vidas.
-              </Text>
-
+            {/* Busca real pela API */}
+            <View style={styles.linhaBusca}>
               <View style={styles.buscaContainer}>
-                <Text style={styles.iconeBusca}>⌕</Text>
+                <SymbolView
+                  name={{
+                    ios: "magnifyingglass",
+                    android: "search",
+                    web: "search",
+                  }}
+                  size={20}
+                  tintColor={UI.muted}
+                />
+
                 <TextInput
                   style={styles.inputBusca}
-                  placeholder="Buscar oportunidades..."
+                  placeholder="Palavra-chave, categoria ou local"
                   placeholderTextColor={UI.muted}
+                  maxLength={120}
                   value={busca}
                   onChangeText={setBusca}
-                  accessibilityLabel="Buscar oportunidades"
+                  accessibilityLabel="Pesquisar oportunidades"
                 />
               </View>
 
-              <Text style={styles.labelCategorias}>CATEGORIAS</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Abrir filtros"
+                onPress={() => setMostrarFiltros(true)}
+                style={styles.botaoAbrirFiltros}
+              >
+                <SymbolView
+                  name={{
+                    ios: "slider.horizontal.3",
+                    android: "tune",
+                    web: "tune",
+                  }}
+                  size={22}
+                  tintColor={UI.navy}
+                />
+              </Pressable>
+            </View>
 
-              <View style={styles.categorias}>
+            {/* Quatro categorias do protótipo */}
+            <View style={styles.faixaCategorias}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.categorias}
+              >
                 {categoriasExplorar.map((categoria) => {
                   const selecionada = filtros.tipo === categoria.id;
 
                   return (
                     <Pressable
                       key={categoria.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: selecionada }}
                       onPress={() =>
                         setFiltros((atual) => ({
                           ...atual,
@@ -218,8 +304,6 @@ export default function ExplorarScreen() {
                         styles.botaoCategoria,
                         selecionada && styles.categoriaSelecionada,
                       ]}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: selecionada }}
                     >
                       <Text
                         style={[
@@ -232,76 +316,118 @@ export default function ExplorarScreen() {
                     </Pressable>
                   );
                 })}
-              </View>
+              </ScrollView>
+            </View>
 
-              <View style={styles.resultados}>
-                <Text style={styles.resultadosTexto}>
-                  {publicacoesFiltradas.length}{" "}
-                  {publicacoesFiltradas.length === 1
-                    ? "oportunidade encontrada"
-                    : "oportunidades encontradas"}
-                </Text>
+            {/* A busca global não exige uma quinta aba */}
+            {filtros.tipo === "todos" && (
+              <Text style={styles.todasCategoriasAviso}>
+                Buscando em todas as categorias
+              </Text>
+            )}
 
-                <View style={styles.ordenacao}>
-                  <Text style={styles.ordenacaoLabel}>Ordenar:</Text>
+            {/* Resultados reais e ordenação da API */}
+            <View style={styles.resultados}>
+              <Text style={styles.resultadosTexto}>
+                {publicacoes.length} oportunidades exibidas
+              </Text>
 
-                  <Pressable
-                    onPress={() => setMostrarFiltros(true)}
-                    style={styles.botaoOrdenacao}
-                  >
-                    <Text style={styles.textoOrdenacao}>Filtros ⇅</Text>
-                  </Pressable>
-                </View>
+              <View style={styles.ordenacao}>
+                <Text style={styles.ordenacaoLabel}>Ordenar:</Text>
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Alterar ordenação"
+                  onPress={() => setMostrarFiltros(true)}
+                  style={styles.botaoOrdenacao}
+                >
+                  <Text style={styles.textoOrdenacao}>
+                    {filtros.ordem === "recentes"
+                      ? "Mais recentes"
+                      : filtros.ordem === "titulo"
+                        ? "Nome A–Z"
+                        : "Maior prioridade"}{" "}
+                    ⌄
+                  </Text>
+                </Pressable>
               </View>
             </View>
-          }
-          ListEmptyComponent={
-            <View style={styles.vazio}>
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.vazio}>
+            {carregando ? (
               <Text style={styles.vazioTitulo}>
-                Nenhuma oportunidade encontrada
+                Carregando oportunidades...
               </Text>
-              <Text style={styles.vazioTexto}>
-                Tente outra busca ou selecione uma categoria diferente.
-              </Text>
+            ) : erro instanceof ErroConexaoOportunidades ? (
+              <EstadoSemConexao
+                descricao={erro.message}
+                aoTentarNovamente={() => setRevisao((n) => n + 1)}
+              />
+            ) : erro ? (
+              <>
+                <Text style={styles.vazioTitulo}>
+                  Não foi possível carregar
+                </Text>
+                <Text style={styles.vazioTexto}>{erro.message}</Text>
+                <Pressable
+                  style={styles.botaoTentarNovamente}
+                  onPress={() => setRevisao((n) => n + 1)}
+                >
+                  <Text style={styles.textoTentarNovamente}>
+                    Tentar novamente
+                  </Text>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <Text style={styles.vazioTitulo}>
+                  Nenhuma oportunidade encontrada
+                </Text>
+                <Text style={styles.vazioTexto}>
+                  Tente outra busca ou limpe os filtros selecionados.
+                </Text>
+              </>
+            )}
+          </View>
+        }
+        ListFooterComponent={
+          carregandoMais ? (
+            <Text style={styles.vazioTexto}>
+              Carregando mais oportunidades...
+            </Text>
+          ) : erro instanceof ErroConexaoOportunidades &&
+            publicacoes.length > 0 ? (
+            <EstadoSemConexao
+              descricao={erro.message}
+              aoTentarNovamente={() => void carregarMais(true)}
+            />
+          ) : erro && publicacoes.length > 0 ? (
+            <View>
+              <Text style={styles.vazioTexto}>{erro.message}</Text>
+              <Pressable
+                style={styles.botaoTentarNovamente}
+                onPress={() => void carregarMais(true)}
+              >
+                <Text style={styles.textoTentarNovamente}>
+                  Tentar novamente
+                </Text>
+              </Pressable>
             </View>
-          }
-        />
-      )}
+          ) : null
+        }
+      />
       <FiltrosExplorar
         visivel={mostrarFiltros}
         filtros={filtros}
         onFechar={() => setMostrarFiltros(false)}
         onAplicar={setFiltros}
-        onLimpar={() => setBusca("")}
+        onLimpar={() => {
+          setBusca("");
+          setBuscaAplicada("");
+        }}
       />
-
-{__DEV__ && (
-  <View style={styles.controlesTeste}>
-    <Text style={styles.controlesTitulo}>TESTE DE CONEXÃO (MOCK)</Text>
-
-    <View style={styles.opcoesTeste}>
-      {([
-        ["normal", "Normal"],
-        ["falha-uma-vez", "Falha 1 vez"],
-        ["falha-sempre", "Falha sempre"],
-      ] as const).map(([valor, titulo]) => (
-        <Pressable
-          key={valor}
-          accessibilityRole="button"
-          accessibilityState={{ selected: modoTeste === valor }}
-          onPress={() => selecionarModoTeste(valor)}
-          style={[
-            styles.botaoTeste,
-            modoTeste === valor && styles.botaoTesteAtivo,
-          ]}
-        >
-          <Text style={styles.textoTeste}>{titulo}</Text>
-        </Pressable>
-      ))}
-    </View>
-  </View>
-)}
-
     </SafeAreaView>
   );
 }
@@ -352,66 +478,92 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     marginBottom: spacing.xs,
   },
-  subtitulo: {
-    color: UI.muted,
-    fontSize: 14,
-    lineHeight: 21,
-    marginBottom: spacing.lg,
+
+  linhaBusca: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 14,
   },
+
   buscaContainer: {
+    flex: 1,
+    minWidth: 0,
+    height: 54,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: UI.surface,
     borderWidth: 1,
     borderColor: UI.border,
-    borderRadius: 15,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.lg,
+    borderRadius: 28,
+    paddingHorizontal: 14,
+    gap: 10,
   },
-  iconeBusca: {
-    fontSize: 25,
-    color: UI.muted,
-    marginRight: spacing.sm,
+
+  botaoAbrirFiltros: {
+    width: 49,
+    height: 49,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: UI.border,
+    backgroundColor: UI.surface,
+    alignItems: "center",
+    justifyContent: "center",
   },
+
   inputBusca: {
     flex: 1,
     height: 50,
     color: UI.navy,
     fontSize: 14,
   },
-  labelCategorias: {
-    color: UI.muted,
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1,
-    marginBottom: spacing.sm,
-  },
-  categorias: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-  botaoCategoria: {
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    borderRadius: 22,
-    backgroundColor: UI.surface,
+
+  faixaCategorias: {
     borderWidth: 1,
     borderColor: UI.border,
+    borderRadius: 17,
+    backgroundColor: UI.surface,
+    marginBottom: 12,
+    overflow: "hidden",
   },
+
+  categorias: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    padding: 4,
+  },
+
+  botaoCategoria: {
+    paddingHorizontal: 11,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+
   categoriaSelecionada: {
-    backgroundColor: UI.navigation,
-    borderColor: UI.navigation,
+    backgroundColor: "#FFF2CA",
+    borderColor: UI.orange,
   },
+
   textoCategoria: {
-    color: UI.navy,
+    color: UI.muted,
     fontSize: 12,
     fontWeight: "700",
   },
+
   textoCategoriaSelecionada: {
-    color: "#FFFFFF",
+    color: UI.navy,
   },
+
+  todasCategoriasAviso: {
+    color: UI.muted,
+    fontSize: 12,
+    marginBottom: 12,
+  },
+
   resultados: {
     marginBottom: spacing.md,
     flexDirection: "row",
@@ -467,38 +619,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: "center",
     lineHeight: 20,
-  },
-    controlesTeste: {
-    padding: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: UI.border,
-    backgroundColor: UI.surface,
-  },
-  controlesTitulo: {
-    color: UI.muted,
-    fontSize: 10,
-    fontWeight: "800",
-    textAlign: "center",
-  },
-  opcoesTeste: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  botaoTeste: {
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: UI.border,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  botaoTesteAtivo: {
-    backgroundColor: UI.orange,
-  },
-  textoTeste: {
-    color: UI.navy,
-    fontSize: 11,
-    fontWeight: "700",
   },
 });

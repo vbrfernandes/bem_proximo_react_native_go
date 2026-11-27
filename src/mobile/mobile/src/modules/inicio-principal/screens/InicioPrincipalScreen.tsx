@@ -293,14 +293,14 @@ export default function InicioPrincipalScreen() {
                           size={32}
                         />
                       </View>
-    
+
                       <View style={styles.campanhaTopo}>
                         <Text style={styles.campanhaTitulo}>{item.titulo}</Text>
                         <View style={styles.etiquetaCampanha}>
                           <Text style={styles.etiquetaCampanhaTexto}>Campanha</Text>
                         </View>
                       </View>
-    
+
                       {!!item.local && (
                         <Text style={styles.campanhaLocal}>{item.local}</Text>
                       )}

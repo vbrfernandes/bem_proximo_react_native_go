@@ -32,6 +32,6 @@ Na aba Explorar, o controle `TESTE DE CONEXÃO (MOCK)` aparece somente em builds
 - **Falha 1 vez**: mostra Sem conexão e a primeira tentativa de retry se recupera.
 - **Falha sempre**: todas as tentativas falham, o componente permanece em erro e o botão é reabilitado.
 
-A tela Mensagens reutiliza o componente: no simulador de rotas existente, `?simular=erro` força falha no serviço mockado de conversas.
+A tela Mensagens reutiliza o componente quando a API de conversas não responde (#224): para ver, desligue o backend e abra a aba Mensagens.
 
 Esta issue não implementa detecção automática de rede nem persistência de preferências.

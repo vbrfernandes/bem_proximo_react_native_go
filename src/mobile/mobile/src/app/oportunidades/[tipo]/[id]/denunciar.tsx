@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '@/components/ui/AppButton';
 import { CampoFeedback, estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
 import { doacaoConcluidaSimulada } from '@/mocks/doacoes';
-import { buscarConversa } from '@/modules/mensagens/services/conversas';
+import { conversaEmCache } from '@/modules/mensagens/services/conversas';
 import { radius, spacing, UI } from '@/styles/tokens';
 
 const motivos = [
@@ -36,7 +36,7 @@ export default function DenunciarPublicacaoScreen() {
   const tipoPublicacao = tipo === 'pedido' || tipo === 'oferta' || tipo === 'campanha';
   const publicacaoValida = tipoPublicacao && typeof id === 'string' &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-  const conversa = tipo === 'conversa' && typeof conversaId === 'string' ? buscarConversa(conversaId) : null;
+  const conversa = tipo === 'conversa' && typeof conversaId === 'string' ? conversaEmCache(conversaId) : null;
   const publicacaoDaConversa = conversa && conversa.publicacao.id === id ? conversa.publicacao : null;
   const doacao = tipo === 'doacao' && id === doacaoConcluidaSimulada.id ? doacaoConcluidaSimulada : null;
   const tituloPublico = typeof titulo === 'string' && titulo.trim() ? titulo : id;

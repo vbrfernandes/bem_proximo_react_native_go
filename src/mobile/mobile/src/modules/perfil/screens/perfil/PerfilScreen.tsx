@@ -307,6 +307,7 @@ export default function PerfilScreen({
                 <PerfilVisualizacao
                   perfil={perfil}
                   onEditar={iniciarEdicao}
+                  onMinhasPublicacoes={() => router.push("/publicacao/minhas")}
                   onAlterarSenha={() => router.push("/conta/alterar-senha")}
                   onEnderecos={() => router.push("/conta/enderecos")}
                   onAlterarEmail={() => router.push("/conta/alterar-email")}

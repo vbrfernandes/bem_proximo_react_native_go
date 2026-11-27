@@ -1,5 +1,11 @@
 import { ErroConfiguracaoApi, montarUrlApi } from '@/config/api';
-import type { EnderecoInicial, EnderecoUsuario } from '@/types/api';
+import type {
+  CategoriaPublicacao,
+  EnderecoInicial,
+  EnderecoUsuario,
+  NovaPublicacaoApi,
+  PublicacaoApi,
+} from '@/types/api';
 import { tratarNaoAutorizado } from './controleAcesso';
 
 export type ErroApi = {
@@ -17,7 +23,7 @@ type CorpoErro = {
   error?: { code?: string; fields?: Record<string, string> };
 };
 
-async function requisitar<T>(
+export async function requisitar<T>(
   caminho: string,
   init: RequestInit & { token: string },
 ): Promise<ResultadoApi<T>> {
@@ -141,5 +147,19 @@ export function definirEnderecoPrincipalApi(token: string, id: string) {
   return requisitar<EnderecoUsuario>(`${ROTA_ENDERECOS}/${encodeURIComponent(id)}/principal`, {
     token,
     method: 'PUT',
+  });
+}
+
+/* ---------- Publicações (#222, docs/15 seção 6.7) ---------- */
+
+export function listarCategoriasApi(token: string) {
+  return requisitar<{ categorias: CategoriaPublicacao[] }>('/categorias', { token, method: 'GET' });
+}
+
+export function criarPublicacaoApi(token: string, corpo: NovaPublicacaoApi) {
+  return requisitar<PublicacaoApi>('/publicacoes', {
+    token,
+    method: 'POST',
+    body: JSON.stringify(corpo),
   });
 }

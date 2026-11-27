@@ -1,292 +1,212 @@
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
-  Pressable,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AppButton } from '@/components/ui/AppButton';
+import { AppButton } from "@/components/ui/AppButton";
+import { UI } from "@/styles/tokens";
+
+import { AvisoPublicacao } from "../../components/AvisoPublicacao";
+import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
+import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
+import { useEnvioPublicacao } from "../../hooks/useEnvioPublicacao";
+import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
+import { irParaConfirmacao } from "../../navegacao";
 import {
-  categoriasOfertaMock,
-  enderecosOfertaMock,
-  itensOfertaMock,
-} from '@/modules/publicacao/mocks/ofertaMocks';
-import {
-  ErrosOferta,
-  QUANTIDADE_MAXIMA,
-  RascunhoOferta,
-  validarOferta,
-} from '@/modules/publicacao/utils/validarOferta';
-import { montarPayloadOferta } from '@/modules/publicacao/services/enviarPublicacaoSimulada';
-import { UI, radius, spacing } from '@/styles/tokens';
+  itensParaApi,
+  itemVazio,
+  LIMITES,
+  semEspacosExtras,
+  temErros,
+  type Erros,
+  type RascunhoItem,
+} from "../../utils/publicacao";
+import { styles } from "../formulario-publicacao.styles";
+import { validarOferta } from "../../utils/oferta";
+import { CamposOferta } from '../../components/CamposOferta';
 
 /**
- * Tela de publicação de oferta (UI-C02, #182).
- * Somente interface com dados simulados. O envio real e a tela de confirmação
- * compartilhada (UI-C03) pertencem a outras issues.
+ * Tela 21 — Quero doar (UI-C02 #182, integrada na INT-04 #222, RF-05).
+ * Título, descrição, itens livres com condição opcional e endereço de
+ * retirada opcional. Publicar grava de verdade (POST /publicacoes).
  */
 export default function OfertaScreen() {
-  const [rascunho, setRascunho] = useState<RascunhoOferta>({
-    descricao: '',
-    categoriaId: null,
-    itens: [],
-    enderecoId: null,
-  });
-  const [erros, setErros] = useState<ErrosOferta>({});
+  const { categoria } = useLocalSearchParams<{ categoria?: string }>();
+  const dados = useDadosPublicacao();
+  const envio = useEnvioPublicacao();
 
-  const itensDaCategoria = useMemo(
+  const [itensIniciais] = useState(() => [itemVazio(categoria ?? null)]);
+  const [titulo, setTitulo] = useState("");
+  const [descricao, setDescricao] = useState("");
+  const [itens, setItens] = useState<RascunhoItem[]>(itensIniciais);
+  const [enderecoId, setEnderecoId] = useState<string | null>(null);
+  const [errosLocais, setErrosLocais] = useState<Erros>({});
+
+  // Categoria vinda da tela 19 que não existe no catálogo é descartada.
+  useEffect(() => {
+    if (dados.carregando) return;
+    const validas = new Set(dados.categorias.map((c) => c.id));
+    setItens((atual) =>
+      atual.some((item) => item.categoriaId && !validas.has(item.categoriaId))
+        ? atual.map((item) =>
+            item.categoriaId && !validas.has(item.categoriaId)
+              ? { ...item, categoriaId: null }
+              : item,
+          )
+        : atual,
+    );
+  }, [dados.carregando, dados.categorias]);
+
+  const alterado = useMemo(
     () =>
-      itensOfertaMock.filter((item) => item.categoriaId === rascunho.categoriaId),
-    [rascunho.categoriaId],
+      titulo !== "" ||
+      descricao !== "" ||
+      enderecoId !== null ||
+      itens !== itensIniciais,
+    [titulo, descricao, enderecoId, itens, itensIniciais],
   );
+  const pedirSaida = useSaidaComConfirmacao(alterado, envio.enviando);
+  const erros: Erros = { ...errosLocais, ...envio.camposApi };
 
-  function quantidadeDo(itemId: string): number {
-    return rascunho.itens.find((item) => item.itemId === itemId)?.quantidade ?? 0;
-  }
-
-  function definirQuantidade(itemId: string, quantidade: number) {
-    setRascunho((anterior) => {
-      const semItem = anterior.itens.filter((item) => item.itemId !== itemId);
-      if (quantidade <= 0) return { ...anterior, itens: semItem };
-      return {
-        ...anterior,
-        itens: [...semItem, { itemId, quantidade: Math.min(quantidade, QUANTIDADE_MAXIMA) }],
-      };
+  function limparErro(campo: string) {
+    setErrosLocais((atual) => {
+      if (!atual[campo]) return atual;
+      const proximo = { ...atual };
+      delete proximo[campo];
+      return proximo;
     });
-    setErros((anterior) => ({ ...anterior, itens: undefined, quantidades: undefined }));
+    envio.limparCampoApi(campo);
   }
 
-  function escolherCategoria(categoriaId: string) {
-    setRascunho((anterior) => ({
-      ...anterior,
-      categoriaId,
-      // Itens de outra categoria não podem continuar selecionados.
-      itens: anterior.itens.filter(
-        (item) =>
-          itensOfertaMock.find((i) => i.id === item.itemId)?.categoriaId === categoriaId,
+  async function publicar() {
+    if (envio.enviando) return;
+    // Envio anterior sem resposta: recupera ele antes de validar o formulário.
+    if (envio.envioIncerto) {
+      setErrosLocais({});
+      const recuperada = await envio.repetirEnvioIncerto();
+      if (recuperada) irParaConfirmacao(recuperada, dados.enderecos);
+      return;
+    }
+
+    const novosErros = validarOferta(
+      {
+        titulo,
+        descricao,
+        itens,
+        enderecoId,
+      },
+      new Set(dados.categorias.map((c) => c.id)),
+      new Set(dados.enderecos.map((e) => e.id)),
+    );
+
+    setErrosLocais(novosErros);
+    if (temErros(novosErros)) return;
+
+    const publicacao = await envio.enviar({
+      tipo: "OFERTA",
+      titulo: semEspacosExtras(titulo),
+      descricao: descricao.trim(),
+      endereco_id: enderecoId,
+      itens: itensParaApi(itens, (item) =>
+        item.condicao ? { condicao: item.condicao } : {},
       ),
-    }));
-    setErros((anterior) => ({ ...anterior, categoria: undefined }));
+    });
+    if (publicacao) irParaConfirmacao(publicacao, dados.enderecos);
   }
 
-  function publicar() {
-    const novosErros = validarOferta(rascunho);
-    setErros(novosErros);
-    if (Object.keys(novosErros).length > 0) return;
-
-    const payload = montarPayloadOferta(
-      rascunho.descricao,
-      rascunho.categoriaId ?? '',
-      rascunho.itens,
-      rascunho.enderecoId ?? '',
-    );
-
-    // Próximo passo: enviar o payload para a confirmação compartilhada (UI-C03, #255)
-    // assim que essa PR for mesclada na release.
-    Alert.alert(
-      'Oferta pronta',
-      `Os dados foram validados (${payload.itens.length} item(ns)). A confirmação da publicação será feita na próxima etapa.`,
-    );
-  }
+  const mensagemErro =
+    envio.erro ?? (temErros(erros) ? "Revise os campos destacados." : null);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.back()}>
-          <Text style={styles.voltar}>‹ Voltar</Text>
-        </Pressable>
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={["top", "bottom", "left", "right"]}
+    >
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.content}>
+            <CabecalhoPublicacao
+              titulo="Quero doar"
+              subtitulo="Informe o que você pode doar e, se quiser, onde a pessoa pode retirar."
+              onVoltar={pedirSaida}
+            />
 
-        <Text style={styles.titulo} accessibilityRole="header">Oferecer itens</Text>
-        <Text style={styles.subtitulo}>Informe o que você pode doar e onde a pessoa pode retirar.</Text>
+            {dados.carregando ? (
+              <ActivityIndicator
+                size="large"
+                color={UI.teal}
+                style={styles.carregando}
+              />
+            ) : dados.erroCategorias ? (
+              <View style={styles.campos}>
+                <AvisoPublicacao
+                  tipo="alerta"
+                  titulo="Não foi possível abrir o formulário"
+                  texto={dados.erroCategorias}
+                />
+                <AppButton
+                  title="Tentar de novo"
+                  onPress={() => void dados.recarregar()}
+                />
+              </View>
+            ) : (
+              <>
+                <CamposOferta
+                  dados={dados}
+                  titulo={titulo}
+                  descricao={descricao}
+                  itens={itens}
+                  enderecoId={enderecoId}
+                  erros={erros}
+                  setTitulo={setTitulo}
+                  setDescricao={setDescricao}
+                  setItens={setItens}
+                  setEnderecoId={setEnderecoId}
+                  limparErro={limparErro}
+                />
 
-        <Text style={styles.rotulo}>Descrição</Text>
-        <TextInput
-          style={[styles.input, styles.inputMultilinha, erros.descricao && styles.inputErro]}
-          placeholder="Ex.: Doação de alimentos não perecíveis"
-          placeholderTextColor={UI.muted}
-          multiline
-          value={rascunho.descricao}
-          onChangeText={(descricao) => {
-            setRascunho((anterior) => ({ ...anterior, descricao }));
-            setErros((anterior) => ({ ...anterior, descricao: undefined }));
-          }}
-          accessibilityLabel="Descrição da oferta"
-        />
-        {erros.descricao && <Text style={styles.erro}>{erros.descricao}</Text>}
-
-        <Text style={styles.rotulo}>Categoria</Text>
-        <View style={styles.chips}>
-          {categoriasOfertaMock.map((categoria) => {
-            const ativa = rascunho.categoriaId === categoria.id;
-            return (
-              <Pressable
-                key={categoria.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: ativa }}
-                onPress={() => escolherCategoria(categoria.id)}
-                style={[styles.chip, ativa && styles.chipAtivo]}
-              >
-                <Text style={[styles.chipTexto, ativa && styles.chipTextoAtivo]}>{categoria.nome}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        {erros.categoria && <Text style={styles.erro}>{erros.categoria}</Text>}
-
-        {rascunho.categoriaId && (
-          <>
-            <Text style={styles.rotulo}>Itens e quantidades</Text>
-            {itensDaCategoria.map((item) => {
-              const quantidade = quantidadeDo(item.id);
-              return (
-                <View key={item.id} style={styles.linhaItem}>
-                  <Text style={styles.nomeItem}>{item.nome}</Text>
-                  <View style={styles.stepper}>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Diminuir ${item.nome}`}
-                      onPress={() => definirQuantidade(item.id, quantidade - 1)}
-                      style={styles.stepperBotao}
-                    >
-                      <Text style={styles.stepperTexto}>−</Text>
-                    </Pressable>
-                    <Text style={styles.quantidade} accessibilityLabel={`Quantidade de ${item.nome}`}>
-                      {quantidade}
-                    </Text>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Aumentar ${item.nome}`}
-                      onPress={() => definirQuantidade(item.id, quantidade + 1)}
-                      style={styles.stepperBotao}
-                    >
-                      <Text style={styles.stepperTexto}>+</Text>
-                    </Pressable>
+                {mensagemErro ? (
+                  <View style={styles.aviso}>
+                    <AvisoPublicacao
+                      tipo="alerta"
+                      titulo="Não foi possível publicar"
+                      texto={mensagemErro}
+                    />
                   </View>
+                ) : null}
+
+                <View style={styles.acoes}>
+                  <AppButton
+                    title={envio.enviando ? "Publicando..." : "Publicar oferta"}
+                    onPress={() => void publicar()}
+                    disabled={envio.enviando}
+                  />
+                  <AppButton
+                    title="Cancelar"
+                    variant="outline"
+                    onPress={pedirSaida}
+                    disabled={envio.enviando}
+                  />
                 </View>
-              );
-            })}
-            {erros.itens && <Text style={styles.erro}>{erros.itens}</Text>}
-            {erros.quantidades && <Text style={styles.erro}>{erros.quantidades}</Text>}
-          </>
-        )}
-
-        <Text style={styles.rotulo}>Endereço de retirada</Text>
-        {enderecosOfertaMock.map((endereco) => {
-          const ativo = rascunho.enderecoId === endereco.id;
-          return (
-            <Pressable
-              key={endereco.id}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: ativo }}
-              onPress={() => {
-                setRascunho((anterior) => ({ ...anterior, enderecoId: endereco.id }));
-                setErros((anterior) => ({ ...anterior, endereco: undefined }));
-              }}
-              style={[styles.endereco, ativo && styles.enderecoAtivo]}
-            >
-              <Text style={styles.enderecoRotulo}>{endereco.rotulo}</Text>
-              <Text style={styles.enderecoLinha}>{endereco.linha}</Text>
-            </Pressable>
-          );
-        })}
-        {erros.endereco && <Text style={styles.erro}>{erros.endereco}</Text>}
-
-        <View style={styles.resumo}>
-          <Text style={styles.resumoTitulo}>Resumo</Text>
-          <Text style={styles.resumoTexto}>
-            {rascunho.itens.length === 0
-              ? 'Nenhum item selecionado.'
-              : rascunho.itens
-                  .map((selecionado) => {
-                    const item = itensOfertaMock.find((i) => i.id === selecionado.itemId);
-                    return `${selecionado.quantidade}× ${item?.nome ?? ''}`;
-                  })
-                  .join(', ')}
-          </Text>
-        </View>
-
-        <AppButton title="Continuar" onPress={publicar} />
-      </ScrollView>
+              </>
+            )}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: UI.background },
-  content: { padding: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.sm },
-  voltar: { color: UI.teal, fontSize: 16, fontWeight: '600' },
-  titulo: { color: UI.navy, fontSize: 26, fontWeight: '700', marginTop: spacing.sm },
-  subtitulo: { color: UI.muted, fontSize: 15, lineHeight: 22, marginBottom: spacing.md },
-  rotulo: { color: UI.navy, fontSize: 15, fontWeight: '600', marginTop: spacing.md },
-  input: {
-    backgroundColor: UI.surface,
-    borderColor: UI.border,
-    borderWidth: 1,
-    borderRadius: radius.input,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    fontSize: 15,
-    color: UI.navy,
-  },
-  inputMultilinha: { minHeight: 80, textAlignVertical: 'top' },
-  inputErro: { borderColor: UI.error },
-  erro: { color: UI.error, fontSize: 13 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: {
-    borderColor: UI.border,
-    borderWidth: 1,
-    borderRadius: radius.button,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    backgroundColor: UI.surface,
-  },
-  chipAtivo: { backgroundColor: UI.orange, borderColor: UI.orange },
-  chipTexto: { color: UI.navy, fontWeight: '600' },
-  chipTextoAtivo: { color: UI.navy },
-  linhaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: UI.surface,
-    borderRadius: radius.button,
-    padding: spacing.md,
-  },
-  nomeItem: { color: UI.navy, fontSize: 15, flex: 1 },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  stepperBotao: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: UI.softBackground,
-  },
-  stepperTexto: { color: UI.navy, fontSize: 18, fontWeight: '700' },
-  quantidade: { minWidth: 28, textAlign: 'center', color: UI.navy, fontWeight: '700' },
-  endereco: {
-    backgroundColor: UI.surface,
-    borderColor: UI.border,
-    borderWidth: 1,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    gap: spacing.xs,
-  },
-  enderecoAtivo: { borderColor: UI.orange, borderWidth: 2 },
-  enderecoRotulo: { color: UI.navy, fontWeight: '700' },
-  enderecoLinha: { color: UI.muted, fontSize: 14 },
-  resumo: {
-    marginTop: spacing.lg,
-    backgroundColor: UI.softBackground,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    gap: spacing.xs,
-  },
-  resumoTitulo: { color: UI.navy, fontWeight: '700' },
-  resumoTexto: { color: UI.muted, fontSize: 14, lineHeight: 20 },
-});

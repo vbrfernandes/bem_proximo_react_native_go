@@ -232,22 +232,53 @@ export async function enviarMensagem(
  *   const id = await abrirConversaDaPublicacao(publicacao.id);
  *   router.push({ pathname: '/conversa/[id]', params: { id } });
  */
-export async function abrirConversaDaPublicacao(publicacaoId: string): Promise<string> {
+export async function abrirConversaDaPublicacao(
+  publicacaoId: string,
+  signal?: AbortSignal,
+): Promise<string> {
+  const cancelamento = () => new ConversasServiceError('Abertura da conversa cancelada.', 'conexao');
+  if (signal?.aborted) throw cancelamento();
+
   const { token, usuarioId } = await sessaoAtual();
-  const conversa = dadosOuErro(
-    await requisitar<ConversaResumo>('/conversas', {
+  if (signal?.aborted) throw cancelamento();
+
+  const controller = new AbortController();
+  const abortar = () => controller.abort();
+  signal?.addEventListener('abort', abortar, { once: true });
+  const timeout = setTimeout(abortar, 15_000);
+  try {
+    const resultado = await requisitar<ConversaResumo>('/conversas', {
       token,
       method: 'POST',
       body: JSON.stringify({ publicacao_id: publicacaoId }),
-    }),
-    'Não foi possível abrir a conversa agora.',
-  );
-  conferirDono(usuarioId);
-  if (typeof conversa?.id !== 'string' ||
+      signal: controller.signal,
+    });
+    if (controller.signal.aborted) throw cancelamento();
+
+    const conversa = dadosOuErro(resultado, 'Não foi possível abrir a conversa agora.');
+    conferirDono(usuarioId);
+    if (
+      typeof conversa?.id !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversa.id) ||
-      conversa.publicacao?.id !== publicacaoId) {
-    throw new ConversasServiceError('O servidor retornou uma conversa inválida. Tente novamente.', 'servidor');
+      conversa.publicacao?.id !== publicacaoId ||
+      typeof conversa.publicacao.titulo !== 'string' ||
+      typeof conversa.publicacao.local !== 'string' ||
+      typeof conversa.participante?.usuario_id !== 'string' ||
+      typeof conversa.participante.nome !== 'string' ||
+      typeof conversa.participante.perfil_verificado !== 'boolean'
+    ) {
+      throw new ConversasServiceError('O servidor retornou uma conversa inválida. Tente novamente.', 'servidor');
+    }
+    guardarNaLista(conversa);
+    return conversa.id;
+  } catch (erro) {
+    if (signal?.aborted) throw cancelamento();
+    if (controller.signal.aborted) {
+      throw new ConversasServiceError('A abertura da conversa demorou demais. Tente novamente.', 'conexao');
+    }
+    throw erro;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', abortar);
   }
-  guardarNaLista(conversa);
-  return conversa.id;
 }

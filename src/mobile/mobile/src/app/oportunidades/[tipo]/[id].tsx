@@ -68,7 +68,7 @@ export default function DetalheOportunidadeScreen() {
     abrindoConversa.current = true;
     setContatoCarregando(true);
     try {
-      const conversaId = await abrirConversaDaPublicacao(publicacaoId);
+      const conversaId = await abrirConversaDaPublicacao(publicacaoId, signal);
       if (!signal.aborted) {
         router.push({ pathname: '/conversa/[id]', params: { id: conversaId } });
       }

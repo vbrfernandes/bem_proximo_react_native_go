@@ -1,0 +1,17 @@
+{
+  "centroPadrao": { "lat": -19.9208, "lng": -43.9378 },
+  "rotulosTipo": {
+    "pedido": "Pedido",
+    "oferta": "Oferta",
+    "campanha": "Campanha",
+    "instituicao": "Instituição"
+  },
+  "marcadores": [
+    { "id": "1", "lat": -19.9208, "lng": -43.9378, "icone": "🥫" },
+    { "id": "2", "lat": -19.9310, "lng": -43.9270, "icone": "👕" },
+    { "id": "3", "lat": -19.8570, "lng": -43.9700, "icone": "📚" },
+    { "id": "4", "lat": -19.9340, "lng": -43.9340, "icone": "🤝" },
+    { "id": "5", "lat": -19.9750, "lng": -44.0240, "icone": "🧥" },
+    { "id": "6", "lat": -19.9060, "lng": -43.9190, "icone": "🛋️" }
+  ]
+}

@@ -8,9 +8,9 @@ import { UI, radius, spacing } from '@/styles/tokens';
 export type TipoPublicacao = 'necessidade' | 'oferta' | 'campanha';
 
 const ROTULO_TIPO: Record<TipoPublicacao, string> = {
-  necessidade: 'Necessidade',
-  oferta: 'Oferta',
-  campanha: 'Campanha',
+  necessidade: 'Necessidade publicada',
+  oferta: 'Oferta publicada',
+  campanha: 'Campanha publicada',
 };
 
 type Props = {
@@ -20,14 +20,14 @@ type Props = {
 };
 
 /**
- * Confirmação reutilizável de publicação (#183). Serve às necessidades, ofertas
- * e campanhas. Só exibe o resultado simulado; não confirma gravação real.
+ * Tela 23 — Publicação enviada (#183, integrada na #222). Serve às
+ * necessidades, ofertas e campanhas e só abre depois que a API gravou.
  */
 export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.conteudo}>
-        <Text style={styles.selo}>{ROTULO_TIPO[tipo]} enviada</Text>
+        <Text style={styles.selo}>{ROTULO_TIPO[tipo]}</Text>
         <Text style={styles.titulo} accessibilityRole="header">{titulo}</Text>
 
         <View style={styles.resumo}>
@@ -37,10 +37,10 @@ export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
         </View>
 
         <Text style={styles.aviso}>
-          Envio simulado. A publicação real será integrada em outra etapa.
+          Sua publicação já está ativa e pode ser encontrada por outras pessoas.
         </Text>
 
-        <AppButton title="Voltar ao início" onPress={() => router.replace('/principal')} />
+        <AppButton title="Voltar ao início" onPress={() => router.dismissTo('/principal')} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -14,7 +14,8 @@ import {
 
 export type DadosEdicao =
   | Omit<Extract<NovaPublicacaoApi, { tipo: "OFERTA" }>, "id">
-  | Omit<Extract<NovaPublicacaoApi, { tipo: "NECESSIDADE" }>, "id">;
+  | Omit<Extract<NovaPublicacaoApi, { tipo: "NECESSIDADE" }>, "id">
+  | Omit<Extract<NovaPublicacaoApi, { tipo: "CAMPANHA" }>, "id">;
 
 /**
  * UI-D02 (#185).
@@ -39,7 +40,12 @@ export async function simularSalvarEdicao(
     throw new Error("Publicação não editável.");
   }
 
-  const tipoEsperado = dados.tipo === "OFERTA" ? "oferta" : "pedido";
+  const tipoEsperado =
+    dados.tipo === "OFERTA"
+      ? "oferta"
+      : dados.tipo === "CAMPANHA"
+        ? "campanha"
+        : "pedido";
 
   if (publicacao.tipo !== tipoEsperado) {
     throw new Error("Tipo de publicação incompatível.");
@@ -103,6 +109,20 @@ export async function simularSalvarEdicao(
 
     recorrente:
       dados.tipo === "NECESSIDADE" ? dados.recorrente : publicacao.recorrente,
+
+    ...(dados.tipo === "CAMPANHA"
+      ? {
+          campanha: {
+            inicio: dados.inicio,
+            fim: dados.fim,
+            forma_entrega: dados.forma_entrega,
+          },
+
+          resumo: `Campanha · ${itens.length} ${
+            itens.length === 1 ? "tipo de item" : "tipos de itens"
+          }`,
+        }
+      : {}),
   };
 
   const indice = minhasPublicacoesMock.findIndex(

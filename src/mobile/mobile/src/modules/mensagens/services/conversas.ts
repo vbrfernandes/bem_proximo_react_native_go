@@ -243,6 +243,11 @@ export async function abrirConversaDaPublicacao(publicacaoId: string): Promise<s
     'Não foi possível abrir a conversa agora.',
   );
   conferirDono(usuarioId);
+  if (typeof conversa?.id !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversa.id) ||
+      conversa.publicacao?.id !== publicacaoId) {
+    throw new ConversasServiceError('O servidor retornou uma conversa inválida. Tente novamente.', 'servidor');
+  }
   guardarNaLista(conversa);
   return conversa.id;
 }

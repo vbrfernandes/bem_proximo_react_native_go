@@ -26,13 +26,15 @@ import { styles } from './ConfirmarCancelamentoModal.styles';
 type ConfirmarCancelamentoModalProps = {
   publicacaoId: string;
   onFechar: () => void;
-  onConfirmado: () => void;
+  onConcluir: () => void;
+  alteracoesNaoSalvas?: boolean;
 };
 
 export function ConfirmarCancelamentoModal({
   publicacaoId,
   onFechar,
-  onConfirmado,
+  onConcluir,
+  alteracoesNaoSalvas = false,
 }: ConfirmarCancelamentoModalProps) {
   const [motivo, setMotivo] =
     useState<string | null>(null);
@@ -51,11 +53,18 @@ export function ConfirmarCancelamentoModal({
 
   const executandoRef = useRef(false);
 
+
   function fechar() {
     if (executandoRef.current) return;
 
+    if (cancelado) {
+      onConcluir();
+      return;
+    }
+
     onFechar();
   }
+
 
   async function confirmar() {
     if (executandoRef.current || cancelado) {
@@ -75,7 +84,6 @@ export function ConfirmarCancelamentoModal({
       );
 
       setCancelado(true);
-      onConfirmado();
     } catch {
       setErro(
         'Não foi possível cancelar a publicação. Tente novamente.',
@@ -108,22 +116,22 @@ export function ConfirmarCancelamentoModal({
                 styles.iconeAlerta,
 
                 cancelado &&
-                  styles.iconeSucesso,
+                styles.iconeSucesso,
               ]}
             >
               <SymbolView
                 name={
                   cancelado
                     ? {
-                        ios: 'checkmark.circle',
-                        android: 'check_circle',
-                        web: 'check_circle',
-                      }
+                      ios: 'checkmark.circle',
+                      android: 'check_circle',
+                      web: 'check_circle',
+                    }
                     : {
-                        ios: 'exclamationmark.triangle',
-                        android: 'warning',
-                        web: 'warning',
-                      }
+                      ios: 'exclamationmark.triangle',
+                      android: 'warning',
+                      web: 'warning',
+                    }
                 }
                 size={32}
                 tintColor={
@@ -144,9 +152,13 @@ export function ConfirmarCancelamentoModal({
                 </Text>
 
                 <Text style={styles.descricao}>
-                  O status da publicação foi atualizado
-                  na demonstração. Você poderá
-                  consultá-la na aba Canceladas.
+                  Ela deixará de aparecer para outras
+                  pessoas. Essa ação não pode ser
+                  desfeita neste fluxo.
+
+                  {alteracoesNaoSalvas
+                    ? '\n\nAs alterações não salvas também serão descartadas.'
+                    : ''}
                 </Text>
 
                 <Pressable
@@ -212,7 +224,7 @@ export function ConfirmarCancelamentoModal({
                         styles.motivoValor,
 
                         !motivo &&
-                          styles.motivoPlaceholder,
+                        styles.motivoPlaceholder,
                       ]}
                     >
                       {motivo ?? 'Selecione'}
@@ -260,7 +272,7 @@ export function ConfirmarCancelamentoModal({
                               styles.opcao,
 
                               selecionado &&
-                                styles.opcaoAtiva,
+                              styles.opcaoAtiva,
                             ]}
                           >
                             <Text
@@ -308,10 +320,10 @@ export function ConfirmarCancelamentoModal({
                       styles.confirmar,
 
                       cancelando &&
-                        styles.desabilitado,
+                      styles.desabilitado,
 
                       pressed &&
-                        styles.pressionado,
+                      styles.pressionado,
                     ]}
                   >
                     {cancelando ? (
@@ -338,10 +350,10 @@ export function ConfirmarCancelamentoModal({
                       styles.manter,
 
                       cancelando &&
-                        styles.desabilitado,
+                      styles.desabilitado,
 
                       pressed &&
-                        styles.pressionado,
+                      styles.pressionado,
                     ]}
                   >
                     <Text style={styles.manterTexto}>

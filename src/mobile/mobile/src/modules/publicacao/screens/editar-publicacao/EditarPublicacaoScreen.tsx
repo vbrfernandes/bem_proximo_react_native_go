@@ -29,6 +29,7 @@ import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
 import { CamposOferta } from "../../components/CamposOferta";
 import { CamposNecessidade } from "../../components/CamposNecessidade";
 import { CamposCampanha } from "../../components/CamposCampanha";
+import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamentoModal";
 
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 
@@ -218,16 +219,31 @@ function PaginaEdicao({
   const [salvo, setSalvo] = useState(false);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
 
+  const [cancelamentoAberto, setCancelamentoAberto] = useState(false);
+
   const enviandoRef = useRef(false);
 
-  const pedirSaida = useSaidaComConfirmacao(alterado && !salvo, salvando, {
-    onSair: voltar,
-    titulo: "Descartar alterações?",
-    mensagem: "As alterações não salvas serão perdidas.",
-  });
+  const pedirSaida = useSaidaComConfirmacao(
+    alterado && !salvo,
+    salvando || cancelamentoAberto,
+    {
+      onSair: voltar,
+      titulo: "Descartar alterações?",
+      mensagem: "As alterações não salvas serão perdidas.",
+    },
+  );
 
+  function abrirCancelamento() {
+    if (enviandoRef.current || salvando || salvo) {
+      return;
+    }
+
+    setCancelamentoAberto(true);
+  }
   async function salvar() {
-    if (enviandoRef.current || salvo) return;
+    if (enviandoRef.current || salvo || cancelamentoAberto) {
+      return;
+    }
 
     setErroEnvio(null);
 
@@ -362,17 +378,70 @@ function PaginaEdicao({
                       Cancelar edição
                     </Text>
                   </Pressable>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Cancelar publicação"
+                    accessibilityState={{
+                      disabled: salvando,
+                    }}
+                    disabled={salvando}
+                    onPress={abrirCancelamento}
+                    style={({ pressed }) => [
+                      edicaoStyles.cancelar,
+                      visualEdicao && visualStyles.cancelar,
+                      salvando && edicaoStyles.desabilitado,
+                      pressed && { opacity: 0.75 },
+                    ]}
+                  >
+                    <SymbolView
+                      name={{
+                        ios: "trash",
+                        android: "delete_outline",
+                        web: "delete_outline",
+                      }}
+                      size={19}
+                      tintColor={UI.error}
+                    />
+
+                    <Text
+                      style={[
+                        edicaoStyles.cancelarTexto,
+                        visualEdicao && visualStyles.cancelarTexto,
+                      ]}
+                    >
+                      Cancelar publicação
+                    </Text>
+                  </Pressable>
                 </View>
               </>
             )}
+
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {cancelamentoAberto ? (
+        <ConfirmarCancelamentoModal
+          key={publicacaoId}
+          publicacaoId={publicacaoId}
+          alteracoesNaoSalvas={alterado && !salvo}
+          onFechar={() => {
+            setCancelamentoAberto(false);
+          }}
+          onConcluir={() => {
+            setCancelamentoAberto(false);
+            router.dismissTo("/publicacao/minhas");
+          }}
+        />
+      ) : null}
+
     </SafeAreaView>
   );
 }
 
 type FormularioEdicaoProps = {
+
   publicacao: PublicacaoPropriaMock;
   falhar: boolean;
 };

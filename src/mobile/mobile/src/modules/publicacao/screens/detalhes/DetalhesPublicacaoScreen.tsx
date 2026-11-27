@@ -150,12 +150,12 @@ export default function DetalhesPublicacaoScreen() {
   const statusAtual = rotuloStatusPublicacao(publicacao);
 
   const opcoesSituacao =
-  publicacao.status === "CANCELADA"
-    ? [
+    publicacao.status === "CANCELADA"
+      ? [
         ...SITUACOES[publicacao.tipo],
         "Cancelada",
       ]
-    : SITUACOES[publicacao.tipo];
+      : SITUACOES[publicacao.tipo];
 
   const ativa = publicacao.status === "ATIVA";
 
@@ -505,18 +505,21 @@ export default function DetalhesPublicacaoScreen() {
         </View>
       </View>
 
+
       {cancelamentoAberto ? (
         <ConfirmarCancelamentoModal
           key={publicacao.id}
           publicacaoId={publicacao.id}
-          onFechar={() =>
-            setCancelamentoAberto(false)
-          }
-          onConfirmado={() =>
-            atualizar((atual) => atual + 1)
-          }
+          onFechar={() => {
+            setCancelamentoAberto(false);
+          }}
+          onConcluir={() => {
+            setCancelamentoAberto(false);
+            router.dismissTo("/publicacao/minhas");
+          }}
         />
       ) : null}
+
 
     </SafeAreaView>
   );

@@ -45,6 +45,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "test:contato": "node --test scripts/test-contato.cjs",
     "test:cadastro": "node --test scripts/test-cadastro.cjs"
   },
   "private": true

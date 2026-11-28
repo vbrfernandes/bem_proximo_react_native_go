@@ -34,6 +34,8 @@ export class ConversasServiceError extends Error {
   }
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const MENSAGEM_SESSAO = 'Sua sessão expirou. Entre novamente para ver suas conversas.';
 
 // Cópia da última lista, para o chat abrir sem buscar tudo de novo. É
@@ -55,9 +57,9 @@ supabase.auth.onAuthStateChange((_evento, sessao) => {
 type Sessao = { token: string; usuarioId: string };
 
 async function sessaoAtual(): Promise<Sessao> {
-  const { data } = await supabase.auth.getSession();
+  const { data, error } = await supabase.auth.getSession();
   const sessao = data.session;
-  if (!sessao) {
+  if (error || !sessao) {
     trocarDono(null);
     throw new ConversasServiceError(MENSAGEM_SESSAO, 'sessao');
   }
@@ -236,8 +238,16 @@ export async function abrirConversaDaPublicacao(
   publicacaoId: string,
   signal?: AbortSignal,
 ): Promise<string> {
-  const cancelamento = () => new ConversasServiceError('Abertura da conversa cancelada.', 'conexao');
+  const cancelamento = () =>
+    new ConversasServiceError('Abertura da conversa cancelada.', 'conexao');
   if (signal?.aborted) throw cancelamento();
+  if (!UUID.test(publicacaoId)) {
+    throw new ConversasServiceError(
+      'Identificador de publicação inválido.',
+      'validacao',
+    );
+  }
+  publicacaoId = publicacaoId.toLowerCase();
 
   const { token, usuarioId } = await sessaoAtual();
   if (signal?.aborted) throw cancelamento();
@@ -255,26 +265,38 @@ export async function abrirConversaDaPublicacao(
     });
     if (controller.signal.aborted) throw cancelamento();
 
-    const conversa = dadosOuErro(resultado, 'Não foi possível abrir a conversa agora.');
+    const conversa = dadosOuErro(
+      resultado,
+      'Não foi possível abrir a conversa agora.',
+    );
     conferirDono(usuarioId);
     if (
       typeof conversa?.id !== 'string' ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversa.id) ||
+      !UUID.test(conversa.id) ||
       conversa.publicacao?.id !== publicacaoId ||
       typeof conversa.publicacao.titulo !== 'string' ||
       typeof conversa.publicacao.local !== 'string' ||
       typeof conversa.participante?.usuario_id !== 'string' ||
+      !UUID.test(conversa.participante.usuario_id) ||
+      conversa.participante.usuario_id.toLowerCase() ===
+        usuarioId.toLowerCase() ||
       typeof conversa.participante.nome !== 'string' ||
       typeof conversa.participante.perfil_verificado !== 'boolean'
     ) {
-      throw new ConversasServiceError('O servidor retornou uma conversa inválida. Tente novamente.', 'servidor');
+      throw new ConversasServiceError(
+        'O servidor retornou uma conversa inválida. Tente novamente.',
+        'servidor',
+      );
     }
     guardarNaLista(conversa);
     return conversa.id;
   } catch (erro) {
     if (signal?.aborted) throw cancelamento();
     if (controller.signal.aborted) {
-      throw new ConversasServiceError('A abertura da conversa demorou demais. Tente novamente.', 'conexao');
+      throw new ConversasServiceError(
+        'A abertura da conversa demorou demais. Tente novamente.',
+        'conexao',
+      );
     }
     throw erro;
   } finally {

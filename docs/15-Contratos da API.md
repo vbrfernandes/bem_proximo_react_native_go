@@ -758,7 +758,7 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 
 - #219 e #220 podem reutilizar `src/mobile/mobile/src/modules/oportunidades/types.ts` e `service.ts`.
 - #222 deve persistir `publicacao` e a especialização correspondente antes de o registro aparecer nas consultas; precisa alinhar os nomes dos campos e os valores de situação.
-- A interface de filtros da #178 usa a consulta real. As telas de detalhe usam IDs persistidos e ainda serão conciliadas com o layout da #180. O contato depende da #224.
+- A interface de filtros da #178 usa a consulta real. As telas de detalhe usam IDs persistidos e ainda serão conciliadas com o layout da #180. O contato usa `POST /conversas`, entregue pela #224, com o ID real da publicação e navegação pelo ID de conversa retornado.
 - O card de instituição abre o perfil público da etapa 5 da #221. Na entrega integrada da tela 49, o envio fica desativado até a #226. Consulte a seção [Perfil público da instituição](#11-perfil-público-da-instituição) deste documento.
 
 ### Testes e validações
@@ -802,3 +802,11 @@ Esta PR (#257) fica **baseada na branch da PR #256** enquanto a #256 não estive
 A validação automática do backend executa `TestIntegracaoPerfilInstitucionalPostgres` no PostgreSQL efêmero da GitHub Actions; consulte o resultado na PR #257 antes do merge.
 
 O campo `localidade` do perfil institucional usa o endereço principal. Na ausência de principal, seleciona o primeiro endereço com CEP, ordenado por criação e ID. A resposta expõe somente bairro, cidade e UF.
+
+### Contato nos detalhes públicos (#282)
+
+- A conciliação da interface da #180/PR #296 mantém consulta por UUID, contato real, formulário de denúncia com contexto e atalho de doação simulada da release (#225 permanece responsável pela persistência da doação). Explorar continua utilizando o serviço real, sem incorporar o fallback para mocks da PR #296.
+- A abertura valida UUID da publicação, conversa e participante, rejeita participante igual ao usuário autenticado e só atualiza o cache após conferir a conta atual. UUIDs de entrada em maiúsculas são normalizados. A autorização do proprietário e de terceiros permanece no backend, conforme seção 6.8; o detalhe público não expõe o UUID do proprietário.
+- Toques repetidos são bloqueados durante a abertura. Saída da tela, mudança de publicação ou de conta cancelam o contexto; respostas antigas não navegam nem liberam o bloqueio de uma tentativa posterior. O timeout de 15 segundos permite tentar novamente com a mesma publicação, respeitando a idempotência da API.
+- Prazo da campanha continua validado pelo backend ao criar a conversa. Conversas existentes permanecem acessíveis pela lista de mensagens, mesmo quando o detalhe público deixa de estar disponível.
+- Dados de arrecadação, telefone e e-mail não previstos na consulta pública não são preenchidos com valores simulados. Não há alteração de rotas, schema ou migrations nesta entrega.

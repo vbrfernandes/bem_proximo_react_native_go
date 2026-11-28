@@ -38,3 +38,6 @@ jobs:
 
       - name: Verificar TypeScript
         run: npx tsc --noEmit
+
+      - name: Verificar contato real e cancelamento
+        run: npm run test:contato

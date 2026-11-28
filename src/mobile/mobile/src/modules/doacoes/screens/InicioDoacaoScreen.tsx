@@ -10,19 +10,22 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
+import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
 import { obterDoacaoMock } from '@/modules/doacoes/doacoes.mock';
 
 import { styles } from './doacoes.styles';
 
 export default function InicioDoacaoScreen() {
+  const { sessao } = useSessao();
+const usuarioId = sessao?.user.id;
   const { publicacaoId } = useLocalSearchParams<{
     publicacaoId?: string;
   }>();
 
   const doacao =
-    typeof publicacaoId === 'string'
-      ? obterDoacaoMock(publicacaoId)
-      : null;
+  typeof publicacaoId === 'string' && usuarioId
+    ? obterDoacaoMock(publicacaoId, usuarioId)
+    : null;
 
   function voltar() {
     if (router.canGoBack()) {

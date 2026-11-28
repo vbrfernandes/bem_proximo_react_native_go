@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
 
   conteudo: {
     paddingHorizontal: 20,
-    paddingBottom: 185,
+    paddingBottom: 24,
   },
 
   cabecalho: {
@@ -308,16 +308,13 @@ export const styles = StyleSheet.create({
   },
 
   footer: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 35, // Sobe os dois botões em 35 pixels
     paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 10,
+    paddingTop: 12,
+    paddingBottom: 12,
     gap: 10,
-    backgroundColor: "transparent",
-    zIndex: 10,
+    backgroundColor: UI.background,
+    borderTopWidth: 1,
+    borderTopColor: UI.border,
   },
 
   espacoBotoes: {
@@ -369,5 +366,40 @@ export const styles = StyleSheet.create({
     color: UI.navy,
     fontSize: 14,
     fontWeight: "700",
+  },
+  campoData: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: UI.border,
+    borderRadius: 12,
+    backgroundColor: UI.surface,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: UI.navy,
+    fontSize: 16,
+  },
+
+  campoMensagem: {
+    minHeight: 100,
+    maxHeight: 180,
+    borderWidth: 1,
+    borderColor: UI.border,
+    borderRadius: 12,
+    backgroundColor: UI.surface,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: UI.navy,
+    fontSize: 14,
+    lineHeight: 21,
+    textAlignVertical: "top",
+  },
+
+  mensagemEnviada: {
+    backgroundColor: "#E8F3ED",
+    borderRadius: 12,
+    padding: 12,
+    gap: 4,
+    alignSelf: "flex-end",
+    maxWidth: "90%",
   },
 });

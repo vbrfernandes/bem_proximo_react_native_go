@@ -282,3 +282,11 @@ export interface PublicacaoApi {
   fim?: string;
   forma_entrega?: string;
 }
+
+// Situacoes da doacao conforme o enum status_doacao.
+export type StatusDoacao =
+  | 'EM_NEGOCIACAO'
+  | 'AGUARDANDO_ENTREGA'
+  | 'AGUARDANDO_CONFIRMACAO'
+  | 'CONCLUIDA'
+  | 'CANCELADA';

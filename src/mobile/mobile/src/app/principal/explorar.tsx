@@ -21,12 +21,19 @@ import { UI, spacing } from "@/styles/tokens";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
   ErroConexaoOportunidades,
+  ErroOportunidades,
   listarOportunidades,
 } from "@/modules/oportunidades/service";
 import type {
   Oportunidade,
   TipoOportunidade,
 } from "@/modules/oportunidades/types";
+import {
+  publicacoesMock,
+  type PublicacaoMock,
+} from "@/modules/explorar/explorar.mock";
+
+type PublicacaoExibida = Oportunidade | PublicacaoMock;
 
 const categoriasExplorar: {
   id: TipoOportunidade;
@@ -38,16 +45,20 @@ const categoriasExplorar: {
   { id: "instituicao", label: "Instituições" },
 ];
 
-function rotuloSituacao(item: Oportunidade): string {
+function rotuloSituacao(item: PublicacaoExibida): string {
   if (item.tipo === "pedido") {
     switch (item.prioridade) {
       case "URGENTE":
+      case "Urgente":
         return "Urgente";
       case "ALTA":
+      case "Alta":
         return "Alta";
       case "MEDIA":
+      case "Média":
         return "Média";
       case "BAIXA":
+      case "Baixa":
         return "Baixa";
       default:
         return "Pedido";
@@ -58,7 +69,7 @@ function rotuloSituacao(item: Oportunidade): string {
     return "Instituição";
   }
 
-  return item.status === "ATIVA" ? "Ativa" : item.status;
+  return item.status === "ATIVA" ? "Ativa" : (item.status ?? "");
 }
 
 export default function ExplorarScreen() {
@@ -72,7 +83,7 @@ export default function ExplorarScreen() {
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
-  const [publicacoes, setPublicacoes] = useState<Oportunidade[]>([]);
+  const [publicacoes, setPublicacoes] = useState<PublicacaoExibida[]>([]);
   const [proximaPagina, setProximaPagina] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [carregandoMais, setCarregandoMais] = useState(false);
@@ -114,6 +125,83 @@ export default function ExplorarScreen() {
     [filtros, buscaAplicada],
   );
 
+  const filtrarMocks = useCallback((): PublicacaoMock[] => {
+    const termo = buscaAplicada.trim().toLocaleLowerCase("pt-BR");
+
+    const prioridadeParaFiltro: Record<string, string> = {
+      Urgente: "URGENTE",
+      Alta: "ALTA",
+      Média: "MEDIA",
+      Baixa: "BAIXA",
+    };
+
+    const resultados = publicacoesMock.filter((item) => {
+      if (filtros.tipo !== "todos" && item.tipo !== filtros.tipo) {
+        return false;
+      }
+
+      if (
+        filtros.categoria !== "Todas" &&
+        item.categoria.toLocaleLowerCase("pt-BR") !==
+          filtros.categoria.toLocaleLowerCase("pt-BR")
+      ) {
+        return false;
+      }
+
+      if (
+        filtros.prioridade !== "Todas" &&
+        prioridadeParaFiltro[item.prioridade ?? ""] !== filtros.prioridade
+      ) {
+        return false;
+      }
+
+      if (
+        filtros.local.trim() &&
+        !item.local
+          .toLocaleLowerCase("pt-BR")
+          .includes(filtros.local.trim().toLocaleLowerCase("pt-BR"))
+      ) {
+        return false;
+      }
+
+      if (termo) {
+        const conteudo = [
+          item.titulo,
+          item.descricao,
+          item.categoria,
+          item.local,
+          item.instituicao ?? "",
+        ]
+          .join(" ")
+          .toLocaleLowerCase("pt-BR");
+
+        if (!conteudo.includes(termo)) return false;
+      }
+
+      return true;
+    });
+
+    if (filtros.ordem === "titulo") {
+      resultados.sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"));
+    }
+
+    if (filtros.ordem === "prioridade") {
+      const peso: Record<string, number> = {
+        Urgente: 1,
+        Alta: 2,
+        Média: 3,
+        Baixa: 4,
+      };
+
+      resultados.sort(
+        (a, b) =>
+          (peso[a.prioridade ?? ""] ?? 5) - (peso[b.prioridade ?? ""] ?? 5),
+      );
+    }
+
+    return resultados;
+  }, [filtros, buscaAplicada]);
+
   useEffect(() => {
     const timeout = setTimeout(() => setBuscaAplicada(busca.trim()), 350);
     return () => clearTimeout(timeout);
@@ -124,6 +212,7 @@ export default function ExplorarScreen() {
     controlador.current?.abort();
     controlador.current = atual;
     emPaginacao.current = false;
+
     setCarregando(true);
     setCarregandoMais(false);
     setErro(null);
@@ -133,23 +222,37 @@ export default function ExplorarScreen() {
     listarOportunidades(parametros(1), atual.signal)
       .then((pagina) => {
         if (atual.signal.aborted) return;
+
         setPublicacoes(pagina.dados);
         setProximaPagina(pagina.proxima_pagina);
       })
       .catch((e: unknown) => {
-        if (!atual.signal.aborted) {
-          setErro(
-            e instanceof Error
-              ? e
-              : new Error("Falha ao carregar oportunidades."),
-          );
+        if (atual.signal.aborted) return;
+
+        const recursoNaoEncontrado =
+          e instanceof ErroOportunidades &&
+          !(e instanceof ErroConexaoOportunidades) &&
+          /não encontrado|não encontrada|not found/i.test(e.message);
+
+        if (recursoNaoEncontrado) {
+          setPublicacoes(filtrarMocks());
+          setProximaPagina(null);
+          setErro(null);
+          return;
         }
+
+        setErro(
+          e instanceof Error
+            ? e
+            : new Error("Falha ao carregar oportunidades."),
+        );
       })
       .finally(() => {
         if (!atual.signal.aborted) setCarregando(false);
       });
+
     return () => atual.abort();
-  }, [parametros, revisao]);
+  }, [parametros, revisao, filtrarMocks]);
 
   const carregarMais = useCallback(
     async (repetir = false) => {
@@ -200,15 +303,23 @@ export default function ExplorarScreen() {
     },
     [proximaPagina, carregando, erro, parametros],
   );
-
-  const abrirDetalhe = useCallback((item: Oportunidade) => {
+  const abrirDetalhe = useCallback((item: Oportunidade | PublicacaoMock) => {
     if (item.tipo === "instituicao") {
-      router.push({ pathname: "/instituicoes/[id]", params: { id: item.id } });
+      if ("criado_em" in item) {
+        router.push({
+          pathname: "/instituicoes/[id]",
+          params: { id: item.id },
+        });
+      }
       return;
     }
+
     router.push({
       pathname: "/oportunidades/[tipo]/[id]",
-      params: { tipo: item.tipo, id: item.id },
+      params: {
+        tipo: item.tipo,
+        id: item.id,
+      },
     });
   }, []);
 
@@ -221,7 +332,7 @@ export default function ExplorarScreen() {
           <PublicacaoCard
             publicacao={item}
             compact
-            mostrarSeta
+            mostrarSeta={item.tipo !== "instituicao" || "criado_em" in item}
             resumo={item.local || "Local não informado"}
             statusTexto={rotuloSituacao(item)}
             onPress={() => abrirDetalhe(item)}

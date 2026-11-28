@@ -12,9 +12,9 @@ import (
 
 type ConsultaPublicacoesProprias interface {
 	ListarProprias(ctx context.Context, usuarioID string) ([]publicacoes.ResumoProprio, error)
-	BuscarPropria(ctx context.Context, usuarioID, id string) (publicacoes.Publicacao, error)
+	DetalharPropria(ctx context.Context, usuarioID, id string) (publicacoes.DetalheProprio, error)
 	AtualizarPropria(ctx context.Context, usuarioID, id string, corpo []byte) (publicacoes.Publicacao, error)
-	CancelarPropria(ctx context.Context, usuarioID, id string) (publicacoes.Publicacao, error)
+	CancelarPropria(ctx context.Context, usuarioID, id string, motivos ...*string) (publicacoes.Publicacao, error)
 }
 
 // RegisterPublicacoesPropriasRoutes registra a consulta privada da #223.
@@ -56,11 +56,11 @@ func operarPublicacaoPropria(consulta ConsultaPublicacoesProprias, operacao stri
 			return
 		}
 		ctx, id := c.Request.Context(), c.Param("id")
-		var pub publicacoes.Publicacao
+		var pub any
 		var err error
 		switch operacao {
 		case "buscar":
-			pub, err = consulta.BuscarPropria(ctx, usuarioID, id)
+			pub, err = consulta.DetalharPropria(ctx, usuarioID, id)
 		case "atualizar":
 			corpo, ok := lerCorpoJSON(c)
 			if !ok {
@@ -68,12 +68,14 @@ func operarPublicacaoPropria(consulta ConsultaPublicacoesProprias, operacao stri
 			}
 			pub, err = consulta.AtualizarPropria(ctx, usuarioID, id, corpo)
 		case "cancelar":
-			// A confirmação é feita pelo app antes de chamar esta rota sem corpo.
+			var motivo *string
 			if c.Request.ContentLength != 0 {
-				WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Cancelamento não aceita corpo.", nil)
-				return
+				corpo, ok := lerCorpoJSON(c)
+				if !ok { return }
+				motivo, err = publicacoes.DecodificarCancelamento(corpo)
+				if err != nil { respostaErroPublicacao(c,err); return }
 			}
-			pub, err = consulta.CancelarPropria(ctx, usuarioID, id)
+			pub, err = consulta.CancelarPropria(ctx, usuarioID, id, motivo)
 		}
 		switch {
 		case errors.Is(err, publicacoes.ErrPublicacaoPropriaNaoEncontrada):

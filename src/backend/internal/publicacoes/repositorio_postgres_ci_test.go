@@ -139,13 +139,16 @@ func TestIntegracaoPublicacoesPostgres(t *testing.T) {
 		if _, err := pool.Exec(ctx, `UPDATE public.doacao SET status='CANCELADA' WHERE id=$1::uuid`, doacao); err != nil {
 			t.Fatal(err)
 		}
-		pub, err = repo.CancelarPropria(ctx, dono, id)
+		motivo := "Mudança de planejamento"
+		pub, err = repo.CancelarPropria(ctx, dono, id, &motivo)
 		if err != nil || pub.Status != "CANCELADA" {
 			t.Fatalf("cancelar: %+v %v", pub, err)
 		}
 		if _, err := repo.CancelarPropria(ctx, dono, id); err != nil {
 			t.Fatalf("repetir cancelamento: %v", err)
 		}
+		detalhe, err := repo.DetalharPropria(ctx, dono, id)
+		if err != nil || detalhe.MotivoCancelamento == nil || *detalhe.MotivoCancelamento != motivo || !detalhe.DoacoesVinculadas || detalhe.DoacoesEmAndamento { t.Fatalf("detalhe cancelado: %+v %v", detalhe, err) }
 		if _, err := repo.AtualizarPropria(ctx, dono, id, corpo); !errors.Is(err, ErrSituacaoPublicacao) {
 			t.Fatalf("edição cancelada: %v", err)
 		}

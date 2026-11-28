@@ -33,24 +33,10 @@ import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamen
 
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 
-import {
-  buscarMinhaPublicacao,
-  USUARIO_FICTICIO_ID,
-  type PublicacaoPropriaMock,
-} from "../../mocks/minhasPublicacoes.mock";
-
-import {
-  categoriaIdPorNome,
-  categoriasEdicaoMock,
-  dadosEdicaoMock,
-  enderecosEdicaoMock,
-  unidadeEdicao,
-} from "../../mocks/dadosEdicao.mock";
-
-import {
-  simularSalvarEdicao,
-  type DadosEdicao,
-} from "../../services/edicaoSimulada";
+import { salvarEdicao, type DadosEdicao, type PublicacaoPropria } from "../../services/proprias";
+import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
+import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
+import type { DadosCamposPublicacao } from "../../components/CamposOferta";
 
 import {
   CAMPO_API,
@@ -69,7 +55,6 @@ import {
 
 import {
   itensParaApi,
-  OPCOES_PRIORIDADE,
   semEspacosExtras,
   temErros,
   type Erros,
@@ -77,14 +62,6 @@ import {
 
 import { styles } from "../formulario-publicacao.styles";
 import { edicaoStyles } from "./editar-publicacao.styles";
-
-const categoriasValidas = new Set(
-  categoriasEdicaoMock.map((categoria) => categoria.id),
-);
-
-const enderecosValidos = new Set(
-  enderecosEdicaoMock.map((endereco) => endereco.id),
-);
 
 function voltar() {
   if (router.canGoBack()) {
@@ -119,7 +96,7 @@ function useErrosEdicao() {
 
 // Converte a publicação escolhida no rascunho de oferta.
 function criarRascunhoOferta(
-  publicacao: PublicacaoPropriaMock,
+  publicacao: PublicacaoPropria,
 ): RascunhoOferta {
   return {
     titulo: publicacao.titulo,
@@ -128,42 +105,29 @@ function criarRascunhoOferta(
 
     itens: publicacao.itens.map((item) => ({
       chave: item.id,
-      categoriaId: categoriaIdPorNome(item.categoria),
+      categoriaId: item.categoria_id,
       nome: item.nome,
       quantidade: String(item.quantidade),
-      unidade: unidadeEdicao(item.unidade),
+      unidade: item.unidade,
       condicao: item.condicao ?? null,
+      tamanho:item.tamanho,
     })),
   };
 }
 
 // Converte a publicação escolhida no formulário de necessidade.
 function criarRascunhoNecessidade(
-  publicacao: PublicacaoPropriaMock,
+  publicacao: PublicacaoPropria,
 ): FormularioNecessidade {
-  const item = publicacao.itens[0];
-
   return {
-    titulo: publicacao.titulo,
-    descricao: publicacao.descricao,
-
-    categoriaId: categoriaIdPorNome(item.categoria),
-    item: item.nome,
-    quantidade: String(item.quantidade),
-    unidade: unidadeEdicao(item.unidade),
-
-    prioridade:
-      OPCOES_PRIORIDADE.find((opcao) => opcao.valor === item.prioridade)
-        ?.valor ?? null,
-
-    recorrencia: publicacao.recorrente ? "RECORRENTE" : "PONTUAL",
-
-    enderecoId: publicacao.enderecoId ?? null,
+    titulo:publicacao.titulo,descricao:publicacao.descricao,
+    itens:publicacao.itens.map(item=>({chave:item.id,categoriaId:item.categoria_id,nome:item.nome,quantidade:String(item.quantidade),unidade:item.unidade,condicao:null,prioridade:item.prioridade??null,tamanho:item.tamanho})),
+    recorrencia:publicacao.recorrente?"RECORRENTE":"PONTUAL",enderecoId:publicacao.enderecoId,
   };
 }
 
 function criarRascunhoCampanha(
-  publicacao: PublicacaoPropriaMock,
+  publicacao: PublicacaoPropria,
 ): RascunhoCampanha {
   return {
     titulo: publicacao.titulo,
@@ -179,11 +143,13 @@ function criarRascunhoCampanha(
 
     itens: publicacao.itens.map((item) => ({
       chave: item.id,
-      categoriaId: categoriaIdPorNome(item.categoria),
+      categoriaId: item.categoria_id,
       nome: item.nome,
       quantidade: String(item.quantidade),
-      unidade: unidadeEdicao(item.unidade),
+      unidade: item.unidade,
       condicao: null,
+      prioridade:item.prioridade,
+      tamanho:item.tamanho,
     })),
   };
 }
@@ -194,7 +160,6 @@ type PaginaEdicaoProps = {
   subtitulo: string;
   alterado: boolean;
   comErros: boolean;
-  falhar: boolean;
   preparar: () => DadosEdicao | null;
   children: ReactNode;
 };
@@ -209,7 +174,6 @@ function PaginaEdicao({
   subtitulo,
   alterado,
   comErros,
-  falhar,
   preparar,
   children,
 }: PaginaEdicaoProps) {
@@ -255,11 +219,11 @@ function PaginaEdicao({
     setSalvando(true);
 
     try {
-      await simularSalvarEdicao(publicacaoId, dados, falhar);
+      await salvarEdicao(publicacaoId, dados);
 
       setSalvo(true);
-    } catch {
-      setErroEnvio("Não foi possível simular o salvamento. Tente novamente.");
+    } catch (e) {
+      setErroEnvio(e instanceof Error ? e.message : "Não foi possível salvar. Tente novamente.");
     } finally {
       enviandoRef.current = false;
       setSalvando(false);
@@ -295,7 +259,7 @@ function PaginaEdicao({
               <>
                 <AvisoPublicacao
                   titulo="Alterações salvas"
-                  texto="A publicação foi atualizada apenas na demonstração. Nenhum dado foi enviado à API."
+                  texto="A publicação foi atualizada com sucesso."
                 />
 
                 <View
@@ -442,15 +406,15 @@ function PaginaEdicao({
 
 type FormularioEdicaoProps = {
 
-  publicacao: PublicacaoPropriaMock;
-  falhar: boolean;
+  publicacao: PublicacaoPropria;
+  dados: DadosCamposPublicacao;
 };
 
 // --------------------------------------------------
 // EDITAR OFERTA
 // --------------------------------------------------
 
-function EditarOferta({ publicacao, falhar }: FormularioEdicaoProps) {
+function EditarOferta({ publicacao, dados }: FormularioEdicaoProps) {
   const [inicial] = useState(() => criarRascunhoOferta(publicacao));
 
   const [formulario, setFormulario] = useState<RascunhoOferta>(inicial);
@@ -470,8 +434,8 @@ function EditarOferta({ publicacao, falhar }: FormularioEdicaoProps) {
   function preparar(): DadosEdicao | null {
     const novosErros = validarOferta(
       formulario,
-      categoriasValidas,
-      enderecosValidos,
+      new Set(dados.categorias.map(c=>c.id)),
+      new Set(dados.enderecos.map(e=>e.id)),
     );
 
     setErros(novosErros);
@@ -502,11 +466,10 @@ function EditarOferta({ publicacao, falhar }: FormularioEdicaoProps) {
         subtitulo="Atualize as informações para manter sua oferta correta."
         alterado={alterado}
         comErros={temErros(erros)}
-        falhar={falhar}
         preparar={preparar}
       >
         <CamposOferta
-          dados={dadosEdicaoMock}
+          dados={dados}
           titulo={formulario.titulo}
           descricao={formulario.descricao}
           itens={formulario.itens}
@@ -527,7 +490,7 @@ function EditarOferta({ publicacao, falhar }: FormularioEdicaoProps) {
 // EDITAR NECESSIDADE
 // --------------------------------------------------
 
-function EditarNecessidade({ publicacao, falhar }: FormularioEdicaoProps) {
+function EditarNecessidade({ publicacao, dados }: FormularioEdicaoProps) {
   const [inicial] = useState(() => criarRascunhoNecessidade(publicacao));
 
   const [formulario, setFormulario] = useState<FormularioNecessidade>(inicial);
@@ -549,8 +512,8 @@ function EditarNecessidade({ publicacao, falhar }: FormularioEdicaoProps) {
   function preparar(): DadosEdicao | null {
     const novosErros = validarNecessidade(
       formulario,
-      categoriasValidas,
-      enderecosValidos,
+      new Set(dados.categorias.map(c=>c.id)),
+      new Set(dados.enderecos.map(e=>e.id)),
     );
 
     setErros(novosErros);
@@ -570,14 +533,14 @@ function EditarNecessidade({ publicacao, falhar }: FormularioEdicaoProps) {
         subtitulo="Atualize as informações do que você precisa receber."
         alterado={formularioAlterado(formulario, inicial)}
         comErros={temErros(erros)}
-        falhar={falhar}
         preparar={preparar}
       >
         <CamposNecessidade
-          dados={dadosEdicaoMock}
+          dados={dados}
           formulario={formulario}
           erros={erros}
           alterar={alterar}
+          limparErro={limparErro}
         />
       </PaginaEdicao>
     </VisualEdicaoOfertaContext.Provider>
@@ -588,7 +551,7 @@ function EditarNecessidade({ publicacao, falhar }: FormularioEdicaoProps) {
 // EDITAR CAMPANHA — UI-D03
 // --------------------------------------------------
 
-function EditarCampanha({ publicacao, falhar }: FormularioEdicaoProps) {
+function EditarCampanha({ publicacao, dados }: FormularioEdicaoProps) {
   const [inicial] = useState(() => criarRascunhoCampanha(publicacao));
 
   const [formulario, setFormulario] = useState<RascunhoCampanha>(inicial);
@@ -608,8 +571,8 @@ function EditarCampanha({ publicacao, falhar }: FormularioEdicaoProps) {
   function preparar(): DadosEdicao | null {
     const { erros: novosErros, periodo } = validarCampanha(
       formulario,
-      categoriasValidas,
-      enderecosValidos,
+      new Set(dados.categorias.map(c=>c.id)),
+      new Set(dados.enderecos.map(e=>e.id)),
     );
 
     setErros(novosErros);
@@ -646,11 +609,10 @@ function EditarCampanha({ publicacao, falhar }: FormularioEdicaoProps) {
         subtitulo="Atualize o que a sua organização precisa e o prazo da arrecadação."
         alterado={alterado}
         comErros={temErros(erros)}
-        falhar={falhar}
         preparar={preparar}
       >
         <CamposCampanha
-          dados={dadosEdicaoMock}
+          dados={dados}
           formulario={formulario}
           erros={erros}
           alterar={alterar}
@@ -666,62 +628,20 @@ function EditarCampanha({ publicacao, falhar }: FormularioEdicaoProps) {
 // --------------------------------------------------
 
 export default function EditarPublicacaoScreen() {
-  const { id, demo } = useLocalSearchParams<{
-    id?: string;
-    demo?: string;
-  }>();
-
-  const publicacao = buscarMinhaPublicacao(
-    typeof id === "string" ? id : "",
-    USUARIO_FICTICIO_ID,
-  );
-
-  if (
-    !publicacao ||
-    publicacao.autorId !== USUARIO_FICTICIO_ID ||
-    publicacao.status !== "ATIVA" ||
-    (publicacao.tipo !== "oferta" &&
-      publicacao.tipo !== "pedido" &&
-      publicacao.tipo !== "campanha") ||
-    (publicacao.tipo === "pedido" && publicacao.itens.length !== 1)
-  ) {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <View style={edicaoStyles.indisponivel}>
-          <Text style={edicaoStyles.tituloIndisponivel}>
-            Publicação não editável
-          </Text>
-
-          <Text style={edicaoStyles.descricaoIndisponivel}>
-            Esta publicação não foi encontrada ou não está disponível para
-            edição.
-          </Text>
-
-          <AppButton title="Voltar às publicações" onPress={voltar} />
-        </View>
-      </SafeAreaView>
-    );
+  const {id}=useLocalSearchParams<{id?:string}>();
+  const consulta=usePublicacaoPropria(typeof id==="string"?id:"");
+  const dados=useDadosPublicacao();
+  const publicacao=consulta.publicacao;
+  if(consulta.carregando||dados.carregando) return <SafeAreaView style={styles.safeArea}><ActivityIndicator color={UI.teal} size="large" style={styles.carregando}/></SafeAreaView>;
+  if(consulta.erro||dados.erroCategorias||dados.erroEnderecos||!publicacao||publicacao.status!=="ATIVA"||publicacao.doacoesVinculadas){
+    return <SafeAreaView style={styles.safeArea}><View style={edicaoStyles.indisponivel}>
+      <Text style={edicaoStyles.tituloIndisponivel}>Publicação não editável</Text>
+      <Text style={edicaoStyles.descricaoIndisponivel}>{consulta.erro??dados.erroCategorias??dados.erroEnderecos??"Esta publicação não está disponível para edição."}</Text>
+      {(consulta.erro||dados.erroCategorias||dados.erroEnderecos)&&<AppButton title="Tentar novamente" onPress={()=>{consulta.recarregar();void dados.recarregar();}}/>}
+      <AppButton title="Voltar às publicações" onPress={voltar}/>
+    </View></SafeAreaView>;
   }
-
-  const falhar = demo === "erro";
-
-  if (publicacao.tipo === "campanha") {
-    return (
-      <EditarCampanha
-        key={publicacao.id}
-        publicacao={publicacao}
-        falhar={falhar}
-      />
-    );
-  }
-
-  return publicacao.tipo === "oferta" ? (
-    <EditarOferta key={publicacao.id} publicacao={publicacao} falhar={falhar} />
-  ) : (
-    <EditarNecessidade
-      key={publicacao.id}
-      publicacao={publicacao}
-      falhar={falhar}
-    />
-  );
+  if(publicacao.tipo==="campanha")return <EditarCampanha key={publicacao.id} publicacao={publicacao} dados={dados}/>;
+  if(publicacao.tipo==="oferta")return <EditarOferta key={publicacao.id} publicacao={publicacao} dados={dados}/>;
+  return <EditarNecessidade key={publicacao.id} publicacao={publicacao} dados={dados}/>;
 }

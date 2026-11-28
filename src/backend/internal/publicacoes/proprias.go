@@ -19,6 +19,11 @@ type ResumoProprio struct {
 	Status string `json:"status"`
 	CriadoEm time.Time `json:"criado_em"`
 	AtualizadoEm time.Time `json:"atualizado_em"`
+	Categoria string `json:"categoria"`
+	Quantidade int `json:"quantidade"`
+	Local string `json:"local"`
+	TotalInteressados int `json:"total_interessados"`
+	DoacoesVinculadas bool `json:"doacoes_vinculadas"`
 }
 
 // ListarProprias usa exclusivamente a identidade autenticada.
@@ -36,11 +41,17 @@ func (r *RepositorioPostgres) ListarProprias(ctx context.Context, usuarioID stri
 			WHEN n.publicacao_id IS NOT NULL THEN 'NECESSIDADE'
 			WHEN o.publicacao_id IS NOT NULL THEN 'OFERTA'
 			WHEN c.publicacao_id IS NOT NULL THEN 'CAMPANHA'
-		END, p.titulo, p.status::text, p.criado_em, p.atualizado_em
+		END, p.titulo, CASE WHEN p.status IN ('ATIVA','PAUSADA') AND c.fim < (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date THEN 'EXPIRADA' ELSE p.status::text END, p.criado_em, p.atualizado_em,
+		COALESCE((SELECT string_agg(DISTINCT cat.nome, ', ' ORDER BY cat.nome) FROM public.item_publicacao ip JOIN public.item it ON it.id=ip.item_id JOIN public.categoria cat ON cat.id=it.categoria_id WHERE ip.publicacao_id=p.id), ''),
+		(SELECT count(*)::int FROM public.item_publicacao ip WHERE ip.publicacao_id=p.id),
+		COALESCE(CONCAT_WS(', ', NULLIF(e.bairro,''), NULLIF(e.cidade,'')), ''),
+		(SELECT count(*)::int FROM public.conversa co JOIN public.conversa_participante cp ON cp.conversa_id=co.id AND cp.usuario_id=p.usuario_id WHERE co.publicacao_id=p.id),
+		EXISTS (SELECT 1 FROM public.doacao d WHERE d.publicacao_id=p.id)
 		FROM public.publicacao p
 		LEFT JOIN public.necessidade n ON n.publicacao_id = p.id
 		LEFT JOIN public.oferta o ON o.publicacao_id = p.id
 		LEFT JOIN public.campanha c ON c.publicacao_id = p.id
+		LEFT JOIN public.endereco e ON e.id=p.endereco_id AND e.usuario_id=p.usuario_id
 		WHERE p.usuario_id = $1::uuid
 		ORDER BY p.criado_em DESC, p.id DESC`, usuarioID)
 	if err != nil {
@@ -50,7 +61,7 @@ func (r *RepositorioPostgres) ListarProprias(ctx context.Context, usuarioID stri
 	lista := make([]ResumoProprio, 0)
 	for rows.Next() {
 		var p ResumoProprio
-		if err := rows.Scan(&p.ID, &p.Tipo, &p.Titulo, &p.Status, &p.CriadoEm, &p.AtualizadoEm); err != nil {
+		if err := rows.Scan(&p.ID, &p.Tipo, &p.Titulo, &p.Status, &p.CriadoEm, &p.AtualizadoEm, &p.Categoria, &p.Quantidade, &p.Local, &p.TotalInteressados, &p.DoacoesVinculadas); err != nil {
 			return nil, fmt.Errorf("ler publicação própria: %w", err)
 		}
 		lista = append(lista, p)
@@ -117,10 +128,6 @@ func (r *RepositorioPostgres) AtualizarPropria(ctx context.Context, usuarioID, i
 	if err != nil {
 		return Publicacao{}, err
 	}
-	nova, err := DecodificarCriacao(normalizado, time.Now())
-	if err != nil {
-		return Publicacao{}, err
-	}
 	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return Publicacao{}, err
@@ -136,6 +143,8 @@ func (r *RepositorioPostgres) AtualizarPropria(ctx context.Context, usuarioID, i
 	if atual.Status != "ATIVA" {
 		return Publicacao{}, ErrSituacaoPublicacao
 	}
+	nova, err := DecodificarCriacao(normalizado, time.Now())
+	if err != nil { return Publicacao{}, err }
 	if atual.Tipo != nova.Tipo {
 		return Publicacao{}, erroCampo("tipo", "Não é permitido alterar o tipo.")
 	}
@@ -162,7 +171,10 @@ func (r *RepositorioPostgres) AtualizarPropria(ctx context.Context, usuarioID, i
 	case TipoNecessidade:
 		_, err = tx.Exec(ctx, `UPDATE public.necessidade SET recorrente=$2 WHERE publicacao_id=$1::uuid`, id, nova.Recorrente)
 	case TipoOferta:
-		_, err = tx.Exec(ctx, `UPDATE public.oferta SET validade=$2 WHERE publicacao_id=$1::uuid`, id, nova.Validade)
+		// O formulário não edita validade: omissão preserva o valor existente.
+		if _, informada := campos["validade"]; informada {
+			_, err = tx.Exec(ctx, `UPDATE public.oferta SET validade=$2 WHERE publicacao_id=$1::uuid`, id, nova.Validade)
+		}
 	case TipoCampanha:
 		_, err = tx.Exec(ctx, `UPDATE public.campanha SET inicio=$2::date, fim=$3::date, forma_entrega=$4 WHERE publicacao_id=$1::uuid`, id, nova.Inicio, nova.Fim, nova.FormaEntrega)
 	}
@@ -179,6 +191,12 @@ func (r *RepositorioPostgres) AtualizarPropria(ctx context.Context, usuarioID, i
 	if err != nil {
 		return Publicacao{}, err
 	}
+	if atual.Tipo == TipoCampanha {
+		var vencida bool
+		err = tx.QueryRow(ctx, `SELECT $1::date < (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date OR $2::date < (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date`, *atual.Fim, nova.Fim).Scan(&vencida)
+		if err != nil { return Publicacao{}, err }
+		if vencida || pub.Status != "ATIVA" { return Publicacao{}, ErrSituacaoPublicacao }
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return Publicacao{}, err
 	}
@@ -187,7 +205,10 @@ func (r *RepositorioPostgres) AtualizarPropria(ctx context.Context, usuarioID, i
 
 // CancelarPropria não remove dados nem altera doações. Repetir o cancelamento
 // retorna a publicação cancelada, sem alterar novamente o timestamp.
-func (r *RepositorioPostgres) CancelarPropria(ctx context.Context, usuarioID, id string) (Publicacao, error) {
+func (r *RepositorioPostgres) CancelarPropria(ctx context.Context, usuarioID, id string, motivos ...*string) (Publicacao, error) {
+	var motivo *string
+	if len(motivos)>0 { motivo=motivos[0] }
+	if motivo != nil && !motivoCancelamentoValido(*motivo) { return Publicacao{}, erroCampo("motivo", "Motivo inválido.") }
 	if !regexUUID.MatchString(id) {
 		return Publicacao{}, ErrPublicacaoPropriaNaoEncontrada
 	}
@@ -218,7 +239,7 @@ func (r *RepositorioPostgres) CancelarPropria(ctx context.Context, usuarioID, id
 	if emAndamento {
 		return Publicacao{}, ErrPublicacaoComDoacoes
 	}
-	if _, err := tx.Exec(ctx, `UPDATE public.publicacao SET status='CANCELADA' WHERE id=$1::uuid`, id); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE public.publicacao SET status='CANCELADA', motivo_cancelamento=$2 WHERE id=$1::uuid`, id, motivo); err != nil {
 		return Publicacao{}, err
 	}
 	pub, err := buscar(ctx, tx, id)
@@ -229,4 +250,99 @@ func (r *RepositorioPostgres) CancelarPropria(ctx context.Context, usuarioID, id
 		return Publicacao{}, err
 	}
 	return pub, nil
+}
+
+// Motivo opcional, restrito às opções já existentes no modal.
+func motivoCancelamentoValido(m string) bool {
+	switch m {
+	case "Não preciso mais dos itens", "Itens indisponíveis", "Publicação cadastrada incorretamente", "Mudança de planejamento", "Outro motivo":
+		return true
+	}
+	return false
+}
+
+func DecodificarCancelamento(corpo []byte) (*string,error) {
+	campos, err := lerObjeto(corpo)
+	if err != nil { return nil,err }
+	for k := range campos { if k!="motivo" { return nil,erroCampo(k,"Campo não permitido.") } }
+	raw, ok := campos["motivo"]
+	if !ok || ehNull(raw) { return nil,nil }
+	m, ok := lerTexto(raw)
+	if !ok || !motivoCancelamentoValido(m) { return nil,erroCampo("motivo","Motivo inválido.") }
+	return &m,nil
+}
+
+type InteressadoProprio struct {
+	ConversaID string `json:"conversa_id"`
+	Nome string `json:"nome"`
+	CriadaEm time.Time `json:"criada_em"`
+}
+
+type ProgressoItem struct {
+	ItemPublicacaoID string `json:"item_publicacao_id"`
+	Arrecadado int64 `json:"arrecadado"`
+}
+
+type DetalheProprio struct {
+	Publicacao
+	Local string `json:"local"`
+	AtualizadoEm time.Time `json:"atualizado_em"`
+	MotivoCancelamento *string `json:"motivo_cancelamento"`
+	DoacoesVinculadas bool `json:"doacoes_vinculadas"`
+	DoacoesEmAndamento bool `json:"doacoes_em_andamento"`
+	Interessados []InteressadoProprio `json:"interessados"`
+	Arrecadacao []ProgressoItem `json:"arrecadacao"`
+}
+
+// DetalharPropria usa somente conversas nas quais o dono participa, sem
+// expor mensagens nem depender do limite da lista geral de conversas.
+func (r *RepositorioPostgres) DetalharPropria(ctx context.Context, usuarioID, id string) (DetalheProprio,error) {
+	var d DetalheProprio
+	if !regexUUID.MatchString(id) { return d,ErrPublicacaoPropriaNaoEncontrada }
+	tx,err:=r.db.Begin(ctx)
+	if err!=nil { return d,err }
+	defer func(){ _=tx.Rollback(ctx) }()
+	if err=bloquearPropria(ctx,tx,usuarioID,id);err!=nil { return d,err }
+	d.Publicacao,err=buscar(ctx,tx,id)
+	if err!=nil { return d,err }
+	err=tx.QueryRow(ctx,`SELECT COALESCE(CONCAT_WS(', ',NULLIF(e.bairro,''),NULLIF(e.cidade,'')),''),p.atualizado_em,p.motivo_cancelamento,
+		EXISTS(SELECT 1 FROM public.doacao x WHERE x.publicacao_id=p.id),
+		EXISTS(SELECT 1 FROM public.doacao x WHERE x.publicacao_id=p.id AND x.status IN ('EM_NEGOCIACAO','AGUARDANDO_ENTREGA','AGUARDANDO_CONFIRMACAO'))
+		FROM public.publicacao p LEFT JOIN public.endereco e ON e.id=p.endereco_id AND e.usuario_id=p.usuario_id
+		WHERE p.id=$1::uuid`,id).Scan(&d.Local,&d.AtualizadoEm,&d.MotivoCancelamento,&d.DoacoesVinculadas,&d.DoacoesEmAndamento)
+	if err!=nil { return d,err }
+	d.Interessados=make([]InteressadoProprio,0)
+	rows,err:=tx.Query(ctx,`SELECT c.id::text, CASE WHEN u.status='EXCLUIDA' THEN 'Conta excluída' ELSE COALESCE(cj.nome_fantasia,cf.nome_completo,'Usuário') END,c.criada_em
+		FROM public.conversa c
+		JOIN public.conversa_participante eu ON eu.conversa_id=c.id AND eu.usuario_id=$2::uuid
+		JOIN public.conversa_participante outro ON outro.conversa_id=c.id AND outro.usuario_id<>$2::uuid
+		JOIN public.usuario u ON u.id=outro.usuario_id
+		LEFT JOIN public.usuario_cpf cf ON cf.usuario_id=u.id
+		LEFT JOIN public.usuario_cnpj cj ON cj.usuario_id=u.id
+		WHERE c.publicacao_id=$1::uuid ORDER BY c.criada_em DESC,c.id`,id,usuarioID)
+	if err!=nil { return d,err }
+	for rows.Next() {
+		var i InteressadoProprio
+		if err=rows.Scan(&i.ConversaID,&i.Nome,&i.CriadaEm);err!=nil { rows.Close();return d,err }
+		d.Interessados=append(d.Interessados,i)
+	}
+	rows.Close()
+	if err=rows.Err();err!=nil { return d,err }
+	d.Arrecadacao=make([]ProgressoItem,0)
+	if d.Tipo==TipoCampanha {
+		rows,err=tx.Query(ctx,`SELECT ip.id::text,COALESCE(SUM(CASE WHEN do.status='CONCLUIDA' AND do.publicacao_id=ip.publicacao_id THEN it.quantidade ELSE 0 END),0)::bigint
+			FROM public.item_publicacao ip
+			LEFT JOIN public.item_doacao it ON it.item_publicacao_id=ip.id
+			LEFT JOIN public.doacao do ON do.id=it.doacao_id
+			WHERE ip.publicacao_id=$1::uuid GROUP BY ip.id ORDER BY ip.id`,id)
+		if err!=nil { return d,err }
+		defer rows.Close()
+		for rows.Next() {
+			var i ProgressoItem
+			if err=rows.Scan(&i.ItemPublicacaoID,&i.Arrecadado);err!=nil { return d,err }
+			d.Arrecadacao=append(d.Arrecadacao,i)
+		}
+		if err=rows.Err();err!=nil { return d,err }
+	}
+	return d,nil
 }

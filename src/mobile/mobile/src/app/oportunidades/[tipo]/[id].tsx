@@ -4,6 +4,8 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
+import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
+import { prepararDoacaoSimulada } from '@/modules/doacoes/doacoes.mock';
 import { abrirConversaDaPublicacao, ConversasServiceError } from '@/modules/mensagens/services/conversas';
 import { consultarOportunidade } from '@/modules/oportunidades/service';
 import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
@@ -22,6 +24,8 @@ function dataPublica(valor: string): string {
 }
 
 export default function DetalheOportunidadeScreen() {
+  const { sessao } = useSessao();
+  const usuarioId = sessao?.user.id;
   const params = useLocalSearchParams<{ tipo?: string; id?: string }>();
   const tipo = typeof params.tipo === 'string' ? params.tipo : '';
   const id = typeof params.id === 'string' ? params.id : '';
@@ -65,6 +69,33 @@ export default function DetalheOportunidadeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tipo, id, valido, revisao]));
 
+  function iniciarDoacaoSimulada(
+    oportunidade: Oportunidade,
+  ) {
+    if (!usuarioId) return;
+
+    const doacao =
+      prepararDoacaoSimulada(
+        oportunidade,
+        usuarioId,
+      );
+
+    if (!doacao) {
+      Alert.alert(
+        'Doação indisponível',
+        'Esta publicação não permite iniciar uma doação simulada.',
+      );
+
+      return;
+    }
+
+    router.push({
+      pathname: '/doacao/iniciar',
+      params: {
+        publicacaoId: doacao.publicacao.id,
+      },
+    });
+  }
   async function entrarEmContato(publicacaoId: string) {
     const signal = foco.current;
     if (!signal || signal.aborted || abrindoConversa.current) return;
@@ -183,6 +214,13 @@ export default function DetalheOportunidadeScreen() {
                 {contatoCarregando ? 'Abrindo conversa…' : 'Entrar em contato'}
               </Text>
             </Pressable>
+            {(detalhe.tipo === 'pedido' ||
+              detalhe.tipo === 'oferta') && (
+                <AppButton
+                  title="Iniciar doação simulada"
+                  onPress={() => iniciarDoacaoSimulada(detalhe)}
+                />
+              )}
             <AppButton
               title="Reportar publicação"
               variant="outline"
@@ -212,8 +250,10 @@ const styles = StyleSheet.create({
   identificacao: { color: UI.teal, fontSize: 13, fontWeight: '800' },
   titulo: { color: UI.navy, fontSize: 27, fontWeight: '800' },
   estadoEtiqueta: { color: UI.teal, fontSize: 12, fontWeight: '700' },
-  cartao: { backgroundColor: UI.surface, borderWidth: 1, borderColor: UI.border,
-    borderRadius: 20, padding: spacing.lg, gap: spacing.md },
+  cartao: {
+    backgroundColor: UI.surface, borderWidth: 1, borderColor: UI.border,
+    borderRadius: 20, padding: spacing.lg, gap: spacing.md
+  },
   secao: { color: UI.navy, fontSize: 18, fontWeight: '800' },
   rotulo: { color: UI.muted, fontSize: 12, fontWeight: '700' },
   paragrafo: { color: UI.navy, fontSize: 14, lineHeight: 22 },
@@ -221,7 +261,9 @@ const styles = StyleSheet.create({
   item: { borderTopWidth: 1, borderTopColor: UI.border, paddingTop: spacing.md, gap: spacing.xs },
   itemNome: { color: UI.navy, fontSize: 15, fontWeight: '700' },
   estado: { alignItems: 'center', paddingVertical: spacing.xxl, gap: spacing.md },
-  botao: { backgroundColor: UI.navigation, padding: spacing.lg, borderRadius: 12,
-    alignItems: 'center', marginTop: spacing.sm },
+  botao: {
+    backgroundColor: UI.navigation, padding: spacing.lg, borderRadius: 12,
+    alignItems: 'center', marginTop: spacing.sm
+  },
   botaoTexto: { color: UI.surface, fontWeight: '800', fontSize: 15 },
 });

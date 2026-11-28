@@ -179,22 +179,12 @@ A revisão conferiu o encadeamento da consulta antes de criar conta nova, a inte
 
 A consulta não reserva documento nem impede chamadas diretas ao Supabase Auth. A unicidade definitiva permanece no banco. O teste de concorrência inclui a chamada de descarte feita pelo cliente: não demonstra limpeza automática se o app for encerrado antes dela. A chave administrativa deve estar configurada somente no backend do ambiente de destino; essa configuração compartilhada não foi alterada nestes testes. O limitador é por processo/IP da conexão; proxy ou múltiplas réplicas exigem limite por cliente no gateway confiável. Implantar a API antes do app. Os testes completos com Auth/e-mail/perfil foram automatizados por API em ambiente descartável; no simulador, a verificação visual realizada foi a rejeição de duplicidade.
 
-## Testes de autenticação — issue #155 — 27/11/2026
-
-A jornada considera a persona Juliana Silva, doadora, 38 anos, assistente administrativa e mãe de dois filhos, moradora do Rio de Janeiro. O objetivo é acessar o aplicativo para acompanhar suas doações e encontrar o caminho de recuperação quando não consegue entrar.
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e caso de uso | RF-02 — Confirmação e autenticação; Confirmar conta e autenticar; ator Usuário. |
-| Dispositivo | iPhone 16e, iOS 26.3. |
-| Pré-condições | Conta cadastrada e acesso ao e-mail para receber o código de confirmação. |
-| Issue | [#155 — Registro dos testes de autenticação](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155). |
-
 ### CT-04 — Confirmar e-mail e entrar com a conta
 
 | Campo | Registro |
 | --- | --- |
-| Objetivo | Confirmar a conta de Juliana e acessar o aplicativo para acompanhar suas doações. |
+| Contexto | Juliana Silva, doadora, quer acessar o aplicativo para acompanhar suas doações. Conta cadastrada e acesso ao e-mail de confirmação. |
+| Data e dispositivo | 27/11/2026; iPhone 16e, iOS 26.3. |
 | Passos executados | Abrir o e-mail de confirmação, inserir o código recebido e confirmar. Após acessar a tela inicial, sair da conta e entrar novamente com e-mail e senha corretos. |
 | Resultado esperado | E-mail confirmado e acesso ao aplicativo com as credenciais cadastradas. |
 | Resultado obtido | Código aceito e tela inicial exibida com “Olá, Juliana!”. Após sair, o login com a senha correta levou novamente à tela inicial. |
@@ -205,11 +195,10 @@ A jornada considera a persona Juliana Silva, doadora, 38 anos, assistente admini
 
 | Campo | Registro |
 | --- | --- |
-| Objetivo | Verificar como Juliana pode recuperar o acesso após uma tentativa com senha incorreta. |
+| Contexto | Juliana Silva tenta recuperar o acesso após informar uma senha incorreta. |
+| Data e dispositivo | 27/11/2026; iPhone 16e, iOS 26.3. |
 | Passos executados | Informar e-mail cadastrado e senha incorreta, tocar Entrar e fechar o alerta. Selecionar Esqueci minha senha, informar o e-mail e tocar Enviar código. |
 | Resultado esperado | Informar a falha de autenticação e permitir iniciar a recuperação de acesso. |
 | Resultado obtido | A tentativa foi rejeitada com “Não foi possível entrar” e “E-mail ou senha incorretos.”. Esqueci minha senha abriu a recuperação; após o envio, o aplicativo exibiu Confirme o código e a contagem regressiva para reenvio. |
 | Situação | **Aprovado.** |
 | Evidência | [Vídeo CT-05](evidencias-testes/ct05-login-incorreto-recuperacao-ios-2026-11-27.mp4). |
-
-Os dois casos foram concluídos sem falhas no percurso registrado. O CT-05 abrange a rejeição da senha incorreta e o início da recuperação. A situação pendente do CT-05 no registro histórico foi resolvida por esta execução.

@@ -16,12 +16,14 @@ type CabecalhoPublicacaoProps = {
   titulo: string;
   subtitulo: string;
   onVoltar: () => void;
+  compacto?: boolean;
 };
 
 export function CabecalhoPublicacao({
   titulo,
   subtitulo,
   onVoltar,
+  compacto = false,
 }: CabecalhoPublicacaoProps) {
   const visualEdicao = useContext(VisualEdicaoOfertaContext);
 
@@ -30,6 +32,7 @@ export function CabecalhoPublicacao({
       <View
         style={[
           styles.navegacao,
+          compacto && styles.navegacaoCompacta,
           visualEdicao && visualStyles.navegacao,
         ]}
       >
@@ -40,6 +43,7 @@ export function CabecalhoPublicacao({
           hitSlop={8}
           style={({ pressed }) => [
             styles.voltar,
+            compacto && styles.voltarCompacto,
             visualEdicao && visualStyles.voltar,
             pressed && styles.pressionado,
           ]}
@@ -63,6 +67,7 @@ export function CabecalhoPublicacao({
           source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
           style={[
             styles.logo,
+            compacto && styles.logoCompacto,
             visualEdicao && visualStyles.logo,
           ]}
           resizeMode="contain"
@@ -73,12 +78,14 @@ export function CabecalhoPublicacao({
       <View
         style={[
           styles.cabecalho,
+          compacto && styles.cabecalhoCompacto,
           visualEdicao && visualStyles.cabecalho,
         ]}
       >
         <Text
           style={[
             styles.titulo,
+            compacto && styles.tituloCompacto,
             visualEdicao && visualStyles.titulo,
           ]}
           accessibilityRole="header"

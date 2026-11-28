@@ -274,7 +274,7 @@ export default function RecuperarSenhaScreen() {
             </View>
 
             {etapa === 'email' && (
-              <View style={styles.fieldContainer}>
+              <View key="recuperacao-email" style={styles.fieldContainer}>
                 <AuthField
                   kind="email"
                   value={email}
@@ -286,7 +286,7 @@ export default function RecuperarSenhaScreen() {
             )}
 
             {etapa === 'codigo' && (
-              <View style={styles.header}>
+              <View key="recuperacao-codigo" style={styles.header}>
                 <Text style={styles.subtitle}>{email}</Text>
                 <TextInput
                   accessibilityLabel={`Código de recuperação de ${TAMANHO_CODIGO} dígitos`}
@@ -305,7 +305,7 @@ export default function RecuperarSenhaScreen() {
             )}
 
             {etapa === 'senha' && (
-              <View style={styles.fields}>
+              <View key="recuperacao-senha" style={styles.fields}>
                 <AuthField
                   kind="password"
                   placeholder="Nova senha"

@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/database"
 )
 
 // Executar apenas no PostgreSQL efêmero do workflow, nunca no Supabase remoto.
@@ -76,8 +78,12 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	executar("INSERT INTO public.necessidade(publicacao_id) VALUES ($1::uuid)", publicacao)
 	executar("INSERT INTO public.publicacao(id,usuario_id,endereco_id,titulo,descricao) VALUES ($1::uuid,$2::uuid,$3::uuid,$4,$5)",
 		campanhaID, usuario, endereco, "Campanha CI Teste", "Arrecadação local de materiais")
+	var inicioCampanha, fimCampanha string
+	if err := pool.QueryRow(ctx, "SELECT ((statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-1)::text, (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date::text").Scan(&inicioCampanha, &fimCampanha); err != nil {
+		t.Fatal(err)
+	}
 	executar("INSERT INTO public.campanha(publicacao_id,inicio,fim,forma_entrega) VALUES ($1::uuid,$2::date,$3::date,$4)",
-		campanhaID, "2026-11-01", "2026-12-01", "Retirada agendada")
+		campanhaID, inicioCampanha, fimCampanha, "Retirada agendada")
 	executar("INSERT INTO public.categoria(id,nome) VALUES ($1::uuid,$2)", categoria, "Vestuário")
 	executar("INSERT INTO public.item(id,categoria_id,nome) VALUES ($1::uuid,$2::uuid,$3)", item, categoria, "Cobertor")
 	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade) VALUES ($1::uuid,$2::uuid,3,'unidades','ALTA')", publicacao, item)
@@ -149,16 +155,94 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	if err != nil || campanha.ID != campanhaID || campanha.Campanha == nil {
 		t.Fatalf("detalhe da campanha persistida indisponível: %+v, %v", campanha, err)
 	}
-	if campanha.Campanha.Inicio != "2026-11-01" || campanha.Campanha.Fim != "2026-12-01" ||
+	if campanha.Campanha.Inicio != inicioCampanha || campanha.Campanha.Fim != fimCampanha ||
 		campanha.Campanha.FormaEntrega != "Retirada agendada" {
 		t.Fatalf("campos de campanha inconsistentes: %+v", campanha.Campanha)
 	}
 	if _, err = repo.Detalhar(ctx, campanhaID, "pedido"); !errors.Is(err, ErrNaoEncontrada) {
 		t.Fatalf("tipo incorreto da campanha deveria ser 404: %v", err)
 	}
+	// A rodada não pode expirar a campanha no próprio último dia.
+	if _, err := database.ExpirarCampanhas(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	var situacaoHoje string
+	if err := pool.QueryRow(ctx, "SELECT status::text FROM public.publicacao WHERE id=$1::uuid", campanhaID).Scan(&situacaoHoje); err != nil || situacaoHoje != "ATIVA" {
+		t.Fatalf("último dia foi expirado: %s %v", situacaoHoje, err)
+	}
+
+	// O último dia continua público. Depois do prazo, a consulta bloqueia
+	// mesmo antes da persistência periódica.
+	executar("UPDATE public.campanha SET fim=inicio WHERE publicacao_id=$1::uuid", campanhaID)
+	if _, err = repo.Detalhar(ctx, campanhaID, "campanha"); !errors.Is(err, ErrNaoEncontrada) {
+		t.Fatalf("campanha vencida deveria retornar 404 antes da atualização: %v", err)
+	}
+	vencidas, err := repo.Listar(ctx, Filtros{Tipo: "campanha", Busca: "Campanha CI Teste", Pagina: 1, Limite: 20})
+	if err != nil || len(vencidas.Dados) != 0 {
+		t.Fatalf("campanha vencida apareceu na listagem: %+v %v", vencidas, err)
+	}
+	if _, err := database.ExpirarCampanhas(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	var status string
+	var atualizado time.Time
+	if err := pool.QueryRow(ctx, "SELECT status::text, atualizado_em FROM public.publicacao WHERE id=$1::uuid", campanhaID).Scan(&status, &atualizado); err != nil || status != "EXPIRADA" {
+		t.Fatalf("expiração não persistida: %s %v", status, err)
+	}
+	if _, err := database.ExpirarCampanhas(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	var repetido time.Time
+	if err := pool.QueryRow(ctx, "SELECT atualizado_em FROM public.publicacao WHERE id=$1::uuid", campanhaID).Scan(&repetido); err != nil || !repetido.Equal(atualizado) {
+		t.Fatalf("repetição alterou campanha já expirada: %v", err)
+	}
 	executar("UPDATE public.publicacao SET status='CANCELADA' WHERE id=$1::uuid", campanhaID)
+	if _, err := database.ExpirarCampanhas(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if err := pool.QueryRow(ctx, "SELECT status::text FROM public.publicacao WHERE id=$1::uuid", campanhaID).Scan(&status); err != nil || status != "CANCELADA" {
+		t.Fatalf("estado final alterado: %s %v", status, err)
+	}
 	if _, err = repo.Detalhar(ctx, campanhaID, "campanha"); !errors.Is(err, ErrNaoEncontrada) {
 		t.Fatalf("campanha cancelada deveria retornar 404: %v", err)
+	}
+	// Matriz de estados: preserva datas futuras, estados finais e publicações
+	// não relacionadas a campanhas; expira também uma campanha pausada.
+	for _, caso := range []struct {
+		nome, status, esperado string
+		inicio, fim int
+	}{
+		{"futura", "ATIVA", "ATIVA", 1, 2},
+		{"vigente", "ATIVA", "ATIVA", -1, 1},
+		{"pausada vencida", "PAUSADA", "EXPIRADA", -2, -1},
+		{"concluída vencida", "CONCLUIDA", "CONCLUIDA", -2, -1},
+		{"cancelada vencida", "CANCELADA", "CANCELADA", -2, -1},
+	} {
+		t.Run(caso.nome, func(t *testing.T) {
+			var id, atual string
+			if err := pool.QueryRow(ctx, `
+				INSERT INTO public.publicacao(usuario_id,titulo,descricao,status)
+				VALUES ($1::uuid,$2,'Teste de prazo',$3::public.status_publicacao) RETURNING id::text`,
+				usuario, "Teste prazo "+caso.nome, caso.status).Scan(&id); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := pool.Exec(ctx, `
+				INSERT INTO public.campanha(publicacao_id,inicio,fim,forma_entrega)
+				VALUES ($1::uuid, (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date+$2::int, (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date+$3::int, 'Entrega local')`,
+				id, caso.inicio, caso.fim); err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _, _ = pool.Exec(ctx, "DELETE FROM public.publicacao WHERE id=$1::uuid", id) }()
+			if _, err := database.ExpirarCampanhas(ctx, pool); err != nil {
+				t.Fatal(err)
+			}
+			if err := pool.QueryRow(ctx, "SELECT status::text FROM public.publicacao WHERE id=$1::uuid", id).Scan(&atual); err != nil || atual != caso.esperado {
+				t.Fatalf("esperado %s, recebido %s: %v", caso.esperado, atual, err)
+			}
+		})
+	}
+	if err := pool.QueryRow(ctx, "SELECT status::text FROM public.publicacao WHERE id=$1::uuid", publicacao).Scan(&status); err != nil || status != "ATIVA" {
+		t.Fatalf("necessidade foi alterada pela expiração de campanhas: %s %v", status, err)
 	}
 	if detalhe.Quantidade != 2 || listaCategoria.Dados[0].Quantidade != 2 {
 		t.Fatalf("quantidade deve contar tipos de itens: lista=%+v detalhe=%+v", listaCategoria, detalhe)

@@ -116,6 +116,7 @@ WITH oportunidades AS (
  LEFT JOIN public.campanha ca ON ca.publicacao_id=p.id
  LEFT JOIN public.instituicao i ON i.usuario_cnpj_id=p.usuario_id
  WHERE p.status='ATIVA'
+  AND (ca.publicacao_id IS NULL OR ca.fim >= (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date)
   AND (n.publicacao_id IS NOT NULL OR o.publicacao_id IS NOT NULL OR ca.publicacao_id IS NOT NULL)
 
  UNION ALL
@@ -212,6 +213,7 @@ func (r *Repositorio) Detalhar(ctx context.Context,id,tipo string) (Oportunidade
   LEFT JOIN public.usuario_cnpj cj ON cj.usuario_id=i.usuario_cnpj_id
   LEFT JOIN public.campanha ca ON ca.publicacao_id=p.id
   WHERE p.id=$1::uuid AND p.status='ATIVA'
+   AND (ca.publicacao_id IS NULL OR ca.fim >= (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date)
  `,id).Scan(&nomeFantasia,&inicio,&fim,&formaEntrega)
  if errors.Is(err,pgx.ErrNoRows) {return Oportunidade{},ErrNaoEncontrada}
  if err!=nil{return Oportunidade{},fmt.Errorf("ler dados públicos do detalhe: %w",err)}

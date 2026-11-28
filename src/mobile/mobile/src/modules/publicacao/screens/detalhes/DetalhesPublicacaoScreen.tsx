@@ -15,9 +15,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppButton } from "@/components/ui/AppButton";
 import {
   buscarMinhaPublicacao,
-  rotuloStatusPublicacao,
   type PublicacaoPropriaMock,
 } from "@/modules/publicacao/mocks/minhasPublicacoes.mock";
+import {
+  formatarDataHistorico,
+  historicoPublicacao,
+  situacaoPublicacao,
+} from "@/modules/publicacao/utils/acompanhamento";
 import { UI } from "@/styles/tokens";
 
 import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamentoModal";
@@ -147,7 +151,8 @@ export default function DetalhesPublicacaoScreen() {
     );
   }
 
-  const statusAtual = rotuloStatusPublicacao(publicacao);
+  const statusAtual = situacaoPublicacao(publicacao);
+  const historico = historicoPublicacao(publicacao.id);
 
   const opcoesSituacao =
     publicacao.status === "CANCELADA"
@@ -377,6 +382,44 @@ export default function DetalhesPublicacaoScreen() {
                 );
               })}
             </View>
+          </View>
+
+          {/* Histórico de status (UI-D04) */}
+          <View style={styles.secao}>
+            <Text style={styles.secaoTitulo}>Histórico</Text>
+            {historico.length === 0 ? (
+              <View style={styles.vazio}>
+                <Text style={styles.vazioTexto}>
+                  Nenhuma mudança de situação registrada neste exemplo.
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.historicoLista}>
+                {historico.map((evento, indice) => (
+                  <View
+                    key={`${evento.rotulo}-${evento.data}`}
+                    style={styles.historicoItem}
+                    accessibilityLabel={`${evento.rotulo} em ${formatarDataHistorico(evento.data)}`}
+                  >
+                    <View
+                      style={[
+                        styles.historicoMarcador,
+                        indice === historico.length - 1 && styles.historicoMarcadorAtual,
+                      ]}
+                    />
+                    <Text style={styles.historicoTexto}>{evento.rotulo}</Text>
+                    <Text style={styles.historicoData}>
+                      {formatarDataHistorico(evento.data)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            {publicacao.status === "CANCELADA" && publicacao.motivoCancelamento ? (
+              <Text style={styles.historicoMotivo}>
+                Motivo do cancelamento: {publicacao.motivoCancelamento}
+              </Text>
+            ) : null}
           </View>
 
           {/* Interessados / ofertas de ajuda / apoiadores */}
@@ -724,6 +767,43 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "800",
     color: UI.navy,
+  },
+  historicoLista: {
+    backgroundColor: UI.surface,
+    borderWidth: 1,
+    borderColor: UI.border,
+    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+  },
+  historicoItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 36,
+  },
+  historicoMarcador: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: UI.border,
+  },
+  historicoMarcadorAtual: {
+    backgroundColor: UI.orange,
+  },
+  historicoTexto: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "600",
+    color: UI.navy,
+  },
+  historicoData: {
+    fontSize: 13,
+    color: UI.muted,
+  },
+  historicoMotivo: {
+    fontSize: 13,
+    color: UI.muted,
   },
   situacaoContainer: {
     flexDirection: "row",

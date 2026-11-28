@@ -1,0 +1,31 @@
+{
+  "doacaoAtual": {
+    "minha-necessidade-01": "EM_NEGOCIACAO",
+    "minha-oferta-02": "AGUARDANDO_ENTREGA"
+  },
+  "historico": {
+    "minha-oferta-01": [
+      { "rotulo": "Publicada", "data": "2026-11-10" }
+    ],
+    "minha-necessidade-01": [
+      { "rotulo": "Publicada", "data": "2026-11-08" },
+      { "rotulo": "Em andamento", "data": "2026-11-12" }
+    ],
+    "minha-campanha-01": [
+      { "rotulo": "Publicada", "data": "2026-11-01" }
+    ],
+    "minha-oferta-02": [
+      { "rotulo": "Publicada", "data": "2026-11-06" },
+      { "rotulo": "Em andamento", "data": "2026-11-11" }
+    ],
+    "minha-oferta-03": [
+      { "rotulo": "Publicada", "data": "2026-10-20" },
+      { "rotulo": "Em andamento", "data": "2026-10-24" },
+      { "rotulo": "Concluída", "data": "2026-10-30" }
+    ],
+    "minha-necessidade-02": [
+      { "rotulo": "Publicada", "data": "2026-10-15" },
+      { "rotulo": "Cancelada", "data": "2026-10-22" }
+    ]
+  }
+}

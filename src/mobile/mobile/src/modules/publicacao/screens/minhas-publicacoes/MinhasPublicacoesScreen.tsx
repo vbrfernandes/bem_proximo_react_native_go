@@ -24,9 +24,9 @@ import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
   buscarMinhaPublicacao,
   listarMinhasPublicacoes,
-  rotuloStatusPublicacao,
   type SituacaoPublicacao,
 } from "@/modules/publicacao/mocks/minhasPublicacoes.mock";
+import { situacaoPublicacao } from "@/modules/publicacao/utils/acompanhamento";
 import { UI } from "@/styles/tokens";
 
 import { styles } from "./minhas-publicacoes.styles";
@@ -224,7 +224,7 @@ export default function MinhasPublicacoesScreen() {
             renderItem={({ item }) => (
               <PublicacaoCard
                 publicacao={item}
-                statusTexto={rotuloStatusPublicacao(item)}
+                statusTexto={situacaoPublicacao(item)}
                 compact
                 resumo={item.resumo}
                 onPress={() => abrirDetalhes(item.id)}

@@ -2245,6 +2245,7 @@ AVALIACAO (
     doacao_id           FK -> DOACAO.id NULL,
     nota,
     comentario          NULL,
+    feedback            TEXT[] DEFAULT '{}',
     criada_em
 )
 ```
@@ -2265,7 +2266,11 @@ AVALIACAO (
 - cada avaliação possui um usuário avaliado;
 - `doacao_id` é opcional;
 - uma doação pode possuir avaliações associadas;
-- `comentario` é opcional.
+- `comentario` é opcional, até 2000 caracteres;
+- `feedback` guarda as opções selecionadas, conforme o alvo (contrato 13 do documento 15);
+- uma avaliação por autor/doação, quando `doacao_id` está preenchido;
+- uma avaliação institucional por autor/instituição, quando `doacao_id IS NULL`;
+- avaliações institucionais e de doações possuem consultas e agregações distintas.
 
 ---
 

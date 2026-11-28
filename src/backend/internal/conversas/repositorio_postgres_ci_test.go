@@ -187,6 +187,38 @@ func TestIntegracaoConversasPostgres(t *testing.T) {
 		}
 	})
 
+	t.Run("campanha vencida preserva conversa existente e impede nova", func(t *testing.T) {
+		dono := criarUsuarioCPF(t, ctx, pool, "Dono")
+		interessado := criarUsuarioCPF(t, ctx, pool, "Interessado")
+		outro := criarUsuarioCPF(t, ctx, pool, "Outro")
+		publicacao := criarPublicacao(t, ctx, pool, dono, "Campanha com prazo")
+		if _, err := pool.Exec(ctx, "DELETE FROM public.necessidade WHERE publicacao_id=$1::uuid", publicacao); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := pool.Exec(ctx, `
+			INSERT INTO public.campanha(publicacao_id,inicio,fim,forma_entrega)
+			VALUES ($1::uuid, (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-1, (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date, 'Entrega local')`, publicacao); err != nil {
+			t.Fatal(err)
+		}
+		conversa, criada, err := abrir(interessado, publicacao)
+		if err != nil || !criada {
+			t.Fatalf("último dia deve permitir conversa: %v", err)
+		}
+		if _, err := pool.Exec(ctx, "UPDATE public.campanha SET fim=inicio WHERE publicacao_id=$1::uuid", publicacao); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := abrir(outro, publicacao); !errors.Is(err, ErrPublicacaoNaoEncontrada) {
+			t.Fatalf("campanha vencida deve impedir nova conversa: %v", err)
+		}
+		reaberta, criada, err := abrir(interessado, publicacao)
+		if err != nil || criada || reaberta.ID != conversa.ID {
+			t.Fatalf("conversa existente não foi preservada: %v", err)
+		}
+		if _, _, err := enviar(interessado, conversa.ID, novoUUID(t), "Vamos concluir a entrega"); err != nil {
+			t.Fatalf("mensagem em conversa existente: %v", err)
+		}
+	})
+
 	t.Run("dois toques em Conversar ao mesmo tempo viram uma conversa", func(t *testing.T) {
 		dono := criarUsuarioCPF(t, ctx, pool, "Dono")
 		interessado := criarUsuarioCPF(t, ctx, pool, "Interessado")

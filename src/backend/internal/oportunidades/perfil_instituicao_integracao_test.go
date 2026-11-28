@@ -67,8 +67,12 @@ func TestIntegracaoPerfilInstitucionalPostgres(t *testing.T) {
 		instituicaoID, "30130009", "Rua Privada", "123", "Centro", "Belo Horizonte", "MG")
 	exec("INSERT INTO public.publicacao(id,usuario_id,titulo,descricao) VALUES ($1::uuid,$2::uuid,$3,$4)",
 		publicacaoID, instituicaoID, "Campanha de Teste", "Descrição pública")
+	var inicioCampanha, fimCampanha string
+	if err := pool.QueryRow(ctx, "SELECT ((statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-1)::text, ((statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date+1)::text").Scan(&inicioCampanha, &fimCampanha); err != nil {
+		t.Fatal(err)
+	}
 	exec("INSERT INTO public.campanha(publicacao_id,inicio,fim,forma_entrega) VALUES ($1::uuid,$2::date,$3::date,$4)",
-		publicacaoID, "2026-11-01", "2026-12-01", "Entrega local")
+		publicacaoID, inicioCampanha, fimCampanha, "Entrega local")
 	exec("INSERT INTO public.avaliacao(id,avaliador_id,avaliado_id,nota,comentario) VALUES ($1::uuid,$2::uuid,$3::uuid,5,$4)",
 		avaliacaoID, avaliadorID, instituicaoID, "Experiência verdadeira no banco")
 

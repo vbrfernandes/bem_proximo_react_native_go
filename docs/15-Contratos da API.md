@@ -469,7 +469,7 @@ Representação de uma conversa (item da lista, vista pelo usuário do token):
 
 **GET /conversas/{id}** — sem corpo e sem query. 200 com a conversa no mesmo formato da lista, inclusive se ela estiver fora das 100 mais recentes. Usado pelo app para abrir o chat direto pelo id.
 
-**POST /conversas** — corpo `{ "publicacao_id": "..." }`. Devolve a conversa do usuário sobre essa publicação: **200** se ela já existia, **201** se foi criada agora. Conversa nova só para publicação `ATIVA` de conta `ATIVA`; publicação inexistente, encerrada ou de conta inativa responde 404 `PUBLICATION_NOT_FOUND`. Uma conversa já existente continua acessível mesmo se a publicação for encerrada depois. O dono não abre conversa sobre a própria publicação (422 em `publicacao_id`). Duas chamadas ao mesmo tempo resultam numa única conversa.
+**POST /conversas** — corpo `{ "publicacao_id": "..." }`. Devolve a conversa do usuário sobre essa publicação: **200** se ela já existia, **201** se foi criada agora. Conversa nova só para publicação `ATIVA` de conta `ATIVA` e, para campanha, com prazo final vigente; publicação inexistente, encerrada ou de conta inativa responde 404 `PUBLICATION_NOT_FOUND`. Uma conversa já existente continua acessível mesmo se a publicação for encerrada depois. O dono não abre conversa sobre a própria publicação (422 em `publicacao_id`). Duas chamadas ao mesmo tempo resultam numa única conversa.
 
 **GET /conversas/{id}/mensagens** — sem corpo e sem query. 200 com `{ "mensagens": [ ... ] }`, as 200 mais recentes, da mais antiga para a mais nova.
 
@@ -743,6 +743,16 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 - A consulta de instituições atualmente não possui descrição ou avaliações persistidas vinculáveis no schema utilizado. O campo descrição fica vazio; avaliações serão integradas pela #226.
 - `ordem=proximidade` não é aceita nesta fase. Geolocalização/dados reais pertencem à #220.
 - Se a oportunidade foi concluída, cancelada, pausada ou removida, não aparece no catálogo público.
+
+### Expiração de campanhas (#284)
+
+- Datas são dias civis em `America/Sao_Paulo`; o dia de `fim` é inclusivo. A partir da meia-noite seguinte a campanha deixa de ser uma oportunidade ativa.
+- A API persiste `EXPIRADA` na inicialização e a cada minuto para campanhas `ATIVA` ou `PAUSADA` vencidas. Repetições são idempotentes e não alteram estados finais. Quando a API/banco está indisponível, a persistência é retomada na próxima rodada.
+- Listagem, detalhe e perfil institucional verificam o prazo diretamente, inclusive durante o intervalo anterior à persistência. Início e Explorar consomem as consultas públicas. A data de início futura mantém o comportamento de visibilidade já existente.
+- Novas conversas com campanha vencida retornam 404 `PUBLICATION_NOT_FOUND`; conversas existentes e suas mensagens permanecem acessíveis.
+- O reenvio idempotente de criação devolve a situação efetiva, inclusive antes da persistência.
+- Contrato para #223: permitir prorrogação somente enquanto a campanha está ATIVA e com prazo vigente; não reativar nem prorrogar campanha expirada. A área privada deve exibir o histórico e status efetivo, sem expor a campanha publicamente. A edição deve validar sob lock da publicação.
+- Contrato para #225: impedir novas doações/negociações incompatíveis com a expiração e permitir conclusão de doações já em andamento, preservando histórico e autorização. Os endpoints de gerenciamento e doações ainda são entregas separadas.
 
 ### Alinhamento com outras entregas
 

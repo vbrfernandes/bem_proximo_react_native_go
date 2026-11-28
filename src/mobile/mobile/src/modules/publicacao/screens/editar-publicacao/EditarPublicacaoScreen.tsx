@@ -573,6 +573,7 @@ function EditarCampanha({ publicacao, dados }: FormularioEdicaoProps) {
       formulario,
       new Set(dados.categorias.map(c=>c.id)),
       new Set(dados.enderecos.map(e=>e.id)),
+      inicial.formaEntrega,
     );
 
     setErros(novosErros);
@@ -612,6 +613,7 @@ function EditarCampanha({ publicacao, dados }: FormularioEdicaoProps) {
         preparar={preparar}
       >
         <CamposCampanha
+          formaEntregaOriginal={inicial.formaEntrega}
           dados={dados}
           formulario={formulario}
           erros={erros}

@@ -1,11 +1,10 @@
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Alert,
   Image,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -18,105 +17,62 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppButton } from "@/components/ui/AppButton";
 import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import {
-  ETAPAS_DOACAO,
-  obterDoacaoMock,
-  obterEtapaSimulada,
-  salvarEtapaSimulada,
-  obterMensagensSimuladas,
-  adicionarMensagemSimulada,
-  limparMensagensSimuladas,
-  chaveSimulacao,
-  obterCombinacaoSimulada,
-  salvarCombinacaoSimulada,
-  limparCombinacaoSimulada,
-  type FormaEntregaSimulada,
-} from "@/modules/doacoes/doacoes.mock";
-
+  alterarDoacao,
+  useDoacoes,
+  resumoDoacao,
+  rotuloSituacao,
+} from "@/modules/doacoes/service";
 import { styles } from "./doacoes.styles";
 
-// A confirmação final pertence à UI-E03 (#190).
-const ULTIMA_ETAPA_SIMULADA = 2;
+const ETAPAS_DOACAO = [
+  { id: "EM_NEGOCIACAO", titulo: "Contato iniciado" },
+  { id: "AGUARDANDO_ENTREGA", titulo: "Doação combinada" },
+  { id: "AGUARDANDO_CONFIRMACAO", titulo: "Entrega informada" },
+  { id: "CONCLUIDA", titulo: "Concluída" },
+];
+type FormaEntrega = "Retirada combinada" | "Entrega combinada";
 
 export default function DetalhesDoacaoScreen() {
   const { sessao } = useSessao();
-
-  if (!sessao) return null;
-
-  return (
-    <DetalhesDoacaoConteudo key={sessao.user.id} usuarioId={sessao.user.id} />
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { doacoes, erro, carregando, recarregar } = useDoacoes(id);
+  const registro = doacoes[0];
+  const doacao = registro ? resumoDoacao(registro, sessao?.user.id) : null;
+  const status = registro?.status ?? "EM_NEGOCIACAO";
+  const finalizada = status === "CONCLUIDA" || status === "CANCELADA";
+  const etapaAtual = ETAPAS_DOACAO.findIndex((e) => e.id === status);
+  const combinacao = registro?.data_combinada
+    ? {
+        formaEntrega: registro.forma_entrega,
+        dataCombinada: registro.data_combinada.split("-").reverse().join("/"),
+      }
+    : null;
+  const [combinacaoAberta, setCombinacaoAberta] = useState(false);
+  const [formaSelecionada, setFormaSelecionada] = useState<FormaEntrega | null>(
+    null,
   );
-}
-
-function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
-  const { id, publicacaoId } = useLocalSearchParams<{
-    id: string;
-    publicacaoId?: string;
-  }>();
-
-  const dados =
-    typeof publicacaoId === "string"
-      ? obterDoacaoMock(publicacaoId, usuarioId)
-      : null;
-
-  const doacao = dados?.id === id ? dados : null;
-
-  const doacaoId = doacao
-    ? chaveSimulacao(usuarioId, doacao.id)
-    : undefined;
-
-  // Recupera a etapa armazenada ou inicia
-  // uma nova negociação na primeira etapa.
-  const [etapaAtual, setEtapaAtual] = useState(() =>
-    doacaoId ? obterEtapaSimulada(doacaoId) : 0,
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      setEtapaAtual(doacaoId ? obterEtapaSimulada(doacaoId) : 0);
-    }, [doacaoId]),
-  );
-
-  const [historicoAberto, setHistoricoAberto] = useState(false);
-
-  const [combinacao, setCombinacao] = useState(
-    () => doacaoId
-      ? obterCombinacaoSimulada(doacaoId)
-      : null,
-  );
-
-  const [combinacaoAberta, setCombinacaoAberta] =
-    useState(false);
-
-  const [formaSelecionada, setFormaSelecionada] =
-    useState<FormaEntregaSimulada | null>(null);
-
-  const [dataSelecionada, setDataSelecionada] =
-    useState("");
-
-  useFocusEffect(
-    useCallback(() => {
-      setCombinacao(
-        doacaoId
-          ? obterCombinacaoSimulada(doacaoId)
-          : null,
+  const [dataSelecionada, setDataSelecionada] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const trava = useRef(false);
+  async function executar(acao: () => Promise<unknown>) {
+    if (trava.current) return;
+    trava.current = true;
+    setOcupado(true);
+    try {
+      await acao();
+      setCombinacaoAberta(false);
+      recarregar();
+    } catch (e) {
+      Alert.alert(
+        "Não foi possível atualizar",
+        e instanceof Error ? e.message : "Tente novamente.",
       );
-    }, [doacaoId]),
-  );
-
-  const [contatoAberto, setContatoAberto] = useState(false);
-
-  const [mensagemContato, setMensagemContato] = useState("");
-
-  const [mensagensSimuladas, setMensagensSimuladas] = useState<string[]>(() =>
-    doacaoId ? obterMensagensSimuladas(doacaoId) : [],
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      setMensagensSimuladas(doacaoId ? obterMensagensSimuladas(doacaoId) : []);
-    }, [doacaoId]),
-  );
-
+      recarregar();
+    } finally {
+      trava.current = false;
+      setOcupado(false);
+    }
+  }
   function voltar() {
     if (router.canGoBack()) {
       router.back();
@@ -125,19 +81,16 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
     }
   }
   function abrirCombinacao() {
-    setFormaSelecionada(
-      combinacao?.formaEntrega ?? null,
-    );
+    if (finalizada || status === "AGUARDANDO_CONFIRMACAO") return;
+    setFormaSelecionada((combinacao?.formaEntrega as FormaEntrega) ?? null);
 
-    setDataSelecionada(
-      combinacao?.dataCombinada ?? "",
-    );
+    setDataSelecionada(combinacao?.dataCombinada ?? "");
 
     setCombinacaoAberta(true);
   }
 
   function salvarCombinacao() {
-    if (!doacaoId) return;
+    if (!registro || finalizada) return;
 
     if (!formaSelecionada) {
       Alert.alert(
@@ -152,19 +105,14 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
 
     // Valida o formato DD/MM/AAAA.
     if (!/^\d{2}\/\d{2}\/[1-9]\d{3}$/.test(data)) {
-      Alert.alert(
-        "Data inválida",
-        "Informe a data no formato DD/MM/AAAA.",
-      );
+      Alert.alert("Data inválida", "Informe a data no formato DD/MM/AAAA.");
 
       return;
     }
 
-    const [dia, mes, ano] =
-      data.split("/").map(Number);
+    const [dia, mes, ano] = data.split("/").map(Number);
 
-    const dataValidada =
-      new Date(Date.UTC(ano, mes - 1, dia));
+    const dataValidada = new Date(Date.UTC(ano, mes - 1, dia));
 
     // Impede datas inexistentes, como 31/02/2026.
     if (
@@ -172,157 +120,89 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
       dataValidada.getUTCMonth() !== mes - 1 ||
       dataValidada.getUTCDate() !== dia
     ) {
-      Alert.alert(
-        "Data inválida",
-        "Informe uma data válida.",
-      );
+      Alert.alert("Data inválida", "Informe uma data válida.");
 
       return;
     }
 
-    const novaCombinacao = {
-      formaEntrega: formaSelecionada,
-      dataCombinada: data,
-    };
-
-    salvarCombinacaoSimulada(
-      doacaoId,
-      novaCombinacao,
+    if (!registro) return;
+    void executar(() =>
+      alterarDoacao(registro, registro.status, {
+        forma_entrega: formaSelecionada,
+        data_combinada: data.split("/").reverse().join("-"),
+      }),
     );
-
-    setCombinacao(novaCombinacao);
-
-    setCombinacaoAberta(false);
-
-    Alert.alert(
-      "Combinação registrada",
-      "As informações foram salvas somente nesta simulação.",
-    );
-  }
-  function alterarEtapa(novaEtapa: number) {
-    if (!doacaoId) return;
-
-    salvarEtapaSimulada(
-      doacaoId,
-      novaEtapa,
-    );
-
-    setEtapaAtual(novaEtapa);
-  }
-  function reiniciarSimulacao() {
-    if (!doacaoId) return;
-
-    alterarEtapa(0);
-
-    limparMensagensSimuladas(doacaoId);
-
-    limparCombinacaoSimulada(doacaoId);
-
-    setMensagensSimuladas([]);
-
-    setMensagemContato("");
-
-    setContatoAberto(false);
-
-    setCombinacao(null);
-
-    setCombinacaoAberta(false);
-
-    setFormaSelecionada(null);
-
-    setDataSelecionada("");
   }
   function atualizarSituacao() {
-    if (etapaAtual >= ULTIMA_ETAPA_SIMULADA) {
-      Alert.alert(
-        "Entrega em andamento",
-        "A confirmação final pertence à UI-E03 (#190). Você pode reiniciar a simulação para testar as etapas.",
-        [
-          {
-            text: "Cancelar",
-            style: "cancel",
-          },
-          {
-            text: "Reiniciar simulação",
-            onPress: reiniciarSimulacao,
-          },
-        ],
-      );
+    if (!registro || finalizada) return;
+    if (status === "AGUARDANDO_CONFIRMACAO") {
+      router.push({
+        pathname: "/doacoes/[id]/confirmar",
+        params: { id: registro.id },
+      });
       return;
     }
-
-    const proximaEtapa = ETAPAS_DOACAO[etapaAtual + 1];
-
+    const novo =
+      status === "EM_NEGOCIACAO"
+        ? "AGUARDANDO_ENTREGA"
+        : "AGUARDANDO_CONFIRMACAO";
     Alert.alert(
       "Atualizar situação",
-      `Avançar para "${proximaEtapa.titulo}" nesta simulação?`,
+      novo === "AGUARDANDO_ENTREGA"
+        ? "Confirmar a combinação de entrega?"
+        : "Informar que os itens foram entregues?",
       [
+        { text: "Voltar", style: "cancel" },
         {
-          text: "Cancelar",
-          style: "cancel",
-        },
-        {
-          text: "Avançar",
-          onPress: () => {
-            alterarEtapa(Math.min(etapaAtual + 1, ULTIMA_ETAPA_SIMULADA));
-          },
+          text: "Confirmar",
+          onPress: () => void executar(() => alterarDoacao(registro, novo)),
         },
       ],
     );
   }
-
   function continuarContato() {
-    if (!doacao) return;
-
-    setContatoAberto(true);
+    if (registro?.conversa_id)
+      router.push({
+        pathname: "/conversa/[id]",
+        params: { id: registro.conversa_id },
+      });
   }
-
-  function enviarMensagemSimulada() {
-    if (!doacaoId) return;
-
-    const texto = mensagemContato.trim();
-
-    if (!texto) return;
-
-    const mensagensAtualizadas =
-      adicionarMensagemSimulada(
-        doacaoId,
-        texto,
-      );
-
-    setMensagensSimuladas(
-      mensagensAtualizadas,
-    );
-
-    setMensagemContato("");
+  function cancelar() {
+    if (!registro || finalizada) return;
+    Alert.alert("Cancelar doação", "A reserva dos itens será liberada.", [
+      { text: "Voltar", style: "cancel" },
+      {
+        text: "Cancelar doação",
+        style: "destructive",
+        onPress: () =>
+          void executar(() => alterarDoacao(registro, "CANCELADA")),
+      },
+    ]);
   }
-
   if (!doacao) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.estadoVazio}>
-          <Text style={styles.tituloTela}>Doação não encontrada</Text>
+          <Text style={styles.tituloTela}>
+            {carregando ? "Carregando doação…" : "Doação indisponível"}
+          </Text>
 
           <Text style={styles.subtituloTela}>
-            Esta negociação simulada não está disponível.
+            {erro || "Não foi possível consultar esta doação."}
           </Text>
 
           <AppButton
-            title="Voltar para explorar"
+            title="Tentar novamente"
             variant="outline"
-            onPress={voltar}
+            onPress={recarregar}
           />
+          <AppButton title="Voltar" variant="outline" onPress={voltar} />
         </View>
       </SafeAreaView>
     );
   }
 
-  const etapaSelecionada =
-    ETAPAS_DOACAO[etapaAtual] ??
-    ETAPAS_DOACAO[0];
-
-  const situacao =
-    etapaSelecionada.rotuloSituacao;
+  const situacao = rotuloSituacao(status);
 
   const detalhes = [
     {
@@ -422,13 +302,6 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
             Acompanhe o status, os participantes e as informações desta doação.
           </Text>
 
-          <View style={styles.avisoMock}>
-            <Text style={styles.avisoMockTexto}>
-              Negociação simulada. As etapas, mensagens e
-              combinações de entrega não alteram registros reais.
-            </Text>
-          </View>
-
           {/* FOTO ILUSTRATIVA */}
           <View style={styles.capa}>
             <View style={styles.situacaoBadge}>
@@ -506,16 +379,17 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
 
           {/* COMBINAÇÃO DE RETIRADA OU ENTREGA */}
           <View style={styles.cartao}>
-            <Text style={styles.tituloSecao}>
-              Retirada ou entrega
-            </Text>
+            <Text style={styles.tituloSecao}>Retirada ou entrega</Text>
 
             <Text style={styles.descricao}>
-              Combine a forma e a data de entrega dos itens
-              nesta negociação simulada.
+              Combine a forma e a data de entrega dos itens com a outra pessoa.
             </Text>
 
-            {!combinacaoAberta ? (
+            {finalizada || status === "AGUARDANDO_CONFIRMACAO" ? (
+              <Text style={styles.descricao}>
+                Entrega registrada. A combinação está preservada no histórico.
+              </Text>
+            ) : !combinacaoAberta ? (
               <AppButton
                 title={
                   combinacao
@@ -527,9 +401,7 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
               />
             ) : (
               <View style={styles.espacoBotoes}>
-                <Text style={styles.rotuloDetalhe}>
-                  Forma de entrega
-                </Text>
+                <Text style={styles.rotuloDetalhe}>Forma de entrega</Text>
 
                 <AppButton
                   title="Retirada combinada"
@@ -538,9 +410,7 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
                       ? undefined
                       : "outline"
                   }
-                  onPress={() =>
-                    setFormaSelecionada("Retirada combinada")
-                  }
+                  onPress={() => setFormaSelecionada("Retirada combinada")}
                 />
 
                 <AppButton
@@ -550,14 +420,10 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
                       ? undefined
                       : "outline"
                   }
-                  onPress={() =>
-                    setFormaSelecionada("Entrega combinada")
-                  }
+                  onPress={() => setFormaSelecionada("Entrega combinada")}
                 />
 
-                <Text style={styles.rotuloDetalhe}>
-                  Data combinada
-                </Text>
+                <Text style={styles.rotuloDetalhe}>Data combinada</Text>
 
                 <TextInput
                   style={styles.campoData}
@@ -569,7 +435,8 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
                 />
 
                 <AppButton
-                  title="Salvar combinação"
+                  title={ocupado ? "Salvando…" : "Salvar combinação"}
+                  disabled={ocupado}
                   onPress={salvarCombinacao}
                 />
 
@@ -593,10 +460,7 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
                 accessibilityRole="button"
                 accessibilityLabel={`Ver participante ${participante.nome}`}
                 onPress={() =>
-                  Alert.alert(
-                    participante.nome,
-                    `${participante.papel} fictícia desta negociação. Nenhum perfil real é consultado.`,
-                  )
+                  Alert.alert(participante.nome, participante.papel)
                 }
               >
                 <View style={styles.avatar}>
@@ -612,13 +476,15 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
                 </View>
 
                 <View style={styles.participanteInfo}>
-                  <Text style={styles.participanteNome}>{participante.nome}</Text>
+                  <Text style={styles.participanteNome}>
+                    {participante.nome}
+                  </Text>
 
                   <Text style={styles.participantePapel}>
                     {participante.papel}
                   </Text>
 
-                  {participante.perfilVerificado && (
+                  {false && (
                     <Text style={styles.verificado}>✓ Perfil verificado</Text>
                   )}
                 </View>
@@ -641,14 +507,16 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
             <Text style={styles.tituloSecao}>Andamento</Text>
 
             {ETAPAS_DOACAO.map((etapa, indice) => {
-              const concluida = indice < etapaAtual;
-              const atual = indice === etapaAtual;
-
-              const textoSituacao = concluida
-                ? "Concluído"
-                : atual
-                  ? "Em andamento"
-                  : "Pendente";
+              const textoSituacao =
+                status === "CANCELADA"
+                  ? "Cancelado"
+                  : status === "CONCLUIDA" || indice < etapaAtual
+                    ? "Concluído"
+                    : indice === etapaAtual
+                      ? "Em andamento"
+                      : "Pendente";
+              const concluida = textoSituacao === "Concluído";
+              const atual = textoSituacao === "Em andamento";
 
               return (
                 <View key={etapa.id} style={styles.etapaLinha}>
@@ -697,117 +565,43 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
               Continue a conversa sobre os itens e a combinação da entrega.
             </Text>
 
-            {!contatoAberto && (
-              <AppButton
-                title="Continuar contato"
-                variant="outline"
-                onPress={continuarContato}
-              />
-            )}
-
-            {contatoAberto && (
-              <View style={styles.espacoBotoes}>
-                <View style={styles.avisoMock}>
-                  <Text style={styles.avisoMockTexto}>
-                    Conversa simulada. Nenhuma mensagem será enviada a um usuário
-                    real.
-                  </Text>
-                </View>
-
-                <Text style={styles.participanteNome}>
-                  {doacao.publicacao.tipo === "pedido"
-                    ? doacao.participantes[1].nome
-                    : doacao.participantes[0].nome}
-                </Text>
-
-                {mensagensSimuladas.length === 0 && (
-                  <Text style={styles.textoAuxiliar}>
-                    Nenhuma mensagem simulada.
-                  </Text>
-                )}
-
-                {mensagensSimuladas.map((mensagem, indice) => (
-                  <View key={indice} style={styles.mensagemEnviada}>
-                    <Text style={styles.historicoTexto}>Você</Text>
-
-                    <Text style={styles.descricao}>{mensagem}</Text>
-                  </View>
-                ))}
-
-                <TextInput
-                  style={styles.campoMensagem}
-                  placeholder="Digite sua mensagem..."
-                  accessibilityLabel="Mensagem simulada"
-                  value={mensagemContato}
-                  onChangeText={setMensagemContato}
-                  maxLength={1000}
-                  multiline
-                />
-
-                <AppButton
-                  title="Enviar mensagem simulada"
-                  onPress={enviarMensagemSimulada}
-                  disabled={!mensagemContato.trim()}
-                />
-
-                <AppButton
-                  title="Fechar conversa"
-                  variant="outline"
-                  onPress={() => setContatoAberto(false)}
-                />
-              </View>
-            )}
+            <AppButton
+              title="Continuar contato"
+              variant="outline"
+              onPress={continuarContato}
+              disabled={!registro?.conversa_id}
+            />
           </View>
         </ScrollView>
 
         {/* BOTÕES FIXOS */}
         <View style={styles.footer}>
-          <AppButton title="Atualizar situação" onPress={atualizarSituacao} />
+          <AppButton
+            title={finalizada ? "Doação finalizada" : "Atualizar situação"}
+            onPress={atualizarSituacao}
+            disabled={
+              finalizada ||
+              ocupado ||
+              (status === "AGUARDANDO_ENTREGA" &&
+                registro?.doador_id !== sessao?.user.id)
+            }
+          />
 
+          {!finalizada && (
+            <AppButton
+              title="Cancelar doação"
+              variant="outline"
+              onPress={cancelar}
+              disabled={ocupado}
+            />
+          )}
           <AppButton
             title="Ver histórico"
             variant="outline"
-            onPress={() => setHistoricoAberto(true)}
+            onPress={() => router.push("/principal/perfil/historico")}
           />
         </View>
-
       </KeyboardAvoidingView>
-      {/* HISTÓRICO LOCAL DA NEGOCIAÇÃO */}
-      <Modal
-        visible={historicoAberto}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setHistoricoAberto(false)}
-      >
-        <View style={styles.modalFundo}>
-          <View style={styles.modalConteudo}>
-            <Text style={styles.tituloSecao}>Histórico da negociação</Text>
-
-            <Text style={styles.descricao}>
-              Etapas alcançadas nesta simulação:
-            </Text>
-
-            {ETAPAS_DOACAO.slice(0, etapaAtual + 1).map((etapa, indice) => (
-              <View key={etapa.id} style={styles.historicoLinha}>
-                <Text style={styles.historicoTexto}>
-                  {indice + 1}. {etapa.titulo}
-                </Text>
-              </View>
-            ))}
-
-            <Text style={styles.textoAuxiliar}>
-              Este histórico é somente visual e não representa o histórico de
-              doações da UI-E03.
-            </Text>
-
-            <AppButton
-              title="Fechar histórico"
-              variant="outline"
-              onPress={() => setHistoricoAberto(false)}
-            />
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }

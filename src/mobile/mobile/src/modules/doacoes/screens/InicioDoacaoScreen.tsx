@@ -1,85 +1,120 @@
-
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { randomUUID } from "expo-crypto";
+import { useCallback, useRef, useState } from "react";
 import {
   Image,
   Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { AppButton } from '@/components/ui/AppButton';
-import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
-import { obterDoacaoMock } from '@/modules/doacoes/doacoes.mock';
-
-import { styles } from './doacoes.styles';
-
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { AppButton } from "@/components/ui/AppButton";
+import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
+import { abrirConversaDaPublicacao } from "@/modules/mensagens/services/conversas";
+import {
+  contextoDoacao,
+  iniciarDoacao,
+  type ContextoDoacao,
+} from "@/modules/doacoes/service";
+import { styles } from "./doacoes.styles";
 export default function InicioDoacaoScreen() {
   const { sessao } = useSessao();
-const usuarioId = sessao?.user.id;
-  const { publicacaoId } = useLocalSearchParams<{
+  const { publicacaoId, conversaId } = useLocalSearchParams<{
     publicacaoId?: string;
+    conversaId?: string;
   }>();
-
-  const doacao =
-  typeof publicacaoId === 'string' && usuarioId
-    ? obterDoacaoMock(publicacaoId, usuarioId)
-    : null;
-
+  const [contexto, setContexto] = useState<ContextoDoacao | null>(null);
+  const [conversa, setConversa] = useState("");
+  const [quantidades, setQuantidades] = useState<Record<string, string>>({});
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(true);
+  const [ocupado, setOcupado] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
+  const chave = useRef("");
+  const trava = useRef(false);
+  const usuario = sessao?.user.id;
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      const controller = new AbortController();
+      async function carregar() {
+        try {
+          if (!usuario || (!publicacaoId && !conversaId))
+            throw new Error("Publicação ou sessão indisponível.");
+          const id =
+            conversaId ||
+            (await abrirConversaDaPublicacao(publicacaoId!, controller.signal));
+          const dados = await contextoDoacao(id);
+          if (!ativo) return;
+          if (dados.doacao_id) {
+            router.replace({
+              pathname: "/doacao/[id]",
+              params: { id: dados.doacao_id },
+            });
+            return;
+          }
+          setConversa(id);
+          setContexto(dados);
+          setQuantidades({});
+          setErro("");
+          setCarregando(false);
+        } catch (e) {
+          if (ativo) {
+            setErro(
+              e instanceof Error
+                ? e.message
+                : "Não foi possível consultar a publicação.",
+            );
+            setCarregando(false);
+          }
+        }
+      }
+      void carregar();
+      return () => {
+        ativo = false;
+        controller.abort();
+      };
+      // A tentativa reinicia a consulta solicitada no botão Recarregar.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [usuario, publicacaoId, conversaId, tentativa]),
+  );
   function voltar() {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/principal/explorar');
+    if (router.canGoBack()) router.back();
+    else router.replace("/principal/explorar");
+  }
+  async function iniciar() {
+    if (trava.current || !contexto) return;
+    const itens = contexto.itens
+      .map((i) => ({
+        item_publicacao_id: i.item_publicacao_id,
+        quantidade: Number(quantidades[i.item_publicacao_id] || 0),
+      }))
+      .filter((i) => i.quantidade !== 0);
+    if (
+      !itens.length ||
+      itens.some((i) => !Number.isInteger(i.quantidade) || i.quantidade < 1)
+    ) {
+      setErro("Informe uma quantidade inteira positiva para ao menos um item.");
+      return;
+    }
+    trava.current = true;
+    setOcupado(true);
+    if (!chave.current) chave.current = randomUUID();
+    try {
+      const d = await iniciarDoacao(chave.current, conversa, itens);
+      router.replace({ pathname: "/doacao/[id]", params: { id: d.id } });
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível iniciar.");
+    } finally {
+      trava.current = false;
+      setOcupado(false);
     }
   }
-
-  function iniciarDoacao() {
-    if (!doacao) return;
-
-    router.push({
-      pathname: '/doacao/[id]',
-      params: {
-        id: doacao.id,
-        publicacaoId: doacao.publicacao.id,
-      },
-    });
-  }
-
-  if (!doacao) {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.estadoVazio}>
-          <Text style={styles.tituloTela}>
-            Publicação não encontrada
-          </Text>
-
-          <Text style={styles.subtituloTela}>
-            Não foi possível iniciar uma doação para esta
-            publicação simulada.
-          </Text>
-
-          <AppButton
-            title="Voltar para explorar"
-            variant="outline"
-            onPress={voltar}
-          />
-        </View>
-      </SafeAreaView>
-    );
-  }
-
   return (
-    <SafeAreaView
-      style={styles.safeArea}
-      edges={['top', 'bottom', 'left', 'right']}
-    >
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.conteudo}
-        showsVerticalScrollIndicator={false}
-      >
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView contentContainerStyle={styles.conteudo}>
         <View style={styles.cabecalho}>
           <Pressable
             accessibilityRole="button"
@@ -89,106 +124,61 @@ const usuarioId = sessao?.user.id;
           >
             <Text style={styles.setaVoltar}>‹</Text>
           </Pressable>
-
           <Image
-            source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
+            source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
             style={styles.logo}
             resizeMode="contain"
             accessibilityLabel="Bem Próximo"
           />
         </View>
-
-        <Text style={styles.tituloTela}>
-          Iniciar doação
-        </Text>
-
+        <Text style={styles.tituloTela}>Iniciar doação</Text>
         <Text style={styles.subtituloTela}>
-          Confirme seu interesse nesta oportunidade
-          para acompanhar a negociação.
+          Selecione os itens e quantidades para combinar com a outra pessoa.
         </Text>
-
-        <View style={styles.avisoMock}>
-          <Text style={styles.avisoMockTexto}>
-            Esta é uma simulação. Nenhuma doação real será
-            registrada e nenhuma transação será iniciada.
-          </Text>
-        </View>
-
-        <View style={styles.cartao}>
-          <View style={styles.etiqueta}>
-            <Text style={styles.etiquetaTexto}>
-              {doacao.categoria}
-            </Text>
+        {carregando && <Text>Carregando publicação…</Text>}
+        {!!erro && <Text accessibilityRole="alert">{erro}</Text>}
+        {contexto && (
+          <View style={styles.cartao}>
+            <Text style={styles.tituloDoacao}>{contexto.titulo}</Text>
+            <Text style={styles.descricao}>{contexto.descricao}</Text>
+            {contexto.itens.map((i) => (
+              <View key={i.item_publicacao_id} style={styles.linhaDetalhe}>
+                <Text style={styles.rotuloDetalhe}>
+                  {i.nome} · {i.quantidade} {i.unidade} disponíveis
+                </Text>
+                <TextInput
+                  accessibilityLabel={`Quantidade de ${i.nome}`}
+                  style={styles.campoData}
+                  keyboardType="number-pad"
+                  value={quantidades[i.item_publicacao_id] ?? ""}
+                  editable={!ocupado && i.quantidade > 0}
+                  maxLength={4}
+                  onChangeText={(v) => {
+                    chave.current = "";
+                    setQuantidades((q) => ({
+                      ...q,
+                      [i.item_publicacao_id]: v.replace(/[^0-9]/g, ""),
+                    }));
+                  }}
+                  placeholder="0"
+                />
+              </View>
+            ))}
+            <AppButton
+              title={ocupado ? "Iniciando…" : "Iniciar doação"}
+              onPress={() => void iniciar()}
+              disabled={ocupado}
+            />
           </View>
-
-          <Text style={styles.tituloDoacao}>
-            {doacao.publicacao.titulo}
-          </Text>
-
-          <Text style={styles.descricao}>
-            {doacao.publicacao.descricao}
-          </Text>
-
-          <View style={styles.linhaDetalhe}>
-            <Text style={styles.rotuloDetalhe}>
-              Quantidade
-            </Text>
-            <Text style={styles.valorDetalhe}>
-              {doacao.quantidade}
-            </Text>
-          </View>
-
-          <View style={styles.linhaDetalhe}>
-            <Text style={styles.rotuloDetalhe}>
-              Localização
-            </Text>
-            <Text style={styles.valorDetalhe}>
-              {doacao.publicacao.local}
-            </Text>
-          </View>
-
-          <View style={styles.linhaDetalhe}>
-            <Text style={styles.rotuloDetalhe}>
-              Tipo
-            </Text>
-            <Text style={styles.valorDetalhe}>
-              {doacao.publicacao.tipo === 'pedido'
-                ? 'Pedido de doação'
-                : 'Oferta de doação'}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.cartao}>
-          <Text style={styles.tituloSecao}>
-            Como funciona?
-          </Text>
-
-          <Text style={styles.descricao}>
-            1. Você manifesta interesse na publicação.
-          </Text>
-
-          <Text style={styles.descricao}>
-            2. A negociação simulada é iniciada.
-          </Text>
-
-          <Text style={styles.descricao}>
-            3. Você acompanha as etapas e combina a entrega.
-          </Text>
-        </View>
-
-        <View style={styles.espacoBotoes}>
+        )}
+        {!!erro && (
           <AppButton
-            title="Iniciar doação simulada"
-            onPress={iniciarDoacao}
+            title="Recarregar"
+            onPress={() => setTentativa((n) => n + 1)}
+            disabled={ocupado}
           />
-
-          <AppButton
-            title="Voltar para explorar"
-            variant="outline"
-            onPress={voltar}
-          />
-        </View>
+        )}
+        <AppButton title="Voltar" variant="outline" onPress={voltar} />
       </ScrollView>
     </SafeAreaView>
   );

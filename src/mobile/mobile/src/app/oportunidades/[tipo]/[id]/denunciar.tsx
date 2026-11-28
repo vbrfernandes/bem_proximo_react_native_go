@@ -5,7 +5,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { CampoFeedback, estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
-import { doacaoConcluidaSimulada } from '@/mocks/doacoes';
+import { useDoacoes, resumoDoacao } from '@/modules/doacoes/service';
+import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
 import { conversaEmCache } from '@/modules/mensagens/services/conversas';
 import { radius, spacing, UI } from '@/styles/tokens';
 
@@ -27,6 +28,9 @@ export default function DenunciarPublicacaoScreen() {
     conversaId?: string;
     simularErro?: string;
   }>();
+  const { sessao } = useSessao();
+  const { doacoes: registros } = useDoacoes(tipo === 'doacao' ? id : undefined);
+  const doacoes = registros.map(d => resumoDoacao(d, sessao?.user.id));
   const [motivo, setMotivo] = useState('');
   const [detalhes, setDetalhes] = useState('');
   const [erro, setErro] = useState('');
@@ -38,7 +42,7 @@ export default function DenunciarPublicacaoScreen() {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   const conversa = tipo === 'conversa' && typeof conversaId === 'string' ? conversaEmCache(conversaId) : null;
   const publicacaoDaConversa = conversa && conversa.publicacao.id === id ? conversa.publicacao : null;
-  const doacao = tipo === 'doacao' && id === doacaoConcluidaSimulada.id ? doacaoConcluidaSimulada : null;
+  const doacao = tipo === 'doacao' ? doacoes.find((d) => d.id === id && d.situacao === 'CONCLUIDA') ?? null : null;
   const tituloPublico = typeof titulo === 'string' && titulo.trim() ? titulo : id;
   const alvo = publicacaoDaConversa ?? doacao ?? (publicacaoValida ? { titulo: tituloPublico } : null);
   const contexto = publicacaoDaConversa ? [publicacaoDaConversa.local]
@@ -60,6 +64,7 @@ export default function DenunciarPublicacaoScreen() {
   }
 
   function enviar() {
+    if (doacao) { setErro('Denúncia de doação indisponível no momento.'); return; }
     if (!motivo) {
       setErro('Selecione um motivo para a denúncia.');
       return;
@@ -73,7 +78,7 @@ export default function DenunciarPublicacaoScreen() {
     setEnviado(true);
   }
 
-  const podeDenunciar = !!alvo && !enviado;
+  const podeDenunciar = !!alvo && !enviado && !doacao;
 
   return (
     <FormularioFeedback

@@ -1,74 +1,79 @@
 package oportunidades
 
 import (
- "context"
- "encoding/json"
- "errors"
- "fmt"
- "strings"
- "time"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
 
- "github.com/jackc/pgx/v5"
- "github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var ErrNaoEncontrada = errors.New("oportunidade não encontrada")
 
 type Item struct {
- ID string `json:"id"`
- Nome string `json:"nome"`
- Quantidade int `json:"quantidade"`
- Unidade string `json:"unidade"`
- Categoria string `json:"categoria"`
- Prioridade *string `json:"prioridade,omitempty"`
+	ID               string  `json:"id"`
+	ItemPublicacaoID string  `json:"item_publicacao_id"`
+	Disponivel       int     `json:"disponivel"`
+	Arrecadado       int     `json:"arrecadado"`
+	Nome             string  `json:"nome"`
+	Quantidade       int     `json:"quantidade"`
+	Unidade          string  `json:"unidade"`
+	Categoria        string  `json:"categoria"`
+	Prioridade       *string `json:"prioridade,omitempty"`
 }
 
 type Oportunidade struct {
- ID string `json:"id"`
- Tipo string `json:"tipo"`
- Titulo string `json:"titulo"`
- Descricao string `json:"descricao"`
- Categoria string `json:"categoria"`
- Local string `json:"local"`
- Status string `json:"status"`
- Quantidade int `json:"quantidade"`
- Prioridade *string `json:"prioridade,omitempty"`
- InstituicaoID *string `json:"instituicao_id,omitempty"`
- CriadoEm time.Time `json:"criado_em"`
- Itens []Item `json:"itens"`
- AutorPublico string `json:"autor_publico,omitempty"`
- Campanha *DadosCampanha `json:"campanha,omitempty"`
+	ID            string         `json:"id"`
+	Tipo          string         `json:"tipo"`
+	Titulo        string         `json:"titulo"`
+	Descricao     string         `json:"descricao"`
+	Categoria     string         `json:"categoria"`
+	Local         string         `json:"local"`
+	Status        string         `json:"status"`
+	Quantidade    int            `json:"quantidade"`
+	Prioridade    *string        `json:"prioridade,omitempty"`
+	InstituicaoID *string        `json:"instituicao_id,omitempty"`
+	CriadoEm      time.Time      `json:"criado_em"`
+	Itens         []Item         `json:"itens"`
+	AutorPublico  string         `json:"autor_publico,omitempty"`
+	Campanha      *DadosCampanha `json:"campanha,omitempty"`
 }
 
 type DadosCampanha struct {
- Inicio string `json:"inicio"`
- Fim string `json:"fim"`
- FormaEntrega string `json:"forma_entrega"`
+	Inicio       string `json:"inicio"`
+	Fim          string `json:"fim"`
+	FormaEntrega string `json:"forma_entrega"`
 }
 
 type Pagina struct {
- Dados []Oportunidade `json:"dados"`
- Pagina int `json:"pagina"`
- Limite int `json:"limite"`
- ProximaPagina *int `json:"proxima_pagina"`
+	Dados         []Oportunidade `json:"dados"`
+	Pagina        int            `json:"pagina"`
+	Limite        int            `json:"limite"`
+	ProximaPagina *int           `json:"proxima_pagina"`
 }
 
 type Filtros struct {
- Tipo string
- Busca string
- Categoria string
- Prioridade string
- Localizacao string
- Ordem string
- Pagina int
- Limite int
+	Tipo        string
+	Busca       string
+	Categoria   string
+	Prioridade  string
+	Localizacao string
+	Ordem       string
+	Pagina      int
+	Limite      int
 }
 
-type Repositorio struct { pool *pgxpool.Pool }
+type Repositorio struct{ pool *pgxpool.Pool }
 
 func NovoRepositorio(pool *pgxpool.Pool) *Repositorio {
- if pool == nil { panic("pool PostgreSQL obrigatório") }
- return &Repositorio{pool:pool}
+	if pool == nil {
+		panic("pool PostgreSQL obrigatório")
+	}
+	return &Repositorio{pool: pool}
 }
 
 // Exibe somente publicações ATIVAS de contas ATIVAS e instituições ATIVAS.
@@ -100,7 +105,10 @@ WITH oportunidades AS (
   p.criado_em,
   COALESCE((
     SELECT jsonb_agg(jsonb_build_object(
-     'id', ip.item_id::text, 'nome', it.nome, 'quantidade', ip.quantidade,
+     'id', ip.item_id::text, 'item_publicacao_id', ip.id::text,
+     'disponivel', GREATEST(0, ip.quantidade-COALESCE((SELECT SUM(di.quantidade) FROM public.item_doacao di JOIN public.doacao d ON d.id=di.doacao_id WHERE di.item_publicacao_id=ip.id AND d.status<>'CANCELADA'),0)),
+     'arrecadado', COALESCE((SELECT SUM(di.quantidade) FROM public.item_doacao di JOIN public.doacao d ON d.id=di.doacao_id WHERE di.item_publicacao_id=ip.id AND d.status='CONCLUIDA'),0),
+     'nome', it.nome, 'quantidade', ip.quantidade,
      'unidade', ip.unidade, 'categoria', cat.nome, 'prioridade', ip.prioridade::text
     ) ORDER BY it.nome)
     FROM public.item_publicacao ip
@@ -140,21 +148,31 @@ WITH oportunidades AS (
 
 const campos = "id,tipo,titulo,descricao,categoria,local,status,quantidade,prioridade,instituicao_id,criado_em,itens"
 
-func lerOportunidade(rows pgx.Rows) (Oportunidade,error) {
- var o Oportunidade
- var raw []byte
- err:=rows.Scan(&o.ID,&o.Tipo,&o.Titulo,&o.Descricao,&o.Categoria,&o.Local,&o.Status,&o.Quantidade,&o.Prioridade,&o.InstituicaoID,&o.CriadoEm,&raw)
- if err!=nil {return o,err}
- if err=json.Unmarshal(raw,&o.Itens);err!=nil{return o,err}
- if o.Itens==nil {o.Itens=[]Item{}}
- return o,nil
+func lerOportunidade(rows pgx.Rows) (Oportunidade, error) {
+	var o Oportunidade
+	var raw []byte
+	err := rows.Scan(&o.ID, &o.Tipo, &o.Titulo, &o.Descricao, &o.Categoria, &o.Local, &o.Status, &o.Quantidade, &o.Prioridade, &o.InstituicaoID, &o.CriadoEm, &raw)
+	if err != nil {
+		return o, err
+	}
+	if err = json.Unmarshal(raw, &o.Itens); err != nil {
+		return o, err
+	}
+	if o.Itens == nil {
+		o.Itens = []Item{}
+	}
+	return o, nil
 }
 
-func (r *Repositorio) Listar(ctx context.Context,f Filtros) (Pagina,error) {
- order:="criado_em DESC,id DESC"
- if f.Ordem=="titulo" {order="titulo ASC,id ASC"}
- if f.Ordem=="prioridade" {order="CASE prioridade WHEN 'URGENTE' THEN 0 WHEN 'ALTA' THEN 1 WHEN 'MEDIA' THEN 2 WHEN 'BAIXA' THEN 3 ELSE 4 END ASC,criado_em DESC,id DESC"}
- query:=consultaBase+" SELECT "+campos+` FROM oportunidades
+func (r *Repositorio) Listar(ctx context.Context, f Filtros) (Pagina, error) {
+	order := "criado_em DESC,id DESC"
+	if f.Ordem == "titulo" {
+		order = "titulo ASC,id ASC"
+	}
+	if f.Ordem == "prioridade" {
+		order = "CASE prioridade WHEN 'URGENTE' THEN 0 WHEN 'ALTA' THEN 1 WHEN 'MEDIA' THEN 2 WHEN 'BAIXA' THEN 3 ELSE 4 END ASC,criado_em DESC,id DESC"
+	}
+	query := consultaBase + " SELECT " + campos + ` FROM oportunidades
  WHERE ($1='' OR tipo=$1)
   AND ($2='' OR titulo ILIKE '%'||$2||'%' ESCAPE '!' OR descricao ILIKE '%'||$2||'%' ESCAPE '!'
    OR categoria ILIKE '%'||$2||'%' ESCAPE '!' OR local ILIKE '%'||$2||'%' ESCAPE '!'
@@ -169,43 +187,61 @@ func (r *Repositorio) Listar(ctx context.Context,f Filtros) (Pagina,error) {
     ))
   AND ($4='' OR prioridade=$4)
   AND ($5='' OR local ILIKE '%'||$5||'%' ESCAPE '!')
- ORDER BY `+order+" LIMIT $6 OFFSET $7"
- rows,err:=r.pool.Query(ctx,query,f.Tipo,escaparBusca(strings.TrimSpace(f.Busca)),strings.TrimSpace(f.Categoria),f.Prioridade,escaparBusca(strings.TrimSpace(f.Localizacao)),f.Limite+1,(f.Pagina-1)*f.Limite)
- if err!=nil{return Pagina{},fmt.Errorf("listar oportunidades: %w",err)}
- defer rows.Close()
- out:=Pagina{Dados:[]Oportunidade{},Pagina:f.Pagina,Limite:f.Limite}
- for rows.Next(){
-  item,err:=lerOportunidade(rows)
-  if err!=nil{return Pagina{},fmt.Errorf("ler oportunidade: %w",err)}
-  if len(out.Dados)==f.Limite {next:=f.Pagina+1;out.ProximaPagina=&next;break}
-  out.Dados=append(out.Dados,item)
- }
- if err:=rows.Err();err!=nil{return Pagina{},fmt.Errorf("percorrer oportunidades: %w",err)}
- return out,nil
+ ORDER BY ` + order + " LIMIT $6 OFFSET $7"
+	rows, err := r.pool.Query(ctx, query, f.Tipo, escaparBusca(strings.TrimSpace(f.Busca)), strings.TrimSpace(f.Categoria), f.Prioridade, escaparBusca(strings.TrimSpace(f.Localizacao)), f.Limite+1, (f.Pagina-1)*f.Limite)
+	if err != nil {
+		return Pagina{}, fmt.Errorf("listar oportunidades: %w", err)
+	}
+	defer rows.Close()
+	out := Pagina{Dados: []Oportunidade{}, Pagina: f.Pagina, Limite: f.Limite}
+	for rows.Next() {
+		item, err := lerOportunidade(rows)
+		if err != nil {
+			return Pagina{}, fmt.Errorf("ler oportunidade: %w", err)
+		}
+		if len(out.Dados) == f.Limite {
+			next := f.Pagina + 1
+			out.ProximaPagina = &next
+			break
+		}
+		out.Dados = append(out.Dados, item)
+	}
+	if err := rows.Err(); err != nil {
+		return Pagina{}, fmt.Errorf("percorrer oportunidades: %w", err)
+	}
+	return out, nil
 }
 
-func (r *Repositorio) Detalhar(ctx context.Context,id,tipo string) (Oportunidade,error) {
- query:=consultaBase+" SELECT "+campos+" FROM oportunidades WHERE id=$1 AND tipo=$2 LIMIT 1"
- rows,err:=r.pool.Query(ctx,query,id,tipo)
- if err!=nil{return Oportunidade{},fmt.Errorf("consultar oportunidade: %w",err)}
- defer rows.Close()
- if !rows.Next(){
-  if err:=rows.Err();err!=nil{return Oportunidade{},fmt.Errorf("consultar oportunidade: %w",err)}
-  return Oportunidade{},ErrNaoEncontrada
- }
- item,err:=lerOportunidade(rows)
- if err!=nil{return Oportunidade{},fmt.Errorf("ler detalhe: %w",err)}
- // O detalhe institucional permanece atendido pelo contrato original;
- // campos de publicação só são consultados para pedido, oferta e campanha.
- if tipo=="instituicao" {return item,nil}
- // Os campos adicionais existem somente no detalhe, não na listagem.
- // Não se expõe nome civil, documento, responsável, contato ou endereço exato.
- rows.Close()
- var nomeFantasia *string
- var inicio *string
- var fim *string
- var formaEntrega *string
- err=r.pool.QueryRow(ctx,`
+func (r *Repositorio) Detalhar(ctx context.Context, id, tipo string) (Oportunidade, error) {
+	query := consultaBase + " SELECT " + campos + " FROM oportunidades WHERE id=$1 AND tipo=$2 LIMIT 1"
+	rows, err := r.pool.Query(ctx, query, id, tipo)
+	if err != nil {
+		return Oportunidade{}, fmt.Errorf("consultar oportunidade: %w", err)
+	}
+	defer rows.Close()
+	if !rows.Next() {
+		if err := rows.Err(); err != nil {
+			return Oportunidade{}, fmt.Errorf("consultar oportunidade: %w", err)
+		}
+		return Oportunidade{}, ErrNaoEncontrada
+	}
+	item, err := lerOportunidade(rows)
+	if err != nil {
+		return Oportunidade{}, fmt.Errorf("ler detalhe: %w", err)
+	}
+	// O detalhe institucional permanece atendido pelo contrato original;
+	// campos de publicação só são consultados para pedido, oferta e campanha.
+	if tipo == "instituicao" {
+		return item, nil
+	}
+	// Os campos adicionais existem somente no detalhe, não na listagem.
+	// Não se expõe nome civil, documento, responsável, contato ou endereço exato.
+	rows.Close()
+	var nomeFantasia *string
+	var inicio *string
+	var fim *string
+	var formaEntrega *string
+	err = r.pool.QueryRow(ctx, `
   SELECT cj.nome_fantasia, ca.inicio::text, ca.fim::text, ca.forma_entrega
   FROM public.publicacao p
   JOIN public.usuario u ON u.id=p.usuario_id AND u.status='ATIVA'
@@ -214,21 +250,25 @@ func (r *Repositorio) Detalhar(ctx context.Context,id,tipo string) (Oportunidade
   LEFT JOIN public.campanha ca ON ca.publicacao_id=p.id
   WHERE p.id=$1::uuid AND p.status='ATIVA'
    AND (ca.publicacao_id IS NULL OR ca.fim >= (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date)
- `,id).Scan(&nomeFantasia,&inicio,&fim,&formaEntrega)
- if errors.Is(err,pgx.ErrNoRows) {return Oportunidade{},ErrNaoEncontrada}
- if err!=nil{return Oportunidade{},fmt.Errorf("ler dados públicos do detalhe: %w",err)}
- if nomeFantasia!=nil && strings.TrimSpace(*nomeFantasia)!="" {
-  item.AutorPublico=*nomeFantasia
- } else {
-  item.AutorPublico="Pessoa participante"
- }
- if tipo=="campanha" && inicio!=nil && fim!=nil && formaEntrega!=nil {
-  item.Campanha=&DadosCampanha{Inicio:*inicio,Fim:*fim,FormaEntrega:*formaEntrega}
- }
- return item,nil
+ `, id).Scan(&nomeFantasia, &inicio, &fim, &formaEntrega)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Oportunidade{}, ErrNaoEncontrada
+	}
+	if err != nil {
+		return Oportunidade{}, fmt.Errorf("ler dados públicos do detalhe: %w", err)
+	}
+	if nomeFantasia != nil && strings.TrimSpace(*nomeFantasia) != "" {
+		item.AutorPublico = *nomeFantasia
+	} else {
+		item.AutorPublico = "Pessoa participante"
+	}
+	if tipo == "campanha" && inicio != nil && fim != nil && formaEntrega != nil {
+		item.Campanha = &DadosCampanha{Inicio: *inicio, Fim: *fim, FormaEntrega: *formaEntrega}
+	}
+	return item, nil
 }
 
 // Usa ! como escape para que %, _ e o próprio escape sejam texto literal.
 func escaparBusca(busca string) string {
- return strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(busca)
+	return strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(busca)
 }

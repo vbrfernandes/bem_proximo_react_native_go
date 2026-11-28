@@ -4,6 +4,9 @@ export type OrdemOportunidades = 'recentes' | 'titulo' | 'prioridade';
 export type PrioridadeOportunidades = 'URGENTE' | 'ALTA' | 'MEDIA' | 'BAIXA';
 
 export interface ItemOportunidade {
+  item_publicacao_id?: string;
+  disponivel?: number;
+  arrecadado?: number;
   id: string;
   nome: string;
   quantidade: number;

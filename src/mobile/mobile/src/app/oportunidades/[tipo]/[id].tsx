@@ -1,9 +1,10 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
+import { abrirConversaDaPublicacao, ConversasServiceError } from '@/modules/mensagens/services/conversas';
 import { consultarOportunidade } from '@/modules/oportunidades/service';
 import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
 import { UI, spacing } from '@/styles/tokens';
@@ -31,8 +32,13 @@ export default function DetalheOportunidadeScreen() {
   const [erro, setErro] = useState<string | null>(null);
   const [revisao, setRevisao] = useState(0);
 
+  const foco = useRef<AbortSignal | null>(null);
+  const abrindoConversa = useRef(false);
+  const [contatoCarregando, setContatoCarregando] = useState(false);
+
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
+    foco.current = controller.signal;
     setDetalhe(null);
     setErro(null);
     if (!valido) {
@@ -55,7 +61,32 @@ export default function DetalheOportunidadeScreen() {
         if (!controller.signal.aborted) setCarregando(false);
       });
     return () => controller.abort();
+    // A revisão reinicia a consulta quando o usuário toca em Tentar novamente.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tipo, id, valido, revisao]));
+
+  async function entrarEmContato(publicacaoId: string) {
+    const signal = foco.current;
+    if (!signal || signal.aborted || abrindoConversa.current) return;
+    abrindoConversa.current = true;
+    setContatoCarregando(true);
+    try {
+      const conversaId = await abrirConversaDaPublicacao(publicacaoId, signal);
+      if (!signal.aborted) {
+        router.push({ pathname: '/conversa/[id]', params: { id: conversaId } });
+      }
+    } catch (falha) {
+      if (!signal.aborted) {
+        Alert.alert(
+          'Não foi possível abrir a conversa',
+          falha instanceof ConversasServiceError ? falha.message : 'Tente novamente.',
+        );
+      }
+    } finally {
+      abrindoConversa.current = false;
+      setContatoCarregando(false);
+    }
+  }
 
   return (
     <SafeAreaView style={styles.tela}>
@@ -140,14 +171,18 @@ export default function DetalheOportunidadeScreen() {
               </View>
             ) : null}
 
-            <Pressable accessibilityRole="button" style={styles.botao}
-              onPress={() => Alert.alert(
-                'Contato indisponível',
-                'O contato com o responsável será disponibilizado após a integração das conversas (#224). Nenhuma conversa foi criada.',
-              )}>
-              <Text style={styles.botaoTexto}>Entrar em contato</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: contatoCarregando, busy: contatoCarregando }}
+              disabled={contatoCarregando}
+              style={styles.botao}
+              onPress={() => void entrarEmContato(detalhe.id)}
+            >
+              {contatoCarregando && <ActivityIndicator color={UI.surface} />}
+              <Text style={styles.botaoTexto}>
+                {contatoCarregando ? 'Abrindo conversa…' : 'Entrar em contato'}
+              </Text>
             </Pressable>
-            <Text style={styles.aviso}>O contato ainda não está disponível. Nenhuma mensagem é enviada.</Text>
             <AppButton
               title="Reportar publicação"
               variant="outline"
@@ -189,5 +224,4 @@ const styles = StyleSheet.create({
   botao: { backgroundColor: UI.navigation, padding: spacing.lg, borderRadius: 12,
     alignItems: 'center', marginTop: spacing.sm },
   botaoTexto: { color: UI.surface, fontWeight: '800', fontSize: 15 },
-  aviso: { color: UI.muted, fontSize: 11, textAlign: 'center', lineHeight: 18 },
 });

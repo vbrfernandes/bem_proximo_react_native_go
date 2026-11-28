@@ -9,12 +9,10 @@ import { UI } from "@/styles/tokens";
 const ACOES = {
   editar: {
     titulo: "Editar publicação",
-    descricao: "A edição desta publicação será implementada na UI-D02.",
+    descricao:
+      "A edição não está disponível para este tipo de publicação.",
   },
-  cancelar: {
-    titulo: "Cancelar publicação",
-    descricao: "O cancelamento será implementado na UI-D03.",
-  },
+
   acompanhar: {
     titulo: "Acompanhar publicação",
     descricao: "O acompanhamento será implementado na UI-D04.",

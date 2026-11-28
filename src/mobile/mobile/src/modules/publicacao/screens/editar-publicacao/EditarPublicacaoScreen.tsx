@@ -28,6 +28,8 @@ import { AvisoPublicacao } from "../../components/AvisoPublicacao";
 import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
 import { CamposOferta } from "../../components/CamposOferta";
 import { CamposNecessidade } from "../../components/CamposNecessidade";
+import { CamposCampanha } from "../../components/CamposCampanha";
+import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamentoModal";
 
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 
@@ -59,6 +61,11 @@ import {
 } from "../../utils/necessidade";
 
 import { validarOferta, type RascunhoOferta } from "../../utils/oferta";
+import {
+  dataIsoParaFormulario,
+  validarCampanha,
+  type RascunhoCampanha,
+} from "../../utils/campanha";
 
 import {
   itensParaApi,
@@ -155,6 +162,32 @@ function criarRascunhoNecessidade(
   };
 }
 
+function criarRascunhoCampanha(
+  publicacao: PublicacaoPropriaMock,
+): RascunhoCampanha {
+  return {
+    titulo: publicacao.titulo,
+    descricao: publicacao.descricao,
+
+    inicio: dataIsoParaFormulario(publicacao.campanha?.inicio),
+
+    fim: dataIsoParaFormulario(publicacao.campanha?.fim),
+
+    formaEntrega: publicacao.campanha?.forma_entrega ?? null,
+
+    enderecoId: publicacao.enderecoId ?? null,
+
+    itens: publicacao.itens.map((item) => ({
+      chave: item.id,
+      categoriaId: categoriaIdPorNome(item.categoria),
+      nome: item.nome,
+      quantidade: String(item.quantidade),
+      unidade: unidadeEdicao(item.unidade),
+      condicao: null,
+    })),
+  };
+}
+
 type PaginaEdicaoProps = {
   publicacaoId: string;
   titulo: string;
@@ -186,16 +219,31 @@ function PaginaEdicao({
   const [salvo, setSalvo] = useState(false);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
 
+  const [cancelamentoAberto, setCancelamentoAberto] = useState(false);
+
   const enviandoRef = useRef(false);
 
-  const pedirSaida = useSaidaComConfirmacao(alterado && !salvo, salvando, {
-    onSair: voltar,
-    titulo: "Descartar alterações?",
-    mensagem: "As alterações não salvas serão perdidas.",
-  });
+  const pedirSaida = useSaidaComConfirmacao(
+    alterado && !salvo,
+    salvando || cancelamentoAberto,
+    {
+      onSair: voltar,
+      titulo: "Descartar alterações?",
+      mensagem: "As alterações não salvas serão perdidas.",
+    },
+  );
 
+  function abrirCancelamento() {
+    if (enviandoRef.current || salvando || salvo) {
+      return;
+    }
+
+    setCancelamentoAberto(true);
+  }
   async function salvar() {
-    if (enviandoRef.current || salvo) return;
+    if (enviandoRef.current || salvo || cancelamentoAberto) {
+      return;
+    }
 
     setErroEnvio(null);
 
@@ -330,17 +378,70 @@ function PaginaEdicao({
                       Cancelar edição
                     </Text>
                   </Pressable>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Cancelar publicação"
+                    accessibilityState={{
+                      disabled: salvando,
+                    }}
+                    disabled={salvando}
+                    onPress={abrirCancelamento}
+                    style={({ pressed }) => [
+                      edicaoStyles.cancelar,
+                      visualEdicao && visualStyles.cancelar,
+                      salvando && edicaoStyles.desabilitado,
+                      pressed && { opacity: 0.75 },
+                    ]}
+                  >
+                    <SymbolView
+                      name={{
+                        ios: "trash",
+                        android: "delete_outline",
+                        web: "delete_outline",
+                      }}
+                      size={19}
+                      tintColor={UI.error}
+                    />
+
+                    <Text
+                      style={[
+                        edicaoStyles.cancelarTexto,
+                        visualEdicao && visualStyles.cancelarTexto,
+                      ]}
+                    >
+                      Cancelar publicação
+                    </Text>
+                  </Pressable>
                 </View>
               </>
             )}
+
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {cancelamentoAberto ? (
+        <ConfirmarCancelamentoModal
+          key={publicacaoId}
+          publicacaoId={publicacaoId}
+          alteracoesNaoSalvas={alterado && !salvo}
+          onFechar={() => {
+            setCancelamentoAberto(false);
+          }}
+          onConcluir={() => {
+            setCancelamentoAberto(false);
+            router.dismissTo("/publicacao/minhas");
+          }}
+        />
+      ) : null}
+
     </SafeAreaView>
   );
 }
 
 type FormularioEdicaoProps = {
+
   publicacao: PublicacaoPropriaMock;
   falhar: boolean;
 };
@@ -462,25 +563,102 @@ function EditarNecessidade({ publicacao, falhar }: FormularioEdicaoProps) {
   }
 
   return (
-  <VisualEdicaoOfertaContext.Provider value={true}>
-    <PaginaEdicao
-      publicacaoId={publicacao.id}
-      titulo="Editar necessidade"
-      subtitulo="Atualize as informações do que você precisa receber."
-      alterado={formularioAlterado(formulario, inicial)}
-      comErros={temErros(erros)}
-      falhar={falhar}
-      preparar={preparar}
-    >
-      <CamposNecessidade
-        dados={dadosEdicaoMock}
-        formulario={formulario}
-        erros={erros}
-        alterar={alterar}
-      />
-    </PaginaEdicao>
-  </VisualEdicaoOfertaContext.Provider>
-);
+    <VisualEdicaoOfertaContext.Provider value={true}>
+      <PaginaEdicao
+        publicacaoId={publicacao.id}
+        titulo="Editar necessidade"
+        subtitulo="Atualize as informações do que você precisa receber."
+        alterado={formularioAlterado(formulario, inicial)}
+        comErros={temErros(erros)}
+        falhar={falhar}
+        preparar={preparar}
+      >
+        <CamposNecessidade
+          dados={dadosEdicaoMock}
+          formulario={formulario}
+          erros={erros}
+          alterar={alterar}
+        />
+      </PaginaEdicao>
+    </VisualEdicaoOfertaContext.Provider>
+  );
+}
+
+// --------------------------------------------------
+// EDITAR CAMPANHA — UI-D03
+// --------------------------------------------------
+
+function EditarCampanha({ publicacao, falhar }: FormularioEdicaoProps) {
+  const [inicial] = useState(() => criarRascunhoCampanha(publicacao));
+
+  const [formulario, setFormulario] = useState<RascunhoCampanha>(inicial);
+
+  const { erros, setErros, limparErro } = useErrosEdicao();
+
+  function alterar<C extends keyof RascunhoCampanha>(
+    campo: C,
+    valor: RascunhoCampanha[C],
+  ) {
+    setFormulario((atual) => ({
+      ...atual,
+      [campo]: valor,
+    }));
+  }
+
+  function preparar(): DadosEdicao | null {
+    const { erros: novosErros, periodo } = validarCampanha(
+      formulario,
+      categoriasValidas,
+      enderecosValidos,
+    );
+
+    setErros(novosErros);
+
+    if (temErros(novosErros) || !periodo || !formulario.formaEntrega) {
+      return null;
+    }
+
+    return {
+      tipo: "CAMPANHA",
+
+      titulo: semEspacosExtras(formulario.titulo),
+
+      descricao: formulario.descricao.trim(),
+
+      inicio: periodo.inicioIso,
+      fim: periodo.fimIso,
+
+      forma_entrega: formulario.formaEntrega,
+
+      endereco_id: formulario.enderecoId,
+
+      itens: itensParaApi(formulario.itens),
+    };
+  }
+
+  const alterado = JSON.stringify(formulario) !== JSON.stringify(inicial);
+
+  return (
+    <VisualEdicaoOfertaContext.Provider value={true}>
+      <PaginaEdicao
+        publicacaoId={publicacao.id}
+        titulo="Editar campanha"
+        subtitulo="Atualize o que a sua organização precisa e o prazo da arrecadação."
+        alterado={alterado}
+        comErros={temErros(erros)}
+        falhar={falhar}
+        preparar={preparar}
+      >
+        <CamposCampanha
+          dados={dadosEdicaoMock}
+          formulario={formulario}
+          erros={erros}
+          alterar={alterar}
+          limparErro={limparErro}
+        />
+      </PaginaEdicao>
+    </VisualEdicaoOfertaContext.Provider>
+  );
 }
 
 // --------------------------------------------------
@@ -502,7 +680,9 @@ export default function EditarPublicacaoScreen() {
     !publicacao ||
     publicacao.autorId !== USUARIO_FICTICIO_ID ||
     publicacao.status !== "ATIVA" ||
-    (publicacao.tipo !== "oferta" && publicacao.tipo !== "pedido") ||
+    (publicacao.tipo !== "oferta" &&
+      publicacao.tipo !== "pedido" &&
+      publicacao.tipo !== "campanha") ||
     (publicacao.tipo === "pedido" && publicacao.itens.length !== 1)
   ) {
     return (
@@ -524,6 +704,16 @@ export default function EditarPublicacaoScreen() {
   }
 
   const falhar = demo === "erro";
+
+  if (publicacao.tipo === "campanha") {
+    return (
+      <EditarCampanha
+        key={publicacao.id}
+        publicacao={publicacao}
+        falhar={falhar}
+      />
+    );
+  }
 
   return publicacao.tipo === "oferta" ? (
     <EditarOferta key={publicacao.id} publicacao={publicacao} falhar={falhar} />

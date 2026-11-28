@@ -99,7 +99,11 @@ export default function MinhasPublicacoesScreen() {
       return;
     }
 
-    if (publicacao.tipo === "oferta" || publicacao.tipo === "pedido") {
+    if (
+      publicacao.tipo === "oferta" ||
+      publicacao.tipo === "pedido" ||
+      publicacao.tipo === "campanha"
+    ) {
       router.push({
         pathname: "/publicacao/editar/[id]",
         params: { id },

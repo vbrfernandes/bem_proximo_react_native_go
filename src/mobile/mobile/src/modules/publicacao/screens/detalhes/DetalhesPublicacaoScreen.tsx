@@ -1,8 +1,9 @@
-import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import {
+  ActivityIndicator,
   Image,
   Pressable,
   ScrollView,
@@ -14,10 +15,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppButton } from "@/components/ui/AppButton";
 import {
-  buscarMinhaPublicacao,
-  rotuloStatusPublicacao,
-  type PublicacaoPropriaMock,
-} from "@/modules/publicacao/mocks/minhasPublicacoes.mock";
+  rotuloStatusPublicacao, tempoDesde,
+  type PublicacaoPropria,
+} from "@/modules/publicacao/services/proprias";
+import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
+import { dataIsoParaFormulario } from "../../utils/campanha";
+import { OPCOES_PRIORIDADE } from "../../utils/publicacao";
 import { UI } from "@/styles/tokens";
 
 import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamentoModal";
@@ -72,7 +75,7 @@ function iconeCategoria(categoria: string): SymbolViewProps["name"] {
   };
 }
 
-function mensagemSituacao(publicacao: PublicacaoPropriaMock): string {
+function mensagemSituacao(publicacao: PublicacaoPropria): string {
   switch (publicacao.status) {
     case "CANCELADA":
       return "Esta publicação foi cancelada.";
@@ -113,20 +116,15 @@ function voltar() {
 export default function DetalhesPublicacaoScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
 
-  const [, atualizar] = useState(0);
+  const consulta=usePublicacaoPropria(typeof id==='string'?id:'');
 
   const [
     cancelamentoAberto,
     setCancelamentoAberto,
   ] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      atualizar((atual) => atual + 1);
-    }, []),
-  );
-
-  const publicacao = buscarMinhaPublicacao(id ?? "");
+  const publicacao=consulta.publicacao;
+  if(consulta.carregando) return <SafeAreaView style={styles.safeArea}><ActivityIndicator size="large" color={UI.orange}/></SafeAreaView>;
 
   if (!publicacao) {
     return (
@@ -135,9 +133,10 @@ export default function DetalhesPublicacaoScreen() {
           <Text style={styles.titulo}>Publicação não encontrada</Text>
 
           <Text style={styles.descricao}>
-            Esta publicação não existe ou não pertence ao usuário fictício.
+            {consulta.erro ?? 'Esta publicação não foi encontrada.'}
           </Text>
 
+          {consulta.erro && <AppButton title="Tentar novamente" onPress={consulta.recarregar}/>}
           <AppButton
             title="Voltar às publicações"
             onPress={() => router.replace("/publicacao/minhas")}
@@ -149,16 +148,11 @@ export default function DetalhesPublicacaoScreen() {
 
   const statusAtual = rotuloStatusPublicacao(publicacao);
 
-  const opcoesSituacao =
-    publicacao.status === "CANCELADA"
-      ? [
-        ...SITUACOES[publicacao.tipo],
-        "Cancelada",
-      ]
-      : SITUACOES[publicacao.tipo];
-
-  const ativa = publicacao.status === "ATIVA";
-
+  const baseSituacao=SITUACOES[publicacao.tipo];
+  const opcoesSituacao=baseSituacao.includes(statusAtual)?baseSituacao:[...baseSituacao,statusAtual];
+  const ativa=publicacao.status==="ATIVA";
+  const editavel=ativa&&!publicacao.doacoesVinculadas;
+  const cancelavel=ativa&&!publicacao.doacoesEmAndamento;
   const interessados = publicacao.interessados ?? [];
   const totalInteressados = publicacao.totalInteressados ?? interessados.length;
 
@@ -174,9 +168,7 @@ export default function DetalhesPublicacaoScreen() {
     if (!publicacao) return;
 
     if (acao === "cancelar") {
-      if (publicacao.status !== "ATIVA") {
-        return;
-      }
+      if (!cancelavel) { return; }
 
       if (
         publicacao.tipo === "oferta" ||
@@ -190,9 +182,7 @@ export default function DetalhesPublicacaoScreen() {
     }
 
     if (acao === "editar") {
-      if (publicacao.status !== "ATIVA") {
-        return;
-      }
+      if (!editavel) { return; }
 
       if (
         publicacao.tipo === "oferta" ||
@@ -295,10 +285,12 @@ export default function DetalhesPublicacaoScreen() {
               {publicacao.titulo}
             </Text>
 
-            <View style={[styles.status, !ativa && styles.statusEncerrado]}>
+            <View style={[styles.status, ativa && publicacao.tipo==="pedido" && styles.statusPedido, ativa && publicacao.tipo==="campanha" && styles.statusCampanha, !ativa && styles.statusEncerrado]}>
               <Text
                 style={[
                   styles.statusTexto,
+                  ativa && publicacao.tipo==="pedido" && styles.statusTextoPedido,
+                  ativa && publicacao.tipo==="campanha" && styles.statusTextoCampanha,
                   !ativa && styles.statusTextoEncerrado,
                 ]}
               >
@@ -311,6 +303,10 @@ export default function DetalhesPublicacaoScreen() {
 
           {/* Informações */}
           <View style={styles.informacoes}>
+            {publicacao.tipo==="campanha" && <>
+              <LinhaInformacao icone={{ios:"calendar",android:"calendar_today",web:"calendar_today"}} rotulo="Prazo" valor={`até ${dataIsoParaFormulario(publicacao.campanha?.fim) || "não informado"}`}/><View style={styles.separador}/>
+              <LinhaInformacao icone={{ios:"shippingbox",android:"local_shipping",web:"local_shipping"}} rotulo="Entrega" valor={publicacao.campanha?.forma_entrega || "Não informada"}/><View style={styles.separador}/>
+            </>}
             <LinhaInformacao
               icone={{
                 ios: "shippingbox",
@@ -320,7 +316,10 @@ export default function DetalhesPublicacaoScreen() {
               rotulo="Quantidade"
               valor={publicacao.quantidadeTexto}
             />
-
+            {publicacao.tipo==="pedido" && <>
+              <View style={styles.separador}/><LinhaInformacao icone={{ios:"exclamationmark.triangle",android:"warning",web:"warning"}} rotulo="Urgência" valor={publicacao.itens.map(i=>`${i.nome}: ${OPCOES_PRIORIDADE.find(o=>o.valor===i.prioridade)?.rotulo ?? "Não informada"}`).join(" · ")}/>
+              <View style={styles.separador}/><LinhaInformacao icone={{ios:"arrow.2.squarepath",android:"sync",web:"sync"}} rotulo="Recorrência" valor={publicacao.recorrente?"Recorrente":"Pontual"}/>
+            </>}
             <View style={styles.separador} />
 
             <LinhaInformacao
@@ -346,6 +345,16 @@ export default function DetalhesPublicacaoScreen() {
             />
           </View>
 
+          {publicacao.tipo==="campanha" && <View style={styles.informacoes}>
+            {publicacao.itens.map(item=>{
+              const quantidade=publicacao.arrecadacao.find(i=>i.item_publicacao_id===item.id)?.arrecadado;
+              return <View key={item.id} style={styles.progressoItem}>
+                <View style={styles.progressoLinha}><Text style={styles.progressoTexto}>Arrecadado</Text><Text style={styles.progressoTexto}>{quantidade===undefined?"Não disponível":`${quantidade} de ${item.quantidade} ${item.unidade} · ${item.nome}`}</Text></View>
+                {quantidade!==undefined && <View style={styles.progressoTrilho}><View style={[styles.progressoPreenchido,{width:`${Math.min(100,100*quantidade/item.quantidade)}%`}]}/></View>}
+              </View>;
+            })}
+          </View>}
+          {publicacao.motivoCancelamento && <Text style={styles.descricao}>Motivo do cancelamento: {publicacao.motivoCancelamento}</Text>}
           {/* Situação atual: somente visualização */}
           <View style={styles.secao}>
             <Text style={styles.secaoTitulo}>Situação</Text>
@@ -386,12 +395,12 @@ export default function DetalhesPublicacaoScreen() {
             {interessados.length === 0 ? (
               <View style={styles.vazio}>
                 <Text style={styles.vazioTexto}>
-                  Nenhuma interação individual cadastrada neste exemplo.
+                  Nenhuma interação registrada nesta publicação.
                 </Text>
               </View>
             ) : (
               interessados.map((interessado) => (
-                <View key={interessado.id} style={styles.interessadoCard}>
+                <View key={interessado.conversa_id} style={styles.interessadoCard}>
                   <View style={styles.avatar}>
                     <SymbolView
                       name={{
@@ -410,14 +419,14 @@ export default function DetalhesPublicacaoScreen() {
                     </Text>
 
                     <Text style={styles.interessadoDescricao} numberOfLines={1}>
-                      {interessado.mensagem} · {interessado.tempo}
+                      {publicacao.tipo==="pedido"?"Quer doar":publicacao.tipo==="campanha"?"Quer apoiar":"Quer receber"} · {tempoDesde(interessado.criada_em)}
                     </Text>
                   </View>
 
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Acompanhar interação de ${interessado.nome}`}
-                    onPress={() => irParaAcao("acompanhar")}
+                    accessibilityLabel={`Conversar com ${interessado.nome}`}
+                    onPress={() => router.push({pathname:"/conversa/[id]",params:{id:interessado.conversa_id}})}
                     style={styles.botaoMensagem}
                   >
                     <SymbolView
@@ -451,13 +460,13 @@ export default function DetalhesPublicacaoScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Editar publicação"
-            accessibilityState={{ disabled: !ativa }}
-            disabled={!ativa}
+            accessibilityState={{ disabled: !editavel }}
+            disabled={!editavel}
             onPress={() => irParaAcao("editar")}
             style={({ pressed }) => [
               styles.botaoAcao,
               styles.botaoEditar,
-              !ativa && styles.desabilitado,
+              !editavel && styles.desabilitado,
               pressed && styles.pressionado,
             ]}
           >
@@ -477,13 +486,13 @@ export default function DetalhesPublicacaoScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Cancelar publicação"
-            accessibilityState={{ disabled: !ativa }}
-            disabled={!ativa}
+            accessibilityState={{ disabled: !cancelavel }}
+            disabled={!cancelavel}
             onPress={() => irParaAcao("cancelar")}
             style={({ pressed }) => [
               styles.botaoAcao,
               styles.botaoCancelar,
-              !ativa && styles.desabilitado,
+              !cancelavel && styles.desabilitado,
               pressed && styles.pressionado,
             ]}
           >
@@ -543,7 +552,7 @@ function LinhaInformacao({
         <Text style={styles.informacaoRotulo}>{rotulo}</Text>
       </View>
 
-      <Text style={styles.informacaoValor} numberOfLines={2}>
+      <Text style={styles.informacaoValor}>
         {valor}
       </Text>
     </View>
@@ -660,6 +669,15 @@ const styles = StyleSheet.create({
     color: "#18713D",
     textAlign: "center",
   },
+  statusPedido:{backgroundColor:'#FFF0C4'},
+  statusCampanha:{backgroundColor:'#DCECF2'},
+  statusTextoPedido:{color:'#805000'},
+  statusTextoCampanha:{color:'#16445A'},
+  progressoItem:{gap:8,paddingVertical:8},
+  progressoLinha:{flexDirection:'row',justifyContent:'space-between',gap:8,flexWrap:'wrap'},
+  progressoTexto:{color:UI.navy,fontSize:13,fontWeight:'800'},
+  progressoTrilho:{height:10,borderRadius:8,backgroundColor:'#EAE6D8',overflow:'hidden'},
+  progressoPreenchido:{height:10,borderRadius:8,backgroundColor:UI.orange},
   statusEncerrado: {
     backgroundColor: "#F0EBE3",
   },

@@ -1,53 +1,103 @@
-import { router } from "expo-router";
+import { useCallback, useRef, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppButton } from "@/components/ui/AppButton";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
-  publicacoesMock,
-  type PublicacaoMock,
-} from "@/modules/explorar/explorar.mock";
+  ErroConexaoOportunidades,
+  listarOportunidades,
+} from "@/modules/oportunidades/service";
+import type { Oportunidade, TipoOportunidade } from "@/modules/oportunidades/types";
+import { obterPerfil } from "@/modules/perfil/services/perfil";
 import { UI } from "@/styles/tokens";
 
 import { styles } from "./inicio-principal.styles";
 
-function abrirResumo(item: PublicacaoMock) {
-  Alert.alert(
-    item.titulo,
-    `${item.descricao}\n\nLocal informado no exemplo: ${item.local}\n\nDados de exemplo. Esta publicação não foi consultada na API.`,
-    [{ text: "Fechar" }],
-  );
+function abrirOportunidade(item: Oportunidade) {
+  if (item.tipo === "instituicao") {
+    router.push({ pathname: "/instituicoes/[id]", params: { id: item.id } });
+    return;
+  }
+  router.push({
+    pathname: "/oportunidades/[tipo]/[id]",
+    params: { tipo: item.tipo, id: item.id },
+  });
 }
 
+const secoes = [
+  { tipo: "campanha", titulo: "Campanhas em destaque", vazio: "Nenhuma campanha disponível.", limite: 1 },
+  { tipo: "pedido", titulo: "Necessidades", vazio: "Nenhuma necessidade disponível.", limite: 2 },
+  { tipo: "oferta", titulo: "Ofertas disponíveis", vazio: "Nenhuma oferta disponível.", limite: 2 },
+  { tipo: "instituicao", titulo: "Instituições", vazio: "Nenhuma instituição disponível.", limite: 2 },
+] as const;
+
+type EstadoSecao =
+  | { estado: "carregando" }
+  | { estado: "erro"; mensagem: string }
+  | { estado: "pronto"; itens: Oportunidade[] };
+
 export default function InicioPrincipalScreen() {
-  const campanha = publicacoesMock.find((item) => item.tipo === "campanha");
+  const [nome, setNome] = useState("");
+  const [destaques, setDestaques] = useState<Partial<Record<TipoOportunidade, EstadoSecao>>>({});
+  const consultas = useRef<Partial<Record<TipoOportunidade, AbortController>>>({});
+  const consultaPerfil = useRef<AbortController | null>(null);
 
-  const necessidades = publicacoesMock
-    .filter((item) => item.tipo === "pedido")
-    .slice(0, 2);
+  const atualizarPerfil = useCallback(() => {
+    consultaPerfil.current?.abort();
+    const consulta = new AbortController();
+    consultaPerfil.current = consulta;
 
-  const ofertas = publicacoesMock
-    .filter((item) => item.tipo === "oferta")
-    .slice(0, 2);
+    void obterPerfil()
+      .then((perfil) => {
+        if (consulta.signal.aborted) return;
+        setNome(
+          perfil.tipo_conta === "CPF"
+            ? perfil.dados_cpf.nome_completo.trim().split(/\s+/)[0]
+            : perfil.dados_cnpj.nome_fantasia.trim(),
+        );
+      })
+      .catch(() => {
+        if (!consulta.signal.aborted) setNome("");
+      });
+  }, []);
 
-  const instituicoes = publicacoesMock
-    .filter((item) => item.tipo === "instituicao")
-    .slice(0, 2);
+  const carregarSecao = useCallback(({ tipo, limite }: (typeof secoes)[number]) => {
+    consultas.current[tipo]?.abort();
+    const consulta = new AbortController();
+    consultas.current[tipo] = consulta;
 
-  const percentualCampanha =
-    campanha?.progressoAtual != null && campanha.progressoMeta
-      ? Math.max(
-          0,
-          Math.min(
-            100,
-            Math.round(
-              (campanha.progressoAtual / campanha.progressoMeta) * 100,
-            ),
-          ),
-        )
-      : null;
+    function atualizar(estado: EstadoSecao) {
+      if (consulta.signal.aborted) return;
+      setDestaques((anteriores) => ({ ...anteriores, [tipo]: estado }));
+    }
+
+    atualizar({ estado: "carregando" });
+    void listarOportunidades({ tipo, limite }, consulta.signal)
+      .then(({ dados }) => atualizar({ estado: "pronto", itens: dados }))
+      .catch((erro: unknown) =>
+        atualizar({
+          estado: "erro",
+          mensagem: erro instanceof ErroConexaoOportunidades
+            ? erro.message
+            : "Não foi possível carregar esta seção.",
+        }),
+      );
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      atualizarPerfil();
+      secoes.forEach(carregarSecao);
+
+      return () => {
+        consultaPerfil.current?.abort();
+        Object.values(consultas.current).forEach((consulta) => consulta.abort());
+      };
+    }, [atualizarPerfil, carregarSecao]),
+  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
@@ -79,6 +129,10 @@ export default function InicioPrincipalScreen() {
               />
             </Pressable>
           </View>
+
+          <Text style={styles.secaoTitulo} accessibilityRole="header">
+            {nome ? `Olá, ${nome}!` : "Olá!"}
+          </Text>
 
           {/* Pesquisa */}
           <Pressable
@@ -118,7 +172,7 @@ export default function InicioPrincipalScreen() {
               onPress={() =>
                 Alert.alert(
                   "Proximidade em desenvolvimento",
-                  "A ordenação por distância real depende da integração de localização (#220). Por enquanto, você pode pesquisar oportunidades por bairro ou cidade.",
+                  "Você pode pesquisar oportunidades por bairro ou cidade usando os filtros de localização.",
                   [
                     {
                       text: "Cancelar",
@@ -179,156 +233,97 @@ export default function InicioPrincipalScreen() {
             </Pressable>
           </View>
 
-          {/* Campanha em destaque */}
-          <Text style={styles.secaoTitulo}>Campanhas em destaque</Text>
+          {secoes.map((secao) => {
+            const { tipo, titulo, vazio } = secao;
+            const resultado = destaques[tipo];
 
-          {campanha ? (
-            <Pressable
-              style={styles.campanhaCard}
-              onPress={() => abrirResumo(campanha)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
-
-              <View style={styles.campanhaImagem}>
-                <SymbolView
-                  name={{
-                    ios: "photo",
-                    android: "image",
-                    web: "image",
-                  }}
-                  tintColor={UI.muted}
-                  size={23}
-                />
-                <Text style={styles.campanhaImagemTexto}>
-                  Imagem da campanha
-                </Text>
-              </View>
-
-              <View style={styles.campanhaTopo}>
-                <Text style={styles.campanhaTitulo}>{campanha.titulo}</Text>
-                <View style={styles.etiquetaCampanha}>
-                  <Text style={styles.etiquetaCampanhaTexto}>Campanha</Text>
+            return (
+              <View key={tipo} style={styles.listaCompacta}>
+                <View style={styles.cabecalhoSecao}>
+                  <Text style={styles.secaoTitulo} accessibilityRole="header">{titulo}</Text>
+                  {tipo === "pedido" && (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() =>
+                        router.navigate({
+                          pathname: "/principal/explorar",
+                          params: { origem: "inicio", acesso: String(Date.now()) },
+                        })
+                      }
+                    >
+                      <Text style={styles.verTudo}>Ver tudo</Text>
+                    </Pressable>
+                  )}
                 </View>
-              </View>
 
-              <Text style={styles.campanhaLocal}>
-                {campanha.instituicao ? `${campanha.instituicao} · ` : ""}
-                {campanha.local}
-              </Text>
+                {(!resultado || resultado.estado === "carregando") && (
+                  <View accessibilityLiveRegion="polite">
+                    <ActivityIndicator color={UI.teal} />
+                    <Text style={styles.textoVazio}>Carregando…</Text>
+                  </View>
+                )}
 
-              {percentualCampanha !== null && (
-                <View>
-                  <View style={styles.barraProgresso}>
-                    <View
-                      style={[
-                        styles.preenchimentoProgresso,
-                        {
-                          width: `${percentualCampanha}%` as `${number}%`,
-                        },
-                      ]}
+                {resultado?.estado === "erro" && (
+                  <View accessibilityLiveRegion="polite">
+                    <Text style={styles.textoVazio}>{resultado.mensagem}</Text>
+                    <AppButton
+                      title={`Tentar novamente: ${titulo}`}
+                      onPress={() => {
+                        carregarSecao(secao);
+                        atualizarPerfil();
+                      }}
                     />
                   </View>
+                )}
 
-                  <Text style={styles.campanhaProgressoTexto}>
-                    {campanha.quantidade}
-                    {campanha.prazo ? ` · até ${campanha.prazo}` : ""}
-                  </Text>
-                </View>
-              )}
-            </Pressable>
-          ) : (
-            <Text style={styles.textoVazio}>Nenhuma campanha disponível.</Text>
-          )}
+                {resultado?.estado === "pronto" && (
+                  resultado.itens.length === 0 ? (
+                    <Text style={styles.textoVazio}>{vazio}</Text>
+                  ) : resultado.itens.map((item) => item.tipo === "campanha" ? (
+                    <Pressable
+                      key={item.id}
+                      style={styles.campanhaCard}
+                      onPress={() => abrirOportunidade(item)}
+                      accessibilityRole="button"
+                    >
+                      <View style={styles.campanhaImagem}>
+                        <SymbolView
+                          name={{ ios: "megaphone", android: "campaign", web: "campaign" }}
+                          tintColor={UI.muted}
+                          size={32}
+                        />
+                      </View>
 
-          {/* Necessidades */}
-          <View style={styles.cabecalhoSecao}>
-            <Text style={styles.secaoTitulo}>Necessidades perto de você</Text>
+                      <View style={styles.campanhaTopo}>
+                        <Text style={styles.campanhaTitulo}>{item.titulo}</Text>
+                        <View style={styles.etiquetaCampanha}>
+                          <Text style={styles.etiquetaCampanhaTexto}>Campanha</Text>
+                        </View>
+                      </View>
 
-            <Pressable
-              onPress={() =>
-                router.navigate({
-                  pathname: "/principal/explorar",
-                  params: {
-                    origem: "inicio",
-                    acesso: String(Date.now()),
-                  },
-                })
-              }
-              accessibilityRole="button"
-            >
-              <Text style={styles.verTudo}>Ver tudo</Text>
-            </Pressable>
-          </View>
-
-          {/* Identificação dos dados demonstrativos */}
-          <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
-
-          <View style={styles.listaCompacta}>
-            {necessidades.map((item) => (
-              <PublicacaoCard
-                key={item.id}
-                publicacao={item}
-                compact
-                mostrarSeta
-                resumo={item.local}
-                statusTexto={item.prioridade ?? "Pedido"}
-                onPress={() => abrirResumo(item)}
-              />
-            ))}
-          </View>
-
-          {/* Ofertas */}
-          <Text style={styles.secaoTitulo}>Ofertas disponíveis</Text>
-
-          {/* Identificação dos dados demonstrativos */}
-          <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
-
-          <View style={styles.listaCompacta}>
-            {ofertas.map((item) => (
-              <PublicacaoCard
-                key={item.id}
-                publicacao={item}
-                compact
-                mostrarSeta
-                resumo={item.local}
-                statusTexto={item.status ?? "Exemplo"}
-                onPress={() => abrirResumo(item)}
-              />
-            ))}
-          </View>
-
-          {/* Instituições */}
-          <Text style={styles.secaoTitulo}>Instituições</Text>
-
-          {/* Identificação dos dados demonstrativos */}
-          <Text style={styles.dadosExemplo}>DADOS DE EXEMPLO</Text>
-
-          <View style={styles.listaCompacta}>
-            {instituicoes.map((item) => (
-              <PublicacaoCard
-                key={item.id}
-                publicacao={item}
-                compact
-                mostrarSeta
-                resumo={item.local}
-                statusTexto="Instituição"
-                onPress={() => abrirResumo(item)}
-              />
-            ))}
-          </View>
-
-          {/* Identificação dos dados de demonstração */}
-          <View style={styles.aviso}>
-            <Text style={styles.avisoTitulo}>Conteúdo de demonstração</Text>
-
-            <Text style={styles.avisoTexto}>
-              Os cards, a campanha e os indicadores desta tela são exemplos
-              ilustrativos. A tela Explorar consulta oportunidades reais pela
-              API. A proximidade real depende da integração de localização
-              (#220).
-            </Text>
-          </View>
+                      {!!item.local && (
+                        <Text style={styles.campanhaLocal}>{item.local}</Text>
+                      )}
+                    </Pressable>
+                  ) : (
+                    <PublicacaoCard
+                      key={item.id}
+                      publicacao={item}
+                      compact
+                      mostrarSeta
+                      resumo={item.local}
+                      statusTexto={
+                        item.tipo === "instituicao"
+                          ? "Instituição"
+                          : item.prioridade ?? (item.status === "ATIVA" ? "Ativa" : item.status)
+                      }
+                      onPress={() => abrirOportunidade(item)}
+                    />
+                  ))
+                )}
+              </View>
+            );
+          })}
 
           {/* Fluxos existentes preservados */}
           <View style={styles.rodapeAcoes}>

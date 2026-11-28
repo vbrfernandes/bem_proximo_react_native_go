@@ -611,6 +611,10 @@ Item "1" --> "0..*" ItemPublicacao : referencia
 class Doacao {
     +UUID id
     +StatusDoacao status
+    +Integer versao
+    +String formaEntrega
+    +Date dataCombinada
+    +String observacao
     +DateTime iniciadaEm
     +DateTime confirmadaEm
     +DateTime concluidaEm
@@ -1079,10 +1083,10 @@ Por esse motivo, `DOACAO` possui a referência opcional `conversa_id`.
 
 A regra definida para o modelo estabelece que:
 
-- uma conversa pode resultar em no máximo uma doação;
+- uma conversa pode originar várias doações ao longo do tempo, com no máximo uma em andamento;
 - uma doação pode estar relacionada a no máximo uma conversa.
 
-No modelo relacional, essa regra poderá ser implementada utilizando `DOACAO.conversa_id` como chave estrangeira opcional e com restrição de unicidade (`UNIQUE`).
+No modelo relacional, `DOACAO.conversa_id` é uma chave estrangeira opcional. O índice único parcial `uq_doacao_conversa_em_andamento` restringe a uma doação em andamento por conversa, considerando os estados EM_NEGOCIACAO, AGUARDANDO_ENTREGA e AGUARDANDO_CONFIRMACAO. Doações concluídas ou canceladas permanecem no histórico e permitem uma nova operação na mesma conversa.
 
 Assim, várias conversas podem ser iniciadas a partir de uma mesma publicação, mas cada negociação permanece independente.
 
@@ -1243,7 +1247,7 @@ As cardinalidades representam a quantidade de ocorrências de uma entidade que p
 | `USUARIO` | `1 : 0..*` | `CONVERSA_PARTICIPANTE` | Um usuário pode participar de várias conversas. Cada registro de participação referencia um único usuário. |
 | `CONVERSA` | `1 : 1..*` | `MENSAGEM` | Uma conversa contém uma ou mais mensagens ao longo de sua utilização. Cada mensagem pertence a uma única conversa. |
 | `USUARIO` | `1 : 0..*` | `MENSAGEM` | Um usuário pode enviar várias mensagens. Cada mensagem possui um único remetente. |
-| `CONVERSA` | `0..1 : 0..1` | `DOACAO` | Uma conversa pode resultar em, no máximo, uma doação, e uma doação pode estar associada a, no máximo, uma conversa. |
+| `CONVERSA` | `0..1 : 0..*` | `DOACAO` | Uma conversa pode originar várias doações, com no máximo uma em andamento. Cada doação possui, opcionalmente, uma conversa. |
 | `USUARIO` | `1 : 0..*` | `AVALIACAO` — avaliador | Um usuário pode realizar várias avaliações. Cada avaliação possui um único avaliador. |
 | `USUARIO` | `1 : 0..*` | `AVALIACAO` — avaliado | Um usuário pode receber várias avaliações. Cada avaliação possui um único usuário avaliado. |
 | `DOACAO` | `0..1 : 0..*` | `AVALIACAO` | Uma avaliação pode estar associada a uma doação, enquanto uma doação pode possuir avaliações relacionadas. |
@@ -1504,8 +1508,12 @@ erDiagram
         UUID publicacao_id FK
         UUID doador_id FK
         UUID donatario_id FK
-        UUID conversa_id FK "opcional e UNIQUE"
+        UUID conversa_id FK "opcional; unicidade parcial em andamento"
         StatusDoacao status
+        INT versao
+        VARCHAR forma_entrega "opcional"
+        DATE data_combinada "opcional"
+        VARCHAR observacao
         TIMESTAMPTZ iniciada_em
         TIMESTAMPTZ confirmada_em "opcional"
         TIMESTAMPTZ concluida_em "opcional"
@@ -1634,7 +1642,7 @@ erDiagram
 
     USUARIO ||--o{ MENSAGEM : "envia"
 
-    CONVERSA o|--o| DOACAO : "pode resultar em"
+    CONVERSA o|--o{ DOACAO : "pode resultar em"
 
 
     %% =========================================================
@@ -1696,12 +1704,12 @@ Uma `PUBLICACAO` pode originar **zero ou várias doações**. Essa estrutura per
 
 ---
 
-`CONVERSA o|--o| DOACAO`
+`CONVERSA o|--o{ DOACAO`
 
 A associação entre `CONVERSA` e `DOACAO` é opcional nos dois sentidos:
 
 - uma conversa pode não resultar em uma doação;
-- uma conversa pode resultar em, no máximo, uma doação;
+- uma conversa pode originar várias doações, com no máximo uma em andamento;
 - uma doação pode não possuir conversa associada;
 - quando associada, uma doação referencia, no máximo, uma conversa.
 
@@ -1721,7 +1729,7 @@ A associação entre `CONVERSA` e `DOACAO` é opcional nos dois sentidos:
 
 > **Conversa e doação**
 >
-> A regra de que uma conversa pode originar, no máximo, uma doação deverá ser garantida no modelo relacional por meio de uma restrição `UNIQUE` aplicada a `DOACAO.conversa_id`.
+> O índice único parcial `uq_doacao_conversa_em_andamento` garante no máximo uma doação em andamento por conversa. Operações concluídas ou canceladas não impedem uma nova doação na mesma conversa.
 
 ## Esquema Relacional
 
@@ -2085,8 +2093,12 @@ DOACAO (
     publicacao_id       FK -> PUBLICACAO.id,
     doador_id           FK -> USUARIO.id,
     donatario_id        FK -> USUARIO.id,
-    conversa_id         FK -> CONVERSA.id NULL UK,
+    conversa_id         FK -> CONVERSA.id NULL,
     status,
+    versao,
+    forma_entrega,
+    data_combinada,
+    observacao,
     iniciada_em,
     confirmada_em       NULL,
     concluida_em        NULL
@@ -2110,11 +2122,11 @@ DOACAO (
 - cada doação possui um usuário no papel de doador;
 - cada doação possui um usuário no papel de donatário;
 - `conversa_id` é opcional;
-- `conversa_id` deve possuir restrição `UNIQUE` quando informado;
+- `conversa_id` possui unicidade parcial para doações em andamento;
 - `status` utiliza o domínio `StatusDoacao`;
 - `confirmada_em` e `concluida_em` são opcionais.
 
-A restrição de unicidade sobre `conversa_id` garante que uma mesma conversa não possa originar mais de uma doação.
+O índice único parcial sobre `conversa_id` impede duas doações simultaneamente em andamento na mesma conversa, preservando as operações anteriores.
 
 ---
 
@@ -2421,10 +2433,7 @@ Os participantes são registrados em `CONVERSA_PARTICIPANTE`, cuja chave primár
 
 Quando uma conversa resultar em uma doação, `DOACAO.conversa_id` poderá armazenar essa associação.
 
-Como `conversa_id` é opcional e único em `DOACAO`, uma conversa pode:
-
-- não resultar em doação; ou
-- resultar em apenas uma doação.
+Como `conversa_id` é opcional e possui unicidade parcial em `DOACAO`, uma conversa pode não resultar em doação ou originar várias operações sucessivas. No máximo uma delas pode estar em EM_NEGOCIACAO, AGUARDANDO_ENTREGA ou AGUARDANDO_CONFIRMACAO.
 
 ---
 
@@ -2584,8 +2593,12 @@ DOACAO(
     publicacao_id FK -> PUBLICACAO.id,
     doador_id FK -> USUARIO.id,
     donatario_id FK -> USUARIO.id,
-    conversa_id FK UK -> CONVERSA.id,
+    conversa_id FK -> CONVERSA.id,
     status,
+    versao,
+    forma_entrega,
+    data_combinada,
+    observacao,
     iniciada_em,
     confirmada_em,
     concluida_em
@@ -3010,17 +3023,29 @@ CHECK (length(trim(conteudo)) > 0);
 | `publicacao_id` | `UUID` | FK → `publicacao.id` |
 | `doador_id` | `UUID` | FK → `usuario.id` |
 | `donatario_id` | `UUID` | FK → `usuario.id` |
-| `conversa_id` | `UUID` | FK → `conversa.id`, opcional, `UNIQUE` |
+| `conversa_id` | `UUID` | FK → `conversa.id`, opcional; unicidade parcial para operações em andamento |
 | `status` | `status_doacao` | `DEFAULT 'EM_NEGOCIACAO'` |
+| `versao` | `INTEGER` | `NOT NULL DEFAULT 1`, maior que zero; controle de concorrência |
+| `forma_entrega` | `VARCHAR(50)` | opcional; Retirada combinada ou Entrega combinada |
+| `data_combinada` | `DATE` | opcional; preenchida em conjunto com forma_entrega |
+| `observacao` | `VARCHAR(1000)` | `NOT NULL DEFAULT ''` |
 | `iniciada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 | `confirmada_em` | `TIMESTAMPTZ` | opcional |
 | `concluida_em` | `TIMESTAMPTZ` | opcional |
 
 ```sql
 CHECK (doador_id <> donatario_id);
+CHECK (versao > 0);
+CHECK (
+    (forma_entrega IS NULL AND data_combinada IS NULL) OR
+    (forma_entrega IN ('Retirada combinada', 'Entrega combinada')
+     AND data_combinada IS NOT NULL)
+);
 ```
 
 ---
+
+As tabelas `doacao` e `item_doacao` possuem RLS habilitada e acesso direto revogado para `anon` e `authenticated`. A API Go executa as operações autenticadas com validação de participantes, transições, versão e quantidades em transação.
 
 ## `item_doacao`
 
@@ -3089,6 +3114,7 @@ Esta relação apresenta **os índices efetivamente criados pelas migrations**, 
 | `idx_item_categoria_id` | `item(categoria_id)` | BTREE |
 | `idx_item_publicacao_publicacao_id` | `item_publicacao(publicacao_id)` | BTREE |
 | `idx_item_publicacao_item_id` | `item_publicacao(item_id)` | BTREE |
+| `uq_doacao_conversa_em_andamento` | `doacao(conversa_id)` para estados em andamento | UNIQUE BTREE parcial |
 | `idx_doacao_publicacao_id` | `doacao(publicacao_id)` | BTREE |
 | `idx_doacao_doador_id` | `doacao(doador_id)` | BTREE |
 | `idx_doacao_donatario_id` | `doacao(donatario_id)` | BTREE |

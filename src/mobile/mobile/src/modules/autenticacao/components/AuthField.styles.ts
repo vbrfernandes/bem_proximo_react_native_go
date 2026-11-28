@@ -26,6 +26,7 @@ export const styles = StyleSheet.create({
     minHeight: 55,
     paddingVertical: 0,
     fontSize: 16,
+    letterSpacing: 0,
     color: UI.navy,
   },
   visibilityButton: {

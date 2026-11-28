@@ -41,6 +41,7 @@ type Endereco struct {
 type EnderecoCadastrado struct {
 	ID string `json:"id"`
 	Endereco
+	Principal bool `json:"principal"`
 }
 
 type DadosCPF struct {

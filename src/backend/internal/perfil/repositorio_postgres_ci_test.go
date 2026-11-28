@@ -154,6 +154,14 @@ func TestIntegracaoPerfilPostgres(t *testing.T) {
 			)
 		}
 
+		// O endereço do cadastro é o principal e vem primeiro (#227).
+		if !antes.Enderecos[0].Principal ||
+			antes.Enderecos[0].CEP != "30130009" ||
+			antes.Enderecos[1].Principal ||
+			antes.Endereco.CEP != "30130009" {
+			t.Fatalf("endereço principal incorreto: %+v", antes.Enderecos)
+		}
+
 		if antes.ID != id ||
 			antes.TipoConta != ContaCPF ||
 			antes.DadosCPF == nil ||

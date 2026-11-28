@@ -1,4 +1,4 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, RefreshControl, Text, View } from 'react-native';
@@ -14,25 +14,21 @@ import {
   ConversasServiceError,
   listarConversas,
   usuarioAtualId,
-  type Simulacao,
 } from '../../services/conversas';
 import { styles } from './mensagens.styles';
 
 /**
- * UI-E01 (#188) — tela 28, aba Mensagens.
- * Dados mockados. Para ver os outros estados:
- * /principal/mensagens?simular=vazio ou ?simular=erro
+ * Tela 28, aba Mensagens (#188 telas, #224 integração).
+ * As conversas vêm da API e são recarregadas sempre que a aba volta ao foco.
  */
 export default function MensagensScreen() {
-  const { simular } = useLocalSearchParams<{ simular?: string }>();
-  const simulacao: Simulacao = simular === 'vazio' || simular === 'erro' ? simular : undefined;
 
   const [conversas, setConversas] = useState<ConversaResumo[] | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const requisicaoAtual = useRef(0);
-  const eu = usuarioAtualId();
+  const [eu, setEu] = useState<string | null>(() => usuarioAtualId());
 
   const carregar = useCallback(
     async (puxouParaAtualizar = false) => {
@@ -41,8 +37,9 @@ export default function MensagensScreen() {
       else setCarregando(true);
 
       try {
-        const lista = await listarConversas(simulacao);
+        const lista = await listarConversas();
         if (requisicao === requisicaoAtual.current) {
+          setEu(usuarioAtualId());
           setConversas(lista);
           setErro(null);
         }
@@ -61,7 +58,7 @@ export default function MensagensScreen() {
         }
       }
     },
-    [simulacao],
+    [],
   );
 
   // Recarrega ao voltar do chat (última mensagem e não lidas mudam).

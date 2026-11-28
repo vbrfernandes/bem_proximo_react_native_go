@@ -35,6 +35,7 @@ type AuthFieldProps = {
   error?: string;
   passwordAutoComplete?: 'current-password' | 'new-password';
   placeholder?: string;
+  editable?: boolean;
 };
 
 
@@ -121,6 +122,7 @@ export function AuthField({
   error,
   passwordAutoComplete = 'current-password',
   placeholder,
+  editable = true,
 }: AuthFieldProps) {
 
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -165,6 +167,7 @@ export function AuthField({
           placeholderTextColor={UI.muted}
           accessibilityLabel={placeholder ?? config.placeholder}
           value={value}
+          editable={editable}
           onChangeText={onChangeText}
           keyboardType={config.keyboard as KeyboardTypeOptions}
           maxLength={config.maxLength}

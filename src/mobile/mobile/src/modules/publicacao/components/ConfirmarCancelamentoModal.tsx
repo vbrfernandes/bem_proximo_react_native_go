@@ -18,8 +18,8 @@ import { UI } from '@/styles/tokens';
 
 import {
   MOTIVOS_CANCELAMENTO,
-  simularCancelarPublicacao,
-} from '../services/cancelamentoSimulado';
+  cancelarPublicacao,
+} from '../services/proprias';
 
 import { styles } from './ConfirmarCancelamentoModal.styles';
 
@@ -78,16 +78,14 @@ export function ConfirmarCancelamentoModal({
     setErro(null);
 
     try {
-      await simularCancelarPublicacao(
+      await cancelarPublicacao(
         publicacaoId,
         motivo,
       );
 
       setCancelado(true);
-    } catch {
-      setErro(
-        'Não foi possível cancelar a publicação. Tente novamente.',
-      );
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível cancelar a publicação. Tente novamente.');
     } finally {
       executandoRef.current = false;
       setCancelando(false);

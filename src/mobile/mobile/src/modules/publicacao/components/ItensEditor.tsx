@@ -13,6 +13,7 @@ import {
   LIMITES,
   limparQuantidade,
   OPCOES_CONDICAO,
+  OPCOES_PRIORIDADE,
   OPCOES_UNIDADE,
   type Erros,
   type RascunhoItem,
@@ -32,6 +33,7 @@ type ItensEditorProps = {
   onLimparErro: (campo: string) => void;
   /** Mostra a condição (só em ofertas). */
   comCondicao?: boolean;
+  comPrioridade?: boolean;
 };
 
 /**
@@ -46,6 +48,7 @@ export function ItensEditor({
   erros,
   onLimparErro,
   comCondicao = false,
+  comPrioridade = false,
 }: ItensEditorProps) {
   const visualEdicao = useContext(VisualEdicaoOfertaContext);
 
@@ -195,7 +198,7 @@ export function ItensEditor({
                   rotulo="Unidade"
                   icone={{ ios: "scalemass", android: "scale", web: "scale" }}
                   placeholder="Selecione"
-                  opcoes={OPCOES_UNIDADE}
+                  opcoes={OPCOES_UNIDADE.some(o => o.valor === item.unidade) || !item.unidade ? OPCOES_UNIDADE : [{valor:item.unidade,rotulo:item.unidade}, ...OPCOES_UNIDADE]}
                   selecionado={item.unidade}
                   onSelecionar={(valor) => alterar(i, { unidade: valor })}
                   compacto
@@ -204,6 +207,12 @@ export function ItensEditor({
               </View>
             </View>
 
+            {comPrioridade ? (
+              <CampoSelecao rotulo="Urgência" icone={{ios:"exclamationmark.triangle",android:"warning",web:"warning"}}
+                placeholder="Selecione" opcoes={OPCOES_PRIORIDADE} selecionado={item.prioridade ?? null}
+                onSelecionar={valor=>alterar(i,{prioridade:OPCOES_PRIORIDADE.find(o=>o.valor===valor)?.valor ?? null})}
+                erro={erros[prefixo+"prioridade"]} />
+            ) : null}
             {comCondicao ? (
               <CampoSelecao
                 rotulo="Condição (opcional)"

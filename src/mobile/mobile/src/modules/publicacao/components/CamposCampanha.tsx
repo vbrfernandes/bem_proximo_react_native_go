@@ -31,6 +31,7 @@ type CamposCampanhaProps = {
   dados: DadosCamposPublicacao;
   formulario: RascunhoCampanha;
   erros: Erros;
+  formaEntregaOriginal?: string | null;
 
   alterar: <C extends keyof RascunhoCampanha>(
     campo: C,
@@ -46,6 +47,7 @@ export function CamposCampanha({
   erros,
   alterar,
   limparErro,
+  formaEntregaOriginal,
 }: CamposCampanhaProps) {
   const visualEdicao = useContext(
     VisualEdicaoOfertaContext,
@@ -158,7 +160,9 @@ export function CamposCampanha({
           web: 'local_shipping',
         }}
         placeholder="Selecione"
-        opcoes={FORMAS_ENTREGA}
+        opcoes={formaEntregaOriginal && !FORMAS_ENTREGA.some((opcao) => opcao.valor === formaEntregaOriginal)
+          ? [...FORMAS_ENTREGA, { valor: formaEntregaOriginal, rotulo: formaEntregaOriginal }]
+          : FORMAS_ENTREGA}
         selecionado={formulario.formaEntrega}
         onSelecionar={(valor) => {
           alterar('formaEntrega', valor);

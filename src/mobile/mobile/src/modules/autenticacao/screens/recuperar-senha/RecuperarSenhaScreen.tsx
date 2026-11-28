@@ -34,7 +34,7 @@ import {
   limparCodigo,
   TAMANHO_CODIGO,
 } from '@/modules/autenticacao/utils/codigoConfirmacao';
-import { MENSAGEM_SENHA_INVALIDA, validarEmail, validarSenha } from '@/modules/autenticacao/utils/validacoes';
+import { MENSAGEM_SENHA_INVALIDA, requisitosSenha, validarEmail, validarSenha } from '@/modules/autenticacao/utils/validacoes';
 import { UI } from '@/styles/tokens';
 
 import { styles } from './recuperar-senha.styles';
@@ -44,7 +44,7 @@ type Recuperacao = ReturnType<typeof criarRecuperacaoSenha>;
 
 const apresentacao = {
   email: ['Recuperar senha', 'Informe o e-mail da sua conta para receber um código.'],
-  codigo: ['Digite o código', 'Se houver uma conta com esse e-mail, você receberá um código de 6 dígitos para criar uma nova senha.'],
+  codigo: ['Digite o código', ''],
   senha: ['Crie uma nova senha', 'Use uma senha forte que só você conheça. Depois, entre com ela no app.'],
 };
 
@@ -229,9 +229,7 @@ export default function RecuperarSenhaScreen() {
   }
 
   const requisitos = [
-    { texto: 'Pelo menos 8 caracteres', cumprido: senha.length >= 8 },
-    { texto: 'Letra maiúscula e minúscula', cumprido: /[A-Z]/.test(senha) && /[a-z]/.test(senha) },
-    { texto: 'Pelo menos um número', cumprido: /\d/.test(senha) },
+    ...requisitosSenha(senha),
     { texto: 'As duas senhas iguais', cumprido: !!senha && senha === confirmacao },
   ];
   const [titulo, descricao] = apresentacao[etapa];
@@ -312,8 +310,10 @@ export default function RecuperarSenhaScreen() {
                   <SymbolView name={{ ios: 'envelope', android: 'mail_outline', web: 'mail_outline' }} size={40} tintColor={UI.navy} />
                 </View>
                 <Text accessibilityRole="header" style={estilosCodigo.title}>{titulo}</Text>
-                <Text style={estilosCodigo.description}>{descricao}{' '}
+                <Text style={estilosCodigo.description}>
+                  {'Se houver uma conta com o e-mail '}
                   <Text style={estilosCodigo.emailText}>{email}</Text>
+                  {`, você receberá um código de ${TAMANHO_CODIGO} dígitos para criar uma nova senha.`}
                 </Text>
                 <TextInput
                   accessibilityLabel={`Código de recuperação de ${TAMANHO_CODIGO} dígitos`}
@@ -327,7 +327,7 @@ export default function RecuperarSenhaScreen() {
                   editable={!enviando}
                   style={estilosCodigo.codeInput}
                 />
-                <Text style={estilosCodigo.codeHint}>Use o código mais recente antes que ele expire. Confira também o spam.</Text>
+                <Text style={estilosCodigo.codeHint}>O código vale por até 1 hora. Use o código mais recente e confira também o spam.</Text>
                 <Pressable accessibilityRole="button" onPress={usarOutroEmail} disabled={enviando} style={estilosCodigo.changeEmailButton}>
                   <Text style={estilosCodigo.changeEmailText}>Usar outro e-mail</Text>
                 </Pressable>
@@ -358,7 +358,7 @@ export default function RecuperarSenhaScreen() {
                       <SymbolView name={cumprido
                         ? { ios: 'checkmark', android: 'check', web: 'check' }
                         : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
-                        size={15} tintColor={cumprido ? '#176B38' : UI.muted} />
+                        size={15} tintColor={cumprido ? UI.success : UI.muted} />
                       <Text style={[styles.requisitoTexto, cumprido && styles.requisitoCumprido]}>{texto}</Text>
                     </View>
                   ))}

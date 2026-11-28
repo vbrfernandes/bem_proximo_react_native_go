@@ -83,7 +83,7 @@ export const styles = StyleSheet.create({
   },
 
   requisitoCumprido: {
-    color: '#176B38',
+    color: UI.success,
   },
 
   header: {

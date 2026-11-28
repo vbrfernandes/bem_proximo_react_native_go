@@ -180,13 +180,17 @@ export const MENSAGEM_SENHA_INVALIDA =
   'A senha deve ter pelo menos 8 caracteres, com letra maiúscula, letra minúscula e número.';
 
 // Mesma regra configurada no Supabase Auth (RF02-T01).
+// Os indicadores de recuperação e os demais formulários usam a mesma política.
+export function requisitosSenha(valor: string) {
+  return [
+    { texto: 'Pelo menos 8 caracteres', cumprido: valor.length >= 8 },
+    { texto: 'Letra maiúscula e minúscula', cumprido: /[a-z]/.test(valor) && /[A-Z]/.test(valor) },
+    { texto: 'Pelo menos um número', cumprido: /\d/.test(valor) },
+  ];
+}
+
 export function validarSenha(valor: string): boolean {
-  return (
-    valor.length >= 8 &&
-    /[a-z]/.test(valor) &&
-    /[A-Z]/.test(valor) &&
-    /\d/.test(valor)
-  );
+  return requisitosSenha(valor).every((requisito) => requisito.cumprido);
 }
 
 

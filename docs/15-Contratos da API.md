@@ -10,7 +10,7 @@ A metodologia e a arquitetura atribuem a API e as regras de negócio ao Go, com 
 
 ## 2. Autenticação e fluxo de cadastro
 
-1. O mobile cria a identidade, confirma o e-mail por OTP, faz login e gerencia a sessão pelo **Supabase Auth**. A aplicação restaura a sessão, protege rotas autenticadas e oferece logout. A alteração de e-mail também é feita pelo Auth, com confirmação por código no e-mail atual e no novo (seção 8). As telas de recuperação e alteração de senha ainda não concluem seus fluxos com o Auth. Este contrato não reproduz a resposta interna do SDK.
+1. O mobile cria a identidade, confirma o e-mail por OTP, faz login e gerencia a sessão pelo **Supabase Auth**. A aplicação restaura a sessão, protege rotas autenticadas e oferece logout. A alteração de e-mail também é feita pelo Auth, com confirmação por código no e-mail atual e no novo (seção 8). A recuperação de senha (#267) solicita código por e-mail com `resetPasswordForEmail`, verifica o OTP com `verifyOtp` do tipo `recovery` e redefine a senha com `updateUser` em uma sessão de recuperação isolada. A alteração de senha autenticada (#86) também usa o Auth, incluindo a confirmação da senha atual e reautenticação quando exigida. Não há endpoint Go nem persistência de senhas ou códigos nas tabelas públicas. O template de recuperação deve conter `{{ .Token }}`; a configuração versionada do Auth prevê seis dígitos, validade de 3.600 segundos e intervalo de reenvio de 60 segundos. Este contrato não reproduz a resposta interna do SDK.
 2. Quando possuir sessão com access_token válido, o mobile chama a API Go por HTTPS com Authorization: Bearer <access_token>.
 3. A API valida o token e extrai o UUID de auth.users.id e o e-mail autenticado. Esse UUID é usuario.id e a chave das especializações. A API **não aceita usuario_id, id ou email do cliente** para criar, consultar ou editar o próprio perfil.
 4. A API cria usuario, exatamente uma especialização (usuario_cpf ou usuario_cnpj), instituicao quando aplicável e o endereco inicial na mesma transação. Se qualquer etapa falhar, nenhum dado de domínio dessa criação permanece parcialmente persistido. Senha, confirmação, recuperação e emissão de tokens continuam no Auth.
@@ -469,7 +469,7 @@ Representação de uma conversa (item da lista, vista pelo usuário do token):
 
 **GET /conversas/{id}** — sem corpo e sem query. 200 com a conversa no mesmo formato da lista, inclusive se ela estiver fora das 100 mais recentes. Usado pelo app para abrir o chat direto pelo id.
 
-**POST /conversas** — corpo `{ "publicacao_id": "..." }`. Devolve a conversa do usuário sobre essa publicação: **200** se ela já existia, **201** se foi criada agora. Conversa nova só para publicação `ATIVA` de conta `ATIVA`; publicação inexistente, encerrada ou de conta inativa responde 404 `PUBLICATION_NOT_FOUND`. Uma conversa já existente continua acessível mesmo se a publicação for encerrada depois. O dono não abre conversa sobre a própria publicação (422 em `publicacao_id`). Duas chamadas ao mesmo tempo resultam numa única conversa.
+**POST /conversas** — corpo `{ "publicacao_id": "..." }`. Devolve a conversa do usuário sobre essa publicação: **200** se ela já existia, **201** se foi criada agora. Conversa nova só para publicação `ATIVA` de conta `ATIVA` e, para campanha, com prazo final vigente; publicação inexistente, encerrada ou de conta inativa responde 404 `PUBLICATION_NOT_FOUND`. Uma conversa já existente continua acessível mesmo se a publicação for encerrada depois. O dono não abre conversa sobre a própria publicação (422 em `publicacao_id`). Duas chamadas ao mesmo tempo resultam numa única conversa.
 
 **GET /conversas/{id}/mensagens** — sem corpo e sem query. 200 com `{ "mensagens": [ ... ] }`, as 200 mais recentes, da mais antiga para a mais nova.
 
@@ -743,6 +743,16 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 - A consulta de instituições atualmente não possui descrição ou avaliações persistidas vinculáveis no schema utilizado. O campo descrição fica vazio; avaliações serão integradas pela #226.
 - `ordem=proximidade` não é aceita nesta fase. Geolocalização/dados reais pertencem à #220.
 - Se a oportunidade foi concluída, cancelada, pausada ou removida, não aparece no catálogo público.
+
+### Expiração de campanhas (#284)
+
+- Datas são dias civis em `America/Sao_Paulo`; o dia de `fim` é inclusivo. A partir da meia-noite seguinte a campanha deixa de ser uma oportunidade ativa.
+- A API persiste `EXPIRADA` na inicialização e a cada minuto para campanhas `ATIVA` ou `PAUSADA` vencidas. Repetições são idempotentes e não alteram estados finais. Quando a API/banco está indisponível, a persistência é retomada na próxima rodada.
+- Listagem, detalhe e perfil institucional verificam o prazo diretamente, inclusive durante o intervalo anterior à persistência. Início e Explorar consomem as consultas públicas. A data de início futura mantém o comportamento de visibilidade já existente.
+- Novas conversas com campanha vencida retornam 404 `PUBLICATION_NOT_FOUND`; conversas existentes e suas mensagens permanecem acessíveis.
+- O reenvio idempotente de criação devolve a situação efetiva, inclusive antes da persistência.
+- Contrato para #223: permitir prorrogação somente enquanto a campanha está ATIVA e com prazo vigente; não reativar nem prorrogar campanha expirada. A área privada deve exibir o histórico e status efetivo, sem expor a campanha publicamente. A edição deve bloquear a linha de `publicacao` antes de ler status e prazo, revalidar o dia de Brasília após o lock e manter o bloqueio até o commit. O atualizador periódico usa o mesmo lock, ignora registros ocupados e revalida o prazo antes de gravar.
+- Contrato para #225: impedir novas doações/negociações incompatíveis com a expiração e permitir conclusão de doações já em andamento, preservando histórico e autorização. Os endpoints de gerenciamento e doações ainda são entregas separadas.
 
 ### Alinhamento com outras entregas
 

@@ -67,8 +67,12 @@ func TestIntegracaoPerfilInstitucionalPostgres(t *testing.T) {
 		instituicaoID, "30130009", "Rua Privada", "123", "Centro", "Belo Horizonte", "MG")
 	exec("INSERT INTO public.publicacao(id,usuario_id,titulo,descricao) VALUES ($1::uuid,$2::uuid,$3,$4)",
 		publicacaoID, instituicaoID, "Campanha de Teste", "Descrição pública")
+	var inicioCampanha, fimCampanha string
+	if err := pool.QueryRow(ctx, "SELECT ((statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-1)::text, ((statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date+1)::text").Scan(&inicioCampanha, &fimCampanha); err != nil {
+		t.Fatal(err)
+	}
 	exec("INSERT INTO public.campanha(publicacao_id,inicio,fim,forma_entrega) VALUES ($1::uuid,$2::date,$3::date,$4)",
-		publicacaoID, "2026-11-01", "2026-12-01", "Entrega local")
+		publicacaoID, inicioCampanha, fimCampanha, "Entrega local")
 	exec("INSERT INTO public.avaliacao(id,avaliador_id,avaliado_id,nota,comentario) VALUES ($1::uuid,$2::uuid,$3::uuid,5,$4)",
 		avaliacaoID, avaliadorID, instituicaoID, "Experiência verdadeira no banco")
 
@@ -118,6 +122,13 @@ func TestIntegracaoPerfilInstitucionalPostgres(t *testing.T) {
 		t.Fatalf("fallback divergente: %+v %+v %v %v", perfil, resumo, err, erroResumo)
 	}
 
+	// Mesmo sem o job de expiração, campanha vencida não pertence ao perfil público.
+	exec("UPDATE public.campanha SET fim=inicio WHERE publicacao_id=$1::uuid", publicacaoID)
+	perfil, err = repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
+	if err != nil || len(perfil.Publicacoes) != 0 || len(perfil.Avaliacoes) != 1 {
+		t.Fatalf("campanha vencida exposta ou avaliações perdidas: %+v %v", perfil, err)
+	}
+	exec("UPDATE public.campanha SET fim=$2::date WHERE publicacao_id=$1::uuid", publicacaoID, fimCampanha)
 	exec("UPDATE public.publicacao SET status='PAUSADA' WHERE id=$1::uuid", publicacaoID)
 	perfil, err = repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
 	if err != nil || len(perfil.Publicacoes) != 0 {

@@ -187,6 +187,17 @@ func run() error {
 	)
 	defer stop()
 
+	campanhasCtx, cancelarCampanhas := context.WithCancel(ctx)
+	campanhasFim := make(chan struct{})
+	go func() {
+		defer close(campanhasFim)
+		database.ManterCampanhas(campanhasCtx, pool)
+	}()
+	defer func() {
+		cancelarCampanhas()
+		<-campanhasFim
+	}()
+
 	select {
 	case err := <-serverErrors:
 		if !errors.Is(err, http.ErrServerClosed) {

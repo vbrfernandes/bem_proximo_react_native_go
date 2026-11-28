@@ -111,11 +111,13 @@ export function salvarCombinacaoSimulada(
   doacaoId: string,
   combinacao: CombinacaoEntregaSimulada,
 ): void {
+  if (doacaoFinalizada(doacaoId)) return;
   combinacoesDoacoesSimuladas.set(doacaoId, { ...combinacao });
   notificarHistorico();
 }
 
 export function limparCombinacaoSimulada(doacaoId: string): void {
+  if (doacaoFinalizada(doacaoId)) return;
   combinacoesDoacoesSimuladas.delete(doacaoId);
   notificarHistorico();
 }
@@ -366,6 +368,11 @@ export function registrarInicioDoacao(usuarioId: string, doacao: DoacaoMock) {
   iniciadas.set(usuarioId, registros);
   notificarHistorico();
 }
+export function doacaoFinalizada(chave: string): boolean {
+  const status = obterSituacaoSimulada(chave);
+  return status === 'CONCLUIDA' || status === 'CANCELADA';
+}
+
 export function obterSituacaoSimulada(chave: string): StatusDoacao {
   const confirmacao = confirmacoes.get(chave);
   if (confirmacao) return confirmacao;
@@ -425,4 +432,10 @@ export function rotuloSituacao(status: StatusDoacao): string {
     case 'AGUARDANDO_ENTREGA': return 'Aguardando entrega';
     case 'AGUARDANDO_CONFIRMACAO': return 'Aguardando confirmação';
   }
+}
+
+export function situacaoEtapaDoacao(status: StatusDoacao, etapaAtual: number, indice: number): string {
+  if (status === 'CONCLUIDA' || indice < etapaAtual) return 'Concluído';
+  if (status === 'CANCELADA') return 'Cancelado';
+  return indice === etapaAtual ? 'Em andamento' : 'Pendente';
 }

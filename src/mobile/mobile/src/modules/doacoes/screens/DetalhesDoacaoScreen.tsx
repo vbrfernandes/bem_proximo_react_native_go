@@ -5,7 +5,6 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -23,6 +22,7 @@ import {
   obterEtapaSimulada,
   obterSituacaoSimulada,
   rotuloSituacao,
+  situacaoEtapaDoacao,
   useDoacoesSimuladas,
   salvarEtapaSimulada,
   obterMensagensSimuladas,
@@ -129,6 +129,7 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
     }
   }
   function abrirCombinacao() {
+    if (finalizada) return;
     setFormaSelecionada(
       combinacao?.formaEntrega ?? null,
     );
@@ -141,7 +142,7 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
   }
 
   function salvarCombinacao() {
-    if (!doacaoId) return;
+    if (!doacaoId || finalizada) return;
 
     if (!formaSelecionada) {
       Alert.alert(
@@ -204,7 +205,7 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
     );
   }
   function alterarEtapa(novaEtapa: number) {
-    if (!doacaoId) return;
+    if (!doacaoId || finalizada) return;
 
     salvarEtapaSimulada(
       doacaoId,
@@ -479,7 +480,9 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
               nesta negociação simulada.
             </Text>
 
-            {!combinacaoAberta ? (
+            {finalizada ? (
+              <Text style={styles.descricao}>Doação finalizada. A combinação de entrega está preservada no histórico.</Text>
+            ) : !combinacaoAberta ? (
               <AppButton
                 title={
                   combinacao
@@ -605,14 +608,9 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
             <Text style={styles.tituloSecao}>Andamento</Text>
 
             {ETAPAS_DOACAO.map((etapa, indice) => {
-              const concluida = indice < etapaAtual;
-              const atual = indice === etapaAtual;
-
-              const textoSituacao = concluida
-                ? "Concluído"
-                : atual
-                  ? "Em andamento"
-                  : "Pendente";
+              const textoSituacao = situacaoEtapaDoacao(status, etapaAtual, indice);
+              const concluida = textoSituacao === "Concluído";
+              const atual = textoSituacao === "Em andamento";
 
               return (
                 <View key={etapa.id} style={styles.etapaLinha}>

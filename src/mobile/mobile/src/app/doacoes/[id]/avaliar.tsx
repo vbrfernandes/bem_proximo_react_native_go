@@ -31,6 +31,10 @@ export default function AvaliarDoacaoScreen() {
     else router.replace('/principal/explorar');
   }
 
+  function finalizar() {
+    router.replace('/principal/perfil/historico');
+  }
+
   function enviar() {
     if (!nota) {
       setErro('Selecione uma nota de 1 a 5 estrelas.');
@@ -43,6 +47,7 @@ export default function AvaliarDoacaoScreen() {
     }
     setErro('');
     setEnviado(true);
+    finalizar();
   }
 
   const podeAvaliar = !!doacao && !enviado;
@@ -57,7 +62,7 @@ export default function AvaliarDoacaoScreen() {
       rodape={
         <>
           {podeAvaliar ? <AppButton title="Enviar avaliação" onPress={enviar} /> : null}
-          <Pressable accessibilityRole="button" onPress={voltar} style={estilosFeedback.acaoSecundaria}>
+          <Pressable accessibilityRole="button" onPress={doacao ? finalizar : voltar} style={estilosFeedback.acaoSecundaria}>
             <Text style={estilosFeedback.acaoTexto}>{podeAvaliar ? 'Pular' : 'Voltar'}</Text>
           </Pressable>
         </>

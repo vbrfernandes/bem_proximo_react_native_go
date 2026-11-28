@@ -178,3 +178,34 @@ Na pasta `src/mobile/mobile`, `npm run test:cadastro` executa 17 testes dos serv
 A revisão conferiu o encadeamento da consulta antes de criar conta nova, a interrupção em falhas, a preservação da retomada #229, as consultas SQL, os códigos HTTP, os dados retornados e o descarte #214. Não foram identificados bloqueadores novos na implementação revisada.
 
 A consulta não reserva documento nem impede chamadas diretas ao Supabase Auth. A unicidade definitiva permanece no banco. O teste de concorrência inclui a chamada de descarte feita pelo cliente: não demonstra limpeza automática se o app for encerrado antes dela. A chave administrativa deve estar configurada somente no backend do ambiente de destino; essa configuração compartilhada não foi alterada nestes testes. O limitador é por processo/IP da conexão; proxy ou múltiplas réplicas exigem limite por cliente no gateway confiável. Implantar a API antes do app. Os testes completos com Auth/e-mail/perfil foram automatizados por API em ambiente descartável; no simulador, a verificação visual realizada foi a rejeição de duplicidade.
+
+## Reteste de autenticação na release — issue #155 — 27/11/2026
+
+Avaliação simulada por persona conduzida pelo agente, com Juliana Silva (pessoa física doadora), ator Usuário, RF-02 e caso de uso Confirmar conta e autenticar. Não corresponde a pesquisa com participante humano.
+
+| Campo | Registro |
+| --- | --- |
+| Ambiente | 27/11/2026; simulador iPhone 16e, iOS 26.3, Expo Go; branch `release`, checkout `b404eba77470b807b9607eb4db73813554ebb18e`. Serviços já iniciados pela usuária; app reaberto após a troca para release. SHA servido não confirmado por um endpoint independente. |
+| Pré-condições | Conta fictícia nova e caixa temporária exclusiva; mesma persona nos dois casos. Cadastro usado somente como preparação do CT-04; a identidade foi recriada administrativamente para a regravação do CT-05, conforme o detalhamento. |
+
+### CT-04 — Confirmar e-mail e entrar com a conta — reteste
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-02; [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155). |
+| Esperado | Confirmar o e-mail cadastrado e acessar o aplicativo com credenciais corretas. |
+| Obtido | Código real recebido no Invertexto e aceito; tela inicial com Olá, Juliana!. Após sair, login independente com senha correta abriu novamente a tela inicial da persona. Consulta de leitura ao Supabase confirmou e-mail ativado, login registrado e perfil existente. |
+| Situação | **Aprovado** para confirmação e login válido no iOS. |
+| Evidência | [Vídeo CT-04](evidencias-testes/issue155-ios-2026-11-27/ct04-confirmacao-login-ios-2026-11-27.mp4). Corte declarado durante leitura e entrada do código real. |
+
+### CT-05 — Senha incorreta e início da recuperação — reteste
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-02; [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155). |
+| Esperado | Rejeitar login com senha incorreta e permitir iniciar recuperação de acesso. |
+| Obtido | Tentativa com senha errada gerou E-mail ou senha incorretos. Esqueci minha senha abriu a recuperação; Enviar código concluiu na etapa Confirme o código, com mensagem neutra e contagem regressiva de reenvio. |
+| Situação | **Aprovado** para o escopo documentado do CT-05 no iOS. |
+| Evidência | [Vídeo CT-05](evidencias-testes/issue155-ios-2026-11-27/ct05-login-incorreto-recuperacao-ios-2026-11-27.mp4). |
+
+[Detalhamento da sessão, passos e limitações](registros-personas/issue155-autenticacao-ios-2026-11-27.md). A situação antiga do CT-05 na tabela histórica de casos não cobertos foi superada por este reteste.

@@ -130,6 +130,23 @@ func TestIntegracaoPublicacoesPostgres(t *testing.T) {
 			VALUES ($1::uuid,$2::uuid,$3::uuid) RETURNING id::text`, id, dono, outro).Scan(&doacao); err != nil {
 			t.Fatal(err)
 		}
+		for _, status := range []string{"EM_NEGOCIACAO", "AGUARDANDO_ENTREGA", "AGUARDANDO_CONFIRMACAO", "CONCLUIDA", "CANCELADA"} {
+			if _, err := pool.Exec(ctx, `UPDATE public.doacao SET status=$2::public.status_doacao WHERE id=$1::uuid`, doacao, status); err != nil {
+				t.Fatal(err)
+			}
+			lista, err := repo.ListarProprias(ctx, dono)
+			if err != nil || len(lista) != 1 {
+				t.Fatalf("lista com doação: %+v %v", lista, err)
+			}
+			detalhe, err := repo.DetalharPropria(ctx, dono, id)
+			esperado := status != "CONCLUIDA" && status != "CANCELADA"
+			if err != nil || lista[0].DoacoesEmAndamento != esperado || detalhe.DoacoesEmAndamento != esperado || !lista[0].DoacoesVinculadas {
+				t.Fatalf("status %s inconsistente: lista=%+v detalhe=%+v err=%v", status, lista[0], detalhe, err)
+			}
+		}
+		if _, err := pool.Exec(ctx, `UPDATE public.doacao SET status='EM_NEGOCIACAO' WHERE id=$1::uuid`, doacao); err != nil {
+			t.Fatal(err)
+		}
 		if _, err := repo.AtualizarPropria(ctx, dono, id, corpo); !errors.Is(err, ErrPublicacaoComDoacoes) {
 			t.Fatalf("edição com doação: %v", err)
 		}
@@ -148,7 +165,9 @@ func TestIntegracaoPublicacoesPostgres(t *testing.T) {
 			t.Fatalf("repetir cancelamento: %v", err)
 		}
 		detalhe, err := repo.DetalharPropria(ctx, dono, id)
-		if err != nil || detalhe.MotivoCancelamento == nil || *detalhe.MotivoCancelamento != motivo || !detalhe.DoacoesVinculadas || detalhe.DoacoesEmAndamento { t.Fatalf("detalhe cancelado: %+v %v", detalhe, err) }
+		if err != nil || detalhe.MotivoCancelamento == nil || *detalhe.MotivoCancelamento != motivo || !detalhe.DoacoesVinculadas || detalhe.DoacoesEmAndamento {
+			t.Fatalf("detalhe cancelado: %+v %v", detalhe, err)
+		}
 		if _, err := repo.AtualizarPropria(ctx, dono, id, corpo); !errors.Is(err, ErrSituacaoPublicacao) {
 			t.Fatalf("edição cancelada: %v", err)
 		}
@@ -241,6 +260,37 @@ func TestIntegracaoPublicacoesPostgres(t *testing.T) {
 		if pub.Tipo != TipoCampanha || pub.Inicio == nil || *pub.Inicio != hoje ||
 			pub.FormaEntrega == nil || *pub.FormaEntrega != "Retirada no ponto de coleta" {
 			t.Fatalf("campanha incorreta: %+v", pub)
+		}
+	})
+
+	t.Run("detalhe de campanha e cancelamento respeitam prazo", func(t *testing.T) {
+		repo := NovoRepositorioPostgres(pool)
+		dono := criarUsuarioCI(t, ctx, pool, "ATIVA")
+		hoje := time.Now().In(fusoBrasilia).Format("2006-01-02")
+		for _, expirada := range []bool{false, true} {
+			id := novoUUID(t)
+			corpo := fmt.Sprintf(`{"id":%q,"tipo":"CAMPANHA","titulo":"Campanha de teste","descricao":"Arrecadação de alimentos para famílias.","inicio":%q,"fim":%q,"forma_entrega":"Ponto de coleta","itens":[{"categoria_id":%q,"nome":"Arroz","quantidade":10,"unidade":"kg"}]}`, id, hoje, hoje, categoriaValida)
+			if _, _, err := servico.Criar(ctx, dono, []byte(corpo)); err != nil {
+				t.Fatal(err)
+			}
+			detalhe, err := repo.DetalharPropria(ctx, dono, id)
+			if err != nil || len(detalhe.Arrecadacao) != 1 || detalhe.Arrecadacao[0].Arrecadado != 0 {
+				t.Fatalf("detalhe campanha: %+v %v", detalhe, err)
+			}
+			if expirada {
+				if _, err := pool.Exec(ctx, `UPDATE public.campanha SET inicio=CURRENT_DATE-2, fim=CURRENT_DATE-1 WHERE publicacao_id=$1::uuid`, id); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := repo.CancelarPropria(ctx, dono, id); !errors.Is(err, ErrSituacaoPublicacao) {
+					t.Fatalf("cancelamento expirado: %v", err)
+				}
+				contarLinhas(t, ctx, pool, `SELECT count(*) FROM public.publicacao WHERE id=$1::uuid AND status='ATIVA'`, id, 1)
+			} else {
+				pub, err := repo.CancelarPropria(ctx, dono, id)
+				if err != nil || pub.Status != "CANCELADA" {
+					t.Fatalf("cancelar campanha válida: %+v %v", pub, err)
+				}
+			}
 		}
 	})
 

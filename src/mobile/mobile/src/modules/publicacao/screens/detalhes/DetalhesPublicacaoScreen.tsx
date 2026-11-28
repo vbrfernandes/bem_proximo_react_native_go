@@ -552,7 +552,7 @@ function LinhaInformacao({
         <Text style={styles.informacaoRotulo}>{rotulo}</Text>
       </View>
 
-      <Text style={styles.informacaoValor} numberOfLines={2}>
+      <Text style={styles.informacaoValor}>
         {valor}
       </Text>
     </View>

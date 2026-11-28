@@ -21,14 +21,15 @@ import {
   ETAPAS_DOACAO,
   obterDoacaoMock,
   obterEtapaSimulada,
+  obterSituacaoSimulada,
+  rotuloSituacao,
+  useDoacoesSimuladas,
   salvarEtapaSimulada,
   obterMensagensSimuladas,
   adicionarMensagemSimulada,
-  limparMensagensSimuladas,
   chaveSimulacao,
   obterCombinacaoSimulada,
   salvarCombinacaoSimulada,
-  limparCombinacaoSimulada,
   type FormaEntregaSimulada,
 } from "@/modules/doacoes/doacoes.mock";
 
@@ -64,6 +65,10 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
     ? chaveSimulacao(usuarioId, doacao.id)
     : undefined;
 
+  const registro = useDoacoesSimuladas(usuarioId).find((item) => item.id === id);
+  const status = registro?.situacao ?? (doacaoId ? obterSituacaoSimulada(doacaoId) : 'EM_NEGOCIACAO');
+  const finalizada = status === 'CONCLUIDA' || status === 'CANCELADA';
+
   // Recupera a etapa armazenada ou inicia
   // uma nova negociação na primeira etapa.
   const [etapaAtual, setEtapaAtual] = useState(() =>
@@ -76,7 +81,6 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
     }, [doacaoId]),
   );
 
-  const [historicoAberto, setHistoricoAberto] = useState(false);
 
   const [combinacao, setCombinacao] = useState(
     () => doacaoId
@@ -209,45 +213,10 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
 
     setEtapaAtual(novaEtapa);
   }
-  function reiniciarSimulacao() {
-    if (!doacaoId) return;
-
-    alterarEtapa(0);
-
-    limparMensagensSimuladas(doacaoId);
-
-    limparCombinacaoSimulada(doacaoId);
-
-    setMensagensSimuladas([]);
-
-    setMensagemContato("");
-
-    setContatoAberto(false);
-
-    setCombinacao(null);
-
-    setCombinacaoAberta(false);
-
-    setFormaSelecionada(null);
-
-    setDataSelecionada("");
-  }
   function atualizarSituacao() {
+    if (!doacao || finalizada) return;
     if (etapaAtual >= ULTIMA_ETAPA_SIMULADA) {
-      Alert.alert(
-        "Entrega em andamento",
-        "A confirmação final pertence à UI-E03 (#190). Você pode reiniciar a simulação para testar as etapas.",
-        [
-          {
-            text: "Cancelar",
-            style: "cancel",
-          },
-          {
-            text: "Reiniciar simulação",
-            onPress: reiniciarSimulacao,
-          },
-        ],
-      );
+      router.push({ pathname: '/doacoes/[id]/confirmar', params: { id: doacao.id } });
       return;
     }
 
@@ -317,12 +286,7 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
     );
   }
 
-  const etapaSelecionada =
-    ETAPAS_DOACAO[etapaAtual] ??
-    ETAPAS_DOACAO[0];
-
-  const situacao =
-    etapaSelecionada.rotuloSituacao;
+  const situacao = rotuloSituacao(status);
 
   const detalhes = [
     {
@@ -762,52 +726,16 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
 
         {/* BOTÕES FIXOS */}
         <View style={styles.footer}>
-          <AppButton title="Atualizar situação" onPress={atualizarSituacao} />
+          <AppButton title={finalizada ? "Doação finalizada" : "Atualizar situação"} onPress={atualizarSituacao} disabled={finalizada} />
 
           <AppButton
             title="Ver histórico"
             variant="outline"
-            onPress={() => setHistoricoAberto(true)}
+            onPress={() => router.push("/doacoes/historico")}
           />
         </View>
 
       </KeyboardAvoidingView>
-      {/* HISTÓRICO LOCAL DA NEGOCIAÇÃO */}
-      <Modal
-        visible={historicoAberto}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setHistoricoAberto(false)}
-      >
-        <View style={styles.modalFundo}>
-          <View style={styles.modalConteudo}>
-            <Text style={styles.tituloSecao}>Histórico da negociação</Text>
-
-            <Text style={styles.descricao}>
-              Etapas alcançadas nesta simulação:
-            </Text>
-
-            {ETAPAS_DOACAO.slice(0, etapaAtual + 1).map((etapa, indice) => (
-              <View key={etapa.id} style={styles.historicoLinha}>
-                <Text style={styles.historicoTexto}>
-                  {indice + 1}. {etapa.titulo}
-                </Text>
-              </View>
-            ))}
-
-            <Text style={styles.textoAuxiliar}>
-              Este histórico é somente visual e não representa o histórico de
-              doações da UI-E03.
-            </Text>
-
-            <AppButton
-              title="Fechar histórico"
-              variant="outline"
-              onPress={() => setHistoricoAberto(false)}
-            />
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }

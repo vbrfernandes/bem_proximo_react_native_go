@@ -1,5 +1,6 @@
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { Alert, Pressable, Text, View } from "react-native";
+import { router } from "expo-router";
 
 import { formatarCNPJ } from "@/modules/autenticacao/utils/validacoes";
 import { UI } from "@/styles/tokens";
@@ -246,7 +247,7 @@ export function PerfilVisualizacao({
             <AcessoRapido
               titulo="Histórico"
               icone={ICONES_ATALHOS.historico}
-              onPress={() => mostrarIndisponivel("Histórico")}
+              onPress={() => router.push("/principal/perfil/historico")}
             />
 
             <AcessoRapido

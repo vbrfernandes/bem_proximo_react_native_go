@@ -60,6 +60,7 @@ export default function ConfirmarDoacaoScreen() {
             <Avatar tamanho={40} />
             <View style={styles.identificacao}>
               <Text style={estilosFeedback.rotulo}>{doacao.titulo}</Text>
+              <Text style={estilosFeedback.ajuda}>Publicação: {doacao.publicacao.titulo}</Text>
               <Text style={estilosFeedback.ajuda}>{doacao.direcao === 'realizada' ? 'Você → ' + doacao.participante : doacao.participante + ' → Você'}</Text>
             </View>
           </View>

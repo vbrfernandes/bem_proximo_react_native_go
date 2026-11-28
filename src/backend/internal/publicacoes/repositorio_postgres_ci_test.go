@@ -98,6 +98,59 @@ func TestIntegracaoPublicacoesPostgres(t *testing.T) {
 		}
 	})
 
+	t.Run("detalhe edição e cancelamento privados", func(t *testing.T) {
+		repo := NovoRepositorioPostgres(pool)
+		dono := criarUsuarioCI(t, ctx, pool, "ATIVA")
+		outro := criarUsuarioCI(t, ctx, pool, "ATIVA")
+		id := novoUUID(t)
+		dados := fmt.Sprintf(`"tipo":"OFERTA","titulo":"Doação de arroz","descricao":"Tenho arroz sobrando para doar.","itens":[{"categoria_id":%q,"nome":"Arroz","quantidade":1,"unidade":"kg"}]`, categoriaValida)
+		if _, _, err := servico.Criar(ctx, dono, []byte(fmt.Sprintf(`{"id":%q,%s}`, id, dados))); err != nil {
+			t.Fatal(err)
+		}
+		corpo := []byte("{" + strings.Replace(dados, `"quantidade":1`, `"quantidade":3`, 1) + "}")
+		if _, err := repo.BuscarPropria(ctx, outro, id); !errors.Is(err, ErrPublicacaoPropriaNaoEncontrada) {
+			t.Fatalf("detalhe alheio: %v", err)
+		}
+		if _, err := repo.AtualizarPropria(ctx, outro, id, corpo); !errors.Is(err, ErrPublicacaoPropriaNaoEncontrada) {
+			t.Fatalf("edição alheia: %v", err)
+		}
+		if _, err := repo.CancelarPropria(ctx, outro, id); !errors.Is(err, ErrPublicacaoPropriaNaoEncontrada) {
+			t.Fatalf("cancelamento alheio: %v", err)
+		}
+		pub, err := repo.AtualizarPropria(ctx, dono, id, corpo)
+		if err != nil || len(pub.Itens) != 1 || pub.Itens[0].Quantidade != 3 {
+			t.Fatalf("editar: %+v %v", pub, err)
+		}
+		pub, err = repo.BuscarPropria(ctx, dono, id)
+		if err != nil || len(pub.Itens) != 1 || pub.Itens[0].Quantidade != 3 {
+			t.Fatalf("persistência: %+v %v", pub, err)
+		}
+		var doacao string
+		if err := pool.QueryRow(ctx, `INSERT INTO public.doacao (publicacao_id,doador_id,donatario_id)
+			VALUES ($1::uuid,$2::uuid,$3::uuid) RETURNING id::text`, id, dono, outro).Scan(&doacao); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := repo.AtualizarPropria(ctx, dono, id, corpo); !errors.Is(err, ErrPublicacaoComDoacoes) {
+			t.Fatalf("edição com doação: %v", err)
+		}
+		if _, err := repo.CancelarPropria(ctx, dono, id); !errors.Is(err, ErrPublicacaoComDoacoes) {
+			t.Fatalf("cancelamento com doação: %v", err)
+		}
+		if _, err := pool.Exec(ctx, `UPDATE public.doacao SET status='CANCELADA' WHERE id=$1::uuid`, doacao); err != nil {
+			t.Fatal(err)
+		}
+		pub, err = repo.CancelarPropria(ctx, dono, id)
+		if err != nil || pub.Status != "CANCELADA" {
+			t.Fatalf("cancelar: %+v %v", pub, err)
+		}
+		if _, err := repo.CancelarPropria(ctx, dono, id); err != nil {
+			t.Fatalf("repetir cancelamento: %v", err)
+		}
+		if _, err := repo.AtualizarPropria(ctx, dono, id, corpo); !errors.Is(err, ErrSituacaoPublicacao) {
+			t.Fatalf("edição cancelada: %v", err)
+		}
+	})
+
 	t.Run("catálogo fixo com Outros por último", func(t *testing.T) {
 		lista, err := servico.ListarCategorias(ctx)
 		if err != nil {

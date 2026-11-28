@@ -441,7 +441,13 @@ Na resposta, `recorrente` só aparece em necessidades; `validade` (data e hora) 
 
 **GET /usuarios/me/publicacoes** — exige Bearer de conta ATIVA. Sem parâmetros de consulta. Retorna 200 com `{"publicacoes":[]}` quando não há registros, ou uma lista de objetos com `id`, `tipo`, `titulo`, `status`, `criado_em` e `atualizado_em`, ordenada por criação decrescente e ID decrescente.
 
-A identidade vem exclusivamente do token. A consulta inclui todos os estados persistidos: ATIVA, PAUSADA, CONCLUIDA, CANCELADA e EXPIRADA. Não calcula expiração nem muda estado. Responde 401 para sessão inválida, 403 para conta inativa, 404 PROFILE_NOT_FOUND para perfil ausente e 422 para query string. Edição, cancelamento, detalhe privado e histórico de doações não fazem parte desta entrega.
+A identidade vem exclusivamente do token. A consulta inclui todos os estados persistidos: ATIVA, PAUSADA, CONCLUIDA, CANCELADA e EXPIRADA. Não calcula expiração nem muda estado. Responde 401 para sessão inválida, 403 para conta inativa, 404 PROFILE_NOT_FOUND para perfil ausente e 422 para query string. **GET /usuarios/me/publicacoes/{id}** retorna a representação completa da seção 6.7, inclusive itens e campos específicos, para qualquer situação própria.
+
+**PUT /usuarios/me/publicacoes/{id}** recebe todos os campos editáveis da criação (sem `id`), inclusive itens e tipo imutável. Só permite publicação ATIVA sem doações vinculadas; valida endereço próprio, categorias, datas e campos da seção 6.7. A atualização é transacional.
+
+**POST /usuarios/me/publicacoes/{id}/cancelamento** não recebe corpo. Só permite ATIVA sem doações em negociação, aguardando entrega ou confirmação. Retorna a publicação CANCELADA, preservando registros e doações. Repetição retorna 200 sem nova alteração. A confirmação ocorre na interface; motivo não é persistido (não existe coluna correspondente).
+
+As três rotas retornam 200 com a publicação, 404 PUBLICATION_NOT_FOUND para ID inválido, ausente ou alheio; 409 PUBLICATION_STATUS_CONFLICT para situação incompatível; 409 PUBLICATION_DONATION_CONFLICT para doações impeditivas. Demais erros seguem a seção 6.7. Histórico nesta entrega consiste nos estados persistidos e timestamps; não há log de transições nem alteração de situação de doações.
 
 ### 6.8 Conversas e mensagens (#224)
 

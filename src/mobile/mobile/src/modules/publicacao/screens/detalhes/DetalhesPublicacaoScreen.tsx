@@ -1,4 +1,6 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
+
+import { useCallback, useState } from "react";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import {
   Image,
@@ -17,6 +19,8 @@ import {
   type PublicacaoPropriaMock,
 } from "@/modules/publicacao/mocks/minhasPublicacoes.mock";
 import { UI } from "@/styles/tokens";
+
+import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamentoModal";
 
 type Acao = "editar" | "cancelar" | "acompanhar";
 
@@ -109,6 +113,19 @@ function voltar() {
 export default function DetalhesPublicacaoScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
 
+  const [, atualizar] = useState(0);
+
+  const [
+    cancelamentoAberto,
+    setCancelamentoAberto,
+  ] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      atualizar((atual) => atual + 1);
+    }, []),
+  );
+
   const publicacao = buscarMinhaPublicacao(id ?? "");
 
   if (!publicacao) {
@@ -132,7 +149,13 @@ export default function DetalhesPublicacaoScreen() {
 
   const statusAtual = rotuloStatusPublicacao(publicacao);
 
-  const opcoesSituacao = SITUACOES[publicacao.tipo];
+  const opcoesSituacao =
+    publicacao.status === "CANCELADA"
+      ? [
+        ...SITUACOES[publicacao.tipo],
+        "Cancelada",
+      ]
+      : SITUACOES[publicacao.tipo];
 
   const ativa = publicacao.status === "ATIVA";
 
@@ -146,8 +169,46 @@ export default function DetalhesPublicacaoScreen() {
         ? "Ofertas de ajuda"
         : "Interessados";
 
+
   function irParaAcao(acao: Acao) {
     if (!publicacao) return;
+
+    if (acao === "cancelar") {
+      if (publicacao.status !== "ATIVA") {
+        return;
+      }
+
+      if (
+        publicacao.tipo === "oferta" ||
+        publicacao.tipo === "pedido" ||
+        publicacao.tipo === "campanha"
+      ) {
+        setCancelamentoAberto(true);
+      }
+
+      return;
+    }
+
+    if (acao === "editar") {
+      if (publicacao.status !== "ATIVA") {
+        return;
+      }
+
+      if (
+        publicacao.tipo === "oferta" ||
+        publicacao.tipo === "pedido" ||
+        publicacao.tipo === "campanha"
+      ) {
+        router.push({
+          pathname: "/publicacao/editar/[id]",
+          params: {
+            id: publicacao.id,
+          },
+        });
+
+        return;
+      }
+    }
 
     router.push({
       pathname: "/publicacao/acao",
@@ -157,6 +218,7 @@ export default function DetalhesPublicacaoScreen() {
       },
     });
   }
+
 
   return (
     <SafeAreaView
@@ -435,13 +497,34 @@ export default function DetalhesPublicacaoScreen() {
               tintColor={UI.error}
             />
 
-            <Text style={styles.textoCancelar}>Cancelar publicação</Text>
+
+            <Text style={styles.textoCancelar}>
+              Cancelar publicação
+            </Text>
           </Pressable>
         </View>
       </View>
+
+
+      {cancelamentoAberto ? (
+        <ConfirmarCancelamentoModal
+          key={publicacao.id}
+          publicacaoId={publicacao.id}
+          onFechar={() => {
+            setCancelamentoAberto(false);
+          }}
+          onConcluir={() => {
+            setCancelamentoAberto(false);
+            router.dismissTo("/publicacao/minhas");
+          }}
+        />
+      ) : null}
+
+
     </SafeAreaView>
   );
 }
+
 
 function LinhaInformacao({
   icone,

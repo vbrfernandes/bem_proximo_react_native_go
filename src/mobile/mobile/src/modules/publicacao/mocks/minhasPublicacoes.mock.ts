@@ -1,5 +1,7 @@
 import type { Oportunidade } from "@/modules/oportunidades/types";
 import { perfilCpfMock, perfilCnpjMock } from "@/mocks/usuarios";
+import type { CondicaoItem } from "@/types/api";
+import { hojeIso } from "../utils/publicacao";
 
 // Valores do enum status_publicacao do banco.
 export type StatusPublicacao =
@@ -19,11 +21,19 @@ export type InteressadoPublicacaoMock = {
   tempo: string;
 };
 
-export type PublicacaoPropriaMock = Omit<Oportunidade, "status"> & {
+export type PublicacaoPropriaMock = Omit<Oportunidade, "status" | "itens"> & {
   autorId: string;
   status: StatusPublicacao;
   resumo: string;
   quantidadeTexto: string;
+
+  enderecoId?: string | null;
+  recorrente?: boolean;
+  motivoCancelamento?: string | null;
+
+  itens: (Oportunidade["itens"][number] & {
+    condicao?: CondicaoItem | null;
+  })[];
 
   totalInteressados?: number;
   interessados?: InteressadoPublicacaoMock[];
@@ -59,6 +69,12 @@ export function rotuloStatusPublicacao(
 // Usuário fictício usado exclusivamente na demonstração.
 export const USUARIO_FICTICIO_ID = perfilCpfMock.id;
 
+// Período válido para a demonstração da edição de campanha.
+const inicioCampanhaMock = new Date();
+
+const fimCampanhaMock = new Date(inicioCampanhaMock);
+fimCampanhaMock.setDate(fimCampanhaMock.getDate() + 30);
+
 export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
   {
     id: "minha-oferta-01",
@@ -69,6 +85,7 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Cesta básica com alimentos não perecíveis disponível para doação.",
     categoria: "Alimentos",
     local: "Lourdes, BH",
+    enderecoId: "demo-lourdes",
     quantidade: 1,
     quantidadeTexto: "2 cestas básicas",
     itens: [
@@ -78,6 +95,7 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
         quantidade: 2,
         unidade: "unidade",
         categoria: "Alimentos",
+        condicao: "NOVO",
       },
     ],
     status: "ATIVA",
@@ -104,6 +122,8 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Solicitação de alimentos essenciais para famílias em situação de vulnerabilidade.",
     categoria: "Alimentos",
     local: "Belo Horizonte, MG",
+    enderecoId: "demo-bh",
+    recorrente: false,
     quantidade: 1,
     quantidadeTexto: "1 cesta básica necessária",
     itens: [
@@ -113,6 +133,7 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
         quantidade: 1,
         unidade: "unidade",
         categoria: "Alimentos",
+        prioridade: "MEDIA",
       },
     ],
     status: "ATIVA",
@@ -129,30 +150,50 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     criado_em: "2026-11-11T09:00:00Z",
   },
 
-  {
-    id: "minha-campanha-01",
-    autorId: USUARIO_FICTICIO_ID,
-    tipo: "campanha",
-    titulo: "Campanha do agasalho",
-    descricao:
-      "Campanha de arrecadação de agasalhos para pessoas em situação de vulnerabilidade.",
-    categoria: "Roupas",
-    local: "Belo Horizonte, MG",
-    quantidade: 1,
-    quantidadeTexto: "18 de 40 agasalhos",
-    itens: [
-      {
-        id: "item-03",
-        nome: "Agasalho",
-        quantidade: 40,
-        unidade: "unidade",
-        categoria: "Roupas",
-      },
-    ],
-    status: "ATIVA",
-    resumo: "Campanha · 18 de 40 agasalhos",
-    criado_em: "2026-11-12T14:00:00Z",
+{
+  id: "minha-campanha-01",
+  autorId: USUARIO_FICTICIO_ID,
+  tipo: "campanha",
+  titulo: "Campanha do agasalho",
+
+  descricao:
+    "Arrecadação de agasalhos para famílias atendidas pela instituição neste inverno.",
+
+  categoria: "Roupas",
+  local: "Centro, Belo Horizonte",
+  enderecoId: "demo-centro",
+
+  campanha: {
+    inicio: hojeIso(inicioCampanhaMock),
+    fim: hojeIso(fimCampanhaMock),
+    forma_entrega: "Retirada no ponto de coleta",
   },
+
+  quantidade: 2,
+  quantidadeTexto: "20 casacos · 12 cobertores",
+
+  itens: [
+    {
+      id: "item-03",
+      nome: "Casacos adultos",
+      quantidade: 20,
+      unidade: "unidade",
+      categoria: "Roupas",
+    },
+    {
+      id: "item-03b",
+      nome: "Cobertores",
+      quantidade: 12,
+      unidade: "unidade",
+      categoria: "Roupas",
+    },
+  ],
+
+  status: "ATIVA",
+  resumo: "Campanha · 2 tipos de itens",
+  criado_em: "2026-11-12T14:00:00Z",
+},
+
 
   {
     id: "minha-oferta-02",
@@ -163,11 +204,13 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       "Roupas de inverno disponíveis para doação com entrega combinada.",
     categoria: "Roupas",
     local: "Belo Horizonte, MG",
+    enderecoId: "demo-bh",
     quantidade: 1,
     quantidadeTexto: "8 peças de roupa",
     itens: [
       {
         id: "item-04",
+        condicao: "USADO_BOM_ESTADO",
         nome: "Roupa de inverno",
         quantidade: 8,
         unidade: "peça",

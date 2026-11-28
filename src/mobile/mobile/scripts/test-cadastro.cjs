@@ -130,3 +130,15 @@ test('tentativa substituída durante consulta não cria conta', async () => {
   assert.equal((await app.cadastrarConta(dados('CPF'), { aindaValida: () => valida })).status, 'erro');
   assert.deepEqual(app.eventos, ['consulta']);
 });
+
+// A política de senha exibida no checklist de recuperação é a mesma usada no cadastro.
+test('requisitos visuais e validação de senha concordam', () => {
+  const { requisitosSenha, validarSenha } = carregar(path.join(services, '../utils/validacoes.ts'), {});
+  for (const [senha, esperado] of [
+    ['', false], ['Abc1234', false], ['abcdefgh1', false], ['ABCDEFGH1', false],
+    ['Abcdefgh', false], ['Abcdefg1', true], ['Sintetica123', true],
+  ]) {
+    assert.equal(validarSenha(senha), esperado);
+    assert.equal(requisitosSenha(senha).every((r) => r.cumprido), esperado);
+  }
+});

@@ -1,6 +1,14 @@
-import { router, useLocalSearchParams } from "expo-router";
+import {
+  router,
+  useLocalSearchParams,
+  useFocusEffect,
+} from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -14,6 +22,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppButton } from "@/components/ui/AppButton";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
+  buscarMinhaPublicacao,
   listarMinhasPublicacoes,
   rotuloStatusPublicacao,
   type SituacaoPublicacao,
@@ -29,10 +38,10 @@ const abas: {
   valor: SituacaoPublicacao;
   titulo: string;
 }[] = [
-  { valor: "ativa", titulo: "Ativas" },
-  { valor: "concluida", titulo: "Concluídas" },
-  { valor: "cancelada", titulo: "Canceladas" },
-];
+    { valor: "ativa", titulo: "Ativas" },
+    { valor: "concluida", titulo: "Concluídas" },
+    { valor: "cancelada", titulo: "Canceladas" },
+  ];
 
 export default function MinhasPublicacoesScreen() {
   const { demo } = useLocalSearchParams<{ demo?: string }>();
@@ -45,6 +54,14 @@ export default function MinhasPublicacoesScreen() {
   const [estado, setEstado] = useState<EstadoTela>("carregando");
 
   const [tentativa, setTentativa] = useState(0);
+
+  const [, atualizar] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      atualizar((atual) => atual + 1);
+    }, []),
+  );
 
   // Simulação local. Nenhuma requisição HTTP é executada.
   useEffect(() => {
@@ -76,7 +93,25 @@ export default function MinhasPublicacoesScreen() {
   }
 
   function abrirEdicao(id: string) {
-    // A edição definitiva pertence à UI-D02.
+    const publicacao = buscarMinhaPublicacao(id);
+
+    if (!publicacao || publicacao.status !== "ATIVA") {
+      return;
+    }
+
+    if (
+      publicacao.tipo === "oferta" ||
+      publicacao.tipo === "pedido" ||
+      publicacao.tipo === "campanha"
+    ) {
+      router.push({
+        pathname: "/publicacao/editar/[id]",
+        params: { id },
+      });
+
+      return;
+    }
+
     router.push({
       pathname: "/publicacao/acao",
       params: { id, acao: "editar" },

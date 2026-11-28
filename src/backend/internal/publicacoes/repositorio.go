@@ -303,7 +303,8 @@ func buscar(ctx context.Context, db consultor, id string) (Publicacao, error) {
 	)
 	err := db.QueryRow(ctx, `
 		SELECT p.id::text, p.titulo, p.descricao, p.endereco_id::text,
-		       p.status::text, p.criado_em,
+		       CASE WHEN p.status IN ('ATIVA', 'PAUSADA') AND c.fim < (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date
+		            THEN 'EXPIRADA' ELSE p.status::text END, p.criado_em,
 		       CASE WHEN n.publicacao_id IS NOT NULL THEN 'NECESSIDADE'
 		            WHEN o.publicacao_id IS NOT NULL THEN 'OFERTA'
 		            ELSE 'CAMPANHA' END,

@@ -1,5 +1,5 @@
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+﻿import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -13,6 +13,13 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 
+import { AppButton } from "@/components/ui/AppButton";
+import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
+import { prepararDoacaoSimulada } from "@/modules/doacoes/doacoes.mock";
+import {
+  abrirConversaDaPublicacao,
+  ConversasServiceError,
+} from "@/modules/mensagens/services/conversas";
 import { consultarOportunidade } from "@/modules/oportunidades/service";
 import {
   buscarDetalhesPublicacao,
@@ -50,6 +57,8 @@ function textoAcao(tipo: TipoOportunidade): string {
 }
 
 export default function DetalheOportunidadeScreen() {
+  const { sessao } = useSessao();
+  const usuarioId = sessao?.user.id;
   const params = useLocalSearchParams<{ tipo?: string; id?: string }>();
   const tipo = typeof params.tipo === "string" ? params.tipo : "";
   const id = typeof params.id === "string" ? params.id : "";
@@ -68,10 +77,14 @@ export default function DetalheOportunidadeScreen() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [revisao, setRevisao] = useState(0);
+  const foco = useRef<AbortSignal | null>(null);
+  const abrindoConversa = useRef(false);
+  const [contatoCarregando, setContatoCarregando] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       const controller = new AbortController();
+      foco.current = controller.signal;
       setDetalhe(null);
       setErro(null);
       if (!valido) {
@@ -141,6 +154,62 @@ export default function DetalheOportunidadeScreen() {
     totalNecessario > 0
       ? Math.min(totalArrecadado / totalNecessario, 1) * 100
       : 0;
+
+  function iniciarDoacaoSimulada(oportunidade: Oportunidade) {
+    if (!usuarioId) return;
+
+    const doacao = prepararDoacaoSimulada(oportunidade, usuarioId);
+
+    if (!doacao) {
+      Alert.alert(
+        "Doação indisponível",
+        "Esta publicação não permite iniciar uma doação simulada.",
+      );
+      return;
+    }
+
+    router.push({
+      pathname: "/doacao/iniciar",
+      params: { publicacaoId: doacao.publicacao.id },
+    });
+  }
+
+  async function entrarEmContato(publicacaoId: string) {
+    if (idMockValido) {
+      Alert.alert("Contato indisponível", "Ainda em implementação.");
+      return;
+    }
+
+    const signal = foco.current;
+
+    if (!signal || signal.aborted || abrindoConversa.current) return;
+
+    abrindoConversa.current = true;
+    setContatoCarregando(true);
+
+    try {
+      const conversaId = await abrirConversaDaPublicacao(publicacaoId, signal);
+
+      if (!signal.aborted) {
+        router.push({
+          pathname: "/conversa/[id]",
+          params: { id: conversaId },
+        });
+      }
+    } catch (falha) {
+      if (!signal.aborted) {
+        Alert.alert(
+          "Não foi possível abrir a conversa",
+          falha instanceof ConversasServiceError
+            ? falha.message
+            : "Tente novamente.",
+        );
+      }
+    } finally {
+      abrindoConversa.current = false;
+      setContatoCarregando(false);
+    }
+  }
 
   return (
     <SafeAreaView style={styles.tela}>
@@ -289,24 +358,25 @@ export default function DetalheOportunidadeScreen() {
                     </Text>
                   </View>
                 ) : null}
+                {totalNecessario > 0 && (
+                  <View style={styles.cartao}>
+                    <View style={styles.linhaItemNecessario}>
+                      <Text style={styles.secao}>Arrecadado</Text>
+                      <Text style={styles.itemQuantidade}>
+                        {totalArrecadado} de {totalNecessario} itens
+                      </Text>
+                    </View>
 
-                <View style={styles.cartao}>
-                  <View style={styles.linhaItemNecessario}>
-                    <Text style={styles.secao}>Arrecadado</Text>
-                    <Text style={styles.itemQuantidade}>
-                      {totalArrecadado} de {totalNecessario} itens
-                    </Text>
+                    <View style={styles.barraProgresso}>
+                      <View
+                        style={[
+                          styles.barraProgressoPreenchida,
+                          { width: `${progressoGeral}%` },
+                        ]}
+                      />
+                    </View>
                   </View>
-
-                  <View style={styles.barraProgresso}>
-                    <View
-                      style={[
-                        styles.barraProgressoPreenchida,
-                        { width: `${progressoGeral}%` },
-                      ]}
-                    />
-                  </View>
-                </View>
+                )}
                 <View style={styles.cartao}>
                   <Text style={styles.secao}>Itens Necessários</Text>
 
@@ -347,9 +417,15 @@ export default function DetalheOportunidadeScreen() {
                             <Text style={styles.itemNome}>{item.nome}</Text>
 
                             <Text style={styles.itemQuantidade}>
-                              {"quantidadeNecessaria" in item && necessario > 0
+                              {"quantidadeNecessaria" in item &&
+                              typeof item.quantidadeNecessaria === "number" &&
+                              "quantidadeArrecadada" in item &&
+                              typeof item.quantidadeArrecadada === "number" &&
+                              necessario > 0
                                 ? `${arrecadado} de ${necessario}`
-                                : item.quantidade}
+                                : "id" in item
+                                  ? `${item.quantidade} ${item.unidade}`
+                                  : item.quantidade}
                             </Text>
                           </View>
 
@@ -365,7 +441,11 @@ export default function DetalheOportunidadeScreen() {
                             </Text>
                           ) : null}
 
-                          {"quantidadeNecessaria" in item && necessario > 0 ? (
+                          {"quantidadeNecessaria" in item &&
+                          typeof item.quantidadeNecessaria === "number" &&
+                          "quantidadeArrecadada" in item &&
+                          typeof item.quantidadeArrecadada === "number" &&
+                          necessario > 0 ? (
                             <View style={styles.barraProgresso}>
                               <View
                                 style={[
@@ -650,24 +730,26 @@ export default function DetalheOportunidadeScreen() {
             <Pressable
               accessibilityRole="button"
               style={styles.botaoReportar}
-              onPress={() =>
-                Alert.alert(
-                  "Reportar publicação",
-                  "Deseja reportar esta publicação para análise da equipe responsável?",
-                  [
-                    { text: "Cancelar", style: "cancel" },
-                    {
-                      text: "Reportar",
-                      style: "destructive",
-                      onPress: () =>
-                        Alert.alert(
-                          "Denúncia não enviada",
-                          "A funcionalidade de denúncia ainda não está disponível.",
-                        ),
-                    },
-                  ],
-                )
-              }
+              onPress={() => {
+                if (!("criado_em" in detalhe)) {
+                  Alert.alert(
+                    "Denúncia indisponível",
+                    "Não é possível denunciar esta publicação simulada.",
+                  );
+                  return;
+                }
+
+                router.push({
+                  pathname: "/oportunidades/[tipo]/[id]/denunciar",
+                  params: {
+                    tipo: detalhe.tipo,
+                    id: detalhe.id,
+                    titulo: detalhe.titulo,
+                    autor: detalhe.autor_publico || "",
+                    local: detalhe.local || "",
+                  },
+                });
+              }}
             >
               <SymbolView
                 name={{
@@ -680,52 +762,48 @@ export default function DetalheOportunidadeScreen() {
               />
               <Text style={styles.textoReportar}>Reportar publicação</Text>
             </Pressable>
-
             <Pressable
               accessibilityRole="button"
-              style={styles.botao}
-              onPress={() =>
-                Alert.alert(
-                  "Contato indisponível",
-                  "Ainda em implementação.",
-                )
-              }
-            >
-              <SymbolView
-                name={
-                  detalhe.tipo === "campanha"
-                    ? {
-                        ios: "heart.fill",
-                        android: "favorite",
-                        web: "favorite",
-                      }
-                    : {
-                        ios: "message.fill",
-                        android: "chat",
-                        web: "chat",
-                      }
-                }
-                tintColor={UI.navy}
-                size={19}
-              />
-              <Text style={styles.botaoTexto}>{textoAcao(detalhe.tipo)}</Text>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="button"
-              style={styles.botaoVoltarInferior}
-              onPress={() => {
-                if (router.canGoBack()) router.back();
-                else router.replace("/principal/explorar");
+              accessibilityState={{
+                disabled: contatoCarregando,
+                busy: contatoCarregando,
               }}
+              disabled={contatoCarregando}
+              style={styles.botao}
+              onPress={() => void entrarEmContato(detalhe.id)}
             >
-              <Text style={styles.botaoVoltarInferiorTexto}>Voltar</Text>
+              {contatoCarregando ? (
+                <ActivityIndicator color={UI.navy} />
+              ) : (
+                <SymbolView
+                  name={
+                    detalhe.tipo === "campanha"
+                      ? {
+                          ios: "heart.fill",
+                          android: "favorite",
+                          web: "favorite",
+                        }
+                      : {
+                          ios: "message.fill",
+                          android: "chat",
+                          web: "chat",
+                        }
+                  }
+                  tintColor={UI.navy}
+                  size={19}
+                />
+              )}
+              <Text style={styles.botaoTexto}>
+                {contatoCarregando
+                  ? "Abrindo conversa…"
+                  : textoAcao(detalhe.tipo)}
+              </Text>
             </Pressable>
-
-            <Text style={styles.aviso}>
-              O contato ainda não está disponível. Nenhuma mensagem é
-              enviada.
-            </Text>
+            {idMockValido && (
+              <Text style={styles.aviso}>
+                O contato ainda não está disponível. Nenhuma mensagem é enviada.
+              </Text>
+            )}
           </>
         )}
       </ScrollView>

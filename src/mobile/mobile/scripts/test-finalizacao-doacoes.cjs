@@ -44,7 +44,7 @@ for (const status of ['CONCLUIDA', 'CANCELADA']) {
   });
 }
 function tela() {
-  const estados = [], navegacoes = [];
+  const estados = [], navegacoes = [], alertas = [];
   let indice = 0;
   const jsx = (type, props) => ({ type, props });
   const api = carregar('app/doacoes/[id]/avaliar.tsx', {
@@ -59,7 +59,7 @@ function tela() {
       router: { canGoBack: () => true, back: () => navegacoes.push('back'), replace: rota => navegacoes.push(rota) },
     },
     'expo-symbols': { SymbolView: 'SymbolView' },
-    'react-native': { StyleSheet: { create: x => x }, Pressable: 'Pressable', Text: 'Text', View: 'View' },
+    'react-native': { Alert: { alert: (titulo, mensagem, botoes, opcoes) => alertas.push({ titulo, mensagem, botoes, opcoes }) }, StyleSheet: { create: x => x }, Pressable: 'Pressable', Text: 'Text', View: 'View' },
     '@/components/ui/AppButton': { AppButton: 'AppButton' },
     '@/components/ui/FormularioFeedback': { CampoFeedback: 'CampoFeedback', FormularioFeedback: 'FormularioFeedback', estilosFeedback: {} },
     '@/mocks/doacoes': { useDoacoesSimuladas: () => [{ id: 'doacao-concluida', situacao: 'CONCLUIDA' }] },
@@ -67,7 +67,7 @@ function tela() {
     '@/modules/mensagens/components/Avatar': { Avatar: 'Avatar' },
     '@/styles/tokens': { UI: {}, spacing: {} },
   });
-  return { estados, navegacoes, render: () => { indice = 0; return api.default(); } };
+  return { estados, navegacoes, alertas, render: () => { indice = 0; return api.default(); } };
 }
 function encontrar(no, predicado) {
   if (!no || typeof no !== 'object') return;
@@ -81,14 +81,25 @@ test('pular avaliação vai ao histórico mesmo com acompanhamento na pilha', ()
   const t = tela();
   encontrar(t.render().props.rodape, n => n.type === 'Pressable').props.onPress();
   assert.deepEqual(t.navegacoes, ['/principal/perfil/historico']);
+  assert.equal(t.alertas.length, 0);
 });
-test('enviar avaliação válida vai ao histórico; nota ausente permanece no formulário', () => {
+test('enviar avaliação válida confirma antes de ir ao histórico; nota ausente permanece no formulário', () => {
   const t = tela();
   encontrar(t.render().props.rodape, n => n.type === 'AppButton').props.onPress();
   assert.deepEqual(t.navegacoes, []);
+  assert.equal(t.alertas.length, 0);
+  assert.match(t.render().props.erro, /Selecione uma nota/);
   const telaAtual = t.render();
   encontrar(telaAtual, n => n.props?.accessibilityLabel === '5 estrelas').props.onPress();
   encontrar(t.render().props.rodape, n => n.type === 'AppButton').props.onPress();
+  assert.deepEqual(t.navegacoes, []);
+  assert.equal(t.alertas.length, 1);
+  assert.equal(t.alertas[0].titulo, 'Avaliação enviada');
+  assert.equal(t.alertas[0].opcoes.cancelable, false);
+  assert.match(t.render().props.sucesso, /Avaliação enviada/);
+  const botao = t.alertas[0].botoes.find(b => b.text === 'Ver histórico');
+  assert.ok(botao);
+  botao.onPress();
   assert.deepEqual(t.navegacoes, ['/principal/perfil/historico']);
 });
 

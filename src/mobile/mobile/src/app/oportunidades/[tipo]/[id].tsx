@@ -391,7 +391,21 @@ export default function DetalheOportunidadeScreen() {
               </>
             ) : (
               <>
-                <View style={styles.cartao}>\n                  <Text style={styles.secao}>Itens e quantidades</Text>\n                  {detalhe.itens.length === 0 ? (\n                    <Text style={styles.secundario}>Nenhum item vinculado a esta publicação.</Text>\n                  ) : detalhe.itens.map((item, indice) => (\n                    <View key={`${item.id}:${indice}`} style={styles.itemNecessario}>\n                      <Text style={styles.itemNome}>{item.nome}</Text>\n                      <Text style={styles.itemDetalhe}>{item.quantidade} {item.unidade} · {item.categoria || 'Categoria não informada'}</Text>\n                      {item.prioridade ? (\n                        <Text style={styles.itemDetalhe}>Prioridade: {item.prioridade}</Text>\n                      ) : null}\n                    </View>\n                  ))}\n                </View>\n                <View style={styles.cartaoResumo}>
+                <View style={styles.cartao}>
+                  <Text style={styles.secao}>Itens e quantidades</Text>
+                  {detalhe.itens.length === 0 ? (
+                    <Text style={styles.secundario}>Nenhum item vinculado a esta publicação.</Text>
+                  ) : detalhe.itens.map((item, indice) => (
+                    <View key={`${item.id}:${indice}`} style={styles.itemNecessario}>
+                      <Text style={styles.itemNome}>{item.nome}</Text>
+                      <Text style={styles.itemDetalhe}>{item.quantidade} {item.unidade} · {item.categoria || 'Categoria não informada'}</Text>
+                      {item.prioridade ? (
+                        <Text style={styles.itemDetalhe}>Prioridade: {item.prioridade}</Text>
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
+                <View style={styles.cartaoResumo}>
                   {/* Quantidade */}
                   <View style={styles.linhaResumo}>
                     <SymbolView

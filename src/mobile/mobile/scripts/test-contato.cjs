@@ -197,7 +197,7 @@ function tela() {
   const oportunidade = {
     id: publicacao,
     tipo: 'pedido',
-    itens: [],
+    itens: [{ id: 'item-1', nome: 'Arroz', quantidade: 2, unidade: 'kg', categoria: 'Alimentos', prioridade: 'ALTA' }],
     categoria: 'Alimentos',
     descricao: '   ',
     titulo: 'Cestas',
@@ -284,11 +284,12 @@ function tela() {
       parametros = { tipo: 'oferta', id: responsavel };
       render();
     },
+    texto: (valor) => Boolean(encontrar(render(), (n) => n.type === 'Text' && [n.props.children].flat(Infinity).join('') === valor)),
     chat: () => encontrar(render(), (n) => n.type === 'Pressable' && n.props.accessibilityLabel === 'Abrir chat da publicação')?.props,
     contato: () =>
       encontrar(
         render(),
-        (n) => n.type === 'Pressable' && n.props.accessibilityState,
+        (n) => n.type === 'Pressable' && n.props.accessibilityState && n.props.accessibilityLabel !== 'Abrir chat da publicação',
       )?.props,
     denuncia: () =>
       encontrar(
@@ -348,6 +349,9 @@ test('detalhes preservam dados e o botão de Chat é funcional', async () => {
   const app = tela();
   app.focar();
   await new Promise(setImmediate);
+  assert.equal(app.texto('Descrição não informada.'), true);
+  assert.equal(app.texto('2 kg · Alimentos'), true);
+  assert.equal(app.texto('Prioridade: ALTA'), true);
   const props = app.chat();
   assert.equal(props.accessibilityRole, 'button');
   assert.equal(props.disabled, false);

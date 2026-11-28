@@ -257,7 +257,7 @@ export default function DetalheOportunidadeScreen() {
                   {detalhe.titulo}
                 </Text>
                 <Text style={styles.descricaoPublicacao}>
-                  {detalhe.descricao}
+                  {detalhe.descricao?.trim() || 'Descrição não informada.'}
                 </Text>
               </View>
               <View style={styles.etiquetasPublicacao}>
@@ -391,7 +391,7 @@ export default function DetalheOportunidadeScreen() {
               </>
             ) : (
               <>
-                <View style={styles.cartaoResumo}>
+                <View style={styles.cartao}>\n                  <Text style={styles.secao}>Itens e quantidades</Text>\n                  {detalhe.itens.length === 0 ? (\n                    <Text style={styles.secundario}>Nenhum item vinculado a esta publicação.</Text>\n                  ) : detalhe.itens.map((item, indice) => (\n                    <View key={`${item.id}:${indice}`} style={styles.itemNecessario}>\n                      <Text style={styles.itemNome}>{item.nome}</Text>\n                      <Text style={styles.itemDetalhe}>{item.quantidade} {item.unidade} · {item.categoria || 'Categoria não informada'}</Text>\n                      {item.prioridade ? (\n                        <Text style={styles.itemDetalhe}>Prioridade: {item.prioridade}</Text>\n                      ) : null}\n                    </View>\n                  ))}\n                </View>\n                <View style={styles.cartaoResumo}>
                   {/* Quantidade */}
                   <View style={styles.linhaResumo}>
                     <SymbolView
@@ -483,7 +483,7 @@ export default function DetalheOportunidadeScreen() {
                   <Text style={styles.secao}>Contato</Text>
 
                   <View style={styles.opcoesContato}>
-                    <View style={styles.opcaoContato}>
+                    <Pressable accessibilityRole="button" accessibilityLabel="Abrir chat da publicação" accessibilityState={{ disabled: contatoCarregando, busy: contatoCarregando }} disabled={contatoCarregando} onPress={() => void entrarEmContato(detalhe.id)} style={styles.opcaoContato}>
                       <SymbolView
                         name={{
                           ios: 'message.fill',
@@ -494,7 +494,7 @@ export default function DetalheOportunidadeScreen() {
                         size={20}
                       />
                       <Text style={styles.textoOpcaoContato}>Chat</Text>
-                    </View>
+                    </Pressable>
                   </View>
                 </View>
               </>

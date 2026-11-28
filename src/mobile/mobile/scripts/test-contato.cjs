@@ -199,6 +199,10 @@ function tela() {
     tipo: 'pedido',
     itens: [],
     categoria: 'Alimentos',
+    descricao: '   ',
+    titulo: 'Cestas',
+    status: 'ATIVA',
+    local: 'Centro',
   };
   const api = carregar('app/oportunidades/[tipo]/[id].tsx', {
     react: {
@@ -280,6 +284,7 @@ function tela() {
       parametros = { tipo: 'oferta', id: responsavel };
       render();
     },
+    chat: () => encontrar(render(), (n) => n.type === 'Pressable' && n.props.accessibilityLabel === 'Abrir chat da publicação')?.props,
     contato: () =>
       encontrar(
         render(),
@@ -333,4 +338,23 @@ test('saída e mudança de publicação impedem navegação e liberação tardia
   await atual;
   await new Promise(setImmediate);
   assert.equal(app.navegacoes.length, 1);
+});
+
+test('detalhes preservam dados e o botão de Chat é funcional', async () => {
+  const source = fs.readFileSync(path.resolve(__dirname, '../src/app/oportunidades/[tipo]/[id].tsx'), 'utf8');
+  assert.ok(source.includes("item.categoria || 'Categoria não informada'"));
+  assert.ok(source.includes('Prioridade: {item.prioridade}'));
+  assert.ok(source.includes("detalhe.descricao?.trim() || 'Descrição não informada.'"));
+  const app = tela();
+  app.focar();
+  await new Promise(setImmediate);
+  const props = app.chat();
+  assert.equal(props.accessibilityRole, 'button');
+  assert.equal(props.disabled, false);
+  props.onPress();
+  assert.equal(app.chamadas.length, 1);
+  assert.equal(app.chat().disabled, true);
+  app.chamadas[0].resolve(conversaId);
+  await new Promise(setImmediate);
+  assert.equal(app.navegacoes[0].params.id, conversaId);
 });

@@ -437,6 +437,18 @@ Na resposta, `recorrente` só aparece em necessidades; `validade` (data e hora) 
 | 404 Not Found | PROFILE_NOT_FOUND | Identidade ainda sem perfil de aplicação. |
 | 409 Conflict | PUBLICATION_ID_CONFLICT | `id` já usado por outra pessoa. |
 | 422 Unprocessable Entity | VALIDATION_ERROR | Query string presente, campo ausente, inválido, inesperado ou de outro tipo, item repetido, categoria inexistente ou endereço que não é do usuário. `fields` usa nomes como `titulo`, `endereco_id` e `itens[0].quantidade`. |
+### Consulta privada de publicações (#223 — entrega parcial)
+
+**GET /usuarios/me/publicacoes** — exige Bearer de conta ATIVA. Sem parâmetros de consulta. Retorna 200 com `{"publicacoes":[]}` quando não há registros, ou uma lista de objetos com `id`, `tipo`, `titulo`, `status`, `criado_em` e `atualizado_em`, ordenada por criação decrescente e ID decrescente.
+
+A identidade vem exclusivamente do token. A consulta inclui ATIVA, PAUSADA, CONCLUIDA, CANCELADA e EXPIRADA, com situação efetiva conforme #284, sem mudar estado. Inclui categoria, quantidade de tipos de itens, local (bairro/cidade), total_interessados, doacoes_vinculadas e doacoes_em_andamento. Responde 401 para sessão inválida, 403 para conta inativa, 404 PROFILE_NOT_FOUND para perfil ausente e 422 para query string. **GET /usuarios/me/publicacoes/{id}** retorna a representação completa da seção 6.7, inclusive itens e campos específicos, para qualquer situação própria. Inclui local, atualizado_em, motivo_cancelamento, doacoes_vinculadas, doacoes_em_andamento, interessados (conversa_id, nome, criada_em) e arrecadacao (item_publicacao_id, arrecadado; soma apenas itens de doações concluídas da mesma campanha). Conversas não são doações; somente os participantes da publicação própria são consultados, sem expor mensagens.
+
+**PUT /usuarios/me/publicacoes/{id}** recebe todos os campos editáveis da criação (sem `id`), inclusive itens e tipo imutável. Só permite publicação ATIVA sem doações vinculadas; valida endereço próprio, categorias, datas e campos da seção 6.7. A atualização é transacional. Validade de oferta omitida é preservada. Campanhas vencidas não podem ser prorrogadas, inclusive durante o intervalo do atualizador #284; o prazo anterior e o novo são revalidados sob lock antes do commit.
+
+**POST /usuarios/me/publicacoes/{id}/cancelamento** aceita corpo opcional `{ "motivo": "Mudança de planejamento" }` ou motivo null, dentre os motivos do modal. Só permite ATIVA sem doações em negociação, aguardando entrega ou confirmação. Retorna a publicação CANCELADA, preservando registros e doações. Repetição retorna 200 sem nova alteração. A confirmação ocorre na interface; motivo opcional é persistido em publicacao.motivo_cancelamento; uma repetição não substitui o motivo original.
+
+As três rotas retornam 200 com a publicação, 404 PUBLICATION_NOT_FOUND para ID inválido, ausente ou alheio; 409 PUBLICATION_STATUS_CONFLICT para situação incompatível; 409 PUBLICATION_DONATION_CONFLICT para doações impeditivas. Demais erros seguem a seção 6.7. Histórico nesta entrega consiste nos estados persistidos e timestamps; não há log de transições nem alteração de situação de doações.
+
 ### 6.8 Conversas e mensagens (#224)
 
 Toda conversa pertence a uma publicação e tem dois participantes: quem publicou e quem se interessou. Uma publicação pode ter várias conversas (uma por interessado), e o mesmo interessado nunca abre duas sobre a mesma publicação. Só os participantes enxergam a conversa: para qualquer outra pessoa, ela responde 404 `CONVERSATION_NOT_FOUND`, sem revelar que existe. Todas as rotas exigem conta **ATIVA**.
@@ -758,7 +770,7 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 
 - #219 e #220 podem reutilizar `src/mobile/mobile/src/modules/oportunidades/types.ts` e `service.ts`.
 - #222 deve persistir `publicacao` e a especialização correspondente antes de o registro aparecer nas consultas; precisa alinhar os nomes dos campos e os valores de situação.
-- A interface de filtros da #178 usa a consulta real. As telas de detalhe usam IDs persistidos e ainda serão conciliadas com o layout da #180. O contato usa `POST /conversas`, entregue pela #224, com o ID real da publicação e navegação pelo ID de conversa retornado.
+- A interface de filtros da #178 usa a consulta real. As telas de detalhe usam IDs persistidos e ainda serão conciliadas com o layout da #180. O contato depende da #224.
 - O card de instituição abre o perfil público da etapa 5 da #221. Na entrega integrada da tela 49, o envio fica desativado até a #226. Consulte a seção [Perfil público da instituição](#11-perfil-público-da-instituição) deste documento.
 
 ### Testes e validações

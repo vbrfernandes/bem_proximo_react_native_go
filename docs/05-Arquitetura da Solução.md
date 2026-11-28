@@ -540,6 +540,7 @@ class Publicacao {
     +String titulo
     +String descricao
     +StatusPublicacao status
+    +String motivoCancelamento
     +DateTime criadoEm
     +DateTime atualizadoEm
 
@@ -1444,6 +1445,7 @@ erDiagram
         StatusPublicacao status
         TIMESTAMPTZ criado_em
         TIMESTAMPTZ atualizado_em
+        varchar motivo_cancelamento
     }
 
     NECESSIDADE {
@@ -3337,3 +3339,5 @@ Para garantir que as subcaracterísticas selecionadas sejam atendidas, algumas m
 - Taxa de compatibilidade operacional: Percentual de execução estável do aplicativo nas versões suportadas do Android e iOS.
 
 Ao adotar essas práticas e acompanhar continuamente essas métricas, o Bem Próximo garantirá um alto padrão de qualidade, proporcionando aos usuários uma experiência confiável, segura e eficiente no apoio a causas sociais.
+
+O campo opcional `PUBLICACAO.motivo_cancelamento` registra o motivo informado pelo responsável ao cancelar, sem excluir a publicação ou alterar doações vinculadas.

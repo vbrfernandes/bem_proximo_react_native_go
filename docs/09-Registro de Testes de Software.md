@@ -178,3 +178,27 @@ Na pasta `src/mobile/mobile`, `npm run test:cadastro` executa 17 testes dos serv
 A revisão conferiu o encadeamento da consulta antes de criar conta nova, a interrupção em falhas, a preservação da retomada #229, as consultas SQL, os códigos HTTP, os dados retornados e o descarte #214. Não foram identificados bloqueadores novos na implementação revisada.
 
 A consulta não reserva documento nem impede chamadas diretas ao Supabase Auth. A unicidade definitiva permanece no banco. O teste de concorrência inclui a chamada de descarte feita pelo cliente: não demonstra limpeza automática se o app for encerrado antes dela. A chave administrativa deve estar configurada somente no backend do ambiente de destino; essa configuração compartilhada não foi alterada nestes testes. O limitador é por processo/IP da conexão; proxy ou múltiplas réplicas exigem limite por cliente no gateway confiável. Implantar a API antes do app. Os testes completos com Auth/e-mail/perfil foram automatizados por API em ambiente descartável; no simulador, a verificação visual realizada foi a rejeição de duplicidade.
+
+### CT-04 — Confirmar e-mail e entrar com a conta
+
+| Campo | Registro |
+| --- | --- |
+| Contexto | Juliana Silva, doadora, quer acessar o aplicativo para acompanhar suas doações. Conta cadastrada e acesso ao e-mail de confirmação. |
+| Data e dispositivo | 27/11/2026; iPhone 16e, iOS 26.3. |
+| Passos executados | Abrir o e-mail de confirmação, inserir o código recebido e confirmar. Após acessar a tela inicial, sair da conta e entrar novamente com e-mail e senha corretos. |
+| Resultado esperado | E-mail confirmado e acesso ao aplicativo com as credenciais cadastradas. |
+| Resultado obtido | Código aceito e tela inicial exibida com “Olá, Juliana!”. Após sair, o login com a senha correta levou novamente à tela inicial. |
+| Situação | **Aprovado.** |
+| Evidência | [Vídeo CT-04](evidencias-testes/ct04-confirmacao-login-ios-2026-11-27.mp4). O trecho de consulta e preenchimento do código foi removido para preservar o código de acesso. |
+
+### CT-05 — Senha incorreta e início da recuperação
+
+| Campo | Registro |
+| --- | --- |
+| Contexto | Juliana Silva tenta recuperar o acesso após informar uma senha incorreta. |
+| Data e dispositivo | 27/11/2026; iPhone 16e, iOS 26.3. |
+| Passos executados | Informar e-mail cadastrado e senha incorreta, tocar Entrar e fechar o alerta. Selecionar Esqueci minha senha, informar o e-mail e tocar Enviar código. |
+| Resultado esperado | Informar a falha de autenticação e permitir iniciar a recuperação de acesso. |
+| Resultado obtido | A tentativa foi rejeitada com “Não foi possível entrar” e “E-mail ou senha incorretos.”. Esqueci minha senha abriu a recuperação; após o envio, o aplicativo exibiu Confirme o código e a contagem regressiva para reenvio. |
+| Situação | **Aprovado.** |
+| Evidência | [Vídeo CT-05](evidencias-testes/ct05-login-incorreto-recuperacao-ios-2026-11-27.mp4). |

@@ -122,6 +122,13 @@ func TestIntegracaoPerfilInstitucionalPostgres(t *testing.T) {
 		t.Fatalf("fallback divergente: %+v %+v %v %v", perfil, resumo, err, erroResumo)
 	}
 
+	// Mesmo sem o job de expiração, campanha vencida não pertence ao perfil público.
+	exec("UPDATE public.campanha SET fim=inicio WHERE publicacao_id=$1::uuid", publicacaoID)
+	perfil, err = repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
+	if err != nil || len(perfil.Publicacoes) != 0 || len(perfil.Avaliacoes) != 1 {
+		t.Fatalf("campanha vencida exposta ou avaliações perdidas: %+v %v", perfil, err)
+	}
+	exec("UPDATE public.campanha SET fim=$2::date WHERE publicacao_id=$1::uuid", publicacaoID, fimCampanha)
 	exec("UPDATE public.publicacao SET status='PAUSADA' WHERE id=$1::uuid", publicacaoID)
 	perfil, err = repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
 	if err != nil || len(perfil.Publicacoes) != 0 {

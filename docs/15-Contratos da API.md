@@ -751,7 +751,7 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 - Listagem, detalhe e perfil institucional verificam o prazo diretamente, inclusive durante o intervalo anterior à persistência. Início e Explorar consomem as consultas públicas. A data de início futura mantém o comportamento de visibilidade já existente.
 - Novas conversas com campanha vencida retornam 404 `PUBLICATION_NOT_FOUND`; conversas existentes e suas mensagens permanecem acessíveis.
 - O reenvio idempotente de criação devolve a situação efetiva, inclusive antes da persistência.
-- Contrato para #223: permitir prorrogação somente enquanto a campanha está ATIVA e com prazo vigente; não reativar nem prorrogar campanha expirada. A área privada deve exibir o histórico e status efetivo, sem expor a campanha publicamente. A edição deve validar sob lock da publicação.
+- Contrato para #223: permitir prorrogação somente enquanto a campanha está ATIVA e com prazo vigente; não reativar nem prorrogar campanha expirada. A área privada deve exibir o histórico e status efetivo, sem expor a campanha publicamente. A edição deve bloquear a linha de `publicacao` antes de ler status e prazo, revalidar o dia de Brasília após o lock e manter o bloqueio até o commit. O atualizador periódico usa o mesmo lock, ignora registros ocupados e revalida o prazo antes de gravar.
 - Contrato para #225: impedir novas doações/negociações incompatíveis com a expiração e permitir conclusão de doações já em andamento, preservando histórico e autorização. Os endpoints de gerenciamento e doações ainda são entregas separadas.
 
 ### Alinhamento com outras entregas

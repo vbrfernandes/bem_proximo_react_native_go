@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { CampoFeedback, estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
@@ -47,7 +47,12 @@ export default function AvaliarDoacaoScreen() {
     }
     setErro('');
     setEnviado(true);
-    finalizar();
+    Alert.alert(
+      'Avaliação enviada',
+      'Sua avaliação foi registrada nesta simulação.',
+      [{ text: 'Ver histórico', onPress: finalizar }],
+      { cancelable: false },
+    );
   }
 
   const podeAvaliar = !!doacao && !enviado;

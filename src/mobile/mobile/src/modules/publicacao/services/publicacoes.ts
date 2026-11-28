@@ -73,11 +73,11 @@ export function novoIdPublicacao(): string {
   return Crypto.randomUUID();
 }
 
-// As categorias são fixas: uma consulta por sessão do app basta.
+// Formulários reutilizam o cache; Explorar pode solicitar atualização do catálogo.
 let categoriasEmCache: CategoriaPublicacao[] | null = null;
 
-export async function listarCategorias(): Promise<CategoriaPublicacao[]> {
-  if (categoriasEmCache) return categoriasEmCache;
+export async function listarCategorias(atualizar = false): Promise<CategoriaPublicacao[]> {
+  if (!atualizar && categoriasEmCache?.length) return categoriasEmCache;
   const resultado = await listarCategoriasApi(await tokenAtual());
   if (!resultado.ok) {
     const erro = erroDaApi(resultado.erro);

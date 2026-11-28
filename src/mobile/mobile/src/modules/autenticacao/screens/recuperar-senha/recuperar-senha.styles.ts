@@ -53,6 +53,39 @@ export const styles = StyleSheet.create({
     height: 70,
   },
 
+  navigationHeaderCodigo: {
+    marginBottom: 0,
+  },
+
+  codigoPrincipal: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 24,
+  },
+
+  requisitos: {
+    gap: 6,
+    paddingHorizontal: 8,
+    paddingTop: 4,
+  },
+
+  requisito: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+
+  requisitoTexto: {
+    color: UI.muted,
+    fontSize: 14,
+    flexShrink: 1,
+  },
+
+  requisitoCumprido: {
+    color: '#176B38',
+  },
+
   header: {
     alignItems: 'center',
     gap: 12,

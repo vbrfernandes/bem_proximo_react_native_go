@@ -48,7 +48,9 @@ export default function PerfilPublicoInstituicaoScreen() {
       })
       .finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
-  }, [id, revisao]));
+    // Reconsulta após falha ou troca de sessão, sem reaproveitar o perfil anterior.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, revisao, sessao?.user.id]));
 
   function voltar() {
     if (router.canGoBack()) router.back();
@@ -81,8 +83,7 @@ export default function PerfilPublicoInstituicaoScreen() {
   }
 
   const pronto = !carregando && !erro && !!perfil;
-  const notas = perfil?.avaliacoes.map((a) => a.nota).filter((n) => Number.isInteger(n) && n >= 1 && n <= 5) ?? [];
-  const media = notas.length ? notas.reduce((soma, nota) => soma + nota, 0) / notas.length : null;
+  const media = perfil?.media_avaliacoes ?? null;
   const contatoIndisponivel = !perfil?.publicacoes.length || perfil.id === sessao?.user.id || contatoCarregando;
 
   return (
@@ -124,15 +125,16 @@ export default function PerfilPublicoInstituicaoScreen() {
               <Text style={styles.secundario}>{perfil.localidade || 'Localidade não informada'}</Text>
             </View>
 
-            <View style={styles.media} accessible accessibilityLabel={media === null ? 'Sem avaliações públicas' : `Média das avaliações recentes: ${media.toFixed(1).replace('.', ',')} de 5`}>
+            <View style={styles.media} accessible accessibilityLabel={media === null ? 'Sem avaliações públicas' : `Média das avaliações: ${media.toFixed(1).replace('.', ',')} de 5`}>
               <View style={styles.estrelas}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <Text key={n} style={[styles.estrela, { color: media !== null && n <= Math.round(media) ? UI.orange : cores.estrelaVazia }]}>☆</Text>
                 ))}
               </View>
-              <Text style={styles.mediaTexto}>{media === null ? 'Sem avaliações' : `Média das avaliações recentes: ${media.toFixed(1).replace('.', ',')}/5`}</Text>
+              <Text style={styles.mediaTexto}>{media === null ? 'Sem avaliações' : `Média das avaliações: ${media.toFixed(1).replace('.', ',')}/5`}</Text>
             </View>
 
+            <Text style={styles.secundario}>{perfil.total_avaliacoes} {perfil.total_avaliacoes === 1 ? 'avaliação' : 'avaliações'}</Text>
             <Text style={styles.secao} accessibilityRole="header">Publicações ativas</Text>
             {perfil.publicacoes.length === 0 ? (
               <View style={styles.cartao}><Text style={styles.secundario}>Esta instituição não possui publicações ativas.</Text></View>
@@ -163,6 +165,7 @@ export default function PerfilPublicoInstituicaoScreen() {
                 <View style={styles.publicacaoTexto}>
                   <Text style={styles.nomePublicacao}>Avaliação · {avaliacao.nota}/5</Text>
                   <Text style={styles.secundario}>{avaliacao.comentario?.trim() || 'Sem comentário.'}</Text>
+                  {avaliacao.feedback?.length ? <Text style={styles.secundario}>{avaliacao.feedback.join(' · ')}</Text> : null}
                   <Text style={styles.data}>{new Date(avaliacao.criada_em).toLocaleDateString('pt-BR')}</Text>
                 </View>
               </View>

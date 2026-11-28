@@ -9,6 +9,7 @@ import {
   sessaoAutorizada,
 } from '../services/controleAcesso';
 import { supabase } from '../services/supabaseClient';
+import { limparSimulacoesDoacoes } from '@/modules/doacoes/doacoes.mock';
 
 type EstadoSessao = { sessao: Session | null; carregando: boolean; sessaoEncerrada: boolean };
 const SessaoContext = createContext<EstadoSessao | null>(null);
@@ -22,8 +23,29 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     let ativo = true;
     let sessaoAtual: Session | null = null;
 
+    let usuarioAutorizadoAnterior: string | null = null;
+
+    function publicarSessao(novaSessao: Session | null) {
+      const novoUsuarioId =
+        novaSessao?.user.id ?? null;
+
+      if (usuarioAutorizadoAnterior !== novoUsuarioId) {
+        limparSimulacoesDoacoes();
+      }
+
+      usuarioAutorizadoAnterior = novoUsuarioId;
+
+      setSessao(novaSessao);
+    }
+
     function atualizarAcesso() {
-      if (ativo) setSessao(sessaoAutorizada(sessaoAtual) ? sessaoAtual : null);
+      if (ativo) {
+        publicarSessao(
+          sessaoAutorizada(sessaoAtual)
+            ? sessaoAtual
+            : null,
+        );
+      }
     }
 
     const pararObservacao = observarAutorizacao(atualizarAcesso);
@@ -34,9 +56,15 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
         if (!novaSessao) {
           if (evento === 'SIGNED_OUT') setSessaoEncerrada(true);
+
           bloquearAcesso();
-          setSessao(null);
+
+          limparSimulacoesDoacoes();
+
+          publicarSessao(null);
+
           setCarregando(false);
+
           return;
         }
 

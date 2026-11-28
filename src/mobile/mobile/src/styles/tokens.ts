@@ -9,6 +9,7 @@ export const UI = {
   border: '#E8E2D4',
   softBackground: '#F7F1E3',
   error: '#B42318',
+  success: '#176B38',
 } as const;
 
 export const spacing = {

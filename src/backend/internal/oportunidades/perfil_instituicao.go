@@ -69,6 +69,7 @@ func (r *Repositorio) ConsultarPerfilInstitucional(ctx context.Context, id strin
 		LEFT JOIN public.oferta o ON o.publicacao_id=p.id
 		LEFT JOIN public.campanha ca ON ca.publicacao_id=p.id
 		WHERE p.usuario_id=$1::uuid AND p.status='ATIVA'
+		  AND (ca.publicacao_id IS NULL OR ca.fim >= (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date)
 		  AND (n.publicacao_id IS NOT NULL OR o.publicacao_id IS NOT NULL OR ca.publicacao_id IS NOT NULL)
 		ORDER BY p.criado_em DESC, p.id DESC
 		LIMIT 30

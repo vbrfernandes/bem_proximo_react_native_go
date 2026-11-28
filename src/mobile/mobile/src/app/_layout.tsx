@@ -52,6 +52,7 @@ function Navegacao() {
         <Stack.Screen name="doacoes/[id]/avaliar" />
         <Stack.Screen name="doacoes/[id]/confirmar" />
         <Stack.Screen name="doacoes/historico" />
+        <Stack.Screen name="doacao" />
       </Stack.Protected>
 
     </Stack>

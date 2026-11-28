@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Image, Pressable, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,13 +8,6 @@ import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
 import { spacing, UI } from '@/styles/tokens';
 
 const abas = ['Em andamento', 'Realizadas', 'Recebidas', 'Canceladas'] as const;
-const destinos = [
-  { titulo: 'Início', rota: '/principal', icone: { ios: 'house.fill', android: 'home', web: 'home' } },
-  { titulo: 'Explorar', rota: '/principal/explorar', icone: { ios: 'magnifyingglass', android: 'search', web: 'search' } },
-  { titulo: 'Mapa', rota: '/principal/mapa', icone: { ios: 'map.fill', android: 'map', web: 'map' } },
-  { titulo: 'Mensagens', rota: '/principal/mensagens', icone: { ios: 'bubble.left.and.bubble.right.fill', android: 'chat', web: 'chat' } },
-  { titulo: 'Perfil', rota: '/principal/perfil', icone: { ios: 'person.fill', android: 'person', web: 'person' } },
-] as const satisfies readonly { titulo: string; rota: string; icone: SymbolViewProps['name'] }[];
 
 export default function HistoricoDoacoesScreen() {
   const { sessao } = useSessao();
@@ -24,7 +17,7 @@ export default function HistoricoDoacoesScreen() {
     ? d.situacao !== 'CONCLUIDA' && d.situacao !== 'CANCELADA'
     : aba === 'Canceladas' ? d.situacao === 'CANCELADA'
     : d.situacao === 'CONCLUIDA' && d.direcao === (aba === 'Realizadas' ? 'realizada' : 'recebida'));
-  return <SafeAreaView style={styles.tela}>
+  return <SafeAreaView style={styles.tela} edges={['top', 'left', 'right']}>
     <FlatList
       data={itens}
       keyExtractor={(d) => d.id}
@@ -63,12 +56,6 @@ export default function HistoricoDoacoesScreen() {
       )}
       ListFooterComponent={<Text style={styles.aviso}>Histórico simulado · dados de demonstração</Text>}
     />
-    <View style={styles.nav}>
-      {destinos.map((d) => <Pressable key={d.titulo} accessibilityRole="button" accessibilityLabel={d.titulo} onPress={() => router.dismissTo(d.rota)} style={styles.navItem}>
-        <SymbolView name={d.icone} size={22} tintColor={d.titulo === 'Perfil' ? UI.orange : UI.surface} />
-        <Text style={[styles.navTexto, d.titulo === 'Perfil' && { color: UI.orange }]}>{d.titulo}</Text>
-      </Pressable>)}
-    </View>
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
@@ -92,7 +79,4 @@ const styles = StyleSheet.create({
   cancelada: { backgroundColor: '#FCE5E1', color: UI.error },
   vazio: { padding: spacing.xl, textAlign: 'center', color: UI.muted },
   aviso: { textAlign: 'center', color: UI.muted, fontSize: 12 },
-  nav: { backgroundColor: UI.navy, flexDirection: 'row', borderRadius: 36, marginHorizontal: spacing.lg, marginBottom: spacing.sm, height: 70, alignItems: 'center' },
-  navItem: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, gap: 4 },
-  navTexto: { color: UI.surface, fontWeight: '600', fontSize: 11 },
 });

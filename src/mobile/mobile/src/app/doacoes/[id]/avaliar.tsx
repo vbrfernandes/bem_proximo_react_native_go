@@ -27,7 +27,7 @@ export default function AvaliarDoacaoScreen() {
 
   function voltar() {
     if (router.canGoBack()) router.back();
-    else if (origem === 'historico') router.replace('/doacoes/historico');
+    else if (origem === 'historico') router.replace('/principal/perfil/historico');
     else router.replace('/principal/explorar');
   }
 

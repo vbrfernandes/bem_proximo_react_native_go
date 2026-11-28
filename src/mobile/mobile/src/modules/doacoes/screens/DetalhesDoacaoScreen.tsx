@@ -731,7 +731,7 @@ function DetalhesDoacaoConteudo({ usuarioId }: { usuarioId: string }) {
           <AppButton
             title="Ver histórico"
             variant="outline"
-            onPress={() => router.push("/doacoes/historico")}
+            onPress={() => router.push("/principal/perfil/historico")}
           />
         </View>
 

@@ -26,7 +26,7 @@ export default function ConfirmarDoacaoScreen() {
   const finalizada = doacao?.situacao === 'CONCLUIDA' || doacao?.situacao === 'CANCELADA';
   function voltar() {
     if (router.canGoBack()) router.back();
-    else router.replace('/doacoes/historico');
+    else router.replace('/principal/perfil/historico');
   }
   function avaliar() {
     if (doacao) router.replace({ pathname: '/doacoes/[id]/avaliar', params: { id: doacao.id, origem: 'historico' } });

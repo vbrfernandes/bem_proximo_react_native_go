@@ -247,7 +247,7 @@ export function PerfilVisualizacao({
             <AcessoRapido
               titulo="Histórico"
               icone={ICONES_ATALHOS.historico}
-              onPress={() => router.push("/doacoes/historico")}
+              onPress={() => router.push("/principal/perfil/historico")}
             />
 
             <AcessoRapido

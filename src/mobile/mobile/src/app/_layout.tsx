@@ -31,6 +31,7 @@ function Navegacao() {
       contentStyle: { backgroundColor: UI.background },
     }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="autenticacao/recuperar-senha" />
       <Stack.Protected guard={!sessao}>
         <Stack.Screen name="boas-vindas" />
         <Stack.Screen name="autenticacao/login" />

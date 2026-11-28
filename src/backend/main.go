@@ -140,8 +140,10 @@ func run() error {
 	httpapi.RegisterEnderecosRoutes(router, verifier, servicoEnderecos)
 
 	// Criação de necessidades, ofertas e campanhas e catálogo de categorias (#222).
-	servicoPublicacoes := publicacoes.NovoServico(publicacoes.NovoRepositorioPostgres(pool))
+	repoPublicacoes := publicacoes.NovoRepositorioPostgres(pool)
+	servicoPublicacoes := publicacoes.NovoServico(repoPublicacoes)
 	httpapi.RegisterPublicacoesRoutes(router, verifier, servicoPublicacoes)
+	httpapi.RegisterPublicacoesPropriasRoutes(router, verifier, repoPublicacoes)
 
 	// Conversas e mensagens entre quem publicou e quem se interessou (#224).
 	servicoConversas := conversas.NovoServico(conversas.NovoRepositorioPostgres(pool))

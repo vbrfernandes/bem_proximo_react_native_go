@@ -437,6 +437,12 @@ Na resposta, `recorrente` só aparece em necessidades; `validade` (data e hora) 
 | 404 Not Found | PROFILE_NOT_FOUND | Identidade ainda sem perfil de aplicação. |
 | 409 Conflict | PUBLICATION_ID_CONFLICT | `id` já usado por outra pessoa. |
 | 422 Unprocessable Entity | VALIDATION_ERROR | Query string presente, campo ausente, inválido, inesperado ou de outro tipo, item repetido, categoria inexistente ou endereço que não é do usuário. `fields` usa nomes como `titulo`, `endereco_id` e `itens[0].quantidade`. |
+### Consulta privada de publicações (#223 — entrega parcial)
+
+**GET /usuarios/me/publicacoes** — exige Bearer de conta ATIVA. Sem parâmetros de consulta. Retorna 200 com `{"publicacoes":[]}` quando não há registros, ou uma lista de objetos com `id`, `tipo`, `titulo`, `status`, `criado_em` e `atualizado_em`, ordenada por criação decrescente e ID decrescente.
+
+A identidade vem exclusivamente do token. A consulta inclui todos os estados persistidos: ATIVA, PAUSADA, CONCLUIDA, CANCELADA e EXPIRADA. Não calcula expiração nem muda estado. Responde 401 para sessão inválida, 403 para conta inativa, 404 PROFILE_NOT_FOUND para perfil ausente e 422 para query string. Edição, cancelamento, detalhe privado e histórico de doações não fazem parte desta entrega.
+
 ### 6.8 Conversas e mensagens (#224)
 
 Toda conversa pertence a uma publicação e tem dois participantes: quem publicou e quem se interessou. Uma publicação pode ter várias conversas (uma por interessado), e o mesmo interessado nunca abre duas sobre a mesma publicação. Só os participantes enxergam a conversa: para qualquer outra pessoa, ela responde 404 `CONVERSATION_NOT_FOUND`, sem revelar que existe. Todas as rotas exigem conta **ATIVA**.

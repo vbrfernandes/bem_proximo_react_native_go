@@ -53,6 +53,51 @@ func TestIntegracaoPublicacoesPostgres(t *testing.T) {
 
 	servico := NovoServico(NovoRepositorioPostgres(pool))
 
+	t.Run("consulta privada inclui situações e isola proprietários", func(t *testing.T) {
+		repo := NovoRepositorioPostgres(pool)
+		dono := criarUsuarioCI(t, ctx, pool, "ATIVA")
+		outro := criarUsuarioCI(t, ctx, pool, "ATIVA")
+		vazia, err := repo.ListarProprias(ctx, outro)
+		if err != nil || vazia == nil || len(vazia) != 0 {
+			t.Fatalf("lista vazia: %+v %v", vazia, err)
+		}
+		for _, status := range []string{"ATIVA", "PAUSADA", "CONCLUIDA", "CANCELADA", "EXPIRADA"} {
+			id := novoUUID(t)
+			corpo := fmt.Sprintf(`{"id":%q,"tipo":"OFERTA","titulo":"Doação de arroz","descricao":"Tenho arroz sobrando para doar.","itens":[{"categoria_id":%q,"nome":"Arroz","quantidade":1,"unidade":"kg"}]}`, id, categoriaValida)
+			if _, _, err := servico.Criar(ctx, dono, []byte(corpo)); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := pool.Exec(ctx, "UPDATE public.publicacao SET status = $2::public.status_publicacao WHERE id = $1::uuid", id, status); err != nil {
+				t.Fatal(err)
+			}
+		}
+		lista, err := repo.ListarProprias(ctx, dono)
+		if err != nil || len(lista) != 5 {
+			t.Fatalf("lista própria: %+v %v", lista, err)
+		}
+		situacoes := make(map[string]bool)
+		for _, p := range lista {
+			situacoes[p.Status] = true
+			if p.Tipo != TipoOferta {
+				t.Fatalf("tipo incorreto: %+v", p)
+			}
+		}
+		if len(situacoes) != 5 {
+			t.Fatalf("situações ausentes: %+v", situacoes)
+		}
+		vazia, err = repo.ListarProprias(ctx, outro)
+		if err != nil || len(vazia) != 0 {
+			t.Fatalf("vazamento de publicações: %+v %v", vazia, err)
+		}
+		inativo := criarUsuarioCI(t, ctx, pool, "EXCLUIDA")
+		if _, err := repo.ListarProprias(ctx, inativo); !errors.Is(err, ErrContaInativa) {
+			t.Fatalf("esperava conta inativa: %v", err)
+		}
+		if _, err := repo.ListarProprias(ctx, novoUUID(t)); !errors.Is(err, ErrPerfilNaoEncontrado) {
+			t.Fatalf("esperava perfil ausente: %v", err)
+		}
+	})
+
 	t.Run("catálogo fixo com Outros por último", func(t *testing.T) {
 		lista, err := servico.ListarCategorias(ctx)
 		if err != nil {

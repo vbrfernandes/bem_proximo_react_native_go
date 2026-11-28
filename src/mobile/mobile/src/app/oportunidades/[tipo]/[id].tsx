@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppButton } from '@/components/ui/AppButton';
 import { abrirConversaDaPublicacao, ConversasServiceError } from '@/modules/mensagens/services/conversas';
 import { consultarOportunidade } from '@/modules/oportunidades/service';
 import type { Oportunidade, TipoOportunidade } from '@/modules/oportunidades/types';
@@ -60,6 +61,8 @@ export default function DetalheOportunidadeScreen() {
         if (!controller.signal.aborted) setCarregando(false);
       });
     return () => controller.abort();
+    // A revisão reinicia a consulta quando o usuário toca em Tentar novamente.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tipo, id, valido, revisao]));
 
   async function entrarEmContato(publicacaoId: string) {
@@ -72,11 +75,11 @@ export default function DetalheOportunidadeScreen() {
       if (!signal.aborted) {
         router.push({ pathname: '/conversa/[id]', params: { id: conversaId } });
       }
-    } catch (erro) {
+    } catch (falha) {
       if (!signal.aborted) {
         Alert.alert(
           'Não foi possível abrir a conversa',
-          erro instanceof ConversasServiceError ? erro.message : 'Tente novamente.',
+          falha instanceof ConversasServiceError ? falha.message : 'Tente novamente.',
         );
       }
     } finally {
@@ -180,6 +183,20 @@ export default function DetalheOportunidadeScreen() {
                 {contatoCarregando ? 'Abrindo conversa…' : 'Entrar em contato'}
               </Text>
             </Pressable>
+            <AppButton
+              title="Reportar publicação"
+              variant="outline"
+              onPress={() => router.push({
+                pathname: '/oportunidades/[tipo]/[id]/denunciar',
+                params: {
+                  tipo,
+                  id,
+                  titulo: detalhe.titulo,
+                  autor: detalhe.autor_publico || '',
+                  local: detalhe.local || '',
+                },
+              })}
+            />
           </>
         )}
       </ScrollView>

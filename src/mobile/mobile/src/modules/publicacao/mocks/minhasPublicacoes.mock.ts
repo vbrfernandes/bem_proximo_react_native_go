@@ -1,6 +1,7 @@
 import type { Oportunidade } from "@/modules/oportunidades/types";
 import { perfilCpfMock, perfilCnpjMock } from "@/mocks/usuarios";
 import type { CondicaoItem } from "@/types/api";
+import { hojeIso } from "../utils/publicacao";
 
 // Valores do enum status_publicacao do banco.
 export type StatusPublicacao =
@@ -28,6 +29,7 @@ export type PublicacaoPropriaMock = Omit<Oportunidade, "status" | "itens"> & {
 
   enderecoId?: string | null;
   recorrente?: boolean;
+  motivoCancelamento?: string | null;
 
   itens: (Oportunidade["itens"][number] & {
     condicao?: CondicaoItem | null;
@@ -66,6 +68,12 @@ export function rotuloStatusPublicacao(
 
 // Usuário fictício usado exclusivamente na demonstração.
 export const USUARIO_FICTICIO_ID = perfilCpfMock.id;
+
+// Período válido para a demonstração da edição de campanha.
+const inicioCampanhaMock = new Date();
+
+const fimCampanhaMock = new Date(inicioCampanhaMock);
+fimCampanhaMock.setDate(fimCampanhaMock.getDate() + 30);
 
 export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
   {
@@ -142,30 +150,50 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
     criado_em: "2026-11-11T09:00:00Z",
   },
 
-  {
-    id: "minha-campanha-01",
-    autorId: USUARIO_FICTICIO_ID,
-    tipo: "campanha",
-    titulo: "Campanha do agasalho",
-    descricao:
-      "Campanha de arrecadação de agasalhos para pessoas em situação de vulnerabilidade.",
-    categoria: "Roupas",
-    local: "Belo Horizonte, MG",
-    quantidade: 1,
-    quantidadeTexto: "18 de 40 agasalhos",
-    itens: [
-      {
-        id: "item-03",
-        nome: "Agasalho",
-        quantidade: 40,
-        unidade: "unidade",
-        categoria: "Roupas",
-      },
-    ],
-    status: "ATIVA",
-    resumo: "Campanha · 18 de 40 agasalhos",
-    criado_em: "2026-11-12T14:00:00Z",
+{
+  id: "minha-campanha-01",
+  autorId: USUARIO_FICTICIO_ID,
+  tipo: "campanha",
+  titulo: "Campanha do agasalho",
+
+  descricao:
+    "Arrecadação de agasalhos para famílias atendidas pela instituição neste inverno.",
+
+  categoria: "Roupas",
+  local: "Centro, Belo Horizonte",
+  enderecoId: "demo-centro",
+
+  campanha: {
+    inicio: hojeIso(inicioCampanhaMock),
+    fim: hojeIso(fimCampanhaMock),
+    forma_entrega: "Retirada no ponto de coleta",
   },
+
+  quantidade: 2,
+  quantidadeTexto: "20 casacos · 12 cobertores",
+
+  itens: [
+    {
+      id: "item-03",
+      nome: "Casacos adultos",
+      quantidade: 20,
+      unidade: "unidade",
+      categoria: "Roupas",
+    },
+    {
+      id: "item-03b",
+      nome: "Cobertores",
+      quantidade: 12,
+      unidade: "unidade",
+      categoria: "Roupas",
+    },
+  ],
+
+  status: "ATIVA",
+  resumo: "Campanha · 2 tipos de itens",
+  criado_em: "2026-11-12T14:00:00Z",
+},
+
 
   {
     id: "minha-oferta-02",

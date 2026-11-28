@@ -47,6 +47,8 @@ function Navegacao() {
         <Stack.Screen name="instituicoes/[id]/index" />
         <Stack.Screen name="instituicoes/[id]/avaliar" />
         <Stack.Screen name="oportunidades/[tipo]/[id]" />
+        <Stack.Screen name="oportunidades/[tipo]/[id]/denunciar" />
+        <Stack.Screen name="doacoes/[id]/avaliar" />
       </Stack.Protected>
 
     </Stack>

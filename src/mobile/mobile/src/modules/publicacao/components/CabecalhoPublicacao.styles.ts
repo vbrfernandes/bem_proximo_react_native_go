@@ -44,6 +44,11 @@ export const styles = StyleSheet.create({
     color: UI.muted,
     textAlign: 'center',
   },
+  navegacaoCompacta: { height: 52, marginBottom: 0 },
+  voltarCompacto: { width: 44, height: 44, borderRadius: 22 },
+  logoCompacto: { width: 130, height: 45 },
+  cabecalhoCompacto: { marginBottom: 4, gap: 4 },
+  tituloCompacto: { fontSize: 24, lineHeight: 30 },
   pressionado: {
     opacity: 0.75,
   },

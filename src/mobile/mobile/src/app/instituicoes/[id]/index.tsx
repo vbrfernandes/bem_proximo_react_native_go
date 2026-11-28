@@ -8,11 +8,9 @@ import { abrirConversaDaPublicacao, ConversasServiceError } from '@/modules/mens
 import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
 import { obterPerfilPublicoInstituicao, type PerfilPublicoInstituicao } from '@/modules/instituicoes/service';
 import { UI } from '@/styles/tokens';
+import { rotuloTipoInstituicao } from '@/modules/instituicoes/rotulos';
 
-const tipoInstituicao: Record<string, string> = {
-  ONG: 'ONG', RELIGIOSA: 'Instituição religiosa', GOVERNAMENTAL: 'Governamental',
-  BANCO_DE_ALIMENTOS: 'Banco de alimentos', EMPRESARIAL: 'Empresa', OUTRAS: 'Outra instituição',
-};
+
 const tipoPublicacao = { pedido: 'Pedido', oferta: 'Oferta', campanha: 'Campanha' } as const;
 const cores = { avatar: '#E8E3D3', etiqueta: '#DCEBF2', amarelo: '#FFF0C7', verde: '#176B38', estrelaVazia: '#C9C4B4', azul: '#003750' };
 
@@ -115,7 +113,7 @@ export default function PerfilPublicoInstituicaoScreen() {
               <AvatarInstituicao tamanho={88} />
               <Text style={styles.titulo} accessibilityRole="header">{perfil.nome}</Text>
               <View style={styles.identificadores}>
-                <Text style={styles.etiqueta}>{tipoInstituicao[perfil.tipo] ?? perfil.tipo}</Text>
+                <Text style={styles.etiqueta}>{rotuloTipoInstituicao(perfil.tipo)}</Text>
                 {/* Conforme o contrato 6.8, conta com cadastro institucional é perfil verificado. */}
                 <View style={styles.verificado}>
                   <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={14} tintColor={cores.verde} />
@@ -132,7 +130,7 @@ export default function PerfilPublicoInstituicaoScreen() {
                   <Text key={n} style={[styles.estrela, { color: media !== null && n <= Math.round(media) ? UI.orange : cores.estrelaVazia }]}>☆</Text>
                 ))}
               </View>
-              <Text style={styles.mediaTexto}>{media === null ? 'Sem avaliações' : 'Avaliação média'}</Text>
+              <Text style={styles.mediaTexto}>{media === null ? 'Sem avaliações' : `Média das avaliações recentes: ${media.toFixed(1).replace('.', ',')}/5`}</Text>
             </View>
 
             <Text style={styles.secao} accessibilityRole="header">Publicações ativas</Text>
@@ -231,7 +229,7 @@ const styles = StyleSheet.create({
   media: { minHeight: 50, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: UI.border, backgroundColor: UI.surface, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 },
   estrelas: { flexDirection: 'row' },
   estrela: { fontSize: 23, lineHeight: 27 },
-  mediaTexto: { fontSize: 14, fontWeight: '700', color: UI.navy },
+  mediaTexto: { flexShrink: 1, fontSize: 14, fontWeight: '700', color: UI.navy },
   secao: { color: UI.navy, fontSize: 18, lineHeight: 22, fontWeight: '800' },
   cartao: { backgroundColor: UI.surface, borderWidth: 1, borderColor: UI.border, borderRadius: 16, padding: 12 },
   publicacao: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 85 },

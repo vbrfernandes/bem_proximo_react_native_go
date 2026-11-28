@@ -8,6 +8,7 @@ import { CampoFeedback, estilosFeedback, FormularioFeedback } from '@/components
 import { Avatar } from '@/modules/mensagens/components/Avatar';
 import { obterPerfilPublicoInstituicao, type PerfilPublicoInstituicao } from '@/modules/instituicoes/service';
 import { UI, spacing } from '@/styles/tokens';
+import { rotuloTipoInstituicao } from '@/modules/instituicoes/rotulos';
 
 const opcoesFeedback = ['Atendimento cordial', 'Informações claras', 'Boa organização'] as const;
 type OpcaoFeedback = (typeof opcoesFeedback)[number];
@@ -72,7 +73,7 @@ export default function AvaliarInstituicaoScreen() {
             <Avatar tamanho={54} />
             <View style={styles.identificacao}>
               <Text style={styles.nome}>{perfil.nome}</Text>
-              <Text style={estilosFeedback.ajuda}>{[perfil.tipo, perfil.localidade].filter(Boolean).join(' · ')}</Text>
+              <Text style={estilosFeedback.ajuda}>{[rotuloTipoInstituicao(perfil.tipo), perfil.localidade].filter(Boolean).join(' · ')}</Text>
             </View>
           </View>
           <View accessibilityRole="radiogroup" accessibilityLabel="Nota da instituição" style={styles.estrelas}>

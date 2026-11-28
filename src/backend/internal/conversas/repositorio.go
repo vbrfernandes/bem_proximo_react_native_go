@@ -239,6 +239,21 @@ func (r *RepositorioPostgres) Abrir(ctx context.Context, usuarioID, publicacaoID
 		return Conversa{}, false, ErrPublicacaoNaoEncontrada
 	}
 
+	// Verifica o prazo depois de obter o lock da publicação, sem depender
+	// da rodada periódica que persiste a expiração.
+	var vencida bool
+	if err := tx.QueryRow(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM public.campanha
+			WHERE publicacao_id = $1::uuid
+			  AND fim < (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date
+		)`, publicacaoID).Scan(&vencida); err != nil {
+		return Conversa{}, false, fmt.Errorf("consultar prazo da campanha: %w", err)
+	}
+	if vencida {
+		return Conversa{}, false, ErrPublicacaoNaoEncontrada
+	}
+
 	var conversaID string
 	if err := tx.QueryRow(ctx, `
 		INSERT INTO public.conversa (publicacao_id) VALUES ($1::uuid) RETURNING id::text`,

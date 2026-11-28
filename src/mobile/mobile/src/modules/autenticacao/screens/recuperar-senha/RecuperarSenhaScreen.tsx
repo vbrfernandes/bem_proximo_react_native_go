@@ -34,7 +34,7 @@ import {
   limparCodigo,
   TAMANHO_CODIGO,
 } from '@/modules/autenticacao/utils/codigoConfirmacao';
-import { MENSAGEM_SENHA_INVALIDA, validarEmail, validarSenha } from '@/modules/autenticacao/utils/validacoes';
+import { MENSAGEM_SENHA_INVALIDA, requisitosSenha, validarEmail, validarSenha } from '@/modules/autenticacao/utils/validacoes';
 import { UI } from '@/styles/tokens';
 
 import { styles } from './recuperar-senha.styles';
@@ -44,8 +44,8 @@ type Recuperacao = ReturnType<typeof criarRecuperacaoSenha>;
 
 const apresentacao = {
   email: ['Recuperar senha', 'Informe o e-mail da sua conta para receber um código.'],
-  codigo: ['Confirme o código', 'Se houver uma conta com esse e-mail, você receberá um código para redefinir a senha.'],
-  senha: ['Crie uma nova senha', MENSAGEM_SENHA_INVALIDA],
+  codigo: ['Digite o código', ''],
+  senha: ['Crie uma nova senha', 'Use uma senha forte que só você conheça. Depois, entre com ela no app.'],
 };
 
 export default function RecuperarSenhaScreen() {
@@ -215,6 +215,23 @@ export default function RecuperarSenhaScreen() {
     );
   }
 
+  function usarOutroEmail() {
+    if (operacao.current) return;
+    setCodigo('');
+    setSenha('');
+    setConfirmacao('');
+    setErro('');
+    setEtapa('email');
+    // Mantém o intervalo de reenvio, inclusive ao trocar o endereço.
+    const auth = cliente.current;
+    cliente.current = null;
+    if (auth) void auth.encerrar().catch(() => {});
+  }
+
+  const requisitos = [
+    ...requisitosSenha(senha),
+    { texto: 'As duas senhas iguais', cumprido: !!senha && senha === confirmacao },
+  ];
   const [titulo, descricao] = apresentacao[etapa];
 
   return (
@@ -235,7 +252,7 @@ export default function RecuperarSenhaScreen() {
         >
           <View style={styles.content}>
             {/* Cabeçalho */}
-            <View style={styles.navigationHeader}>
+            <View style={[styles.navigationHeader, etapa === 'codigo' && styles.navigationHeaderCodigo]}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Voltar"
@@ -268,10 +285,12 @@ export default function RecuperarSenhaScreen() {
               />
             </View>
 
-            <View style={styles.header}>
-              <Text accessibilityRole="header" style={styles.title}>{titulo}</Text>
-              <Text style={styles.subtitle}>{descricao}</Text>
-            </View>
+            {etapa !== 'codigo' && (
+              <View style={styles.header}>
+                <Text accessibilityRole="header" style={styles.title}>{titulo}</Text>
+                <Text style={styles.subtitle}>{descricao}</Text>
+              </View>
+            )}
 
             {etapa === 'email' && (
               <View key="recuperacao-email" style={styles.fieldContainer}>
@@ -286,8 +305,16 @@ export default function RecuperarSenhaScreen() {
             )}
 
             {etapa === 'codigo' && (
-              <View key="recuperacao-codigo" style={styles.header}>
-                <Text style={styles.subtitle}>{email}</Text>
+              <View key="recuperacao-codigo" style={styles.codigoPrincipal}>
+                <View style={estilosCodigo.iconCircle}>
+                  <SymbolView name={{ ios: 'envelope', android: 'mail_outline', web: 'mail_outline' }} size={40} tintColor={UI.navy} />
+                </View>
+                <Text accessibilityRole="header" style={estilosCodigo.title}>{titulo}</Text>
+                <Text style={estilosCodigo.description}>
+                  {'Se houver uma conta com o e-mail '}
+                  <Text style={estilosCodigo.emailText}>{email}</Text>
+                  {`, você receberá um código de ${TAMANHO_CODIGO} dígitos para criar uma nova senha.`}
+                </Text>
                 <TextInput
                   accessibilityLabel={`Código de recuperação de ${TAMANHO_CODIGO} dígitos`}
                   placeholder={'0'.repeat(TAMANHO_CODIGO)}
@@ -300,7 +327,10 @@ export default function RecuperarSenhaScreen() {
                   editable={!enviando}
                   style={estilosCodigo.codeInput}
                 />
-                <Text style={styles.subtitle}>Confira também a caixa de spam.</Text>
+                <Text style={estilosCodigo.codeHint}>O código vale por até 1 hora. Use o código mais recente e confira também o spam.</Text>
+                <Pressable accessibilityRole="button" onPress={usarOutroEmail} disabled={enviando} style={estilosCodigo.changeEmailButton}>
+                  <Text style={estilosCodigo.changeEmailText}>Usar outro e-mail</Text>
+                </Pressable>
               </View>
             )}
 
@@ -322,6 +352,17 @@ export default function RecuperarSenhaScreen() {
                   onChangeText={(valor) => { setConfirmacao(valor); setErro(''); }}
                   editable={!enviando}
                 />
+                <View style={styles.requisitos}>
+                  {requisitos.map(({ texto, cumprido }) => (
+                    <View key={texto} style={styles.requisito} accessible accessibilityLabel={texto + (cumprido ? ', atendido' : ', pendente')}>
+                      <SymbolView name={cumprido
+                        ? { ios: 'checkmark', android: 'check', web: 'check' }
+                        : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
+                        size={15} tintColor={cumprido ? UI.success : UI.muted} />
+                      <Text style={[styles.requisitoTexto, cumprido && styles.requisitoCumprido]}>{texto}</Text>
+                    </View>
+                  ))}
+                </View>
               </View>
             )}
 
@@ -339,7 +380,7 @@ export default function RecuperarSenhaScreen() {
               )}
               {etapa === 'codigo' && (
                 <>
-                  <AppButton title={enviando ? 'Aguarde…' : 'Confirmar código'} onPress={confirmarCodigo} disabled={enviando} />
+                  <AppButton title={enviando ? 'Aguarde…' : 'Confirmar código'} onPress={confirmarCodigo} disabled={enviando || !codigoCompleto(codigo)} />
                   <AppButton
                     title={segundos ? `Reenviar código (${segundos}s)` : 'Reenviar código'}
                     onPress={enviarCodigo}
@@ -351,14 +392,16 @@ export default function RecuperarSenhaScreen() {
               {etapa === 'senha' && (
                 <AppButton title={enviando ? 'Salvando…' : 'Salvar nova senha'} onPress={salvarSenha} disabled={enviando} />
               )}
-              <Pressable
-                accessibilityRole="button"
-                onPress={cancelar}
-                disabled={enviando}
-                style={({ pressed }) => [styles.returnButton, pressed && styles.pressed]}
-              >
-                <Text style={styles.returnButtonText}>{sessao ? 'Cancelar' : 'Voltar ao login'}</Text>
-              </Pressable>
+              {etapa !== 'codigo' && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={cancelar}
+                  disabled={enviando}
+                  style={({ pressed }) => [styles.returnButton, pressed && styles.pressed]}
+                >
+                  <Text style={styles.returnButtonText}>{sessao ? 'Cancelar' : 'Voltar ao login'}</Text>
+                </Pressable>
+              )}
             </View>
           </View>
         </ScrollView>

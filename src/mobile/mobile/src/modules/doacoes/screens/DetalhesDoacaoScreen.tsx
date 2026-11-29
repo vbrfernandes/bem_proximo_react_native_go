@@ -18,6 +18,8 @@ import { AppButton } from "@/components/ui/AppButton";
 import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import {
   alterarDoacao,
+  type Doacao,
+  situacaoEtapaDoacao,
   useDoacoes,
   resumoDoacao,
   rotuloSituacao,
@@ -54,6 +56,7 @@ export default function DetalhesDoacaoScreen() {
   const [dataSelecionada, setDataSelecionada] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const trava = useRef(false);
+  const original = useRef<Doacao | null>(null);
   async function executar(acao: () => Promise<unknown>) {
     if (trava.current) return;
     trava.current = true;
@@ -82,6 +85,7 @@ export default function DetalhesDoacaoScreen() {
   }
   function abrirCombinacao() {
     if (finalizada || status === "AGUARDANDO_CONFIRMACAO") return;
+    original.current = registro ?? null;
     setFormaSelecionada((combinacao?.formaEntrega as FormaEntrega) ?? null);
 
     setDataSelecionada(combinacao?.dataCombinada ?? "");
@@ -125,9 +129,10 @@ export default function DetalhesDoacaoScreen() {
       return;
     }
 
-    if (!registro) return;
+    const base = original.current;
+    if (!base) return;
     void executar(() =>
-      alterarDoacao(registro, registro.status, {
+      alterarDoacao(base, base.status, {
         forma_entrega: formaSelecionada,
         data_combinada: data.split("/").reverse().join("-"),
       }),
@@ -507,14 +512,7 @@ export default function DetalhesDoacaoScreen() {
             <Text style={styles.tituloSecao}>Andamento</Text>
 
             {ETAPAS_DOACAO.map((etapa, indice) => {
-              const textoSituacao =
-                status === "CANCELADA"
-                  ? "Cancelado"
-                  : status === "CONCLUIDA" || indice < etapaAtual
-                    ? "Concluído"
-                    : indice === etapaAtual
-                      ? "Em andamento"
-                      : "Pendente";
+              const textoSituacao = situacaoEtapaDoacao(status, etapaAtual, indice);
               const concluida = textoSituacao === "Concluído";
               const atual = textoSituacao === "Em andamento";
 

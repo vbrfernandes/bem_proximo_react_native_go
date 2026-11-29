@@ -200,3 +200,9 @@ export function resumoDoacao(d: Doacao, usuario?: string) {
     cidadeBairro: d.local,
   };
 }
+
+export function situacaoEtapaDoacao(status: StatusDoacao, etapaAtual: number, indice: number): string {
+ if (status === 'CONCLUIDA' || indice < etapaAtual) return 'Concluído';
+ if (status === 'CANCELADA') return 'Cancelado';
+ return indice === etapaAtual ? 'Em andamento' : 'Pendente';
+}

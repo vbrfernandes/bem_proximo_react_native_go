@@ -75,7 +75,7 @@ export default function ConfirmarDoacaoScreen() {
         Alert.alert(
           "Doação concluída",
           "O histórico foi atualizado. A avaliação estará disponível em uma próxima entrega.",
-          [{ text: "OK", onPress: voltar }],
+          [{ text: "Ver histórico", onPress: () => router.replace("/principal/perfil/historico") }],
         );
       else voltar();
     } catch (e) {

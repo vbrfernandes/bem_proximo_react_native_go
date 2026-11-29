@@ -15,4 +15,14 @@ ALTER TABLE public.doacao
 -- As escritas passam exclusivamente pela API Go, que aplica locks, participação e transições.
 -- RLS já habilitada nas duas tabelas; nenhuma política de escrita direta é criada.
 REVOKE ALL ON public.doacao, public.item_doacao FROM anon, authenticated;
+-- Guarda também chaves de solicitações que retomaram uma negociação existente.
+CREATE TABLE public.inicio_doacao (
+ id UUID PRIMARY KEY,
+ usuario_id UUID NOT NULL REFERENCES public.usuario(id),
+ conversa_id UUID NOT NULL REFERENCES public.conversa(id),
+ doacao_id UUID NOT NULL REFERENCES public.doacao(id),
+ itens JSONB NOT NULL CHECK (jsonb_typeof(itens)='array')
+);
+ALTER TABLE public.inicio_doacao ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.inicio_doacao FROM PUBLIC, anon, authenticated;
 COMMIT;

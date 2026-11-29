@@ -721,6 +721,8 @@ Requer Bearer. `tipo` pertence ao mesmo domínio; `id` é UUID de publicação o
 
 No detalhe, `autor_publico` contém o nome fantasia de uma instituição ou o rótulo `Pessoa participante`. Para campanhas, `campanha` contém as datas (AAAA-MM-DD) e a forma de entrega. A listagem omite esses campos. O perfil completo de instituição usa `GET /instituicoes/:id`.
 
+Os itens de listagem e detalhe também preservam `condicao` (`NOVO`, `SEMINOVO`, `USADO_BOM_ESTADO`) e `tamanho` quando preenchidos. Esses campos são dados do item, sem contatos privados. Nas telas 15–17, as situações são traduzidas para Disponível/Aberto/Aberta; o responsável público aparece nos três tipos. O chat e a denúncia preservam as rotas existentes. Telefone/e-mail permanecem desabilitados enquanto não houver contato público autorizado no contrato; não são inferidos da conta. Não há selo de verificação nem progresso fictícios. O fluxo de doação real e envio de feedback permanece nas integrações #225/#226; os detalhes não iniciam mais doações simuladas.
+
 Modelo de oportunidade, sem pressupor registros de exemplo:
 
 ```ts
@@ -741,6 +743,8 @@ interface Oportunidade {
   itens: Array<{
     id: string; nome: string; quantidade: number; unidade: string; // id do item do catálogo
     categoria: string; prioridade?: string | null;
+    condicao?: 'NOVO' | 'SEMINOVO' | 'USADO_BOM_ESTADO' | null;
+    tamanho?: string | null;
   }>;
 }
 ```
@@ -862,3 +866,11 @@ As rotas existentes são conciliadas preservando `/doacao/iniciar` e `/doacao/{i
 A consulta recarrega ao ganhar foco e após mutações. Estado de consulta é isolado pela identidade da sessão; nenhuma doação, mensagem, confirmação ou histórico é gravado em mapas de simulação. A avaliação da issue 226 permanece desabilitada, inclusive por acesso direto à rota, sem mensagem de envio fictício. Não há implementação de avaliações ou denúncias nesta issue.
 
 Os contratos de publicações e as interfaces de confirmação/histórico são integrados à operação persistida de doação. A aplicação das migrations versionadas é parte da atualização do banco desta entrega.
+
+### Revisão da integração de doações após #296
+
+Cada chave de início/retomada é persistida com autor, conversa, itens solicitados e doação retornada, inclusive quando retoma negociação existente. Reenvio idêntico recupera a mesma doação após encerramento; nova chave permite nova negociação quando a anterior termina. Mudança de conteúdo ou uso da chave por outro autor gera conflito, preservando a autorização.
+
+No PUT de doação, `forma_entrega`, `data_combinada` e `observacao` omitidos preservam os valores atuais. String vazia é limpeza explícita, sujeita às regras de combinação e estado; `null` não é aceito. A edição usa a versão original de abertura do formulário. Conflito recarrega o registro e mantém o rascunho para decisão explícita do usuário.
+
+O detalhe público preserva condição e tamanho e apresenta a meta, a disponibilidade após reservas e a arrecadação por item/unidade. Somente doações concluídas contam como arrecadação; cancelamento libera reserva sem aumentar arrecadação.

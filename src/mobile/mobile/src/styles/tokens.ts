@@ -10,6 +10,10 @@ export const UI = {
   softBackground: '#F7F1E3',
   error: '#B42318',
   success: '#176B38',
+  imagePlaceholder: '#EAE6D8',
+  amberSurface: '#FFF3CF',
+  amberText: '#805000',
+  successSurface: '#E1F3E7',
 } as const;
 
 export const spacing = {

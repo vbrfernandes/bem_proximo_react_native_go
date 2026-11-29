@@ -3341,3 +3341,12 @@ Para garantir que as subcaracterísticas selecionadas sejam atendidas, algumas m
 Ao adotar essas práticas e acompanhar continuamente essas métricas, o Bem Próximo garantirá um alto padrão de qualidade, proporcionando aos usuários uma experiência confiável, segura e eficiente no apoio a causas sociais.
 
 O campo opcional `PUBLICACAO.motivo_cancelamento` registra o motivo informado pelo responsável ao cancelar, sem excluir a publicação ou alterar doações vinculadas.
+
+
+### Complemento físico — histórico privado de publicações (#223, fase A)
+
+A migration `20261129163236_historico_publicacao.sql` cria `public.publicacao_evento`: ID bigint identity, FK `publicacao_id` com exclusão em cascata, tipo de evento, status anterior/novo, `registrado_em` timestamptz e motivo opcional. Índice `(publicacao_id,id)` atende leitura ordenada; índice único parcial garante uma criação por publicação. Constraints distinguem criação, criação legada sem status comprovado e transição real.
+
+O trigger AFTER INSERT/UPDATE OF status em `publicacao` registra na mesma transação, com SECURITY INVOKER, search_path vazio e referências qualificadas. Não há novas políticas de acesso direto: RLS habilitada e privilégios revogados de PUBLIC/anon/authenticated, incluindo sequência e função. Somente a API Go autorizada consulta o histórico; o papel de conexão do backend deve ter os privilégios necessários (o ambiente atual usa o proprietário). Não conceder escrita de domínio direta aos clientes. Os escritores de domínio apenas acrescentam eventos; o proprietário administrativo ainda pode fazer manutenção. Exclusão física da publicação remove seus eventos em cascata.
+
+Backfill registra apenas `criado_em`, sem inventar status inicial. O mecanismo captura criação, cancelamento e expiração da release, além de qualquer transição persistida, sem novos locks de domínio. O detalhe privado mantém lock da publicação antes de consultar os eventos. A situação derivada de doações e consumo na interface final ficam para fase B; ver contrato no documento 15 e checkpoint local da #223.

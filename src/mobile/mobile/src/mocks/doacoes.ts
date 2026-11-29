@@ -1,6 +1,5 @@
-export const doacaoConcluidaSimulada = {
-  id: 'doacao-teste-concluida',
-  titulo: 'Doação de cesta básica',
-  participante: 'Helena Costa',
-  situacao: 'concluida',
-} as const;
+// Compatibilidade com as telas existentes de avaliação e denúncia.
+export {
+  doacaoConcluidaSimulada, confirmarDoacaoSimulada, rotuloSituacao, useDoacoesSimuladas,
+  type StatusDoacao, type DoacaoHistorico as DoacaoMock,
+} from '@/modules/doacoes/doacoes.mock';

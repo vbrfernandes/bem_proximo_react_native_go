@@ -38,3 +38,9 @@ jobs:
 
       - name: Verificar TypeScript
         run: npx tsc --noEmit
+
+      - name: Verificar regressões da revisão
+        run: node --test scripts/test-edicao-campanha.cjs
+
+      - name: Verificar regressões de finalização de doações
+        run: node --test scripts/test-finalizacao-doacoes.cjs

@@ -45,6 +45,8 @@ export interface RascunhoItem {
   quantidade: string;
   unidade: string;
   condicao: CondicaoItem | null;
+  prioridade?: PrioridadeItem | null;
+  tamanho?: string;
 }
 
 let proximaChave = 0;
@@ -145,6 +147,8 @@ export function itensParaApi(
     nome: semEspacosExtras(item.nome),
     quantidade: Number(item.quantidade),
     unidade: item.unidade.trim(),
+    ...(item.tamanho ? { tamanho: item.tamanho } : {}),
+    ...(item.prioridade ? { prioridade: item.prioridade } : {}),
     ...extra(item),
   }));
 }

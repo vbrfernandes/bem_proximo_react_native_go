@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import { useState } from "react";
+import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
 import {
   Alert,
   Image,
@@ -36,6 +36,7 @@ type PreferenciaProps = {
   icone: Icone;
   valor: boolean;
   aoAlterar: (novoValor: boolean) => void;
+  desabilitada: boolean;
 };
 
 function Preferencia({
@@ -44,6 +45,7 @@ function Preferencia({
   icone,
   valor,
   aoAlterar,
+  desabilitada,
 }: PreferenciaProps) {
   return (
     <View style={styles.card}>
@@ -55,11 +57,12 @@ function Preferencia({
       <Switch
         value={valor}
         onValueChange={aoAlterar}
+        disabled={desabilitada}
         trackColor={{ false: UI.border, true: UI.orange }}
         thumbColor={UI.surface}
         ios_backgroundColor={UI.border}
         accessibilityLabel={titulo}
-        accessibilityHint="Controle demonstrativo. Não altera permissões ou dados reais."
+        accessibilityHint="Preferência salva na sua conta."
       />
     </View>
   );
@@ -94,12 +97,17 @@ function Documento({ titulo, descricao, icone, aoAbrir }: DocumentoProps) {
   );
 }
 
-/** Tela 38 — apenas interface e preferências temporárias (issue #248). */
+/** Tela 38 — consentimento independente da visibilidade pública. */
 export default function PrivacidadeLocalizacaoScreen() {
-  // Valores iniciais reproduzem o wireframe; NÃO representam permissões reais.
-  const [usarLocalizacao, setUsarLocalizacao] = useState(true);
-  const [aparecerNoMapa, setAparecerNoMapa] = useState(true);
-
+  const {
+    preferencias,
+    alterarUso,
+    alterarMapa,
+    carregando,
+    salvando,
+    erro,
+    atualizar,
+  } = useLocalizacao();
   function voltar() {
     if (router.canGoBack()) router.back();
     else router.replace("/principal/perfil");
@@ -152,15 +160,17 @@ export default function PrivacidadeLocalizacaoScreen() {
               titulo="Usar minha localização"
               descricao="Mostra itens e campanhas perto de você."
               icone={ICONES.localizacao}
-              valor={usarLocalizacao}
-              aoAlterar={setUsarLocalizacao}
+              valor={preferencias.usar_localizacao}
+              aoAlterar={(v) => void alterarUso(v)}
+              desabilitada={carregando || salvando}
             />
             <Preferencia
               titulo="Aparecer no mapa"
-              descricao="Suas publicações ficam visíveis para pessoas próximas."
+              descricao="Autoriza pontos aproximados para pessoa física; instituições autorizam a posição exata dos endereços cadastrados. Não publica a posição do aparelho."
               icone={ICONES.mapa}
-              valor={aparecerNoMapa}
-              aoAlterar={setAparecerNoMapa}
+              valor={preferencias.aparecer_mapa}
+              aoAlterar={(v) => void alterarMapa(v)}
+              desabilitada={carregando || salvando}
             />
             <Documento
               titulo="Termos de uso"
@@ -177,8 +187,17 @@ export default function PrivacidadeLocalizacaoScreen() {
           </View>
 
           <Text style={styles.mockNotice}>
-            Demonstração: estas preferências não são salvas e não acessam o GPS.
+            {erro ||
+              "As opções são independentes. Desativar o mapa oculta os pontos e as distâncias; suas publicações continuam na busca por localidade."}
           </Text>
+          {erro && (
+            <Pressable
+              onPress={() => void atualizar()}
+              accessibilityRole="button"
+            >
+              <Text style={styles.cardTitle}>Tentar novamente</Text>
+            </Pressable>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

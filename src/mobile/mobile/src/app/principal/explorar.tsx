@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import {
   FlatList,
@@ -16,6 +16,7 @@ import FiltrosExplorar, {
 } from "@/modules/explorar/FiltrosExplorar";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
 import { EstadoSemConexao } from "@/modules/comum/components/EstadoSemConexao";
 import { UI, spacing } from "@/styles/tokens";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
@@ -74,6 +75,13 @@ export default function ExplorarScreen() {
     acesso?: string;
   }>();
 
+  const {
+    preferencias,
+    posicao,
+    obterPosicao,
+    erro: erroGPS,
+    carregando: lendoPreferencias,
+  } = useLocalizacao();
   const [filtros, setFiltros] = useState<OpcoesFiltros>(filtrosIniciais);
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
   const [busca, setBusca] = useState("");
@@ -97,11 +105,35 @@ export default function ExplorarScreen() {
 
     if (!veioDoInicio) return;
 
-    setFiltros({ ...filtrosIniciais });
+    setFiltros({
+      ...filtrosIniciais,
+      ...(origem === "proximos" ? { ordem: "proximidade" as const } : {}),
+    });
     setBusca("");
     setBuscaAplicada("");
     setMostrarFiltros(abrirFiltros === "1");
   }, [origem, abrirFiltros, acesso]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setRevisao((n) => n + 1);
+    }, []),
+  );
+  useEffect(() => {
+    if (
+      (filtros.ordem === "proximidade" || filtros.raioMetros) &&
+      preferencias.usar_localizacao &&
+      !lendoPreferencias
+    )
+      void obterPosicao();
+  }, [
+    filtros.ordem,
+    filtros.raioMetros,
+    preferencias.usar_localizacao,
+    lendoPreferencias,
+    obterPosicao,
+    acesso,
+  ]);
 
   const parametros = useCallback(
     (pagina: number) => ({
@@ -114,10 +146,22 @@ export default function ExplorarScreen() {
         : {}),
       ...(filtros.local.trim() ? { localizacao: filtros.local.trim() } : {}),
       busca: buscaAplicada,
-      ordem: filtros.ordem,
+      ordem:
+        filtros.ordem === "proximidade" && !posicao
+          ? ("recentes" as const)
+          : filtros.ordem,
+      ...(posicao && preferencias.usar_localizacao
+        ? {
+            latitude: posicao.latitude,
+            longitude: posicao.longitude,
+            ...(filtros.raioMetros
+              ? { distancia_maxima: filtros.raioMetros }
+              : {}),
+          }
+        : {}),
       pagina,
     }),
-    [filtros, buscaAplicada],
+    [filtros, buscaAplicada, posicao, preferencias.usar_localizacao],
   );
 
   useEffect(() => {
@@ -237,7 +281,7 @@ export default function ExplorarScreen() {
             publicacao={item}
             compact
             mostrarSeta
-            resumo={item.local || "Local não informado"}
+            resumo={`${item.local || "Local não informado"}${item.distancia_metros !== undefined ? ` · ${(item.distancia_metros / 1000).toFixed(1)} km até o ponto público` : ""}`}
             statusTexto={rotuloSituacao(item)}
             onPress={() => abrirDetalhe(item)}
           />
@@ -341,6 +385,28 @@ export default function ExplorarScreen() {
               </Text>
             )}
 
+            {(filtros.ordem === "proximidade" || filtros.raioMetros) &&
+              !posicao && (
+                <View style={styles.resultados}>
+                  <Text style={styles.vazioTexto}>
+                    {erroGPS ||
+                      "Ative sua localização para ordenar por proximidade ou filtrar por raio. A busca manual continua disponível."}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      if (preferencias.usar_localizacao) void obterPosicao();
+                      else router.push("/autenticacao/permissao-localizacao");
+                    }}
+                  >
+                    <Text style={styles.textoCategoriaSelecionada}>
+                      {preferencias.usar_localizacao
+                        ? "Tentar localização novamente"
+                        : "Autorizar localização"}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
             {/* Resultados reais e ordenação da API */}
             <View style={styles.resultados}>
               <Text style={styles.resultadosTexto}>
@@ -357,11 +423,15 @@ export default function ExplorarScreen() {
                   style={styles.botaoOrdenacao}
                 >
                   <Text style={styles.textoOrdenacao}>
-                    {filtros.ordem === "recentes"
-                      ? "Mais recentes"
-                      : filtros.ordem === "titulo"
-                        ? "Nome A–Z"
-                        : "Maior prioridade"}{" "}
+                    {filtros.ordem === "proximidade" && posicao
+                      ? "Mais próximos"
+                      : filtros.ordem === "proximidade"
+                        ? "Mais recentes (sem GPS)"
+                        : filtros.ordem === "recentes"
+                          ? "Mais recentes"
+                          : filtros.ordem === "titulo"
+                            ? "Nome A–Z"
+                            : "Maior prioridade"}{" "}
                     ⌄
                   </Text>
                 </Pressable>

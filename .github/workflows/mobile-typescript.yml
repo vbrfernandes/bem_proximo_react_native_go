@@ -47,3 +47,6 @@ jobs:
 
       - name: Verificar detalhes públicos e contato real
         run: node --test scripts/test-detalhes-publicacao.cjs scripts/test-contato-publicacao.cjs
+
+      - name: Verificar consentimento, revogação e privacidade do mapa
+        run: node --test scripts/test-localizacao.cjs

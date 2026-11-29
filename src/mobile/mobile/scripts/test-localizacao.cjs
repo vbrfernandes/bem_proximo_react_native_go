@@ -1,0 +1,363 @@
+/* global __dirname */
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const ts = require("typescript");
+const tick = async () => {
+  for (let i = 0; i < 8; i++) await new Promise(setImmediate);
+};
+const pendente = () => {
+  let resolve;
+  const promise = new Promise((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+};
+function carregar(file, deps, globals = {}) {
+  const exports = {};
+  vm.runInNewContext(
+    ts.transpileModule(
+      fs.readFileSync(path.resolve(__dirname, "../src", file), "utf8"),
+      {
+        compilerOptions: {
+          module: ts.ModuleKind.CommonJS,
+          jsx: ts.JsxEmit.ReactJSX,
+          target: ts.ScriptTarget.ES2022,
+        },
+      },
+    ).outputText,
+    {
+      exports,
+      require: (name) => {
+        if (!(name in deps)) throw new Error(name);
+        return deps[name];
+      },
+      AbortController,
+      URLSearchParams,
+      setTimeout,
+      clearTimeout,
+      ...globals,
+    },
+  );
+  return exports;
+}
+function ambiente(storage = new Map()) {
+  let index = 0,
+    slots = [],
+    effects = [],
+    appState,
+    offline = false,
+    permission = "granted",
+    enabled = true,
+    gpsCalls = 0,
+    requests = [],
+    gps,
+    ask;
+  let server = { usar_localizacao: false, aparecer_mapa: false };
+  const jsx = (type, props) => ({ type, props });
+  const changed = (a, b) =>
+    !a || a.length !== b.length || a.some((v, i) => !Object.is(v, b[i]));
+  const react = {
+    createContext: () => ({ Provider: "Provider" }),
+    useContext: () => null,
+    useRef: (v) => {
+      const i = index++;
+      return (slots[i] ||= { current: v });
+    },
+    useState: (v) => {
+      const i = index++;
+      if (!(i in slots)) slots[i] = v;
+      return [
+        slots[i],
+        (next) => {
+          slots[i] = typeof next === "function" ? next(slots[i]) : next;
+        },
+      ];
+    },
+    useCallback: (f, deps) => {
+      const i = index++;
+      if (!slots[i] || changed(slots[i].deps, deps)) slots[i] = { f, deps };
+      return slots[i].f;
+    },
+    useEffect: (f, deps) => {
+      const i = index++;
+      if (!slots[i] || changed(slots[i].deps, deps)) {
+        effects.push(() => {
+          slots[i]?.cleanup?.();
+          slots[i] = { deps, cleanup: f() };
+        });
+      }
+    },
+  };
+  const timers = new Map();
+  let timerID = 0;
+  const api = carregar(
+    "modules/localizacao/LocalizacaoContext.tsx",
+    {
+      react,
+      "react/jsx-runtime": { jsx, jsxs: jsx },
+      "@react-native-async-storage/async-storage": {
+        __esModule: true,
+        default: {
+          getItem: async (k) => storage.get(k) || null,
+          setItem: async (k, v) => storage.set(k, v),
+          removeItem: async (k) => storage.delete(k),
+        },
+      },
+      "react-native": {
+        AppState: {
+          addEventListener: (_, f) => {
+            appState = f;
+            return { remove() {} };
+          },
+        },
+      },
+      "expo-location": {
+        Accuracy: { Balanced: 3 },
+        getForegroundPermissionsAsync: async () => ({ status: permission }),
+        requestForegroundPermissionsAsync: async () =>
+          ask ? ask.promise : { status: permission },
+        hasServicesEnabledAsync: async () => enabled,
+        getCurrentPositionAsync: async () => {
+          gpsCalls++;
+          return gps
+            ? gps.promise
+            : {
+                timestamp: Date.now(),
+                coords: { latitude: -19.93, longitude: -43.93 },
+              };
+        },
+      },
+      "@/config/api": { montarUrlApi: (p) => p },
+      "@/modules/autenticacao/contexts/SessaoContext": {
+        useSessao: () => ({
+          sessao: { user: { id: "conta-a" }, access_token: "token" },
+        }),
+      },
+    },
+    {
+      fetch: async (url, opts) => {
+        requests.push({ url, ...opts });
+        if (offline) throw new Error("Sem conexão");
+        if (opts.method === "PUT") server = JSON.parse(opts.body);
+        return { ok: true, json: async () => ({ ...server }) };
+      },
+      setTimeout: (f, ms) => {
+        const id = ++timerID;
+        timers.set(id, { f, ms });
+        return id;
+      },
+      clearTimeout: (id) => timers.delete(id),
+    },
+  );
+  function render() {
+    index = 0;
+    const root = api.LocalizacaoProvider({ children: null });
+    const node = root.type(root.props);
+    const pending = effects;
+    effects = [];
+    pending.forEach((f) => f());
+    return node.props.value;
+  }
+  return {
+    render,
+    storage,
+    requests,
+    setOffline: (v) => (offline = v),
+    setPermission: (v) => (permission = v),
+    setEnabled: (v) => (enabled = v),
+    pendingGPS: () => (gps = pendente()),
+    pendingPermission: () => (ask = pendente()),
+    get gpsCalls() {
+      return gpsCalls;
+    },
+    get server() {
+      return server;
+    },
+    appState: (v) => appState(v),
+    expire: (ms) => {
+      for (const [id, t] of timers) {
+        if (Math.abs(t.ms - ms) < 50) {
+          timers.delete(id);
+          t.f();
+        }
+      }
+    },
+  };
+}
+test("consentimento começa desligado; visibilidade independe do GPS", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  assert.equal(v.preferencias.usar_localizacao, false);
+  assert.equal(v.preferencias.aparecer_mapa, false);
+  assert.equal(await v.obterPosicao(), null);
+  assert.equal(a.gpsCalls, 0);
+  await v.alterarMapa(true);
+  v = a.render();
+  assert.equal(v.preferencias.aparecer_mapa, true);
+  assert.equal(v.preferencias.usar_localizacao, false);
+  assert.equal(a.gpsCalls, 0);
+  await v.alterarUso(true);
+  v = a.render();
+  assert.equal((await v.obterPosicao()).latitude, -19.93);
+  v = a.render();
+  assert.ok(v.posicao);
+  a.expire(60000);
+  assert.equal(a.render().posicao, null);
+});
+test("revogação invalida resposta tardia do GPS", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  await v.alterarUso(true);
+  v = a.render();
+  const gps = a.pendingGPS();
+  const consulta = v.obterPosicao();
+  await tick();
+  await v.alterarUso(false);
+  gps.resolve({ timestamp: Date.now(), coords: { latitude: 1, longitude: 2 } });
+  assert.equal(await consulta, null);
+  v = a.render();
+  assert.equal(v.posicao, null);
+  assert.equal(v.preferencias.usar_localizacao, false);
+});
+test("permissão iniciada antes da revogação não reautoriza uso", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  const perm = a.pendingPermission();
+  const ligando = v.alterarUso(true);
+  await tick();
+  await v.alterarUso(false);
+  perm.resolve({ status: "granted" });
+  assert.equal(await ligando, false);
+  assert.equal(a.server.usar_localizacao, false);
+});
+test("revogação offline persiste veto e reconcilia em nova sessão", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  await v.alterarUso(true);
+  v = a.render();
+  a.setOffline(true);
+  assert.equal(await v.alterarUso(false), false);
+  v = a.render();
+  assert.equal(v.preferencias.usar_localizacao, false);
+  assert.ok(v.erro);
+  const b = ambiente(a.storage);
+  b.render();
+  await tick();
+  v = b.render();
+  assert.equal(v.preferencias.usar_localizacao, false);
+  assert.ok(
+    b.requests.some(
+      (r) =>
+        r.method === "PUT" && JSON.parse(r.body).usar_localizacao === false,
+    ),
+  );
+  assert.equal(b.gpsCalls, 0);
+});
+test("permissão negada, GPS desligado e background mantêm posição descartada", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  a.setPermission("denied");
+  assert.equal(await v.alterarUso(true), false);
+  assert.equal(a.gpsCalls, 0);
+  a.setPermission("granted");
+  await v.alterarUso(true);
+  v = a.render();
+  a.setEnabled(false);
+  assert.equal(await v.obterPosicao(), null);
+  assert.equal(a.gpsCalls, 0);
+  a.setEnabled(true);
+  const gps = a.pendingGPS();
+  const p = v.obterPosicao();
+  await tick();
+  a.appState("background");
+  gps.resolve({ timestamp: Date.now(), coords: { latitude: 1, longitude: 2 } });
+  assert.equal(await p, null);
+});
+test("GPS antigo e timeout não viram posição atual", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  await v.alterarUso(true);
+  v = a.render();
+  let gps = a.pendingGPS();
+  let p = v.obterPosicao();
+  await tick();
+  gps.resolve({
+    timestamp: Date.now() - 120000,
+    coords: { latitude: 1, longitude: 2 },
+  });
+  assert.equal(await p, null);
+  gps = a.pendingGPS();
+  p = v.obterPosicao();
+  await tick();
+  a.expire(12000);
+  assert.equal(await p, null);
+  assert.equal(a.render().posicao, null);
+});
+test("revogar permissão nas configurações desativa preferência persistida ao retornar", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  await v.alterarUso(true);
+  v = a.render();
+  a.setPermission("denied");
+  a.appState("active");
+  await tick();
+  v = a.render();
+  assert.equal(v.preferencias.usar_localizacao, false);
+  assert.equal(a.server.usar_localizacao, false);
+  assert.equal(a.gpsCalls, 0);
+});
+test("HTML usa somente pontos públicos e Leaflet local, sem texto interpolado", () => {
+  const jsx = (type, props) => ({ type, props });
+  const api = carregar("modules/mapa/screens/mapa/MapaScreen.tsx", {
+    react: {},
+    "react/jsx-runtime": { jsx, jsxs: jsx },
+    "expo-router": {},
+    "react-native": { StyleSheet: { create: (v) => v } },
+    "react-native-safe-area-context": {},
+    "react-native-webview": {},
+    "@/components/ui/AppButton": {},
+    "@/modules/explorar/FiltrosExplorar": {},
+    "@/modules/localizacao/LocalizacaoContext": {},
+    "@/modules/oportunidades/service": {},
+    "../../vendor/leaflet": {
+      leafletJS: "/* bundled Leaflet */",
+      leafletCSS: "/* bundled CSS */",
+    },
+    "@/styles/tokens": { UI: {}, radius: {}, spacing: {} },
+  });
+  const html = api.montarHtml([
+    {
+      id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
+      tipo: "oferta",
+      latitude: -19.93,
+      longitude: -43.93,
+      titulo: "</script><script>alert(1)</script>",
+      descricao: "endereço privado",
+    },
+  ]);
+  assert.match(html, /oferta:aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa/);
+  assert.match(html, /Content-Security-Policy/);
+  assert.doesNotMatch(
+    html,
+    /script src=|unpkg|dados.posicao|centro|endereço privado|alert\(1\)|getCurrentPosition/,
+  );
+  assert.match(html, /tile.openstreetmap.org/);
+  assert.match(html, /OpenStreetMap contributors/);
+});

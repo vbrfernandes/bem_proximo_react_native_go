@@ -2,7 +2,7 @@ name: Backend Go
 
 on:
   pull_request:
-    branches: [release]
+    branches: [release, task-INT-07-doacoes-reais]
     paths:
       - "src/backend/**"
       - "src/supabase/migrations/**"

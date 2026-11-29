@@ -447,48 +447,53 @@ A identidade vem exclusivamente do token. A consulta inclui ATIVA, PAUSADA, CONC
 
 **POST /usuarios/me/publicacoes/{id}/cancelamento** aceita corpo opcional `{ "motivo": "Mudança de planejamento" }` ou motivo null, dentre os motivos do modal. Só permite ATIVA sem doações em negociação, aguardando entrega ou confirmação. Retorna a publicação CANCELADA, preservando registros e doações. Repetição retorna 200 sem nova alteração. A confirmação ocorre na interface; motivo opcional é persistido em publicacao.motivo_cancelamento; uma repetição não substitui o motivo original.
 
-As três rotas retornam 200 com a publicação, 404 PUBLICATION_NOT_FOUND para ID inválido, ausente ou alheio; 409 PUBLICATION_STATUS_CONFLICT para situação incompatível; 409 PUBLICATION_DONATION_CONFLICT para doações impeditivas. Demais erros seguem a seção 6.7. O detalhe privado inclui o log de eventos descrito abaixo. A situação derivada de doações ainda depende da integração da fase B (#299 e #302).
+As três rotas retornam 200 com a publicação, 404 PUBLICATION_NOT_FOUND para ID inválido, ausente ou alheio; 409 PUBLICATION_STATUS_CONFLICT para situação incompatível; 409 PUBLICATION_DONATION_CONFLICT para doações impeditivas. Demais erros seguem a seção 6.7. O detalhe privado inclui o log de eventos descrito abaixo. O registro da situação derivada está integrado às operações reais de doação da #299.
 
-#### Histórico privado (#223 — fase A)
+#### Histórico privado (#223)
 
-`GET /usuarios/me/publicacoes/{id}` acrescenta `historico` (array, nunca null em resposta bem-sucedida) e `historico_parcial` (boolean). Os campos anteriores, inclusive `status`, flags de doação e `atualizado_em`, mantêm seu significado. Falha de consulta do log retorna o envelope de erro existente, sem converter falha em histórico vazio. Não há nova rota pública.
+`GET /usuarios/me/publicacoes/{id}` acrescenta `historico` (array, nunca null em resposta bem-sucedida) e `historico_parcial` (boolean). Os campos anteriores, inclusive `status`, flags de doação e `atualizado_em`, mantêm seu significado. Falha na consulta do log retorna o envelope de erro existente, sem converter falha em histórico vazio. Não há nova rota pública.
 
-Cada evento tem `id` textual estável, `tipo` (`CRIACAO`, `STATUS` ou `CRIACAO_LEGADA`), `status_anterior` e `status_novo` (enum persistido ou null), `registrado_em` (ISO 8601 com fuso) e `motivo` (texto ou null). A sequência é crescente por ID numérico no banco; consumidores preservam a ordem do array e usam ID como chave, permitindo rótulos repetidos. `registrado_em` da criação é `criado_em`; nas transições é o instante de gravação pelo banco (`clock_timestamp()`), sem depender de `atualizado_em` nem atribuir autoria não comprovada.
+Cada evento tem `id` textual estável, `tipo` (`CRIACAO`, `STATUS`, `SITUACAO` ou `CRIACAO_LEGADA`), `status_anterior`/`status_novo` (enum persistido ou null), `situacao_anterior`/`situacao_nova` (situação apresentada ou null), `registrado_em` (ISO 8601 com fuso) e `motivo` (texto ou null). A sequência é crescente pelo **ID numérico no banco**, mesmo quando o JSON o representa como texto; preservar a ordem do array e usar ID como chave. Rótulos podem se repetir em transições legítimas ao longo do tempo.
 
-Exemplo completo, publicação nova cancelada sem doações (campos adicionais do detalhe omitidos):
+Situações usam os códigos persistidos, mais `EM_ANDAMENTO`, exclusivamente como valor derivado para ofertas e pedidos ATIVA com doação em negociação, aguardando entrega ou confirmação. Esse valor **não é um novo enum nem status de publicação**. Campanhas nunca assumem andamento. Rótulos: oferta Disponível/Em andamento/Concluída; pedido Aberto/Em andamento/Atendido; campanha Aberta/Encerrada; demais estados Pausada/Cancelada/Expirada. Conclusão não implica passagem anterior por andamento.
+
+Exemplo completo (campos adicionais do detalhe omitidos):
 
 ```json
 {
-  "status": "CANCELADA",
+  "status": "CONCLUIDA",
   "historico_parcial": false,
   "historico": [
-    {"id":"101","tipo":"CRIACAO","status_anterior":null,"status_novo":"ATIVA","registrado_em":"2026-11-29T12:00:00Z","motivo":null},
-    {"id":"102","tipo":"STATUS","status_anterior":"ATIVA","status_novo":"CANCELADA","registrado_em":"2026-11-29T12:30:00Z","motivo":"Mudança de planejamento"}
+    {"id":"9","tipo":"CRIACAO","status_anterior":null,"status_novo":"ATIVA","situacao_anterior":null,"situacao_nova":"ATIVA","registrado_em":"2026-11-29T12:00:00Z","motivo":null},
+    {"id":"10","tipo":"SITUACAO","status_anterior":"ATIVA","status_novo":"ATIVA","situacao_anterior":"ATIVA","situacao_nova":"EM_ANDAMENTO","registrado_em":"2026-11-29T12:30:00Z","motivo":null},
+    {"id":"11","tipo":"STATUS","status_anterior":"ATIVA","status_novo":"CONCLUIDA","situacao_anterior":"EM_ANDAMENTO","situacao_nova":"CONCLUIDA","registrado_em":"2026-11-29T14:00:00Z","motivo":null}
   ]
 }
 ```
 
-Exemplo parcial de registro anterior à migration, cuja data de mudança para PAUSADA é desconhecida:
+Exemplo parcial de registro anterior à migration, com data da mudança para PAUSADA desconhecida:
 
 ```json
 {
   "status": "PAUSADA",
   "historico_parcial": true,
   "historico": [
-    {"id":"80","tipo":"CRIACAO_LEGADA","status_anterior":null,"status_novo":null,"registrado_em":"2026-11-20T13:00:00Z","motivo":null}
+    {"id":"8","tipo":"CRIACAO_LEGADA","status_anterior":null,"status_novo":null,"situacao_anterior":null,"situacao_nova":null,"registrado_em":"2026-11-20T13:00:00Z","motivo":null}
   ]
 }
 ```
 
-O backfill recupera somente a criação comprovada, sem inferir o status inicial nem eventos intermediários. Não produz evento de situação atual com data falsa; data desconhecida de transição significa ausência de evento comprovado. `historico_parcial=true` também sinaliza ausência de eventos, qualquer doação vinculada nesta fase, ou divergência entre último status registrado e status efetivo. Publicações legadas permanecem parciais mesmo após novas transições.
+O backfill recupera somente a criação comprovada, sem inferir status inicial, transições, datas de alterações ou atores. Não há evento de situação atual com data falsa. `historico_parcial=true` indica legado, ausência de eventos ou divergência entre última situação registrada e situação efetiva. Legados permanecem parciais após novas transições; doações novas, com eventos completos, não tornam o histórico parcial por si sós.
 
-Campanhas continuam com último dia inclusivo em America/Sao_Paulo. Uma campanha vencida pode aparecer EXPIRADA antes do job gravar o status; nesse intervalo o histórico é parcial. O evento EXPIRADA registra quando o job persistiu a mudança, e não o instante efetivo de perda de prazo (meia-noite de São Paulo após `fim`). Datas civis de campanha permanecem datas civis. A futura interface deve converter timestamps para São Paulo e indicar explicitamente lacunas.
+`registrado_em` da criação é `criado_em`; nas transições é o instante de gravação pelo banco (`clock_timestamp()`), sem depender de `atualizado_em`. Campanhas mantêm o último dia inclusivo em America/Sao_Paulo. Uma campanha vencida pode aparecer EXPIRADA antes do job persistir o status; nesse intervalo o histórico é parcial. Seu evento registra quando o job gravou a mudança, não a meia-noite efetiva de perda de prazo após `fim`. Não são reescritos timestamps antigos.
 
-Criação e transições persistidas são registradas por um único trigger, na transação de domínio. Edições comuns e UPDATE sem mudança de status não criam evento. Repetição idempotente de criação/cancelamento não duplica eventos; rollback desfaz publicação e evento. O trigger não muda as regras de transição e não adiciona enum de andamento.
+A persistência usa um único log, com escritores de responsabilidades distintas: o trigger registra criação e mudanças do status persistido; o domínio de doações compara a situação antes/depois da operação, sob o lock da publicação, e acrescenta `SITUACAO` somente se o status continua ATIVA e a situação derivada mudou. Se a publicação foi concluída, o trigger já registra diretamente a transição para CONCLUIDA: não há evento intermediário artificial de retorno a ATIVA. O mesmo registro não é escrito pelos dois mecanismos. Múltiplas doações em andamento não geram evento por doação; retorno à disponibilidade acontece quando nenhuma continua em curso. Retomada de operação existente, reenvio idempotente, ajuste do acordo sem mudança de situação e edição comum não acrescentam eventos.
 
-A tabela `publicacao_evento` tem RLS habilitada e nenhum privilégio de tabela, sequência ou função para PUBLIC/anon/authenticated. A API Go usa sua conexão de backend e verifica conta ATIVA e propriedade antes de ler o log sob o mesmo lock da publicação. Não disponibilizar acesso direto pelo mobile. O log não contém mensagens, identidade de terceiros ou ator presumido. Valem os mesmos 401/403/404 e envelopes da rota existente.
+Eventos, mudanças de domínio e reservas são confirmados na mesma transação. Falha do log reverte a operação inteira; não há novo lock nem inversão da ordem conta → publicação adotada na #299. Transições genuínas repetidas continuam possíveis. A tabela não é uma trilha inviolável contra o proprietário administrativo do banco; os escritores de domínio são append-only e a exclusão física da publicação remove os eventos em cascata.
 
-**Integração pendente:** andamento de oferta/pedido é derivado de doações, sem alterar `publicacao.status`; campanhas não entram nessa situação. A fase A não registra esse ciclo. Após os merges #299 e #302, registrar mudanças efetivas da situação apresentada sob o lock de publicação já adotado pelo início/alteração de doação, incluindo múltiplas doações, retomadas e idempotência. CONCLUIDA não implica passagem anterior por andamento. A UI final deve consumir estes eventos em vez de sintetizar criação + status atual.
+A tabela `publicacao_evento` tem RLS habilitada e nenhum privilégio de tabela, sequência ou função para PUBLIC/anon/authenticated. A API Go usa sua conexão de backend e verifica conta ATIVA e propriedade antes de ler o log sob o lock da publicação. Não disponibilizar acesso direto pelo mobile. O log não contém mensagens, IDs de terceiros ou autoria presumida. Valem os mesmos 401/403/404 e envelopes da rota existente.
+
+A interface final da #302 consome os eventos reais, conserva ordem/IDs e indica histórico parcial ou sem eventos. Timestamps são formatados em São Paulo e datas civis preservadas sem deslocamento; datas ausentes ou inválidas aparecem como “Data não informada”. Loading, erro e retry são distintos de histórico vazio. A atualização ocorre ao retornar ao foco após edição, cancelamento ou doação, e respostas antigas são ignoradas na troca de publicação/conta.
 
 ### 6.8 Conversas e mensagens (#224)
 

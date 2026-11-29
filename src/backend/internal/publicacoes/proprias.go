@@ -316,12 +316,14 @@ type ProgressoItem struct {
 
 // EventoPublicacao contém apenas fatos persistidos, nunca status reconstruído.
 type EventoPublicacao struct {
-	ID             string    `json:"id"`
-	Tipo           string    `json:"tipo"`
-	StatusAnterior *string   `json:"status_anterior"`
-	StatusNovo     *string   `json:"status_novo"`
-	RegistradoEm   time.Time `json:"registrado_em"`
-	Motivo         *string   `json:"motivo"`
+	ID               string    `json:"id"`
+	Tipo             string    `json:"tipo"`
+	StatusAnterior   *string   `json:"status_anterior"`
+	StatusNovo       *string   `json:"status_novo"`
+	SituacaoAnterior *string   `json:"situacao_anterior"`
+	SituacaoNova     *string   `json:"situacao_nova"`
+	RegistradoEm     time.Time `json:"registrado_em"`
+	Motivo           *string   `json:"motivo"`
 }
 
 type DetalheProprio struct {
@@ -368,12 +370,14 @@ func (r *RepositorioPostgres) DetalharPropria(ctx context.Context, usuarioID, id
 	if err != nil {
 		return d, err
 	}
-	// Na fase A, doações não têm log da situação derivada. O status efetivo
-	// de campanha também pode preceder a persistência pelo job de expiração.
-	d.HistoricoParcial = len(d.Historico) == 0 || d.DoacoesVinculadas
+	situacao := d.Status
+	if situacao == "ATIVA" && d.Tipo != TipoCampanha && d.DoacoesEmAndamento {
+		situacao = "EM_ANDAMENTO"
+	}
+	d.HistoricoParcial = len(d.Historico) == 0
 	if len(d.Historico) > 0 {
 		ultimo := d.Historico[len(d.Historico)-1]
-		d.HistoricoParcial = d.HistoricoParcial || d.Historico[0].Tipo == "CRIACAO_LEGADA" || ultimo.StatusNovo == nil || *ultimo.StatusNovo != d.Status
+		d.HistoricoParcial = d.Historico[0].Tipo == "CRIACAO_LEGADA" || ultimo.SituacaoNova == nil || *ultimo.SituacaoNova != situacao
 	}
 
 	d.Interessados = make([]InteressadoProprio, 0)
@@ -429,8 +433,8 @@ func (r *RepositorioPostgres) DetalharPropria(ctx context.Context, usuarioID, id
 // IDs crescentes preservam a sequência mesmo em transações com timestamps iguais.
 func buscarHistorico(ctx context.Context, tx pgx.Tx, id string) ([]EventoPublicacao, error) {
 	rows, err := tx.Query(ctx, `SELECT id::text, tipo, status_anterior::text,
-        status_novo::text, registrado_em, motivo FROM public.publicacao_evento
-        WHERE publicacao_id=$1::uuid ORDER BY id`, id)
+        status_novo::text, situacao_anterior, situacao_nova, registrado_em, motivo FROM public.publicacao_evento
+        WHERE publicacao_id=$1::uuid ORDER BY publicacao_evento.id`, id)
 	if err != nil {
 		return nil, err
 	}
@@ -438,7 +442,7 @@ func buscarHistorico(ctx context.Context, tx pgx.Tx, id string) ([]EventoPublica
 	eventos := make([]EventoPublicacao, 0)
 	for rows.Next() {
 		var evento EventoPublicacao
-		if err := rows.Scan(&evento.ID, &evento.Tipo, &evento.StatusAnterior, &evento.StatusNovo, &evento.RegistradoEm, &evento.Motivo); err != nil {
+		if err := rows.Scan(&evento.ID, &evento.Tipo, &evento.StatusAnterior, &evento.StatusNovo, &evento.SituacaoAnterior, &evento.SituacaoNova, &evento.RegistradoEm, &evento.Motivo); err != nil {
 			return nil, err
 		}
 		eventos = append(eventos, evento)

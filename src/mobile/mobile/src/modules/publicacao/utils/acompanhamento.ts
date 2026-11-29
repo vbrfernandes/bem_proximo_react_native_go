@@ -45,9 +45,18 @@ export function situacaoPublicacao(
   return rotuloStatusPublicacao(publicacao);
 }
 
-/** Histórico de status em ordem cronológica. Vazio quando não há registro. */
-export function historicoPublicacao(id: string): EventoHistorico[] {
-  return [...(historico[id] ?? [])].sort((a, b) => a.data.localeCompare(b.data));
+/**
+ * Histórico de status em ordem cronológica. O primeiro evento ("Publicada")
+ * vem do criado_em da própria publicação; o JSON guarda só as mudanças depois dele.
+ */
+export function historicoPublicacao(
+  publicacao: Pick<PublicacaoPropriaMock, 'id' | 'criado_em'>,
+): EventoHistorico[] {
+  const criacao = publicacao.criado_em.slice(0, 10);
+  const mudancas = (historico[publicacao.id] ?? [])
+    .filter((evento) => evento.data >= criacao)
+    .sort((a, b) => a.data.localeCompare(b.data));
+  return criacao ? [{ rotulo: 'Publicada', data: criacao }, ...mudancas] : mudancas;
 }
 
 /** Converte AAAA-MM-DD para DD/MM/AAAA. */

@@ -152,7 +152,7 @@ export default function DetalhesPublicacaoScreen() {
   }
 
   const statusAtual = situacaoPublicacao(publicacao);
-  const historico = historicoPublicacao(publicacao.id);
+  const historico = historicoPublicacao(publicacao);
 
   const opcoesSituacao =
     publicacao.status === "CANCELADA"

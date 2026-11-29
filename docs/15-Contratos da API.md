@@ -954,4 +954,3 @@ Formulários preservam navegação, Pular e retorno. Envio é protegido contra t
 Migration versionada `20261128220855_integrar_denuncias_avaliacoes.sql`. Não remove duplicatas históricas: caso existam, a criação de índices únicos falha e exige conciliação explícita antes da aplicação. Não aplicar migrations ou fixtures no Supabase compartilhado durante os testes.
 
 A entrega da #226 é a implementação dos três recortes, contratos e verificações técnicas relevantes. CT-25, roteiro institucional e homologação Android/iOS ficam na issue de CT e não são requisitos para concluir esta implementação, conforme alinhamento de 28/11/2026. Não interpretar implementação concluída como implantação ou homologação executada.
-

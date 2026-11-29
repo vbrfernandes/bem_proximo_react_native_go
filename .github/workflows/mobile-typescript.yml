@@ -47,4 +47,3 @@ jobs:
 
       - name: Verificar detalhes públicos e contato real
         run: node --test scripts/test-detalhes-publicacao.cjs scripts/test-contato-publicacao.cjs
-

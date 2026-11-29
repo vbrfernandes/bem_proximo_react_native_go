@@ -118,7 +118,30 @@ export default function DetalheOportunidadeScreen() {
       return () => controller.abort();
     }, [tipo, id, valido, revisao]),
   );
+  let totalNecessario = 0;
+  let totalArrecadado = 0;
+  let possuiProgresso = false;
 
+  if (detalhe?.tipo === "campanha") {
+    for (const item of detalhe.itens) {
+      if (
+        "quantidadeNecessaria" in item &&
+        typeof item.quantidadeNecessaria === "number" &&
+        item.quantidadeNecessaria > 0 &&
+        "quantidadeArrecadada" in item &&
+        typeof item.quantidadeArrecadada === "number"
+      ) {
+        possuiProgresso = true;
+        totalNecessario += item.quantidadeNecessaria;
+        totalArrecadado += item.quantidadeArrecadada;
+      }
+    }
+  }
+
+  const progressoGeral =
+    totalNecessario > 0
+      ? Math.min(totalArrecadado / totalNecessario, 1) * 100
+      : 0;
   function iniciarDoacaoSimulada(oportunidade: Oportunidade) {
     if (!usuarioId) {
       Alert.alert(
@@ -330,7 +353,25 @@ export default function DetalheOportunidadeScreen() {
                     </Text>
                   </View>
                 ) : null}
+                {possuiProgresso && (
+                  <View style={styles.cartao}>
+                    <View style={styles.linhaItemNecessario}>
+                      <Text style={styles.secao}>Arrecadado</Text>
+                      <Text style={styles.itemQuantidade}>
+                        {totalArrecadado} de {totalNecessario} itens
+                      </Text>
+                    </View>
 
+                    <View style={styles.barraProgresso}>
+                      <View
+                        style={[
+                          styles.barraProgressoPreenchida,
+                          { width: `${progressoGeral}%` },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                )}
                 <View style={styles.cartao}>
                   <Text style={styles.secao}>Itens Necessários</Text>
 

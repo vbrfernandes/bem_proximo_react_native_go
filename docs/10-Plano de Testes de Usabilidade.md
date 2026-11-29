@@ -27,14 +27,14 @@ Os testes de usabilidade terão como principais objetivos:
 
 Os testes de usabilidade serão realizados pelos próprios integrantes do grupo responsável pelo desenvolvimento do Bem Próximo.
 
-Durante as avaliações, cada integrante irá simular o comportamento de um dos perfis de usuários previstos para o aplicativo, realizando tarefas relacionadas às suas necessidades e funcionalidades.
+Durante as avaliações, cada integrante irá assumir um dos perfis de usuários previstos para o aplicativo, realizando tarefas relacionadas às suas necessidades e funcionalidades.
 
 Serão considerados os seguintes perfis:
 
-- **Pessoa física doadora:** simulará um usuário interessado em encontrar necessidades próximas e disponibilizar itens para doação.
-- **Pessoa física donatária:** simulará um usuário interessado em solicitar itens e acompanhar o recebimento de doações.
-- **Empresa:** simulará uma organização interessada em disponibilizar produtos e participar de ações de doação.
-- **ONG ou instituição:** simulará uma organização interessada em cadastrar necessidades, criar campanhas e acompanhar doações recebidas.
+- **Pessoa física doadora:** representará um usuário interessado em encontrar necessidades próximas e disponibilizar itens para doação.
+- **Pessoa física donatária:** representará um usuário interessado em solicitar itens e acompanhar o recebimento de doações.
+- **Empresa:** representará uma organização interessada em disponibilizar produtos e participar de ações de doação.
+- **ONG ou instituição:** representará uma organização interessada em cadastrar necessidades, criar campanhas e acompanhar doações recebidas.
 
 Os integrantes poderão alternar entre os diferentes perfis para avaliar os fluxos da aplicação sob diferentes perspectivas.
 
@@ -48,7 +48,7 @@ Os testes serão realizados por meio da execução de tarefas que representem si
 
 Cada integrante receberá um cenário e deverá realizar a atividade assumindo o papel de um dos perfis definidos para o Bem Próximo.
 
-Sempre que possível, a tarefa deverá ser executada sem consultar o código ou receber orientações sobre a navegação, buscando simular a experiência de uma pessoa que está utilizando o aplicativo pela primeira vez.
+Sempre que possível, a tarefa deverá ser executada sem consultar o código ou receber orientações sobre a navegação, para avaliar a compreensão do fluxo sem ajuda.
 
 Durante a execução, serão observados:
 
@@ -61,7 +61,7 @@ Durante a execução, serão observados:
 - Clareza das informações apresentadas.
 - Organização visual das telas.
 
-Os testes poderão ser realizados inicialmente com o protótipo interativo e, posteriormente, com a aplicação desenvolvida, conforme as funcionalidades estiverem disponíveis.
+Os testes poderão utilizar o protótipo ou a aplicação, conforme a disponibilidade. O registro identificará a versão, o dispositivo e se a avaliação ocorreu no protótipo, em interface sem integração ou em fluxo integrado; os resultados serão analisados separadamente.
 
 ## Cenários de Testes de Usabilidade
 
@@ -70,19 +70,19 @@ Os cenários foram selecionados a partir das principais atividades previstas par
 | ID | Cenário de teste | Tarefa do participante | O que será avaliado |
 |---|---|---|---|
 | TU-01 | Cadastro de usuário | Acessar o aplicativo, escolher o tipo de conta e realizar um cadastro. | Facilidade para identificar o cadastro correto, compreender os campos e concluir o processo. |
-| TU-02 | Acesso e recuperação de senha | Realizar login e localizar a opção de recuperação de senha. | Clareza da tela de acesso, organização dos campos e compreensão das mensagens. |
+| TU-02 | Acesso e recuperação de senha | Realizar login e recuperar o acesso por código, definindo nova senha e entrando novamente. | Clareza do acesso, das instruções de recuperação, do código e das mensagens. |
 | TU-03 | Localização de necessidades | Encontrar uma publicação relacionada a um item que deseja doar. | Facilidade de navegação pela tela inicial, identificação das categorias e localização de oportunidades. |
 | TU-04 | Pesquisa e filtros | Pesquisar um item e utilizar filtros para encontrar publicações específicas. | Compreensão dos filtros, facilidade de aplicação e identificação dos resultados. |
-| TU-05 | Consulta de detalhes e mapa | Abrir uma publicação, consultar suas informações e verificar a localização disponível. | Clareza das informações, facilidade para acessar o mapa e compreensão das opções de localização. |
+| TU-05 | Consulta de detalhes e mapa | Consultar uma publicação, sua localização e o perfil público da instituição responsável, quando aplicável. | Clareza dos detalhes e do perfil institucional, acesso ao mapa e compreensão da localização. |
 | TU-06 | Criação de publicação | Criar uma necessidade ou oferta informando os dados solicitados. | Organização do formulário, clareza dos campos obrigatórios e facilidade para finalizar a publicação. |
-| TU-07 | Criação de campanha | Simular uma ONG criando uma campanha de arrecadação. | Facilidade para compreender os campos, informar os itens necessários e finalizar a campanha. |
+| TU-07 | Criação de campanha | Criar uma campanha de arrecadação com o perfil de ONG. | Facilidade para compreender os campos, informar os itens necessários e finalizar a campanha. |
 | TU-08 | Gerenciamento de publicações | Localizar uma publicação própria, editar informações e encontrar a opção de cancelamento. | Facilidade para localizar ações, compreender confirmações e evitar cancelamentos por engano. |
-| TU-09 | Comunicação entre usuários | Abrir uma publicação e encontrar a opção para enviar uma mensagem ao responsável. | Facilidade para iniciar uma conversa e compreender a interface de mensagens. |
-| TU-10 | Acompanhamento de doações | Consultar a situação de uma doação e localizar seu histórico. | Compreensão dos indicadores de situação e facilidade para consultar doações anteriores. |
-| TU-11 | Avaliação e reporte | Localizar a opção para avaliar uma doação ou reportar uma publicação. | Clareza dos botões, compreensão das opções disponíveis e facilidade para concluir a atividade. |
-| TU-12 | Gerenciamento de conta | Acessar o perfil, editar informações pessoais e localizar as opções de segurança e exclusão de conta. | Organização das configurações, identificação das funcionalidades e compreensão das ações disponíveis. |
+| TU-09 | Comunicação entre usuários | Enviar uma mensagem ao responsável por uma publicação e localizar novamente a conversa. | Facilidade para iniciar uma conversa e compreender a interface de mensagens. |
+| TU-10 | Acompanhamento de doações | Iniciar uma negociação, realizar a confirmação correspondente ao seu papel e consultar a situação e o histórico da doação. | Compreensão das etapas, do próximo passo e das situações, além da facilidade para consultar o histórico. |
+| TU-11 | Avaliação e reporte | Realizar, em tarefas separadas, uma avaliação de doação, uma avaliação de instituição e uma denúncia de publicação. | Clareza dos botões, compreensão das opções disponíveis e facilidade para concluir a atividade. |
+| TU-12 | Gerenciamento de conta | Editar o perfil, localizar opções de segurança, alterar privacidade/localização e iniciar a exclusão de conta, desistindo antes de confirmar. | Organização das configurações, compreensão da privacidade e das consequências da exclusão, incluindo como desistir. |
 
-Os cenários poderão ser distribuídos entre os integrantes conforme os perfis simulados. Um mesmo integrante também poderá executar tarefas relacionadas a diferentes tipos de usuário.
+Os cenários poderão ser distribuídos entre os integrantes conforme os perfis representados. Um mesmo integrante também poderá executar tarefas relacionadas a diferentes tipos de usuário.
 
 ## Procedimento de Aplicação
 
@@ -90,7 +90,7 @@ Os testes serão organizados em etapas para permitir o acompanhamento das ativid
 
 **1. Preparação**
 
-A equipe deverá definir quais integrantes participarão de cada teste, os perfis que serão simulados e as tarefas que deverão ser realizadas.
+A equipe deverá definir participantes, perfis, tarefas e contas ou dados necessários. A coleta de observações e imagens dependerá do consentimento dos participantes, sem divulgar dados pessoais desnecessários.
 
 **2. Apresentação do cenário**
 
@@ -129,7 +129,7 @@ Para avaliar os resultados dos testes de usabilidade, serão considerados os seg
 
 Como referência inicial, a equipe poderá estabelecer a meta de que pelo menos 80% das tarefas sejam concluídas sem ajuda.
 
-Esse valor será utilizado como critério de avaliação proposto e poderá ser ajustado conforme os resultados das primeiras sessões.
+A taxa será calculada pelas tarefas concluídas sem ajuda divididas pelas tarefas efetivamente tentadas, acompanhada dos números absolutos. Bloqueios técnicos serão registrados separadamente. Mudanças na meta deverão ser justificadas antes das sessões seguintes.
 
 Os resultados também serão analisados de forma qualitativa, considerando os comentários dos integrantes e as dificuldades observadas.
 
@@ -151,7 +151,7 @@ As ferramentas previstas para apoiar os testes de usabilidade são:
 
 Após a realização dos testes, a equipe irá analisar os dados coletados para identificar problemas que possam dificultar a utilização do Bem Próximo.
 
-As dificuldades serão organizadas de acordo com sua importância, considerando principalmente os problemas que impedem a conclusão de uma tarefa.
+As dificuldades serão classificadas como leves (tarefa concluída sem ajuda), moderadas (exigem ajuda) ou graves (impedem a conclusão). Falhas técnicas serão identificadas separadamente.
 
 Entre os aspectos que poderão ser melhorados estão:
 
@@ -170,7 +170,7 @@ As alterações necessárias serão registradas e acompanhadas pela equipe. Semp
 
 O Plano de Testes de Usabilidade do Bem Próximo busca verificar se a aplicação oferece uma experiência simples, clara e acessível para seus diferentes públicos.
 
-A realização dos testes pelos integrantes do grupo, simulando os perfis de usuários previstos, permitirá avaliar os principais fluxos do aplicativo e identificar dificuldades durante a navegação.
+A realização dos testes pelos integrantes do grupo, assumindo os perfis de usuários previstos, permitirá avaliar os principais fluxos do aplicativo e identificar dificuldades durante a navegação.
 
 Com os resultados obtidos, a equipe poderá realizar melhorias na organização das telas, na navegação e na apresentação das informações.
 

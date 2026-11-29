@@ -818,3 +818,37 @@ Esta PR (#257) fica **baseada na branch da PR #256** enquanto a #256 não estive
 A validação automática do backend executa `TestIntegracaoPerfilInstitucionalPostgres` no PostgreSQL efêmero da GitHub Actions; consulte o resultado na PR #257 antes do merge.
 
 O campo `localidade` do perfil institucional usa o endereço principal. Na ausência de principal, seleciona o primeiro endereço com CEP, ordenado por criação e ID. A resposta expõe somente bairro, cidade e UF.
+
+## Localização, mapa e proximidade — INT-02 (#220)
+
+### Preferências da conta
+
+`GET /usuarios/me/localizacao` e `PUT /usuarios/me/localizacao`, autenticados, sem query string. O PUT exige exatamente os booleanos `usar_localizacao` e `aparecer_mapa`; nenhum ID ou coordenada é aceito. Ambos iniciam `false`, inclusive para contas existentes. Retornam `{ "usar_localizacao": false, "aparecer_mapa": false }`. As opções são independentes: autorizar GPS não autoriza exposição pública. Conta não ativa recebe 403; formato inválido, 422; falha de persistência não representa sucesso. Somente o backend acessa a tabela de preferências; sem privilégios para anon/authenticated e com RLS.
+
+### Consulta de oportunidades
+
+`GET /oportunidades` mantém os filtros textuais, tipos, categorias, prioridades e paginação existentes. Acrescenta:
+
+| Parâmetro | Contrato |
+| --- | --- |
+| `latitude`, `longitude` | Par obrigatório em conjunto, números finitos nos intervalos [-90,90] e [-180,180]. Exige preferência `usar_localizacao=true` na conta autenticada (403 caso contrário). A posição não é persistida. |
+| `ordem=proximidade` | Exige coordenadas; distância crescente, depois UUID e tipo para desempate estável. |
+| `distancia_maxima` | Raio em **metros**, de 1 a 200000; exige coordenadas. |
+| `mapa=true` | Somente oportunidades com ponto público autorizado. `false` ou ausente preserva a busca manual, incluindo registros sem coordenadas. |
+| `pagina`, `limite` | Mantidos: página 1–10000 e limite 1–50, com `proxima_pagina`. Mapa carrega páginas explícitas de 50 pontos. |
+
+Listagem e detalhe acrescentam `latitude` e `longitude` **públicas**, omitidas se não autorizadas ou indisponíveis. A listagem acrescenta `distancia_metros` quando recebe posição e há ponto público. A distância geodésica PostGIS é até o mesmo ponto público fornecido no payload, nunca até a posição residencial privada. Pessoas físicas usam o centro de uma célula estável de 0,02° (aproximadamente 2 km, variável com latitude); instituições CNPJ autorizadas usam coordenadas exatas dos endereços cadastrados. A autorização pública é informada explicitamente pela tela de privacidade. A grade é estável para impedir reconstrução do endereço por consultas repetidas de distância.
+
+Preferência pública desativada omite coordenadas **e distâncias**, mas preserva localidade e busca manual. Publicações continuam vinculadas ao endereço escolhido; instituição usa o principal e a mesma ordenação de fallback existente. Mapa e proximidade reutilizam contas ativas, status e expiração da consulta canônica. Respostas geográficas usam `Cache-Control: no-store`; o logger HTTP não registra query strings. Não há endereço residencial completo no payload público.
+
+### Geocodificação automática no backend
+
+`GEOCODIFICACAO_URL` é um gateway HTTPS explicitamente configurado pelo operador; vazio desativa qualquer envio. `GEOCODIFICACAO_TOKEN`, opcional, segue apenas no header Bearer do backend. O gateway recebe POST JSON `{cep, logradouro, numero, bairro, cidade, estado, pais:"BR"}`, sem complemento, usuário, documento ou GPS, e retorna 200 com `{latitude:number, longitude:number}`. Não há redirecionamentos; timeout de 8 segundos e resposta limitada a 4096 bytes. Ausência de resultado ou falha mantém o endereço sem novo ponto e adia a tentativa por 6 horas, sem sucesso fictício ou log do endereço.
+
+O worker processa automaticamente endereços novos e antigos pendentes, uma linha a cada 2 segundos, com bloqueio e `SKIP LOCKED`. Alterações dos campos geográficos limpam as coordenadas e reenfileiram o endereço na mesma transação. O bloqueio impede resposta de geocodificação antiga após edição concorrente. Troca do principal não altera o endereço selecionado nas publicações. A migration não faz chamadas HTTP nem presume coordenadas de CEP.
+
+### Consumo mobile e privacidade do mapa
+
+A API é a fonte de verdade entre sessões. O mobile não consulta GPS antes de consentimento e permissão de primeiro plano; revogação local invalida respostas pendentes imediatamente. Um veto offline é guardado por conta e reenviado antes de restaurar as preferências; a UI informa que mudanças de visibilidade pública dependem de confirmação do servidor. Posição fica apenas em memória, expira em 60 segundos, é descartada ao sair do primeiro plano e tem timeout de 12 segundos; sem fallback para posição antiga. Negação, revogação, GPS desativado e falha mantêm a busca manual.
+
+Leaflet 1.9.4 é empacotado com sua licença; não há scripts/CSS de CDN em execução. A WebView recebe somente pontos públicos e enquadra esses pontos, sem incluir GPS do dispositivo no HTML, centro ou mensagens. O OpenStreetMap recebe IP e área pública exibida, como informado na tela. CSP limita recursos aos tiles HTTPS; geolocalização da WebView, arquivos, conteúdo misto, pop-ups e navegações externas são bloqueados. Mensagens de seleção são limitadas e validadas contra a página real; detalhe e perfil institucional usam UUIDs reais. Tiles usam cache normal da WebView, identificação do app e atribuição visível. Falhas de script/tiles/processo têm recuperação manual sem remover a busca por localidade.

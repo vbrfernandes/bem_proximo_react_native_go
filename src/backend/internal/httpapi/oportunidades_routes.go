@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"errors"
+	"math"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -30,7 +31,14 @@ func RegisterOportunidadesRoutes(router *gin.Engine, verificador auth.Verifier, 
 		if !ok {
 			return
 		}
+		identidade, _ := auth.IdentityFromContext(c.Request.Context())
+		f.UsuarioID = identidade.UserID
+		c.Header("Cache-Control", "no-store")
 		dados, err := consulta.Listar(c.Request.Context(), f)
+		if errors.Is(err, oportunidades.ErrSemConsentimento) {
+			WriteError(c, http.StatusForbidden, "LOCATION_CONSENT_REQUIRED", "Autorize o uso da localização em Privacidade.", nil)
+			return
+		}
 		if err != nil {
 			WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Não foi possível consultar oportunidades.", nil)
 			return
@@ -38,6 +46,7 @@ func RegisterOportunidadesRoutes(router *gin.Engine, verificador auth.Verifier, 
 		c.JSON(http.StatusOK, dados)
 	})
 	group.GET("/oportunidades/:tipo/:id", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
 		tipo := c.Param("tipo")
 		if !tipoValido(tipo) {
 			WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Tipo de oportunidade inválido.", nil)
@@ -71,20 +80,20 @@ func tipoValido(tipo string) bool {
 
 func lerFiltros(c *gin.Context) (oportunidades.Filtros, bool) {
 	f := oportunidades.Filtros{
-		Tipo: strings.TrimSpace(c.DefaultQuery("tipo", "")),
-		Busca: strings.TrimSpace(c.DefaultQuery("busca", "")),
-		Categoria: strings.TrimSpace(c.Query("categoria")),
-		Prioridade: strings.TrimSpace(c.Query("prioridade")),
+		Tipo:        strings.TrimSpace(c.DefaultQuery("tipo", "")),
+		Busca:       strings.TrimSpace(c.DefaultQuery("busca", "")),
+		Categoria:   strings.TrimSpace(c.Query("categoria")),
+		Prioridade:  strings.TrimSpace(c.Query("prioridade")),
 		Localizacao: strings.TrimSpace(c.Query("localizacao")),
-		Ordem: c.DefaultQuery("ordem", "recentes"),
-		Pagina: 1,
-		Limite: 20,
+		Ordem:       c.DefaultQuery("ordem", "recentes"),
+		Pagina:      1,
+		Limite:      20,
 	}
 	if f.Tipo != "" && !tipoValido(f.Tipo) {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Tipo inválido.", nil)
 		return f, false
 	}
-	if f.Ordem != "recentes" && f.Ordem != "titulo" && f.Ordem != "prioridade" {
+	if f.Ordem != "recentes" && f.Ordem != "titulo" && f.Ordem != "prioridade" && f.Ordem != "proximidade" {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Ordenação inválida.", nil)
 		return f, false
 	}
@@ -100,9 +109,37 @@ func lerFiltros(c *gin.Context) (oportunidades.Filtros, bool) {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Filtro textual muito longo.", nil)
 		return f, false
 	}
-	if c.Query("distancia_maxima") != "" {
-		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Distância indisponível até a integração de geolocalização.", nil)
+	invalido := func() (oportunidades.Filtros, bool) {
+		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Coordenadas ou raio inválidos. Informe latitude/longitude válidas e raio em metros (1 a 200000).", nil)
 		return f, false
+	}
+	if c.Query("latitude") != "" || c.Query("longitude") != "" {
+		lat, err := strconv.ParseFloat(c.Query("latitude"), 64)
+		if err != nil || math.IsNaN(lat) || math.IsInf(lat, 0) || lat < -90 || lat > 90 {
+			return invalido()
+		}
+		lng, err := strconv.ParseFloat(c.Query("longitude"), 64)
+		if err != nil || math.IsNaN(lng) || math.IsInf(lng, 0) || lng < -180 || lng > 180 {
+			return invalido()
+		}
+		f.Latitude = &lat
+		f.Longitude = &lng
+	}
+	if c.Query("distancia_maxima") != "" {
+		raio, err := strconv.ParseFloat(c.Query("distancia_maxima"), 64)
+		if err != nil || math.IsNaN(raio) || math.IsInf(raio, 0) || raio < 1 || raio > 200000 || f.Latitude == nil {
+			return invalido()
+		}
+		f.DistanciaMaxima = &raio
+	}
+	if f.Ordem == "proximidade" && f.Latitude == nil {
+		return invalido()
+	}
+	if raw := c.Query("mapa"); raw != "" {
+		if raw != "true" && raw != "false" {
+			return invalido()
+		}
+		f.SomenteMapa = raw == "true"
 	}
 	if raw := c.Query("pagina"); raw != "" {
 		p, err := strconv.Atoi(raw)

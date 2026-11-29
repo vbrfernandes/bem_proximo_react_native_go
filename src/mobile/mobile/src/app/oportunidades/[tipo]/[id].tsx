@@ -1,4 +1,7 @@
-﻿import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+﻿import { AppButton } from "@/components/ui/AppButton";
+import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
+import { prepararDoacaoSimulada } from "@/modules/doacoes/doacoes.mock";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -13,9 +16,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 
-import { AppButton } from "@/components/ui/AppButton";
-import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
-import { prepararDoacaoSimulada } from "@/modules/doacoes/doacoes.mock";
 import {
   abrirConversaDaPublicacao,
   ConversasServiceError,
@@ -32,11 +32,6 @@ import type {
 import { UI, spacing } from "@/styles/tokens";
 
 const tipos: TipoOportunidade[] = ["pedido", "oferta", "campanha"];
-const titulos: Record<string, string> = {
-  pedido: "Detalhes do pedido",
-  oferta: "Detalhes da oferta",
-  campanha: "Detalhes da campanha",
-};
 
 function dataPublica(valor: string): string {
   const partes = valor.slice(0, 10).split("-");
@@ -124,39 +119,14 @@ export default function DetalheOportunidadeScreen() {
     }, [tipo, id, valido, revisao]),
   );
 
-  const totalNecessario =
-    detalhe?.tipo === "campanha"
-      ? detalhe.itens.reduce(
-          (total, item) =>
-            total +
-            ("quantidadeNecessaria" in item &&
-            typeof item.quantidadeNecessaria === "number"
-              ? item.quantidadeNecessaria
-              : 0),
-          0,
-        )
-      : 0;
-
-  const totalArrecadado =
-    detalhe?.tipo === "campanha"
-      ? detalhe.itens.reduce(
-          (total, item) =>
-            total +
-            ("quantidadeArrecadada" in item &&
-            typeof item.quantidadeArrecadada === "number"
-              ? item.quantidadeArrecadada
-              : 0),
-          0,
-        )
-      : 0;
-
-  const progressoGeral =
-    totalNecessario > 0
-      ? Math.min(totalArrecadado / totalNecessario, 1) * 100
-      : 0;
-
   function iniciarDoacaoSimulada(oportunidade: Oportunidade) {
-    if (!usuarioId) return;
+    if (!usuarioId) {
+      Alert.alert(
+        "Sessão indisponível",
+        "Entre novamente na sua conta para iniciar uma doação.",
+      );
+      return;
+    }
 
     const doacao = prepararDoacaoSimulada(oportunidade, usuarioId);
 
@@ -170,7 +140,9 @@ export default function DetalheOportunidadeScreen() {
 
     router.push({
       pathname: "/doacao/iniciar",
-      params: { publicacaoId: doacao.publicacao.id },
+      params: {
+        publicacaoId: doacao.publicacao.id,
+      },
     });
   }
 
@@ -358,25 +330,7 @@ export default function DetalheOportunidadeScreen() {
                     </Text>
                   </View>
                 ) : null}
-                {totalNecessario > 0 && (
-                  <View style={styles.cartao}>
-                    <View style={styles.linhaItemNecessario}>
-                      <Text style={styles.secao}>Arrecadado</Text>
-                      <Text style={styles.itemQuantidade}>
-                        {totalArrecadado} de {totalNecessario} itens
-                      </Text>
-                    </View>
 
-                    <View style={styles.barraProgresso}>
-                      <View
-                        style={[
-                          styles.barraProgressoPreenchida,
-                          { width: `${progressoGeral}%` },
-                        ]}
-                      />
-                    </View>
-                  </View>
-                )}
                 <View style={styles.cartao}>
                   <Text style={styles.secao}>Itens Necessários</Text>
 
@@ -422,7 +376,7 @@ export default function DetalheOportunidadeScreen() {
                               "quantidadeArrecadada" in item &&
                               typeof item.quantidadeArrecadada === "number" &&
                               necessario > 0
-                                ? `${arrecadado} de ${necessario}`
+                                ? `${arrecadado} de ${necessario} ${"id" in item ? item.unidade : ""}`
                                 : "id" in item
                                   ? `${item.quantidade} ${item.unidade}`
                                   : item.quantidade}
@@ -460,9 +414,7 @@ export default function DetalheOportunidadeScreen() {
                     })
                   )}
                 </View>
-
                 <View style={styles.cartaoResumo}>
-                  {/* Prazo */}
                   <View style={styles.linhaResumo}>
                     <SymbolView
                       name={{
@@ -473,18 +425,20 @@ export default function DetalheOportunidadeScreen() {
                       tintColor={UI.muted}
                       size={20}
                     />
-                    <Text style={styles.rotuloResumo}>Prazo</Text>
+                    <Text style={styles.rotuloResumo}>
+                      {"criado_em" in detalhe ? "Período" : "Prazo"}
+                    </Text>
                     <Text style={styles.valorResumo}>
-                      Até{" "}
                       {"criado_em" in detalhe
                         ? detalhe.campanha
-                          ? dataPublica(detalhe.campanha.fim)
+                          ? `${dataPublica(detalhe.campanha.inicio)} a ${dataPublica(detalhe.campanha.fim)}`
                           : "Não informado"
-                        : detalhe.campanha?.prazo || "Não informado"}
+                        : detalhe.campanha?.prazo
+                          ? `Até ${detalhe.campanha.prazo}`
+                          : "Não informado"}
                     </Text>
                   </View>
 
-                  {/* Entrega */}
                   <View style={styles.linhaResumo}>
                     <SymbolView
                       name={{
@@ -527,7 +481,6 @@ export default function DetalheOportunidadeScreen() {
             ) : (
               <>
                 <View style={styles.cartaoResumo}>
-                  {/* Quantidade */}
                   <View style={styles.linhaResumo}>
                     <SymbolView
                       name={{
@@ -618,114 +571,66 @@ export default function DetalheOportunidadeScreen() {
                     </Text>
                   </View>
                 </View>
+                <View style={styles.cartaoResponsavel}>
+                  <View style={styles.fotoResponsavel}>
+                    <SymbolView
+                      name={{
+                        ios: "person.fill",
+                        android: "person",
+                        web: "person",
+                      }}
+                      tintColor={UI.muted}
+                      size={27}
+                    />
+                  </View>
 
-                <View style={styles.cartao}>
-                  <Text style={styles.secao}>Contato</Text>
+                  <View style={styles.dadosResponsavel}>
+                    <Text style={styles.rotuloPublicado}>Publicado por</Text>
 
-                  <View style={styles.opcoesContato}>
-                    <View style={styles.opcaoContato}>
-                      <SymbolView
-                        name={{
-                          ios: "message.fill",
-                          android: "chat",
-                          web: "chat",
-                        }}
-                        tintColor={UI.teal}
-                        size={20}
-                      />
-                      <Text style={styles.textoOpcaoContato}>Chat</Text>
-                    </View>
+                    <Text style={styles.nomeResponsavel}>
+                      {"criado_em" in detalhe
+                        ? detalhe.autor_publico || "Participante da plataforma"
+                        : detalhe.responsavel}
+                    </Text>
+                  </View>
 
-                    <View style={styles.opcaoContato}>
-                      <SymbolView
-                        name={{
-                          ios: "phone.fill",
-                          android: "call",
-                          web: "call",
-                        }}
-                        tintColor={UI.teal}
-                        size={20}
-                      />
-                      <Text style={styles.textoOpcaoContato}>Telefone</Text>
-                    </View>
+                  <SymbolView
+                    name={{
+                      ios: "chevron.right",
+                      android: "chevron_right",
+                      web: "chevron_right",
+                    }}
+                    tintColor={UI.muted}
+                    size={20}
+                  />
+                </View>
 
-                    <View style={styles.opcaoContato}>
-                      <SymbolView
-                        name={{
-                          ios: "envelope.fill",
-                          android: "email",
-                          web: "email",
-                        }}
-                        tintColor={UI.teal}
-                        size={20}
-                      />
-                      <Text style={styles.textoOpcaoContato}>E-mail</Text>
-                    </View>
+                <View style={styles.balaoAjuda}>
+                  <SymbolView
+                    name={{
+                      ios: "heart.fill",
+                      android: "favorite",
+                      web: "favorite",
+                    }}
+                    tintColor="#B7791F"
+                    size={25}
+                  />
+
+                  <View style={styles.textoBalaoAjuda}>
+                    <Text style={styles.tituloBalaoAjuda}>
+                      {detalhe.tipo === "oferta"
+                        ? "Oferta pronta para ajudar"
+                        : "Ajude com o que puder"}
+                    </Text>
+
+                    <Text style={styles.descricaoBalaoAjuda}>
+                      {detalhe.tipo === "oferta"
+                        ? "Confira os detalhes e entre em contato para combinar a melhor forma de entrega."
+                        : "Confira os detalhes e entre em contato para combinar a melhor forma de apoio."}
+                    </Text>
                   </View>
                 </View>
               </>
-            )}
-
-            <View style={styles.cartaoResponsavel}>
-              <View style={styles.fotoResponsavel}>
-                <SymbolView
-                  name={{
-                    ios: "person.fill",
-                    android: "person",
-                    web: "person",
-                  }}
-                  tintColor={UI.muted}
-                  size={27}
-                />
-              </View>
-
-              <View style={styles.dadosResponsavel}>
-                <Text style={styles.rotuloPublicado}>Publicado por</Text>
-
-                <Text style={styles.nomeResponsavel}>
-                  {"criado_em" in detalhe
-                    ? detalhe.autor_publico || "Participante da plataforma"
-                    : detalhe.responsavel}
-                </Text>
-              </View>
-
-              <SymbolView
-                name={{
-                  ios: "chevron.right",
-                  android: "chevron_right",
-                  web: "chevron_right",
-                }}
-                tintColor={UI.muted}
-                size={20}
-              />
-            </View>
-
-            {detalhe.tipo !== "campanha" && (
-              <View style={styles.balaoAjuda}>
-                <SymbolView
-                  name={{
-                    ios: "heart.fill",
-                    android: "favorite",
-                    web: "favorite",
-                  }}
-                  tintColor="#B7791F"
-                  size={25}
-                />
-
-                <View style={styles.textoBalaoAjuda}>
-                  <Text style={styles.tituloBalaoAjuda}>
-                    {detalhe.tipo === "oferta"
-                      ? "Oferta pronta para ajudar"
-                      : "Ajude com o que puder"}
-                  </Text>
-
-                  <Text style={styles.descricaoBalaoAjuda}>
-                    {detalhe.tipo === "oferta"
-                      ? "Confira os detalhes e entre em contato para combinar a melhor forma de entrega."
-                      : "Confira os detalhes e entre em contato para combinar a melhor forma de apoio."}
-                  </Text>
-                </View>
-              </View>
             )}
             <Pressable
               accessibilityRole="button"
@@ -762,6 +667,14 @@ export default function DetalheOportunidadeScreen() {
               />
               <Text style={styles.textoReportar}>Reportar publicação</Text>
             </Pressable>
+            {"statusDetalhe" in detalhe === false &&
+              (detalhe.tipo === "pedido" || detalhe.tipo === "oferta") &&
+              usuarioId && (
+                <AppButton
+                  title="Iniciar doação simulada"
+                  onPress={() => iniciarDoacaoSimulada(detalhe as Oportunidade)}
+                />
+              )}
             <Pressable
               accessibilityRole="button"
               accessibilityState={{
@@ -887,21 +800,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     fontSize: 15,
   },
-  botaoVoltarInferior: {
-    backgroundColor: UI.surface,
-    borderWidth: 1,
-    borderColor: UI.navigation,
-    padding: spacing.lg,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: spacing.xs,
-  },
-  botaoVoltarInferiorTexto: {
-    color: UI.navigation,
-    fontWeight: "800",
-    fontSize: 15,
-  },
   botaoReportar: {
     flexDirection: "row",
     alignItems: "center",
@@ -978,28 +876,6 @@ const styles = StyleSheet.create({
     color: UI.navy,
     fontSize: 16,
     fontWeight: "800",
-  },
-  opcoesContato: {
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  opcaoContato: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.xs,
-    backgroundColor: UI.softBackground,
-    borderWidth: 1,
-    borderColor: UI.border,
-    borderRadius: 14,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
-  },
-  textoOpcaoContato: {
-    color: UI.navy,
-    fontSize: 12,
-    fontWeight: "700",
   },
   aviso: { color: UI.muted, fontSize: 11, textAlign: "center", lineHeight: 18 },
   imagemPlaceholder: {

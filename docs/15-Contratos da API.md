@@ -721,6 +721,8 @@ Requer Bearer. `tipo` pertence ao mesmo domínio; `id` é UUID de publicação o
 
 No detalhe, `autor_publico` contém o nome fantasia de uma instituição ou o rótulo `Pessoa participante`. Para campanhas, `campanha` contém as datas (AAAA-MM-DD) e a forma de entrega. A listagem omite esses campos. O perfil completo de instituição usa `GET /instituicoes/:id`.
 
+Os itens de listagem e detalhe também preservam `condicao` (`NOVO`, `SEMINOVO`, `USADO_BOM_ESTADO`) e `tamanho` quando preenchidos. Esses campos são dados do item, sem contatos privados. Nas telas 15–17, as situações são traduzidas para Disponível/Aberto/Aberta; o responsável público aparece nos três tipos. O chat e a denúncia preservam as rotas existentes. Telefone/e-mail permanecem desabilitados enquanto não houver contato público autorizado no contrato; não são inferidos da conta. Não há selo de verificação nem progresso fictícios. O fluxo de doação real e envio de feedback permanece nas integrações #225/#226; os detalhes não iniciam mais doações simuladas.
+
 Modelo de oportunidade, sem pressupor registros de exemplo:
 
 ```ts
@@ -741,6 +743,8 @@ interface Oportunidade {
   itens: Array<{
     id: string; nome: string; quantidade: number; unidade: string; // id do item do catálogo
     categoria: string; prioridade?: string | null;
+    condicao?: 'NOVO' | 'SEMINOVO' | 'USADO_BOM_ESTADO' | null;
+    tamanho?: string | null;
   }>;
 }
 ```

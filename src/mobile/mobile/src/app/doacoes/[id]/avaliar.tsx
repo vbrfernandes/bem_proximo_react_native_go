@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { CampoFeedback, estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
-import { doacaoConcluidaSimulada } from '@/mocks/doacoes';
+import { useDoacoesSimuladas } from '@/mocks/doacoes';
+import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
 import { Avatar } from '@/modules/mensagens/components/Avatar';
 import { spacing, UI } from '@/styles/tokens';
 
@@ -14,8 +15,9 @@ const opcoes = ['Pontual', 'Cordial', 'Item como descrito', 'Combinou bem'] as c
 type Opcao = (typeof opcoes)[number];
 
 export default function AvaliarDoacaoScreen() {
-  const { id, simularErro } = useLocalSearchParams<{ id: string; simularErro?: string }>();
-  const doacao = id === doacaoConcluidaSimulada.id ? doacaoConcluidaSimulada : null;
+  const { id, simularErro, origem } = useLocalSearchParams<{ id: string; simularErro?: string; origem?: string }>();
+  const { sessao } = useSessao();
+  const doacao = useDoacoesSimuladas(sessao?.user.id).find((item) => item.id === id && item.situacao === 'CONCLUIDA');
   const [nota, setNota] = useState(0);
   const [comentario, setComentario] = useState('');
   const [opcoesSelecionadas, setOpcoesSelecionadas] = useState<Opcao[]>([]);
@@ -25,7 +27,12 @@ export default function AvaliarDoacaoScreen() {
 
   function voltar() {
     if (router.canGoBack()) router.back();
+    else if (origem === 'historico') router.replace('/principal/perfil/historico');
     else router.replace('/principal/explorar');
+  }
+
+  function finalizar() {
+    router.replace('/principal/perfil/historico');
   }
 
   function enviar() {
@@ -40,6 +47,12 @@ export default function AvaliarDoacaoScreen() {
     }
     setErro('');
     setEnviado(true);
+    Alert.alert(
+      'Avaliação enviada',
+      'Sua avaliação foi registrada nesta simulação.',
+      [{ text: 'Ver histórico', onPress: finalizar }],
+      { cancelable: false },
+    );
   }
 
   const podeAvaliar = !!doacao && !enviado;
@@ -54,7 +67,7 @@ export default function AvaliarDoacaoScreen() {
       rodape={
         <>
           {podeAvaliar ? <AppButton title="Enviar avaliação" onPress={enviar} /> : null}
-          <Pressable accessibilityRole="button" onPress={voltar} style={estilosFeedback.acaoSecundaria}>
+          <Pressable accessibilityRole="button" onPress={doacao ? finalizar : voltar} style={estilosFeedback.acaoSecundaria}>
             <Text style={estilosFeedback.acaoTexto}>{podeAvaliar ? 'Pular' : 'Voltar'}</Text>
           </Pressable>
         </>

@@ -28,6 +28,8 @@ import type {
   TipoOportunidade,
 } from "@/modules/oportunidades/types";
 
+type PublicacaoExibida = Oportunidade;
+
 const categoriasExplorar: {
   id: TipoOportunidade;
   label: string;
@@ -38,16 +40,20 @@ const categoriasExplorar: {
   { id: "instituicao", label: "Instituições" },
 ];
 
-function rotuloSituacao(item: Oportunidade): string {
+function rotuloSituacao(item: PublicacaoExibida): string {
   if (item.tipo === "pedido") {
     switch (item.prioridade) {
       case "URGENTE":
+      case "Urgente":
         return "Urgente";
       case "ALTA":
+      case "Alta":
         return "Alta";
       case "MEDIA":
+      case "Média":
         return "Média";
       case "BAIXA":
+      case "Baixa":
         return "Baixa";
       default:
         return "Pedido";
@@ -58,7 +64,7 @@ function rotuloSituacao(item: Oportunidade): string {
     return "Instituição";
   }
 
-  return item.status === "ATIVA" ? "Ativa" : item.status;
+  return item.status === "ATIVA" ? "Ativa" : (item.status ?? "");
 }
 
 export default function ExplorarScreen() {
@@ -72,7 +78,7 @@ export default function ExplorarScreen() {
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
-  const [publicacoes, setPublicacoes] = useState<Oportunidade[]>([]);
+  const [publicacoes, setPublicacoes] = useState<PublicacaoExibida[]>([]);
   const [proximaPagina, setProximaPagina] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [carregandoMais, setCarregandoMais] = useState(false);
@@ -124,6 +130,7 @@ export default function ExplorarScreen() {
     controlador.current?.abort();
     controlador.current = atual;
     emPaginacao.current = false;
+
     setCarregando(true);
     setCarregandoMais(false);
     setErro(null);
@@ -133,21 +140,23 @@ export default function ExplorarScreen() {
     listarOportunidades(parametros(1), atual.signal)
       .then((pagina) => {
         if (atual.signal.aborted) return;
+
         setPublicacoes(pagina.dados);
         setProximaPagina(pagina.proxima_pagina);
       })
       .catch((e: unknown) => {
-        if (!atual.signal.aborted) {
-          setErro(
-            e instanceof Error
-              ? e
-              : new Error("Falha ao carregar oportunidades."),
-          );
-        }
+        if (atual.signal.aborted) return;
+
+        setErro(
+          e instanceof Error
+            ? e
+            : new Error("Falha ao carregar oportunidades."),
+        );
       })
       .finally(() => {
         if (!atual.signal.aborted) setCarregando(false);
       });
+
     return () => atual.abort();
   }, [parametros, revisao]);
 
@@ -200,15 +209,21 @@ export default function ExplorarScreen() {
     },
     [proximaPagina, carregando, erro, parametros],
   );
-
   const abrirDetalhe = useCallback((item: Oportunidade) => {
     if (item.tipo === "instituicao") {
-      router.push({ pathname: "/instituicoes/[id]", params: { id: item.id } });
+      router.push({
+        pathname: "/instituicoes/[id]",
+        params: { id: item.id },
+      });
       return;
     }
+
     router.push({
       pathname: "/oportunidades/[tipo]/[id]",
-      params: { tipo: item.tipo, id: item.id },
+      params: {
+        tipo: item.tipo,
+        id: item.id,
+      },
     });
   }, []);
 

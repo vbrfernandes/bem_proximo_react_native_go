@@ -46,6 +46,10 @@ function InicioDoacaoContexto() {
       let ativo = true;
       const controller = new AbortController();
       foco.current = controller.signal;
+      trava.current = false;
+      setOcupado(false);
+      setCarregando(true);
+      setContexto(null);
       async function carregar() {
         try {
           if (!usuario || (!publicacaoId && !conversaId))
@@ -116,8 +120,10 @@ function InicioDoacaoContexto() {
     } catch (e) {
       if (!signal.aborted) setErro(e instanceof Error ? e.message : "Não foi possível iniciar.");
     } finally {
-      trava.current = false;
-      if (!signal.aborted) setOcupado(false);
+      if (foco.current === signal && !signal.aborted) {
+        trava.current = false;
+        setOcupado(false);
+      }
     }
   }
   return (

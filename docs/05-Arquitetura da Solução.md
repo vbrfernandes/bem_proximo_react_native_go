@@ -660,7 +660,7 @@ Usuario "2" -- "0..*" Conversa : participa
 
 Publicacao "1" --> "0..*" Conversa : origina
 
-Conversa "0..1" -- "0..1" Doacao : resulta_em
+Conversa "0..1" -- "0..*" Doacao : resulta_em
 
 
 %% =========================================================
@@ -1079,10 +1079,10 @@ Por esse motivo, `DOACAO` possui a referência opcional `conversa_id`.
 
 A regra definida para o modelo estabelece que:
 
-- uma conversa pode resultar em no máximo uma doação;
+- uma conversa pode originar várias doações ao longo do tempo, com no máximo uma em andamento;
 - uma doação pode estar relacionada a no máximo uma conversa.
 
-No modelo relacional, essa regra poderá ser implementada utilizando `DOACAO.conversa_id` como chave estrangeira opcional e com restrição de unicidade (`UNIQUE`).
+A chave estrangeira `DOACAO.conversa_id` é opcional. Um índice único parcial restringe as doações em negociação, aguardando entrega ou aguardando confirmação.
 
 Assim, várias conversas podem ser iniciadas a partir de uma mesma publicação, mas cada negociação permanece independente.
 
@@ -1243,7 +1243,7 @@ As cardinalidades representam a quantidade de ocorrências de uma entidade que p
 | `USUARIO` | `1 : 0..*` | `CONVERSA_PARTICIPANTE` | Um usuário pode participar de várias conversas. Cada registro de participação referencia um único usuário. |
 | `CONVERSA` | `1 : 1..*` | `MENSAGEM` | Uma conversa contém uma ou mais mensagens ao longo de sua utilização. Cada mensagem pertence a uma única conversa. |
 | `USUARIO` | `1 : 0..*` | `MENSAGEM` | Um usuário pode enviar várias mensagens. Cada mensagem possui um único remetente. |
-| `CONVERSA` | `0..1 : 0..1` | `DOACAO` | Uma conversa pode resultar em, no máximo, uma doação, e uma doação pode estar associada a, no máximo, uma conversa. |
+| `CONVERSA` | `0..1 : 0..*` | `DOACAO` | Uma conversa pode originar várias doações, com apenas uma em andamento; cada doação referencia no máximo uma conversa. |
 | `USUARIO` | `1 : 0..*` | `AVALIACAO` — avaliador | Um usuário pode realizar várias avaliações. Cada avaliação possui um único avaliador. |
 | `USUARIO` | `1 : 0..*` | `AVALIACAO` — avaliado | Um usuário pode receber várias avaliações. Cada avaliação possui um único usuário avaliado. |
 | `DOACAO` | `0..1 : 0..*` | `AVALIACAO` | Uma avaliação pode estar associada a uma doação, enquanto uma doação pode possuir avaliações relacionadas. |
@@ -1429,6 +1429,10 @@ erDiagram
         DECIMAL latitude "opcional"
         DECIMAL longitude "opcional"
         GEOGRAPHY localizacao "gerada automaticamente"
+        BOOLEAN principal
+        TIMESTAMPTZ criado_em
+        TIMESTAMPTZ geocodificar_apos
+        TIMESTAMPTZ geocodificado_em "opcional"
     }
 
 
@@ -1504,11 +1508,15 @@ erDiagram
         UUID publicacao_id FK
         UUID doador_id FK
         UUID donatario_id FK
-        UUID conversa_id FK "opcional e UNIQUE"
+        UUID conversa_id FK "opcional; uma doacao em andamento"
         StatusDoacao status
         TIMESTAMPTZ iniciada_em
         TIMESTAMPTZ confirmada_em "opcional"
         TIMESTAMPTZ concluida_em "opcional"
+        INT versao
+        VARCHAR forma_entrega "opcional"
+        DATE data_combinada "opcional"
+        VARCHAR observacao
     }
 
     ITEM_DOACAO {
@@ -1556,6 +1564,7 @@ erDiagram
         UUID doacao_id FK "opcional"
         INT nota
         TEXT comentario "opcional"
+        TEXT_ARRAY feedback
         TIMESTAMPTZ criada_em
     }
 
@@ -1634,7 +1643,7 @@ erDiagram
 
     USUARIO ||--o{ MENSAGEM : "envia"
 
-    CONVERSA o|--o| DOACAO : "pode resultar em"
+    CONVERSA o|--o{ DOACAO : "pode resultar em"
 
 
     %% =========================================================
@@ -1655,6 +1664,42 @@ erDiagram
     USUARIO ||--o{ DENUNCIA : "registra"
 
     PUBLICACAO ||--o{ DENUNCIA : "recebe"
+
+    INICIO_DOACAO {
+        UUID id PK
+        UUID usuario_id FK
+        UUID conversa_id FK
+        UUID doacao_id FK
+        JSONB itens
+    }
+    PREFERENCIA_LOCALIZACAO {
+        UUID usuario_id PK, FK
+        BOOLEAN usar_localizacao
+        BOOLEAN aparecer_mapa
+        TIMESTAMPTZ atualizado_em
+    }
+    GEOCODIFICACAO_COTA {
+        TEXT provedor PK
+        DATE dia PK
+        INT solicitacoes
+        TIMESTAMPTZ ultima_solicitacao
+    }
+    PUBLICACAO_EVENTO {
+        BIGINT id PK
+        UUID publicacao_id FK
+        TEXT tipo
+        StatusPublicacao status_anterior
+        StatusPublicacao status_novo
+        TEXT situacao_anterior
+        TEXT situacao_nova
+        TIMESTAMPTZ registrado_em
+        TEXT motivo
+    }
+    USUARIO ||--o{ INICIO_DOACAO : "solicita"
+    CONVERSA ||--o{ INICIO_DOACAO : "identifica"
+    DOACAO ||--o{ INICIO_DOACAO : "retoma"
+    USUARIO ||--o| PREFERENCIA_LOCALIZACAO : "configura"
+    PUBLICACAO ||--o{ PUBLICACAO_EVENTO : "registra"
 ```
 
 ### Como interpretar as cardinalidades
@@ -1696,12 +1741,12 @@ Uma `PUBLICACAO` pode originar **zero ou várias doações**. Essa estrutura per
 
 ---
 
-`CONVERSA o|--o| DOACAO`
+`CONVERSA o|--o{ DOACAO`
 
 A associação entre `CONVERSA` e `DOACAO` é opcional nos dois sentidos:
 
 - uma conversa pode não resultar em uma doação;
-- uma conversa pode resultar em, no máximo, uma doação;
+- uma conversa pode originar várias doações, com apenas uma em andamento;
 - uma doação pode não possuir conversa associada;
 - quando associada, uma doação referencia, no máximo, uma conversa.
 
@@ -1721,7 +1766,7 @@ A associação entre `CONVERSA` e `DOACAO` é opcional nos dois sentidos:
 
 > **Conversa e doação**
 >
-> A regra de que uma conversa pode originar, no máximo, uma doação deverá ser garantida no modelo relacional por meio de uma restrição `UNIQUE` aplicada a `DOACAO.conversa_id`.
+> O índice único parcial sobre `DOACAO.conversa_id` impede negociações simultâneas na mesma conversa, preservando doações encerradas.
 
 ## Esquema Relacional
 
@@ -1858,6 +1903,10 @@ ENDERECO (
     estado,
     latitude            NULL,
     longitude           NULL,
+    principal,
+    criado_em,
+    geocodificar_apos,
+    geocodificado_em      NULL,
     localizacao          GERADA
 )
 ```
@@ -1874,7 +1923,8 @@ ENDERECO (
 
 - cada endereço pertence a um único usuário;
 - um usuário pode possuir vários endereços;
-- `complemento`, `latitude` e `longitude` são opcionais;
+- `cep`, `logradouro`, `numero`, `complemento`, `latitude` e `longitude` são opcionais;
+- cada usuário tem no máximo um endereço principal;
 - `localizacao` é gerada pelo PostGIS quando latitude e longitude são informadas.
 
 ---
@@ -2085,11 +2135,15 @@ DOACAO (
     publicacao_id       FK -> PUBLICACAO.id,
     doador_id           FK -> USUARIO.id,
     donatario_id        FK -> USUARIO.id,
-    conversa_id         FK -> CONVERSA.id NULL UK,
+    conversa_id         FK -> CONVERSA.id NULL,
     status,
     iniciada_em,
     confirmada_em       NULL,
-    concluida_em        NULL
+    concluida_em        NULL,
+    versao,
+    forma_entrega       NULL,
+    data_combinada      NULL,
+    observacao
 )
 ```
 
@@ -2110,11 +2164,11 @@ DOACAO (
 - cada doação possui um usuário no papel de doador;
 - cada doação possui um usuário no papel de donatário;
 - `conversa_id` é opcional;
-- `conversa_id` deve possuir restrição `UNIQUE` quando informado;
+- apenas uma doação em andamento pode utilizar a mesma conversa;
 - `status` utiliza o domínio `StatusDoacao`;
 - `confirmada_em` e `concluida_em` são opcionais.
 
-A restrição de unicidade sobre `conversa_id` garante que uma mesma conversa não possa originar mais de uma doação.
+A unicidade parcial permite novas doações na conversa após a conclusão ou o cancelamento da anterior.
 
 ---
 
@@ -2245,6 +2299,7 @@ AVALIACAO (
     doacao_id           FK -> DOACAO.id NULL,
     nota,
     comentario          NULL,
+    feedback,
     criada_em
 )
 ```
@@ -2265,7 +2320,9 @@ AVALIACAO (
 - cada avaliação possui um usuário avaliado;
 - `doacao_id` é opcional;
 - uma doação pode possuir avaliações associadas;
-- `comentario` é opcional.
+- `comentario` é opcional, limitado a 2.000 caracteres;
+- `feedback` contém opções conforme o tipo de avaliação;
+- a avaliação é única por autor/instituição ou autor/doação.
 
 ---
 
@@ -2361,7 +2418,7 @@ Entre eles estão:
 - `USUARIO.email`;
 - `USUARIO_CPF.cpf`;
 - `USUARIO_CNPJ.cnpj`;
-- `DOACAO.conversa_id`, quando informado;
+- `DOACAO.conversa_id`, para doações em andamento;
 - a combinação (`conversa_id`, `usuario_id`) em `CONVERSA_PARTICIPANTE`.
 
 ---
@@ -2457,6 +2514,8 @@ No modelo físico PostgreSQL, essas restrições poderão ser implementadas util
 
 ---
 
+As tabelas de apoio `INICIO_DOACAO`, `PREFERENCIA_LOCALIZACAO`, `GEOCODIFICACAO_COTA` e `PUBLICACAO_EVENTO` e suas restrições estão detalhadas no Modelo Físico abaixo.
+
 ### Representação Consolidada
 
 De forma resumida, o Esquema Relacional do **Bem Próximo** pode ser representado da seguinte maneira:
@@ -2503,6 +2562,10 @@ ENDERECO(
     estado,
     latitude,
     longitude,
+    principal,
+    criado_em,
+    geocodificar_apos,
+    geocodificado_em,
     localizacao
 )
 
@@ -2584,11 +2647,15 @@ DOACAO(
     publicacao_id FK -> PUBLICACAO.id,
     doador_id FK -> USUARIO.id,
     donatario_id FK -> USUARIO.id,
-    conversa_id FK UK -> CONVERSA.id,
+    conversa_id FK -> CONVERSA.id,
     status,
     iniciada_em,
     confirmada_em,
-    concluida_em
+    concluida_em,
+    versao,
+    forma_entrega,
+    data_combinada,
+    observacao
 )
 
 ITEM_DOACAO(
@@ -2605,6 +2672,7 @@ AVALIACAO(
     doacao_id FK -> DOACAO.id,
     nota,
     comentario,
+    feedback,
     criada_em
 )
 
@@ -2640,6 +2708,8 @@ Além de documentar tabelas e tipos, este documento registra decisões de implem
 > Este documento deve ser utilizado como fonte de referência durante a manutenção das migrations SQL, das estruturas de acesso a dados do backend e das futuras migrations do projeto.
 
 ---
+
+Conferência de 29/11/2026: 27 migrations registradas no banco. Os arquivos já aplicados de doações, avaliações, localização e histórico foram preservados com o conteúdo original. A presença do esquema não comprova a conclusão das integrações do aplicativo.
 
 ## Tecnologias e padrões
 
@@ -2850,16 +2920,22 @@ As tabelas `campanha` e `denuncia` são criadas pela migration `20261030161542_c
 |---|---|---|
 | `id` | `UUID` | PK |
 | `usuario_id` | `UUID` | FK → `usuario.id` |
-| `cep` | `VARCHAR(8)` | `NOT NULL` |
-| `logradouro` | `VARCHAR(200)` | `NOT NULL` |
-| `numero` | `VARCHAR(20)` | `NOT NULL` |
+| `cep` | `VARCHAR(8)` | opcional; oito dígitos quando informado |
+| `logradouro` | `VARCHAR(200)` | opcional |
+| `numero` | `VARCHAR(20)` | opcional |
 | `complemento` | `VARCHAR(100)` | opcional |
 | `bairro` | `VARCHAR(100)` | `NOT NULL` |
 | `cidade` | `VARCHAR(100)` | `NOT NULL` |
 | `estado` | `CHAR(2)` | `NOT NULL` |
 | `latitude` | `NUMERIC(9,6)` | opcional |
 | `longitude` | `NUMERIC(9,6)` | opcional |
-| `localizacao` | `GEOGRAPHY(POINT,4326)` | gerada automaticamente a partir de latitude e longitude quando ambas estão informadas |
+| `localizacao` | `GEOGRAPHY(POINT,4326)` | gerada a partir das coordenadas |
+| `principal` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE`; no máximo um por usuário |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+| `geocodificar_apos` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+| `geocodificado_em` | `TIMESTAMPTZ` | opcional |
+
+Alterar os dados do endereço invalida as coordenadas e agenda nova geocodificação. Coordenadas de pessoas físicas são privadas.
 
 ### Restrições
 
@@ -2882,6 +2958,7 @@ CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180);
 | `status` | `status_publicacao` | `DEFAULT 'ATIVA'` |
 | `criado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 | `atualizado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
+| `motivo_cancelamento` | `VARCHAR(150)` | opcional; não vazio e somente com status `CANCELADA` |
 
 ---
 
@@ -3010,11 +3087,17 @@ CHECK (length(trim(conteudo)) > 0);
 | `publicacao_id` | `UUID` | FK → `publicacao.id` |
 | `doador_id` | `UUID` | FK → `usuario.id` |
 | `donatario_id` | `UUID` | FK → `usuario.id` |
-| `conversa_id` | `UUID` | FK → `conversa.id`, opcional, `UNIQUE` |
+| `conversa_id` | `UUID` | FK → `conversa.id`, opcional; única entre doações em andamento |
 | `status` | `status_doacao` | `DEFAULT 'EM_NEGOCIACAO'` |
 | `iniciada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 | `confirmada_em` | `TIMESTAMPTZ` | opcional |
 | `concluida_em` | `TIMESTAMPTZ` | opcional |
+| `versao` | `INTEGER` | `NOT NULL`, `DEFAULT 1`, maior que zero |
+| `forma_entrega` | `VARCHAR(50)` | opcional: `Retirada combinada` ou `Entrega combinada` |
+| `data_combinada` | `DATE` | preenchida junto com `forma_entrega` |
+| `observacao` | `VARCHAR(1000)` | `NOT NULL`, `DEFAULT ''` |
+
+Uma conversa admite novas doações após o encerramento da anterior. A API valida participantes, saldo e transições de situação.
 
 ```sql
 CHECK (doador_id <> donatario_id);
@@ -3048,14 +3131,15 @@ O backend deverá controlar o saldo disponível em transação para impedir quan
 | `avaliado_id` | `UUID` | FK → `usuario.id` |
 | `doacao_id` | `UUID` | FK → `doacao.id`, opcional |
 | `nota` | `INTEGER` | `NOT NULL` |
-| `comentario` | `TEXT` | opcional |
+| `comentario` | `TEXT` | opcional, até 2.000 caracteres |
+| `feedback` | `TEXT[]` | `NOT NULL`, `DEFAULT '{}'`; opções conforme o tipo de avaliação |
 | `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 
 ```sql
 CHECK (avaliador_id <> avaliado_id);
 ```
 
-> A faixa da nota foi definida de 1 a 5.
+A nota vai de 1 a 5. Com `doacao_id` nulo, a avaliação é institucional e única por autor/instituição; com doação, é única por autor/doação. O feedback aceita até três opções institucionais ou quatro de doação, sem elementos nulos. A API verifica elegibilidade e o destino avaliado.
 
 ---
 
@@ -3071,13 +3155,67 @@ CHECK (avaliador_id <> avaliado_id);
 | `status` | `status_denuncia` | `DEFAULT 'PENDENTE'` |
 | `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 
-Os textos de `motivo` e `descricao` não podem estar vazios após remover espaços nas extremidades (`CHECK` com `TRIM`). A tabela usa RLS habilitada, com políticas específicas a definir quando implementarmos os fluxos.
+O motivo não pode estar vazio. A descrição aceita texto vazio, mas não `NULL`, e tem limite de 2.000 caracteres. O índice de reenvio apoia a identificação de denúncias repetidas pela API.
+
+---
+
+## `inicio_doacao`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | `UUID` | PK; identificador da solicitação |
+| `usuario_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
+| `conversa_id` | `UUID` | `NOT NULL`, FK → `conversa.id` |
+| `doacao_id` | `UUID` | `NOT NULL`, FK → `doacao.id` |
+| `itens` | `JSONB` | `NOT NULL`, array |
+
+Relaciona solicitações à negociação criada ou retomada, evitando duplicação por repetição de envio.
+
+## `preferencia_localizacao`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `usuario_id` | `UUID` | PK, FK → `usuario.id`, `ON DELETE CASCADE` |
+| `usar_localizacao` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` |
+| `aparecer_mapa` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` |
+| `atualizado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+As duas preferências são independentes.
+
+## `geocodificacao_cota`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `provedor` | `TEXT` | PK composta, somente `geoapify` |
+| `dia` | `DATE` | PK composta |
+| `solicitacoes` | `INTEGER` | `NOT NULL`, maior ou igual a zero |
+| `ultima_solicitacao` | `TIMESTAMPTZ` | `NOT NULL` |
+
+Contador operacional diário, sem endereços ou coordenadas.
+
+## `publicacao_evento`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | `BIGINT` | PK, identidade gerada automaticamente |
+| `publicacao_id` | `UUID` | `NOT NULL`, FK → `publicacao.id`, `ON DELETE CASCADE` |
+| `tipo` | `TEXT` | `CRIACAO`, `STATUS`, `SITUACAO` ou `CRIACAO_LEGADA` |
+| `status_anterior`, `status_novo` | `status_publicacao` | opcionais conforme o tipo |
+| `situacao_anterior`, `situacao_nova` | `TEXT` | status da publicação ou `EM_ANDAMENTO`, conforme o evento |
+| `registrado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT clock_timestamp()` |
+| `motivo` | `TEXT` | opcional, somente para cancelamento |
+
+O trigger registra criação e mudança de status; a API registra mudanças de situação derivadas de doações. Registros legados preservam a data de criação sem inventar transições anteriores. Há no máximo um evento de criação por publicação.
+
+### Acesso às estruturas da Etapa 4
+
+As novas tabelas usam RLS e não permitem acesso direto por `anon` ou `authenticated`. Doações, itens de doação, avaliações e denúncias também têm acesso direto revogado; as operações passam pela API autenticada.
 
 ---
 
 # Índices principais
 
-Esta relação apresenta **os índices efetivamente criados pelas migrations**, usando os nomes reais do banco (sem renomear índices existentes). Os índices de PK e de restrições `UNIQUE` são criados automaticamente pelo PostgreSQL e não estão repetidos aqui.
+Esta relação apresenta **os índices efetivamente criados pelas migrations**, usando os nomes reais do banco (sem renomear índices existentes). Os índices de PK e de restrições `UNIQUE` são criados automaticamente pelo PostgreSQL e não estão repetidos aqui; os índices únicos parciais ou por expressão estão incluídos.
 
 | Índice | Tabela e coluna(s) | Método |
 |---|---|---|
@@ -3099,6 +3237,17 @@ Esta relação apresenta **os índices efetivamente criados pelas migrations**, 
 | `idx_avaliacao_doacao_id` | `avaliacao(doacao_id)` | BTREE |
 | `idx_denuncia_usuario_id` | `denuncia(usuario_id)` | BTREE |
 | `idx_denuncia_publicacao_id` | `denuncia(publicacao_id)` | BTREE |
+| `uq_endereco_principal_por_usuario` | `endereco(usuario_id) WHERE principal` | BTREE único |
+| `idx_endereco_geocodificar` | `endereco(geocodificar_apos) WHERE geocodificado_em IS NULL` | BTREE |
+| `uq_categoria_nome` | `categoria(LOWER(nome))` | BTREE único |
+| `uq_item_categoria_nome` | `item(categoria_id, LOWER(nome))` | BTREE único |
+| `uq_doacao_conversa_em_andamento` | `doacao(conversa_id)` nos três estados em andamento | BTREE único |
+| `uq_avaliacao_institucional_autor` | `avaliacao(avaliador_id, avaliado_id) WHERE doacao_id IS NULL` | BTREE único |
+| `uq_avaliacao_doacao_autor` | `avaliacao(avaliador_id, doacao_id) WHERE doacao_id IS NOT NULL` | BTREE único |
+| `idx_avaliacao_institucional_recente` | `avaliacao(avaliado_id, criada_em DESC, id DESC) WHERE doacao_id IS NULL` | BTREE |
+| `idx_denuncia_reenvio` | `denuncia(usuario_id, publicacao_id, motivo)` | BTREE |
+| `idx_publicacao_evento_ordem` | `publicacao_evento(publicacao_id, id)` | BTREE |
+| `idx_publicacao_evento_criacao` | `publicacao_evento(publicacao_id)` para criação atual ou legada | BTREE único |
 
 Os índices `idx_conversa_publicacao_id`, `idx_conversa_participante_usuario_id` e `idx_mensagem_conversa_enviada_em` constavam na proposta anterior, mas **não estão criados nas migrations atuais**. Devem ser considerados somente em uma etapa de otimização, após avaliação das consultas reais.
 
@@ -3233,6 +3382,8 @@ USING GIST(localizacao);
 24. Triggers
 ```
 
+As migrations posteriores acrescentam endereço principal, catálogo fixo, motivo de cancelamento, dados de negociação e `inicio_doacao`, feedback e índices de avaliações, preferências/geocodificação e `publicacao_evento`.
+
 ---
 
 
@@ -3339,5 +3490,3 @@ Para garantir que as subcaracterísticas selecionadas sejam atendidas, algumas m
 - Taxa de compatibilidade operacional: Percentual de execução estável do aplicativo nas versões suportadas do Android e iOS.
 
 Ao adotar essas práticas e acompanhar continuamente essas métricas, o Bem Próximo garantirá um alto padrão de qualidade, proporcionando aos usuários uma experiência confiável, segura e eficiente no apoio a causas sociais.
-
-O campo opcional `PUBLICACAO.motivo_cancelamento` registra o motivo informado pelo responsável ao cancelar, sem excluir a publicação ou alterar doações vinculadas.

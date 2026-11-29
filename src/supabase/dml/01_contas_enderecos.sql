@@ -77,6 +77,49 @@ BEGIN
   END IF;
 END $$;
 
+-- Endereco principal: troca atomica e restricao de unicidade.
+UPDATE public.endereco SET principal = TRUE
+WHERE id = '550e8400-e29b-41d4-a716-44665544d110';
+INSERT INTO public.endereco (id, usuario_id, bairro, cidade, estado)
+VALUES ('550e8400-e29b-41d4-a716-44665544d112',
+        '550e8400-e29b-41d4-a716-44665544d101', 'Centro', 'Belo Horizonte', 'MG');
+DO $$
+BEGIN
+  BEGIN
+    UPDATE public.endereco SET principal = TRUE
+    WHERE id = '550e8400-e29b-41d4-a716-44665544d112';
+    RAISE EXCEPTION 'Dois enderecos principais foram aceitos';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+END $$;
+UPDATE public.endereco SET principal = FALSE
+WHERE id = '550e8400-e29b-41d4-a716-44665544d110';
+UPDATE public.endereco SET principal = TRUE
+WHERE id = '550e8400-e29b-41d4-a716-44665544d112';
+
+-- Preferencias independentes e exclusao logica preservando o cadastro.
+INSERT INTO public.preferencia_localizacao (usuario_id, usar_localizacao, aparecer_mapa)
+VALUES ('550e8400-e29b-41d4-a716-44665544d101', TRUE, FALSE);
+UPDATE public.preferencia_localizacao SET usar_localizacao = FALSE, atualizado_em = NOW()
+WHERE usuario_id = '550e8400-e29b-41d4-a716-44665544d101';
+UPDATE public.usuario SET status = 'EXCLUIDA', excluido_em = NOW()
+WHERE id = '550e8400-e29b-41d4-a716-44665544d102';
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.endereco
+      WHERE id = '550e8400-e29b-41d4-a716-44665544d112' AND principal AND criado_em IS NOT NULL)
+     OR EXISTS (SELECT 1 FROM public.endereco
+      WHERE id = '550e8400-e29b-41d4-a716-44665544d110' AND principal)
+     OR NOT EXISTS (SELECT 1 FROM public.preferencia_localizacao
+      WHERE usuario_id = '550e8400-e29b-41d4-a716-44665544d101'
+        AND NOT usar_localizacao AND NOT aparecer_mapa)
+     OR NOT EXISTS (SELECT 1 FROM public.usuario
+      WHERE id = '550e8400-e29b-41d4-a716-44665544d102'
+        AND status = 'EXCLUIDA' AND excluido_em IS NOT NULL) THEN
+    RAISE EXCEPTION 'Falha em endereco principal, preferencias ou exclusao logica';
+  END IF;
+END $$;
+
 -- DELETE: remocao de um endereco de demonstracao.
 DELETE FROM public.endereco WHERE id = '550e8400-e29b-41d4-a716-44665544d111';
 

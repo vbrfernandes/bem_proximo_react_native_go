@@ -13,22 +13,24 @@ const codigo = ts.transpileModule(readFileSync(caminho, 'utf8'), {
 
 const publicacaoId = 'd0ef5612-663a-4068-bc28-de04469a4c5c';
 const id = '8cb6a9b7-663e-4bfb-98bf-b48c8c616593';
+const usuarioId = 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa';
+const participanteId = 'bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb';
 const conversa = {
   id,
   publicacao: { id: publicacaoId, titulo: 'Oferta', local: '' },
-  participante: { usuario_id: 'B', nome: 'Participante', perfil_verificado: false },
+  participante: { usuario_id: participanteId, nome: 'Participante', perfil_verificado: false },
   criada_em: '2026-11-27T18:00:00Z',
   ultima_mensagem: null,
   nao_lidas: 0,
 };
 
-function carregar(requisitar) {
+function carregar(requisitar, erroSessao = null) {
   const exports = {};
   let trocarSessao;
   const auth = {
     onAuthStateChange(callback) { trocarSessao = callback; },
     async getSession() {
-      return { data: { session: { access_token: 'fixture', user: { id: 'A' } } } };
+      return { data: { session: { access_token: 'fixture', user: { id: usuarioId } } }, error: erroSessao };
     },
   };
   compileFunction(codigo, ['exports', 'require'], { filename: caminho })(
@@ -58,7 +60,7 @@ test('envia o ID da publicação e usa o ID retornado em chamadas repetidas', as
     assert.deepEqual(JSON.parse(opcoes.body), { publicacao_id: publicacaoId });
     return { ok: true, dados: conversa };
   });
-  assert.equal(await api.abrirConversaDaPublicacao(publicacaoId), id);
+  assert.equal(await api.abrirConversaDaPublicacao(publicacaoId.toUpperCase()), id);
   assert.equal(await api.abrirConversaDaPublicacao(publicacaoId), id);
   assert.deepEqual(api.conversaEmCache(id), conversa);
 });
@@ -67,6 +69,8 @@ test('rejeita resposta sem participante ou com vínculo inválido antes de armaz
   for (const dados of [
     null,
     { ...conversa, participante: undefined },
+    { ...conversa, participante: { ...conversa.participante, usuario_id: 'inválido' } },
+    { ...conversa, participante: { ...conversa.participante, usuario_id: usuarioId.toUpperCase() } },
     { ...conversa, participante: { ...conversa.participante, nome: null } },
     { ...conversa, publicacao: { ...conversa.publicacao, id: 'outra' } },
     { ...conversa, id: 'inválido' },
@@ -128,4 +132,13 @@ test('aborta em 15 segundos e permite nova tentativa', async (t) => {
   t.mock.timers.tick(1);
   await resultado;
   assert.equal(await api.abrirConversaDaPublicacao(publicacaoId), id);
+});
+
+test('rejeita UUID inválido e erro de sessão antes da requisição', async () => {
+  const requisitar = async () => { assert.fail('Não deve requisitar a API'); };
+  const api = carregar(requisitar);
+  await assert.rejects(api.abrirConversaDaPublicacao('pedido-1'), { motivo: 'validacao' });
+  const semSessao = carregar(requisitar, new Error('Falha na sessão'));
+  await assert.rejects(semSessao.abrirConversaDaPublicacao(publicacaoId), { motivo: 'sessao' });
+  assert.equal(semSessao.usuarioAtualId(), null);
 });

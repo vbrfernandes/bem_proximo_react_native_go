@@ -818,3 +818,7 @@ Esta PR (#257) fica **baseada na branch da PR #256** enquanto a #256 não estive
 A validação automática do backend executa `TestIntegracaoPerfilInstitucionalPostgres` no PostgreSQL efêmero da GitHub Actions; consulte o resultado na PR #257 antes do merge.
 
 O campo `localidade` do perfil institucional usa o endereço principal. Na ausência de principal, seleciona o primeiro endereço com CEP, ordenado por criação e ID. A resposta expõe somente bairro, cidade e UF.
+
+### Validações de contato público (#282)
+
+O cliente valida e normaliza o UUID da publicação antes de `POST /conversas`, rejeita respostas com UUID de participante inválido ou igual ao usuário autenticado e trata falhas de obtenção da sessão antes de chamar a API. Respostas inválidas não entram no cache. A autorização permanece no backend.

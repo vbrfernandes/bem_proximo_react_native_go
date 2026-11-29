@@ -152,8 +152,8 @@ export function definirEnderecoPrincipalApi(token: string, id: string) {
 
 /* ---------- Publicações (#222, docs/15 seção 6.7) ---------- */
 
-export function listarCategoriasApi(token: string) {
-  return requisitar<{ categorias: CategoriaPublicacao[] }>('/categorias', { token, method: 'GET' });
+export function listarCategoriasApi(token: string, signal?: AbortSignal) {
+  return requisitar<{ categorias: CategoriaPublicacao[] }>('/categorias', { token, method: 'GET', signal });
 }
 
 export function criarPublicacaoApi(token: string, corpo: NovaPublicacaoApi) {

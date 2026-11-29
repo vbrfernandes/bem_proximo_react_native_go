@@ -34,6 +34,8 @@ export class ConversasServiceError extends Error {
   }
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const MENSAGEM_SESSAO = 'Sua sessão expirou. Entre novamente para ver suas conversas.';
 
 // Cópia da última lista, para o chat abrir sem buscar tudo de novo. É
@@ -55,9 +57,9 @@ supabase.auth.onAuthStateChange((_evento, sessao) => {
 type Sessao = { token: string; usuarioId: string };
 
 async function sessaoAtual(): Promise<Sessao> {
-  const { data } = await supabase.auth.getSession();
+  const { data, error } = await supabase.auth.getSession();
   const sessao = data.session;
-  if (!sessao) {
+  if (error || !sessao) {
     trocarDono(null);
     throw new ConversasServiceError(MENSAGEM_SESSAO, 'sessao');
   }
@@ -238,6 +240,10 @@ export async function abrirConversaDaPublicacao(
 ): Promise<string> {
   const cancelamento = () => new ConversasServiceError('Abertura da conversa cancelada.', 'conexao');
   if (signal?.aborted) throw cancelamento();
+  if (!UUID.test(publicacaoId)) {
+    throw new ConversasServiceError('Identificador de publicação inválido.', 'validacao');
+  }
+  publicacaoId = publicacaoId.toLowerCase();
 
   const { token, usuarioId } = await sessaoAtual();
   if (signal?.aborted) throw cancelamento();
@@ -259,11 +265,13 @@ export async function abrirConversaDaPublicacao(
     conferirDono(usuarioId);
     if (
       typeof conversa?.id !== 'string' ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversa.id) ||
+      !UUID.test(conversa.id) ||
       conversa.publicacao?.id !== publicacaoId ||
       typeof conversa.publicacao.titulo !== 'string' ||
       typeof conversa.publicacao.local !== 'string' ||
       typeof conversa.participante?.usuario_id !== 'string' ||
+      !UUID.test(conversa.participante.usuario_id) ||
+      conversa.participante.usuario_id.toLowerCase() === usuarioId.toLowerCase() ||
       typeof conversa.participante.nome !== 'string' ||
       typeof conversa.participante.perfil_verificado !== 'boolean'
     ) {

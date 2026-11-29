@@ -437,6 +437,18 @@ Na resposta, `recorrente` só aparece em necessidades; `validade` (data e hora) 
 | 404 Not Found | PROFILE_NOT_FOUND | Identidade ainda sem perfil de aplicação. |
 | 409 Conflict | PUBLICATION_ID_CONFLICT | `id` já usado por outra pessoa. |
 | 422 Unprocessable Entity | VALIDATION_ERROR | Query string presente, campo ausente, inválido, inesperado ou de outro tipo, item repetido, categoria inexistente ou endereço que não é do usuário. `fields` usa nomes como `titulo`, `endereco_id` e `itens[0].quantidade`. |
+### Consulta privada de publicações (#223 — entrega parcial)
+
+**GET /usuarios/me/publicacoes** — exige Bearer de conta ATIVA. Sem parâmetros de consulta. Retorna 200 com `{"publicacoes":[]}` quando não há registros, ou uma lista de objetos com `id`, `tipo`, `titulo`, `status`, `criado_em` e `atualizado_em`, ordenada por criação decrescente e ID decrescente.
+
+A identidade vem exclusivamente do token. A consulta inclui ATIVA, PAUSADA, CONCLUIDA, CANCELADA e EXPIRADA, com situação efetiva conforme #284, sem mudar estado. Inclui categoria, quantidade de tipos de itens, local (bairro/cidade), total_interessados, doacoes_vinculadas e doacoes_em_andamento. Responde 401 para sessão inválida, 403 para conta inativa, 404 PROFILE_NOT_FOUND para perfil ausente e 422 para query string. **GET /usuarios/me/publicacoes/{id}** retorna a representação completa da seção 6.7, inclusive itens e campos específicos, para qualquer situação própria. Inclui local, atualizado_em, motivo_cancelamento, doacoes_vinculadas, doacoes_em_andamento, interessados (conversa_id, nome, criada_em) e arrecadacao (item_publicacao_id, arrecadado; soma apenas itens de doações concluídas da mesma campanha). Conversas não são doações; somente os participantes da publicação própria são consultados, sem expor mensagens.
+
+**PUT /usuarios/me/publicacoes/{id}** recebe todos os campos editáveis da criação (sem `id`), inclusive itens e tipo imutável. Só permite publicação ATIVA sem doações vinculadas; valida endereço próprio, categorias, datas e campos da seção 6.7. A atualização é transacional. Validade de oferta omitida é preservada. Campanhas vencidas não podem ser prorrogadas, inclusive durante o intervalo do atualizador #284; o prazo anterior e o novo são revalidados sob lock antes do commit.
+
+**POST /usuarios/me/publicacoes/{id}/cancelamento** aceita corpo opcional `{ "motivo": "Mudança de planejamento" }` ou motivo null, dentre os motivos do modal. Só permite ATIVA sem doações em negociação, aguardando entrega ou confirmação. Retorna a publicação CANCELADA, preservando registros e doações. Repetição retorna 200 sem nova alteração. A confirmação ocorre na interface; motivo opcional é persistido em publicacao.motivo_cancelamento; uma repetição não substitui o motivo original.
+
+As três rotas retornam 200 com a publicação, 404 PUBLICATION_NOT_FOUND para ID inválido, ausente ou alheio; 409 PUBLICATION_STATUS_CONFLICT para situação incompatível; 409 PUBLICATION_DONATION_CONFLICT para doações impeditivas. Demais erros seguem a seção 6.7. Histórico nesta entrega consiste nos estados persistidos e timestamps; não há log de transições nem alteração de situação de doações.
+
 ### 6.8 Conversas e mensagens (#224)
 
 Toda conversa pertence a uma publicação e tem dois participantes: quem publicou e quem se interessou. Uma publicação pode ter várias conversas (uma por interessado), e o mesmo interessado nunca abre duas sobre a mesma publicação. Só os participantes enxergam a conversa: para qualquer outra pessoa, ela responde 404 `CONVERSATION_NOT_FOUND`, sem revelar que existe. Todas as rotas exigem conta **ATIVA**.
@@ -709,6 +721,8 @@ Requer Bearer. `tipo` pertence ao mesmo domínio; `id` é UUID de publicação o
 
 No detalhe, `autor_publico` contém o nome fantasia de uma instituição ou o rótulo `Pessoa participante`. Para campanhas, `campanha` contém as datas (AAAA-MM-DD) e a forma de entrega. A listagem omite esses campos. O perfil completo de instituição usa `GET /instituicoes/:id`.
 
+Os itens de listagem e detalhe também preservam `condicao` (`NOVO`, `SEMINOVO`, `USADO_BOM_ESTADO`) e `tamanho` quando preenchidos. Esses campos são dados do item, sem contatos privados. Nas telas 15–17, as situações são traduzidas para Disponível/Aberto/Aberta; o responsável público aparece nos três tipos. O chat e a denúncia preservam as rotas existentes. Telefone/e-mail permanecem desabilitados enquanto não houver contato público autorizado no contrato; não são inferidos da conta. Não há selo de verificação nem progresso fictícios. O fluxo de doação real e envio de feedback permanece nas integrações #225/#226; os detalhes não iniciam mais doações simuladas.
+
 Modelo de oportunidade, sem pressupor registros de exemplo:
 
 ```ts
@@ -729,6 +743,8 @@ interface Oportunidade {
   itens: Array<{
     id: string; nome: string; quantidade: number; unidade: string; // id do item do catálogo
     categoria: string; prioridade?: string | null;
+    condicao?: 'NOVO' | 'SEMINOVO' | 'USADO_BOM_ESTADO' | null;
+    tamanho?: string | null;
   }>;
 }
 ```

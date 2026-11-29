@@ -85,10 +85,14 @@ export async function consultarOportunidade(
   id: string,
   signal?: AbortSignal,
 ): Promise<Oportunidade> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    throw new ErroOportunidades('Identificador de publicação inválido.');
+  }
   const resultado = await requisitar<Oportunidade>(
     `/oportunidades/${encodeURIComponent(tipo)}/${encodeURIComponent(id)}`, signal,
   );
-  if (typeof resultado.id !== 'string' || resultado.tipo !== tipo) {
+  if (typeof resultado.id !== 'string' || resultado.id.toLowerCase() !== id.toLowerCase() ||
+      resultado.tipo !== tipo || !Array.isArray(resultado.itens)) {
     throw new ErroOportunidades('Resposta inválida da API.');
   }
   return resultado;

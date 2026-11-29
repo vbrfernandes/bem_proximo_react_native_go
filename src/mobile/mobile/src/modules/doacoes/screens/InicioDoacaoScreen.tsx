@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
-import { obterDoacaoMock } from '@/modules/doacoes/doacoes.mock';
+import { obterDoacaoMock, registrarInicioDoacao } from '@/modules/doacoes/doacoes.mock';
 
 import { styles } from './doacoes.styles';
 
@@ -36,7 +36,8 @@ const usuarioId = sessao?.user.id;
   }
 
   function iniciarDoacao() {
-    if (!doacao) return;
+    if (!doacao || !usuarioId) return;
+    registrarInicioDoacao(usuarioId, doacao);
 
     router.push({
       pathname: '/doacao/[id]',

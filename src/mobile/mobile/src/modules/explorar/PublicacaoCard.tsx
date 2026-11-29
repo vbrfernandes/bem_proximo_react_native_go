@@ -3,10 +3,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { UI, spacing } from "@/styles/tokens";
 import type { Oportunidade } from "@/modules/oportunidades/types";
-import type { PublicacaoMock } from "@/modules/explorar/explorar.mock";
 
 interface Props {
-  publicacao: Oportunidade | PublicacaoMock;
+  publicacao: Oportunidade;
   onPress?: () => void;
   compact?: boolean;
   resumo?: string;

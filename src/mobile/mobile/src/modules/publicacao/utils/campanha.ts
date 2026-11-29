@@ -100,6 +100,7 @@ export function validarCampanha(
   formulario: RascunhoCampanha,
   categoriasValidas: Set<string>,
   enderecosValidos: Set<string>,
+  formaEntregaOriginal?: string | null,
 ): {
   erros: Erros;
   periodo: PeriodoCampanha | null;
@@ -126,9 +127,9 @@ export function validarCampanha(
   if (
     !formulario.formaEntrega ||
     formulario.formaEntrega.length > LIMITES.formaEntregaMax ||
-    !FORMAS_ENTREGA.some(
+    (!FORMAS_ENTREGA.some(
       (opcao) => opcao.valor === formulario.formaEntrega,
-    )
+    ) && formulario.formaEntrega !== formaEntregaOriginal)
   ) {
     erros.forma_entrega =
       'Escolha uma forma de entrega válida.';

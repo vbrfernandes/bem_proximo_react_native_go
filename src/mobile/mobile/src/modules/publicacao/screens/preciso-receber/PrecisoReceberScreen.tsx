@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -40,14 +40,6 @@ export default function PrecisoReceberScreen() {
   const inicial = useMemo(() => criarFormularioNecessidade(categoria ?? null), [categoria]);
   const [formulario, setFormulario] = useState<FormularioNecessidade>(inicial);
   const [errosLocais, setErrosLocais] = useState<Erros>({});
-
-  // Categoria vinda da tela 19 que não existe no catálogo é descartada.
-  useEffect(() => {
-    if (dados.carregando || !formulario.categoriaId) return;
-    if (!dados.categorias.some((c) => c.id === formulario.categoriaId)) {
-      setFormulario((atual) => ({ ...atual, categoriaId: null }));
-    }
-  }, [dados.carregando, dados.categorias, formulario.categoriaId]);
 
   const erros: Erros = { ...errosLocais, ...envio.camposApi };
   const pedirSaida = useSaidaComConfirmacao(formularioAlterado(formulario, inicial), envio.enviando);
@@ -117,6 +109,7 @@ export default function PrecisoReceberScreen() {
                   formulario={formulario}
                   erros={erros}
                   alterar={alterar}
+                  limparErro={campo=>{setErrosLocais(atual=>{const prox={...atual};delete prox[campo];return prox;});envio.limparCampoApi(campo);}}
                 />
 
                 {mensagemErro ? (

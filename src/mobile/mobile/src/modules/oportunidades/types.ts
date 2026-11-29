@@ -10,6 +10,8 @@ export interface ItemOportunidade {
   unidade: string;
   categoria: string;
   prioridade?: string | null;
+  condicao?: string | null;
+  tamanho?: string | null;
 }
 
 export interface DadosCampanha {

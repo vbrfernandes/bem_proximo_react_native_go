@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppButton } from "@/components/ui/AppButton";
-import { buscarMinhaPublicacao } from "@/modules/publicacao/mocks/minhasPublicacoes.mock";
+import { usePublicacaoPropria } from "@/modules/publicacao/hooks/usePublicacaoPropria";
 import { UI } from "@/styles/tokens";
 
 const ACOES = {
@@ -15,7 +15,7 @@ const ACOES = {
 
   acompanhar: {
     titulo: "Acompanhar publicação",
-    descricao: "O acompanhamento será implementado na UI-D04.",
+    descricao: "A situação e o histórico desta publicação aparecem na tela de detalhes.",
   },
 } as const;
 
@@ -25,7 +25,7 @@ export default function AcaoPublicacaoScreen() {
     acao?: string;
   }>();
 
-  const publicacao = buscarMinhaPublicacao(id ?? "");
+  const {publicacao,carregando,erro}=usePublicacaoPropria(typeof id==="string"?id:"");
 
   const dadosAcao =
     acao && acao in ACOES ? ACOES[acao as keyof typeof ACOES] : null;
@@ -46,7 +46,7 @@ export default function AcaoPublicacaoScreen() {
         </Text>
 
         <Text style={styles.subtitulo}>
-          {publicacao?.titulo ?? "Publicação não encontrada"}
+          {publicacao?.titulo ?? (carregando?"Carregando...":erro??"Publicação não encontrada")}
         </Text>
 
         <Text style={styles.descricao}>
@@ -56,8 +56,7 @@ export default function AcaoPublicacaoScreen() {
         </Text>
 
         <Text style={styles.aviso}>
-          Nenhuma alteração foi realizada. Esta é apenas uma demonstração de
-          navegação.
+          Nenhuma alteração foi realizada.
         </Text>
 
         <AppButton title="Voltar" onPress={voltar} />

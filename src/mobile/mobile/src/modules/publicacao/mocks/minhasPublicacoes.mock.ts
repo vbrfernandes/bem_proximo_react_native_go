@@ -266,7 +266,6 @@ export const minhasPublicacoesMock: PublicacaoPropriaMock[] = [
       },
     ],
     status: "CANCELADA",
-    motivoCancelamento: "Os kits foram doados por outra instituição.",
     resumo: "Pedido · cancelado",
     criado_em: "2026-10-28T12:00:00Z",
   },

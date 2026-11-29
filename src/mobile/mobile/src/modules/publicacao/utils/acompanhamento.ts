@@ -1,66 +1,50 @@
-// Acompanhamento de publicações próprias (UI-D04, #187).
-// Os dados simulados ficam em acompanhamento.mock.json. Nenhum status real é alterado.
+// Histórico de acompanhamento das publicações próprias (UI-D04, #187).
+// Usa só dados reais do detalhe: a API não guarda a data de cada mudança de status.
 
-import type { StatusDoacao } from '@/types/api';
-
-import dados from '../mocks/acompanhamento.mock.json';
 import {
   rotuloStatusPublicacao,
-  type PublicacaoPropriaMock,
-} from '../mocks/minhasPublicacoes.mock';
+  type PublicacaoPropria,
+} from "../services/proprias";
 
 export type EventoHistorico = {
   rotulo: string;
-  data: string; // AAAA-MM-DD
+  data: string | null; // ISO; null quando a data não é conhecida
 };
 
-export const ROTULO_EM_ANDAMENTO = 'Em andamento';
-
-// Estados da doação que indicam uma entrega ainda não concluída.
-const DOACAO_EM_CURSO: StatusDoacao[] = [
-  'EM_NEGOCIACAO',
-  'AGUARDANDO_ENTREGA',
-  'AGUARDANDO_CONFIRMACAO',
-];
-
-const doacaoAtual = dados.doacaoAtual as Record<string, StatusDoacao | undefined>;
-const historico = dados.historico as Record<string, EventoHistorico[] | undefined>;
+type Dados = Pick<
+  PublicacaoPropria,
+  "tipo" | "status" | "criado_em" | "doacoesEmAndamento" | "atualizadoEm" | "campanha"
+>;
 
 /**
- * Situação exibida para o usuário. Uma publicação ativa com doação em curso
- * aparece como "Em andamento". Campanhas não têm essa etapa: só Aberta e Encerrada.
+ * "Publicada" na data de criação e, se a situação já mudou, a situação atual.
+ * Concluída/cancelada usam atualizado_em (a publicação não é mais editada depois disso);
+ * expirada usa o fim da campanha; em andamento fica sem data.
  */
-export function situacaoPublicacao(
-  publicacao: Pick<PublicacaoPropriaMock, 'id' | 'tipo' | 'status'>,
-): string {
-  const status = doacaoAtual[publicacao.id];
-  if (
-    publicacao.status === 'ATIVA' &&
-    publicacao.tipo !== 'campanha' &&
-    status !== undefined &&
-    DOACAO_EM_CURSO.includes(status)
-  ) {
-    return ROTULO_EM_ANDAMENTO;
+export function historicoPublicacao(publicacao: Dados): EventoHistorico[] {
+  const eventos: EventoHistorico[] = [
+    { rotulo: "Publicada", data: publicacao.criado_em },
+  ];
+
+  if (publicacao.status === "ATIVA") {
+    if (publicacao.doacoesEmAndamento && publicacao.tipo !== "campanha") {
+      eventos.push({ rotulo: rotuloStatusPublicacao(publicacao), data: null });
+    }
+    return eventos;
   }
-  return rotuloStatusPublicacao(publicacao);
+
+  const data =
+    publicacao.status === "EXPIRADA"
+      ? publicacao.campanha?.fim || null
+      : publicacao.atualizadoEm ?? null;
+
+  eventos.push({ rotulo: rotuloStatusPublicacao(publicacao), data });
+  return eventos;
 }
 
-/**
- * Histórico de status em ordem cronológica. O primeiro evento ("Publicada")
- * vem do criado_em da própria publicação; o JSON guarda só as mudanças depois dele.
- */
-export function historicoPublicacao(
-  publicacao: Pick<PublicacaoPropriaMock, 'id' | 'criado_em'>,
-): EventoHistorico[] {
-  const criacao = publicacao.criado_em.slice(0, 10);
-  const mudancas = (historico[publicacao.id] ?? [])
-    .filter((evento) => evento.data >= criacao)
-    .sort((a, b) => a.data.localeCompare(b.data));
-  return criacao ? [{ rotulo: 'Publicada', data: criacao }, ...mudancas] : mudancas;
-}
-
-/** Converte AAAA-MM-DD para DD/MM/AAAA. */
-export function formatarDataHistorico(data: string): string {
-  const [ano, mes, dia] = data.split('-');
+/** Converte data ISO (AAAA-MM-DD...) para DD/MM/AAAA. */
+export function formatarDataHistorico(data: string | null): string {
+  if (!data) return "Situação atual";
+  const [ano, mes, dia] = data.slice(0, 10).split("-");
   return ano && mes && dia ? `${dia}/${mes}/${ano}` : data;
 }

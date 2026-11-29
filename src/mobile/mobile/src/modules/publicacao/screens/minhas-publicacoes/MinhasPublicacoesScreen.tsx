@@ -1,12 +1,10 @@
 import {
   router,
-  useLocalSearchParams,
   useFocusEffect,
 } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import {
   useCallback,
-  useEffect,
   useState,
 } from "react";
 import {
@@ -22,17 +20,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppButton } from "@/components/ui/AppButton";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
-  buscarMinhaPublicacao,
-  listarMinhasPublicacoes,
-  type SituacaoPublicacao,
-} from "@/modules/publicacao/mocks/minhasPublicacoes.mock";
-import { situacaoPublicacao } from "@/modules/publicacao/utils/acompanhamento";
+  listarProprias, pertenceAba, rotuloStatusPublicacao,
+  type SituacaoPublicacao, type PublicacaoPropria,
+} from "@/modules/publicacao/services/proprias";
 import { UI } from "@/styles/tokens";
 
 import { styles } from "./minhas-publicacoes.styles";
 
 type EstadoTela = "carregando" | "pronto" | "erro";
-type ModoDemo = "normal" | "vazio" | "erro";
 
 const abas: {
   valor: SituacaoPublicacao;
@@ -44,38 +39,17 @@ const abas: {
   ];
 
 export default function MinhasPublicacoesScreen() {
-  const { demo } = useLocalSearchParams<{ demo?: string }>();
-
-  const modoDemo: ModoDemo =
-    demo === "erro" ? "erro" : demo === "vazio" ? "vazio" : "normal";
-
-  const [abaAtiva, setAbaAtiva] = useState<SituacaoPublicacao>("ativa");
-
-  const [estado, setEstado] = useState<EstadoTela>("carregando");
-
-  const [tentativa, setTentativa] = useState(0);
-
-  const [, atualizar] = useState(0);
-
-  useFocusEffect(
-    useCallback(() => {
-      atualizar((atual) => atual + 1);
-    }, []),
-  );
-
-  // Simulação local. Nenhuma requisição HTTP é executada.
-  useEffect(() => {
-    setEstado("carregando");
-
-    const temporizador = setTimeout(() => {
-      setEstado(modoDemo === "erro" ? "erro" : "pronto");
-    }, 500);
-
-    return () => clearTimeout(temporizador);
-  }, [modoDemo, tentativa]);
-
-  const publicacoes =
-    modoDemo === "vazio" ? [] : listarMinhasPublicacoes(abaAtiva);
+  const [abaAtiva,setAbaAtiva]=useState<SituacaoPublicacao>("ativa");
+  const [estado,setEstado]=useState<EstadoTela>("carregando");
+  const [lista,setLista]=useState<PublicacaoPropria[]>([]);
+  const [tentativa,setTentativa]=useState(0);
+  useFocusEffect(useCallback(()=>{
+    let ativo=true;
+    setEstado("carregando");setLista([]);
+    listarProprias().then(dados=>{if(ativo){setLista(dados);setEstado("pronto");}},()=>{if(ativo)setEstado("erro");});
+    return ()=>{ativo=false;};
+  },[tentativa]));
+  const publicacoes=lista.filter(p=>pertenceAba(p,abaAtiva));
 
   function voltar() {
     if (router.canGoBack()) {
@@ -93,9 +67,9 @@ export default function MinhasPublicacoesScreen() {
   }
 
   function abrirEdicao(id: string) {
-    const publicacao = buscarMinhaPublicacao(id);
+    const publicacao = lista.find(p=>p.id===id);
 
-    if (!publicacao || publicacao.status !== "ATIVA") {
+    if (!publicacao || publicacao.status !== "ATIVA" || publicacao.doacoesVinculadas) {
       return;
     }
 
@@ -207,7 +181,7 @@ export default function MinhasPublicacoesScreen() {
             </Text>
 
             <Text style={styles.estadoDescricao}>
-              Ocorreu um erro simulado no carregamento.
+              Não foi possível consultar suas publicações. Tente novamente.
             </Text>
 
             <View style={styles.botaoRepetir}>
@@ -224,12 +198,12 @@ export default function MinhasPublicacoesScreen() {
             renderItem={({ item }) => (
               <PublicacaoCard
                 publicacao={item}
-                statusTexto={situacaoPublicacao(item)}
+                statusTexto={rotuloStatusPublicacao(item)}
                 compact
                 resumo={item.resumo}
                 onPress={() => abrirDetalhes(item.id)}
                 onEditar={
-                  item.status === "ATIVA"
+                  item.status === "ATIVA" && !item.doacoesVinculadas
                     ? () => abrirEdicao(item.id)
                     : undefined
                 }

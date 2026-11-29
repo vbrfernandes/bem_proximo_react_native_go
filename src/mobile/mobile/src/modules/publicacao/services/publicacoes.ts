@@ -76,9 +76,9 @@ export function novoIdPublicacao(): string {
 // Formulários reutilizam o cache; Explorar pode solicitar atualização do catálogo.
 let categoriasEmCache: CategoriaPublicacao[] | null = null;
 
-export async function listarCategorias(atualizar = false): Promise<CategoriaPublicacao[]> {
+export async function listarCategorias(atualizar = false, signal?: AbortSignal): Promise<CategoriaPublicacao[]> {
   if (!atualizar && categoriasEmCache?.length) return categoriasEmCache;
-  const resultado = await listarCategoriasApi(await tokenAtual());
+  const resultado = await listarCategoriasApi(await tokenAtual(), signal);
   if (!resultado.ok) {
     const erro = erroDaApi(resultado.erro);
     throw new PublicacaoServiceError(
@@ -88,6 +88,7 @@ export async function listarCategorias(atualizar = false): Promise<CategoriaPubl
       erro.motivo,
     );
   }
+  if (signal?.aborted) throw new Error("Consulta cancelada.");
   categoriasEmCache = resultado.dados.categorias;
   return categoriasEmCache;
 }

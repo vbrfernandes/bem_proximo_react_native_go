@@ -84,13 +84,10 @@ export const filtrosIniciais: OpcoesFiltros = {
   ordem: "recentes",
 };
 
-export default function FiltrosExplorar({
-  visivel,
-  filtros,
-  onFechar,
-  onAplicar,
-  onLimpar,
-}: Props) {
+export default function FiltrosExplorar(props: Props) {
+ return props.visivel ? <PainelFiltros {...props} /> : null;
+}
+function PainelFiltros({ filtros, onFechar, onAplicar, onLimpar }: Props) {
   const [rascunho, setRascunho] = useState(filtros);
   const [limparBuscaPendente, setLimparBuscaPendente] = useState(false);
   const [catalogo, setCatalogo] = useState<EstadoCatalogo>({ status: "carregando" });
@@ -98,18 +95,25 @@ export default function FiltrosExplorar({
   const institucional = rascunho.tipo === "instituicao";
 
   useEffect(() => {
-    if (!visivel || institucional) return;
-    let ativo = true;
-    setCatalogo({ status: "carregando" });
-    listarCategorias(true)
+    if (institucional) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    listarCategorias(true, controller.signal)
       .then((categorias) => {
-        if (ativo) setCatalogo({ status: "pronto", categorias });
+        if (!controller.signal.aborted) setCatalogo({ status: "pronto", categorias });
       })
       .catch(() => {
-        if (ativo) setCatalogo({ status: "erro" });
-      });
-    return () => { ativo = false; };
-  }, [visivel, institucional, tentativa]);
+        if (!controller.signal.aborted) setCatalogo({ status: "erro" });
+      })
+      .finally(() => clearTimeout(timeout));
+    const aoAbortar = () => setCatalogo({ status: "erro" });
+    controller.signal.addEventListener("abort", aoAbortar, { once: true });
+    return () => {
+      clearTimeout(timeout);
+      controller.signal.removeEventListener("abort", aoAbortar);
+      controller.abort();
+    };
+  }, [institucional, tentativa]);
 
   const opcoesCategoria = institucional
     ? tiposInstituicao
@@ -120,12 +124,6 @@ export default function FiltrosExplorar({
     (institucional || catalogo.status === "pronto") &&
     !opcoesCategoria.some((categoria) => categoria.id === rascunho.categoria);
 
-  useEffect(() => {
-    if (visivel) {
-      setRascunho(filtros);
-      setLimparBuscaPendente(false);
-    }
-  }, [visivel, filtros]);
 
   function atualizar<K extends keyof OpcoesFiltros>(
     campo: K,
@@ -135,6 +133,7 @@ export default function FiltrosExplorar({
   }
 
   function limpar() {
+    if (institucional) setCatalogo({ status: "carregando" });
     setRascunho(filtrosIniciais);
     setLimparBuscaPendente(true);
   }
@@ -173,7 +172,7 @@ export default function FiltrosExplorar({
 
   return (
     <Modal
-      visible={visivel}
+      visible
       animationType="slide"
       transparent
       onRequestClose={onFechar}
@@ -191,8 +190,10 @@ export default function FiltrosExplorar({
             <Text style={styles.label}>TIPO DE PUBLICAÇÃO</Text>
             <View style={styles.opcoes}>
               {opcoesTipo.map((item) =>
-                opcao(item.label, rascunho.tipo === item.id, () =>
-                  setRascunho((atual) => alterarTipoFiltro(atual, item.id)),
+                opcao(item.label, rascunho.tipo === item.id, () => {
+                  if (institucional && item.id !== "instituicao") setCatalogo({ status: "carregando" });
+                  setRascunho((atual) => alterarTipoFiltro(atual, item.id));
+                },
                 ),
               )}
             </View>
@@ -216,7 +217,7 @@ export default function FiltrosExplorar({
                   {catalogo.status === "erro" ? "Não foi possível carregar as categorias." : "Nenhuma categoria disponível."}
                   {" Você ainda pode pesquisar ou usar outros filtros."}
                 </Text>
-                <Pressable accessibilityRole="button" onPress={() => setTentativa((atual) => atual + 1)}>
+                <Pressable accessibilityRole="button" onPress={() => { setCatalogo({ status: "carregando" }); setTentativa((atual) => atual + 1); }}>
                   <Text style={styles.ajuda}>Tentar novamente</Text>
                 </Pressable>
               </View>

@@ -90,6 +90,19 @@ https://github.com/user-attachments/assets/e212527e-3647-42bc-b334-7de79106b09b
 
 https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2
 
+### CT-13 — Consulta de detalhes das publicações
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-08; [#161](https://github.com/orgs/ICEI-PUC-Minas-PMV-ADS/projects/3005/views/1?pane=issue&itemId=287757672&issue=ICEI-PUC-Minas-PMV-ADS%7Cpmv-ads-2026-2-e3-proj-mov-t4-bemproximo%7C161) |
+| Esperado | Permitir a consulta dos detalhes de necessidades, ofertas e campanhas, apresentando corretamente as informações dos itens e suas quantidades, os dados do responsável, a localização e a situação atual da publicação. As informações devem corresponder aos dados cadastrados nas publicações de teste. |
+| Obtido | A preencher após a execução, registrando as informações efetivamente exibidas, incluindo itens, quantidades, responsável, localização e situação da publicação selecionada.|
+| Situação | **Aprovado** |
+| Evidência | Vídeo da execução do CT-13 dos detalhes consultados. |
+
+https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
+
+
 ## Casos não cobertos
 
 Os casos abaixo não tiveram execução completa registrada. Quando a funcionalidade necessária ainda está em implementação na `release`, isso é indicado sem apresentar resultado parcial. Casos dependentes de outro ambiente estão identificados separadamente. Telas com dados demonstrativos não foram contadas como resultado funcional.

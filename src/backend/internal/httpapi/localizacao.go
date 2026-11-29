@@ -29,7 +29,7 @@ func RegisterLocalizacaoRoutes(router *gin.Engine, verifier auth.Verifier, pool 
 		c.Header("Cache-Control", "no-store")
 		var p preferenciasLocalizacao
 		var err error
-		if c.Request.Method == http.MethodPut {
+		if c.Request.Method == http.MethodPatch {
 			raw, ok := lerCorpoJSON(c)
 			if !ok {
 				return
@@ -40,16 +40,15 @@ func RegisterLocalizacaoRoutes(router *gin.Engine, verifier auth.Verifier, pool 
 			}
 			dec := json.NewDecoder(bytes.NewReader(raw))
 			dec.DisallowUnknownFields()
-			if dec.Decode(&input) != nil || dec.Decode(new(any)) != io.EOF || input.Usar == nil || input.Mapa == nil {
-				WriteError(c, 422, "VALIDATION_ERROR", "Informe as duas preferências booleanas.", nil)
+			var campos map[string]json.RawMessage
+			if dec.Decode(&input) != nil || dec.Decode(new(any)) != io.EOF || json.Unmarshal(raw, &campos) != nil || (input.Usar == nil && input.Mapa == nil) || string(campos["usar_localizacao"]) == "null" || string(campos["aparecer_mapa"]) == "null" {
+				WriteError(c, 422, "VALIDATION_ERROR", "Informe ao menos uma preferência booleana explícita.", nil)
 				return
 			}
-			p.UsarLocalizacao = *input.Usar
-			p.AparecerMapa = *input.Mapa
 			err = pool.QueryRow(c.Request.Context(), `INSERT INTO public.preferencia_localizacao(usuario_id,usar_localizacao,aparecer_mapa)
-    SELECT id,$2,$3 FROM public.usuario WHERE id=$1::uuid AND status='ATIVA'
-    ON CONFLICT(usuario_id) DO UPDATE SET usar_localizacao=EXCLUDED.usar_localizacao,aparecer_mapa=EXCLUDED.aparecer_mapa,atualizado_em=now()
-    RETURNING usar_localizacao,aparecer_mapa`, id, p.UsarLocalizacao, p.AparecerMapa).Scan(&p.UsarLocalizacao, &p.AparecerMapa)
+    SELECT id,COALESCE($2::boolean,false),COALESCE($3::boolean,false) FROM public.usuario WHERE id=$1::uuid AND status='ATIVA'
+    ON CONFLICT(usuario_id) DO UPDATE SET usar_localizacao=COALESCE($2::boolean,public.preferencia_localizacao.usar_localizacao),aparecer_mapa=COALESCE($3::boolean,public.preferencia_localizacao.aparecer_mapa),atualizado_em=now()
+    RETURNING usar_localizacao,aparecer_mapa`, id, input.Usar, input.Mapa).Scan(&p.UsarLocalizacao, &p.AparecerMapa)
 		} else {
 			err = pool.QueryRow(c.Request.Context(), `SELECT COALESCE(p.usar_localizacao,false),COALESCE(p.aparecer_mapa,false)
     FROM public.usuario u LEFT JOIN public.preferencia_localizacao p ON p.usuario_id=u.id WHERE u.id=$1::uuid AND u.status='ATIVA'`, id).Scan(&p.UsarLocalizacao, &p.AparecerMapa)
@@ -65,5 +64,5 @@ func RegisterLocalizacaoRoutes(router *gin.Engine, verifier auth.Verifier, pool 
 		c.JSON(http.StatusOK, p)
 	}
 	group.GET("/usuarios/me/localizacao", handler)
-	group.PUT("/usuarios/me/localizacao", handler)
+	group.PATCH("/usuarios/me/localizacao", handler)
 }

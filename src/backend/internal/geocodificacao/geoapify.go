@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var ErrResultadoImpreciso = errors.New("geocodificador não identificou o endereço completo com precisão suficiente")
@@ -109,10 +110,16 @@ func (c *Cliente) resolverGeoapify(ctx context.Context, e Endereco) (Ponto, erro
 }
 
 // A mesma linha de cota é compartilhada pelas instâncias. Conta inclusive respostas
-// vazias/erros; o bloqueio durante a consulta serializa o provedor e limita a 1/s.
-func reservarCota(ctx context.Context, tx pgx.Tx, limite int) (bool, error) {
+// vazias/erros. A reserva independente limita os inícios a 1/s e permanece
+// contabilizada mesmo se a persistência do endereço ou sua transação falhar.
+func reservarCota(ctx context.Context, pool *pgxpool.Pool, limite int) (bool, error) {
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback(ctx)
 	var quantidade int
-	err := tx.QueryRow(ctx, `INSERT INTO public.geocodificacao_cota AS cota(provedor,dia,solicitacoes,ultima_solicitacao)
+	err = tx.QueryRow(ctx, `INSERT INTO public.geocodificacao_cota AS cota(provedor,dia,solicitacoes,ultima_solicitacao)
  VALUES('geoapify',(clock_timestamp() AT TIME ZONE 'UTC')::date,1,clock_timestamp())
  ON CONFLICT(provedor,dia) DO UPDATE SET solicitacoes=cota.solicitacoes+1,ultima_solicitacao=clock_timestamp()
  WHERE cota.solicitacoes<$1 AND cota.ultima_solicitacao<=clock_timestamp()-interval '1 second'
@@ -120,5 +127,11 @@ func reservarCota(ctx context.Context, tx pgx.Tx, limite int) (bool, error) {
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	}
-	return err == nil, err
+	if err != nil {
+		return false, err
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return false, err
+	}
+	return true, nil
 }

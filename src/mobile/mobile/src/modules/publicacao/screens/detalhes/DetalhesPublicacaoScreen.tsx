@@ -19,13 +19,17 @@ import {
   type PublicacaoPropria,
 } from "@/modules/publicacao/services/proprias";
 import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
+import {
+  formatarDataHistorico,
+  historicoPublicacao,
+} from "../../utils/acompanhamento";
 import { dataIsoParaFormulario } from "../../utils/campanha";
 import { OPCOES_PRIORIDADE } from "../../utils/publicacao";
 import { UI } from "@/styles/tokens";
 
 import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamentoModal";
 
-type Acao = "editar" | "cancelar" | "acompanhar";
+type Acao = "editar" | "cancelar";
 
 const TITULOS = {
   oferta: "Minha oferta",
@@ -147,6 +151,7 @@ export default function DetalhesPublicacaoScreen() {
   }
 
   const statusAtual = rotuloStatusPublicacao(publicacao);
+  const historico = historicoPublicacao(publicacao);
 
   const baseSituacao=SITUACOES[publicacao.tipo];
   const opcoesSituacao=baseSituacao.includes(statusAtual)?baseSituacao:[...baseSituacao,statusAtual];
@@ -354,7 +359,6 @@ export default function DetalhesPublicacaoScreen() {
               </View>;
             })}
           </View>}
-          {publicacao.motivoCancelamento && <Text style={styles.descricao}>Motivo do cancelamento: {publicacao.motivoCancelamento}</Text>}
           {/* Situação atual: somente visualização */}
           <View style={styles.secao}>
             <Text style={styles.secaoTitulo}>Situação</Text>
@@ -386,6 +390,38 @@ export default function DetalhesPublicacaoScreen() {
                 );
               })}
             </View>
+          </View>
+
+          {/* Histórico de acompanhamento (UI-D04) */}
+          <View style={styles.secao}>
+            <Text style={styles.secaoTitulo}>Histórico</Text>
+
+            <View style={styles.historicoLista}>
+              {historico.map((evento, indice) => (
+                <View
+                  key={evento.rotulo}
+                  style={styles.historicoItem}
+                  accessibilityLabel={`${evento.rotulo}, ${formatarDataHistorico(evento.data)}`}
+                >
+                  <View
+                    style={[
+                      styles.historicoMarcador,
+                      indice === historico.length - 1 && styles.historicoMarcadorAtual,
+                    ]}
+                  />
+                  <Text style={styles.historicoTexto}>{evento.rotulo}</Text>
+                  <Text style={styles.historicoData}>
+                    {formatarDataHistorico(evento.data)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+
+            {publicacao.motivoCancelamento ? (
+              <Text style={styles.historicoMotivo}>
+                Motivo do cancelamento: {publicacao.motivoCancelamento}
+              </Text>
+            ) : null}
           </View>
 
           {/* Interessados / ofertas de ajuda / apoiadores */}
@@ -441,16 +477,6 @@ export default function DetalhesPublicacaoScreen() {
                   </Pressable>
                 </View>
               ))
-            )}
-
-            {interessados.length === 0 && (
-              <View style={{ marginTop: 16 }}>
-                <AppButton
-                  title="Acompanhar publicação"
-                  variant="outline"
-                  onPress={() => irParaAcao("acompanhar")}
-                />
-              </View>
             )}
           </View>
         </ScrollView>
@@ -774,6 +800,46 @@ const styles = StyleSheet.create({
   situacaoTextoAtivo: {
     color: UI.navy,
     fontWeight: "800",
+  },
+
+  // Histórico
+  historicoLista: {
+    backgroundColor: UI.surface,
+    borderWidth: 1,
+    borderColor: UI.border,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  historicoItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 40,
+  },
+  historicoMarcador: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: UI.border,
+  },
+  historicoMarcadorAtual: {
+    backgroundColor: UI.orange,
+  },
+  historicoTexto: {
+    flex: 1,
+    color: UI.navy,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  historicoData: {
+    color: UI.muted,
+    fontSize: 13,
+  },
+  historicoMotivo: {
+    color: UI.muted,
+    fontSize: 13,
+    lineHeight: 19,
   },
 
   // Interessados

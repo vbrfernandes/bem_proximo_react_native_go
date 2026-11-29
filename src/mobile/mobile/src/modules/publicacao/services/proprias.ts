@@ -27,6 +27,7 @@ type ResumoApi = {
 };
 type DetalheApi = PublicacaoApi & {
   local: string;
+  atualizado_em: string;
   motivo_cancelamento: string | null;
   doacoes_vinculadas: boolean;
   doacoes_em_andamento: boolean;
@@ -41,6 +42,7 @@ export type PublicacaoPropria = Omit<Oportunidade, "itens" | "status"> & {
   enderecoId: string | null;
   recorrente?: boolean;
   motivoCancelamento?: string | null;
+  atualizadoEm?: string;
   totalInteressados: number;
   interessados: Interessado[];
   arrecadacao: { item_publicacao_id: string; arrecadado: number }[];
@@ -192,6 +194,7 @@ export async function buscarPropria(id: string): Promise<PublicacaoPropria> {
     arrecadacao: p.arrecadacao,
     doacoesEmAndamento: p.doacoes_em_andamento,
     motivoCancelamento: p.motivo_cancelamento,
+    atualizadoEm: p.atualizado_em,
   };
 }
 export async function salvarEdicao(

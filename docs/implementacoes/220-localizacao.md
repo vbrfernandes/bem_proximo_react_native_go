@@ -91,3 +91,14 @@ A pedido da responsável, somente as três publicações existentes com prefixo 
 - `src/mobile/mobile/src/modules/mapa/screens/mapa/iconesMapa.ts`
 - `src/mobile/mobile/src/modules/mapa/vendor/LICENSE-material-symbols`
 - `src/mobile/mobile/src/modules/perfil/screens/privacidade-localizacao/privacidade-localizacao.styles.ts`
+
+## Correções da revisão de 29/11/2026
+
+Release conciliada até `b3b2769` (incluindo #298/#302), preservando detalhes, contato e acompanhamento atuais.
+
+- Preferências usam `PATCH /usuarios/me/localizacao`: somente os campos explicitamente enviados são atualizados, por upsert atômico. Campos omitidos preservam o banco; null, corpo vazio e campos desconhecidos são rejeitados. Cada controle envia somente sua preferência. O PUT deixa de ser registrado; implantar a API atualizada antes do mobile.
+- Reconciliação offline envia somente vetos false, sem combinar valores antigos do servidor. A fila serializa também a gravação dos vetos e preserva revogações simultâneas. Nenhuma autorização que falhou é reaplicada automaticamente.
+- Renovação do token da mesma conta atualiza a credencial usada nas próximas requisições sem reinicializar o contexto. Cada operação libera somente o próprio bloqueio, inclusive quando foi invalidada ou substituída. Troca de conta continua isolada pela chave do provider.
+- A reserva Geoapify é confirmada em transação independente antes da requisição externa. Rollback ao persistir o endereço não devolve a cota consumida. A transação do endereço mantém o lock existente, impedindo gravar coordenadas de um endereço anterior após edição concorrente. Reservas permanecem contabilizadas mesmo quando o envio externo não pode ser confirmado, de forma conservadora.
+
+Regressões específicas: duas sessões alterando preferências independentes; reconciliação offline; renovação de token durante salvamento e permissão; operação antiga sem liberar operação posterior; dois vetos offline simultâneos; HTTP seguido de falha SQL com rollback do endereço e manutenção da cota. TypeScript, lint do contexto e comparação global com o head anterior sem novos diagnósticos. As novas regressões são executadas pelos workflows já existentes. Todas as migrations desta revisão foram aplicadas somente no PostgreSQL/PostGIS descartável, sem chamadas ao Geoapify real ou alteração do Supabase compartilhado.

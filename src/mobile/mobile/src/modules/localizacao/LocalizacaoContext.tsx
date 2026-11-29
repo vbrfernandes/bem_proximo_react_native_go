@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -68,29 +69,35 @@ function EstadoLocalizacao({
   const geracao = useRef(0);
   const consulta = useRef(0);
   const identidade = useRef(usuario);
-  const emMutacao = useRef(false);
+  const emMutacao = useRef<symbol | null>(null);
+  const tokenAtual = useRef(token);
+  useLayoutEffect(() => {
+    tokenAtual.current = token;
+  }, [token]);
   const fila = useRef<Promise<unknown>>(Promise.resolve());
   const chave = `localizacao-pendente:${usuario}`;
 
   const aplicar = useCallback((p: Preferencias) => {
     atual.current = p;
     setPreferencias(p);
-    if (!p.usar_localizacao) {
+    if (p.usar_localizacao === false) {
       geracao.current++;
       setPosicao(null);
     }
   }, []);
 
   const requisitar = useCallback(
-    async (p?: Preferencias): Promise<Preferencias> => {
-      if (!token) throw new Error("Faça login para acessar suas preferências.");
+    async (p?: Partial<Preferencias>): Promise<Preferencias> => {
+      const credencial = tokenAtual.current;
+      if (!credencial)
+        throw new Error("Faça login para acessar suas preferências.");
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
       try {
         const res = await fetch(montarUrlApi("/usuarios/me/localizacao"), {
-          method: p ? "PUT" : "GET",
+          method: p ? "PATCH" : "GET",
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${credencial}`,
             ...(p ? { "Content-Type": "application/json" } : {}),
           },
           ...(p ? { body: JSON.stringify(p) } : {}),
@@ -117,7 +124,7 @@ function EstadoLocalizacao({
         clearTimeout(timeout);
       }
     },
-    [token],
+    [],
   );
 
   const atualizar = useCallback(async () => {
@@ -141,9 +148,7 @@ function EstadoLocalizacao({
             : {}),
           ...(pendente.aparecer_mapa === false ? { aparecer_mapa: false } : {}),
         };
-        const operacao = fila.current.then(() =>
-          requisitar({ ...servidor, ...veto }),
-        );
+        const operacao = fila.current.then(() => requisitar(veto));
         fila.current = operacao.catch(() => undefined);
         p = await operacao;
       }
@@ -161,7 +166,7 @@ function EstadoLocalizacao({
           chave,
           JSON.stringify({ usar_localizacao: false }),
         );
-        const revogada = p;
+        const revogada = { usar_localizacao: false };
         const operacao = fila.current.then(() => requisitar(revogada));
         fila.current = operacao.catch(() => undefined);
         await operacao;
@@ -186,42 +191,50 @@ function EstadoLocalizacao({
   }, [usuario, chave, requisitar, aplicar]);
 
   const salvar = useCallback(
-    async (p: Preferencias): Promise<boolean> => {
+    async (p: Partial<Preferencias>): Promise<boolean> => {
+      const mutacao = Symbol();
       const versao = ++consulta.current;
       if (
-        !p.usar_localizacao ||
-        p.usar_localizacao !== atual.current.usar_localizacao
+        p.usar_localizacao !== undefined &&
+        (!p.usar_localizacao ||
+          p.usar_localizacao !== atual.current.usar_localizacao)
       ) {
         geracao.current++;
         setPosicao(null);
       }
       setSalvando(true);
       setErro(null);
-      emMutacao.current = true;
+      emMutacao.current = mutacao;
       // Desligar bloqueia imediatamente a coleta. Ligar só vale após persistir.
-      if (!p.usar_localizacao)
+      if (p.usar_localizacao === false)
         aplicar({ ...atual.current, usar_localizacao: false });
-      if (!p.aparecer_mapa) aplicar({ ...atual.current, aparecer_mapa: false });
+      if (p.aparecer_mapa === false)
+        aplicar({ ...atual.current, aparecer_mapa: false });
       try {
-        // Armazena somente revogações; nunca reaplica uma autorização que falhou.
-        if (!p.usar_localizacao || !p.aparecer_mapa) {
+        // A fila serializa também os vetos offline; nunca reenvia autorizações antigas.
+        const operacao = fila.current.then(async () => {
           const raw = await AsyncStorage.getItem(chave);
-          const veto = raw ? JSON.parse(raw) : {};
-          await AsyncStorage.setItem(
-            chave,
-            JSON.stringify({
-              ...veto,
-              ...(!p.usar_localizacao ? { usar_localizacao: false } : {}),
-              ...(!p.aparecer_mapa ? { aparecer_mapa: false } : {}),
-            }),
-          );
-        }
-        const operacao = fila.current.then(() => requisitar(p));
+          const anterior: Partial<Preferencias> = raw ? JSON.parse(raw) : {};
+          const veto = {
+            ...(anterior.usar_localizacao === false ||
+            p.usar_localizacao === false
+              ? { usar_localizacao: false }
+              : {}),
+            ...(anterior.aparecer_mapa === false || p.aparecer_mapa === false
+              ? { aparecer_mapa: false }
+              : {}),
+          };
+          if (Object.keys(veto).length)
+            await AsyncStorage.setItem(chave, JSON.stringify(veto));
+          if (identidade.current !== usuario)
+            throw new Error("Sua sessão mudou. Entre novamente.");
+          const resposta = await requisitar({ ...veto, ...p });
+          if (identidade.current === usuario && versao === consulta.current)
+            await AsyncStorage.removeItem(chave);
+          return resposta;
+        });
         fila.current = operacao.catch(() => undefined);
         const resposta = await operacao;
-        if (identidade.current !== usuario || versao !== consulta.current)
-          return false;
-        await AsyncStorage.removeItem(chave);
         if (identidade.current !== usuario || versao !== consulta.current)
           return false;
         aplicar(resposta);
@@ -234,9 +247,9 @@ function EstadoLocalizacao({
         }
         return false;
       } finally {
-        if (identidade.current === usuario && versao === consulta.current) {
-          setSalvando(false);
-          emMutacao.current = false;
+        if (emMutacao.current === mutacao) {
+          emMutacao.current = null;
+          if (identidade.current === usuario) setSalvando(false);
         }
       }
     },
@@ -245,11 +258,13 @@ function EstadoLocalizacao({
 
   const alterarUso = useCallback(
     async (usar: boolean) => {
+      if (usar && emMutacao.current) return false;
+      const mutacao = Symbol();
       const versao = ++consulta.current;
       geracao.current++;
       setPosicao(null);
       if (usar) {
-        emMutacao.current = true;
+        emMutacao.current = mutacao;
         setSalvando(true);
         try {
           const p = await Location.requestForegroundPermissionsAsync();
@@ -265,21 +280,20 @@ function EstadoLocalizacao({
           setErro("Não foi possível solicitar a permissão do aparelho.");
           return false;
         } finally {
-          if (versao === consulta.current && identidade.current === usuario) {
-            emMutacao.current = false;
-            setSalvando(false);
+          if (emMutacao.current === mutacao) {
+            emMutacao.current = null;
+            if (identidade.current === usuario) setSalvando(false);
           }
         }
       }
       if (versao !== consulta.current || identidade.current !== usuario)
         return false;
-      return salvar({ ...atual.current, usar_localizacao: usar });
+      return salvar({ usar_localizacao: usar });
     },
     [salvar, usuario],
   );
   const alterarMapa = useCallback(
-    (aparecer: boolean) =>
-      salvar({ ...atual.current, aparecer_mapa: aparecer }),
+    (aparecer: boolean) => salvar({ aparecer_mapa: aparecer }),
     [salvar],
   );
 

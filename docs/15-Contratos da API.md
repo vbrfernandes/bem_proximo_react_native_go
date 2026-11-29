@@ -819,11 +819,15 @@ A validação automática do backend executa `TestIntegracaoPerfilInstitucionalP
 
 O campo `localidade` do perfil institucional usa o endereço principal. Na ausência de principal, seleciona o primeiro endereço com CEP, ordenado por criação e ID. A resposta expõe somente bairro, cidade e UF.
 
+### Validações de contato público (#282)
+
+O cliente valida e normaliza o UUID da publicação antes de `POST /conversas`, rejeita respostas com UUID de participante inválido ou igual ao usuário autenticado e trata falhas de obtenção da sessão antes de chamar a API. Respostas inválidas não entram no cache. A autorização permanece no backend.
+
 ## Localização, mapa e proximidade — INT-02 (#220)
 
 ### Preferências da conta
 
-`GET /usuarios/me/localizacao` e `PUT /usuarios/me/localizacao`, autenticados, sem query string. O PUT exige exatamente os booleanos `usar_localizacao` e `aparecer_mapa`; nenhum ID ou coordenada é aceito. Ambos iniciam `false`, inclusive para contas existentes. Retornam `{ "usar_localizacao": false, "aparecer_mapa": false }`. As opções são independentes: autorizar GPS não autoriza exposição pública. Conta não ativa recebe 403; formato inválido, 422; falha de persistência não representa sucesso. Somente o backend acessa a tabela de preferências; sem privilégios para anon/authenticated e com RLS.
+`GET /usuarios/me/localizacao` e `PATCH /usuarios/me/localizacao`, autenticados, sem query string. O PATCH exige ao menos uma preferência booleana explícita (`usar_localizacao` ou `aparecer_mapa`); campos omitidos são preservados atomicamente, e null, corpo vazio, IDs e coordenadas são rejeitados. Cada controle do mobile envia somente a preferência alterada. Revogações offline reenviam somente os vetos false, sem restaurar autorizações antigas da outra preferência. O PUT não é registrado; atualizar a API antes do mobile. Ambos iniciam `false`, inclusive para contas existentes. Retornam `{ "usar_localizacao": false, "aparecer_mapa": false }`. As opções são independentes: autorizar GPS não autoriza exposição pública. Conta não ativa recebe 403; formato inválido, 422; falha de persistência não representa sucesso. Somente o backend acessa a tabela de preferências; sem privilégios para anon/authenticated e com RLS.
 
 ### Consulta de oportunidades
 
@@ -853,7 +857,7 @@ O worker processa automaticamente endereços novos e antigos pendentes, uma linh
 
 O parser aceita somente uma resposta brasileira de prédio/estabelecimento (`building`/`amenity`), com número correspondente e confiança integral do provedor (`rank.confidence=1` e `rank.confidence_building_level=1`). Centro de rua, CEP ou cidade, número diferente, resultado ausente ou coordenadas inválidas não geram ponto. Isso é confirmação pelo provedor, não uma garantia de medição física do endereço. A aproximação residencial continua exclusivamente na projeção pública existente.
 
-Timeout de 8 segundos; sem redirecionamentos; corpo limitado a 32 KiB; erros não incluem URL, chave, corpo externo ou endereço. Falhas e resultados insuficientes mantêm o endereço pendente para nova tentativa após 6 horas. `GEOAPIFY_LIMITE_DIARIO` é um inteiro de 1 a 10000000, padrão **2500**, compartilhado por instâncias via tabela operacional `geocodificacao_cota`, com frequência máxima de uma tentativa por segundo e reinício da cota por dia UTC. A tabela tem RLS e nenhum privilégio para `PUBLIC`, `anon` ou `authenticated`; armazena somente dia, provedor, contador e instante. Tentativas HTTP concluídas com erro também contam; consumo externo ao worker não entra nesse contador. Sem reserva disponível, o worker mantém a fila sem chamar o provedor.
+Timeout de 8 segundos; sem redirecionamentos; corpo limitado a 32 KiB; erros não incluem URL, chave, corpo externo ou endereço. Falhas e resultados insuficientes mantêm o endereço pendente para nova tentativa após 6 horas. `GEOAPIFY_LIMITE_DIARIO` é um inteiro de 1 a 10000000, padrão **2500**, compartilhado por instâncias via tabela operacional `geocodificacao_cota`, com frequência máxima de uma tentativa por segundo e reinício da cota por dia UTC. A tabela tem RLS e nenhum privilégio para `PUBLIC`, `anon` ou `authenticated`; armazena somente dia, provedor, contador e instante. A reserva é confirmada em transação própria antes do HTTP. Falha ou rollback ao salvar o endereço não desfaz a contagem; cancelamento após a reserva também a mantém, mesmo se não for possível confirmar o envio externo. O lock do endereço continua ativo até persistir ou reverter o resultado, impedindo gravação para endereço antigo. Tentativas HTTP concluídas com erro também contam; consumo externo ao worker não entra nesse contador. Sem reserva disponível, o worker mantém a fila sem chamar o provedor.
 
 A chave fica no `.env`/secret do backend, fora do Git e do build Docker. `go run ./cmd/verificar-geocodificacao`, com `GEOAPIFY_API_KEY` no ambiente, consulta somente o endereço público da Prefeitura de Belo Horizonte, sem conectar ao banco; esse comando consome uma consulta fora da cota do worker. Não usar `source` em arquivos `.env` não revisados para executar o teste.
 

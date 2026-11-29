@@ -45,16 +45,8 @@ func TestIntegracaoGeoapifyCotaPostgres(t *testing.T) {
 	}()
 	reserva := func(limite int) bool {
 		t.Helper()
-		tx, err := pool.Begin(ctx)
+		ok, err := reservarCota(ctx, pool, limite)
 		if err != nil {
-			t.Fatal(err)
-		}
-		defer tx.Rollback(ctx)
-		ok, err := reservarCota(ctx, tx, limite)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := tx.Commit(ctx); err != nil {
 			t.Fatal(err)
 		}
 		return ok
@@ -92,6 +84,45 @@ func TestIntegracaoGeoapifyCotaPostgres(t *testing.T) {
 	if err := pool.QueryRow(ctx, `SELECT geocodificado_em IS NULL AND latitude IS NULL FROM public.endereco WHERE id=$1::uuid`, endereco).Scan(&pendente); err != nil || !pendente {
 		t.Fatal("cota deve preservar fila sem ponto fictício")
 	}
+	t.Run("reserva permanece contabilizada após falha ao persistir endereço", func(t *testing.T) {
+		exec := func(q string, args ...any) {
+			t.Helper()
+			if _, err := pool.Exec(ctx, q, args...); err != nil {
+				t.Fatal(err)
+			}
+		}
+		exec(`DELETE FROM public.geocodificacao_cota WHERE provedor='geoapify'`)
+		exec(`UPDATE public.endereco SET cep='30130003',logradouro='Rua CI',numero='123' WHERE id=$1::uuid`, endereco)
+		// A edição geográfica reenfileira para now(); priorizar a fixture numa escrita separada.
+		exec(`UPDATE public.endereco SET geocodificar_apos=now()-interval '10 days' WHERE id=$1::uuid`, endereco)
+		exec(`CREATE FUNCTION public.ci_falhar_geocodificacao() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'falha simulada após HTTP'; END $$`)
+		exec(`CREATE TRIGGER ci_falha_geocodificacao BEFORE UPDATE OF geocodificado_em ON public.endereco FOR EACH ROW EXECUTE FUNCTION public.ci_falhar_geocodificacao()`)
+		defer func() {
+			exec(`DROP TRIGGER ci_falha_geocodificacao ON public.endereco`)
+			exec(`DROP FUNCTION public.ci_falhar_geocodificacao()`)
+		}()
+		chamadas := 0
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			chamadas++
+			w.Header().Set("Content-Type", "application/json")
+			w.Write([]byte(`{"results":[{"country_code":"br","result_type":"building","housenumber":"123","lat":-19.9,"lon":-43.9,"rank":{"confidence":1,"confidence_building_level":1}}]}`))
+		}))
+		defer srv.Close()
+		cliente, _ := NovoClienteConfigurado("", "", "chave-teste", "2")
+		cliente.URL = srv.URL
+		cliente.HTTP = srv.Client()
+		if err := Processar(ctx, pool, cliente); err == nil {
+			t.Fatal("não simulou falha de persistência")
+		}
+		var total int
+		if err := pool.QueryRow(ctx, `SELECT solicitacoes FROM public.geocodificacao_cota WHERE provedor='geoapify'`).Scan(&total); err != nil || total != 1 || chamadas != 1 {
+			t.Fatalf("reserva perdida: total=%d HTTP=%d erro=%v", total, chamadas, err)
+		}
+		if err := pool.QueryRow(ctx, `SELECT geocodificado_em IS NULL AND latitude IS NULL FROM public.endereco WHERE id=$1::uuid`, endereco).Scan(&pendente); err != nil || !pendente {
+			t.Fatal("endereço não sofreu rollback", err)
+		}
+	})
+
 	var acesso bool
 	if err := pool.QueryRow(ctx, `SELECT has_table_privilege('authenticated','public.geocodificacao_cota','SELECT') OR has_table_privilege('anon','public.geocodificacao_cota','UPDATE')`).Scan(&acesso); err != nil || acesso {
 		t.Fatal("cota operacional exposta pela Data API")

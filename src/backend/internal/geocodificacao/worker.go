@@ -107,7 +107,7 @@ func Processar(ctx context.Context, pool *pgxpool.Pool, c *Cliente) error {
 	e.Estado = strings.TrimSpace(e.Estado)
 	e.Pais = "BR"
 	if c.geoapify {
-		reservado, err := reservarCota(ctx, tx, c.limiteDiario)
+		reservado, err := reservarCota(ctx, pool, c.limiteDiario)
 		if err != nil {
 			return err
 		}

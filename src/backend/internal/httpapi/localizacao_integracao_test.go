@@ -90,14 +90,39 @@ func TestIntegracaoLocalizacaoPostgres(t *testing.T) {
 	}
 	get := func(path string, status int) string { return request(r, "GET", path, "", status) }
 	put := func(usar, mapa bool) {
-		request(r, "PUT", "/usuarios/me/localizacao", fmt.Sprintf(`{"usar_localizacao":%t,"aparecer_mapa":%t}`, usar, mapa), 200)
+		request(r, "PATCH", "/usuarios/me/localizacao", fmt.Sprintf(`{"usar_localizacao":%t,"aparecer_mapa":%t}`, usar, mapa), 200)
 	}
 	if s := get("/usuarios/me/localizacao", 200); !strings.Contains(s, `"usar_localizacao":false`) || !strings.Contains(s, `"aparecer_mapa":false`) {
 		t.Fatal(s)
 	}
 	for _, body := range []string{`{}`, `{"usar_localizacao":null,"aparecer_mapa":true}`, `{"usar_localizacao":true,"aparecer_mapa":true,"usuario_id":"outro"}`, `{"usar_localizacao":true,"aparecer_mapa":true} {}`} {
-		request(r, "PUT", "/usuarios/me/localizacao", body, 422)
+		request(r, "PATCH", "/usuarios/me/localizacao", body, 422)
 	}
+	for _, body := range []string{`{}`, `{"usar_localizacao":null}`, `{"aparecer_mapa":null,"usar_localizacao":true}`, `{"aparecer_mapa":"false"}`} {
+		request(r, "PATCH", "/usuarios/me/localizacao", body, 422)
+	}
+	t.Run("duas sessões alteram preferências independentes sem reativar revogações", func(t *testing.T) {
+		outraSessao := routerPara(pessoa)
+		put(true, true)
+		request(r, "PATCH", "/usuarios/me/localizacao", `{"aparecer_mapa":false}`, 200)
+		s := request(outraSessao, "PATCH", "/usuarios/me/localizacao", `{"usar_localizacao":true}`, 200)
+		if !strings.Contains(s, `"aparecer_mapa":false`) {
+			t.Fatal("reativou mapa revogado", s)
+		}
+		request(r, "PATCH", "/usuarios/me/localizacao", `{"usar_localizacao":false}`, 200)
+		s = request(outraSessao, "PATCH", "/usuarios/me/localizacao", `{"aparecer_mapa":true}`, 200)
+		if !strings.Contains(s, `"usar_localizacao":false`) {
+			t.Fatal("reativou uso revogado", s)
+		}
+		// Reconciliação offline envia somente o veto, sem restaurar a outra preferência.
+		request(r, "PATCH", "/usuarios/me/localizacao", `{"aparecer_mapa":false}`, 200)
+		s = request(outraSessao, "PATCH", "/usuarios/me/localizacao", `{"usar_localizacao":false}`, 200)
+		if !strings.Contains(s, `"aparecer_mapa":false`) {
+			t.Fatal("reconciliação reativou mapa", s)
+		}
+		put(false, false)
+	})
+
 	get("/usuarios/me/localizacao?usuario_id=outro", 422)
 	get("/oportunidades?mapa=true&busca=Mapa%20CI%20220", 200)
 	var pagina oportunidades.Pagina
@@ -130,7 +155,7 @@ func TestIntegracaoLocalizacaoPostgres(t *testing.T) {
 		}
 	}
 	put(true, true)
-	request(routerPara(instituicao), "PUT", "/usuarios/me/localizacao", `{"usar_localizacao":false,"aparecer_mapa":true}`, 200)
+	request(routerPara(instituicao), "PATCH", "/usuarios/me/localizacao", `{"usar_localizacao":false,"aparecer_mapa":true}`, 200)
 	pagina = decode(geo)
 	if len(pagina.Dados) != 4 {
 		t.Fatalf("quatro tipos geográficos: %+v", pagina)

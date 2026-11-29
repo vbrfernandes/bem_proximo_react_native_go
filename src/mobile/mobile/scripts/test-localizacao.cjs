@@ -54,7 +54,9 @@ function ambiente(storage = new Map()) {
     gpsCalls = 0,
     requests = [],
     gps,
-    ask;
+    ask,
+    token = "token",
+    mutation;
   let server = { usar_localizacao: false, aparecer_mapa: false };
   const jsx = (type, props) => ({ type, props });
   const changed = (a, b) =>
@@ -91,6 +93,7 @@ function ambiente(storage = new Map()) {
       }
     },
   };
+  react.useLayoutEffect = react.useEffect;
   const timers = new Map();
   let timerID = 0;
   const api = carregar(
@@ -133,7 +136,7 @@ function ambiente(storage = new Map()) {
       "@/config/api": { montarUrlApi: (p) => p },
       "@/modules/autenticacao/contexts/SessaoContext": {
         useSessao: () => ({
-          sessao: { user: { id: "conta-a" }, access_token: "token" },
+          sessao: { user: { id: "conta-a" }, access_token: token },
         }),
       },
     },
@@ -141,7 +144,10 @@ function ambiente(storage = new Map()) {
       fetch: async (url, opts) => {
         requests.push({ url, ...opts });
         if (offline) throw new Error("Sem conexão");
-        if (opts.method === "PUT") server = JSON.parse(opts.body);
+        if (opts.method === "PATCH") {
+          if (mutation) await mutation.promise;
+          server = { ...server, ...JSON.parse(opts.body) };
+        }
         return { ok: true, json: async () => ({ ...server }) };
       },
       setTimeout: (f, ms) => {
@@ -165,6 +171,9 @@ function ambiente(storage = new Map()) {
     render,
     storage,
     requests,
+    setToken: (v) => (token = v),
+    setServer: (v) => (server = { ...server, ...v }),
+    pendingMutation: () => (mutation = pendente()),
     setOffline: (v) => (offline = v),
     setPermission: (v) => (permission = v),
     setEnabled: (v) => (enabled = v),
@@ -259,7 +268,7 @@ test("revogação offline persiste veto e reconcilia em nova sessão", async () 
   assert.ok(
     b.requests.some(
       (r) =>
-        r.method === "PUT" && JSON.parse(r.body).usar_localizacao === false,
+        r.method === "PATCH" && JSON.parse(r.body).usar_localizacao === false,
     ),
   );
   assert.equal(b.gpsCalls, 0);
@@ -458,4 +467,116 @@ test("HTML usa somente pontos públicos e Leaflet local, sem texto interpolado",
   assert.ok(areaInicial[0].coordenadas.every(Number.isFinite));
   assert.ok(areaInicial[0].zoom > 0);
   assert.equal(mensagens.length, 0);
+});
+
+test("alterar uma preferência não restaura outra revogada em outra sessão", async () => {
+  const a = ambiente();
+  a.setServer({ usar_localizacao: true, aparecer_mapa: true });
+  a.render();
+  await tick();
+  let v = a.render();
+  a.setServer({ aparecer_mapa: false });
+  await v.alterarUso(true);
+  v = a.render();
+  assert.equal(a.server.aparecer_mapa, false);
+  assert.equal(v.preferencias.aparecer_mapa, false);
+  assert.deepEqual(JSON.parse(a.requests.at(-1).body), {
+    usar_localizacao: true,
+  });
+  a.setServer({ usar_localizacao: false });
+  await v.alterarMapa(true);
+  assert.equal(a.server.usar_localizacao, false);
+  assert.deepEqual(JSON.parse(a.requests.at(-1).body), { aparecer_mapa: true });
+});
+test("reconciliação offline envia somente vetos e preserva revogações de outra sessão", async () => {
+  const storage = new Map([
+    [
+      "localizacao-pendente:conta-a",
+      JSON.stringify({ usar_localizacao: false }),
+    ],
+  ]);
+  const a = ambiente(storage);
+  a.render();
+  await tick();
+  const patch = a.requests.find((r) => r.method === "PATCH");
+  assert.deepEqual(JSON.parse(patch.body), { usar_localizacao: false });
+  assert.equal(a.server.aparecer_mapa, false);
+});
+test("renovar token durante salvamento libera controles e permite revogar com token novo", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  const gate = a.pendingMutation();
+  const salvando = v.alterarMapa(true);
+  await tick();
+  assert.equal(a.render().salvando, true);
+  a.setToken("token-renovado");
+  a.render();
+  await tick();
+  assert.equal(a.render().salvando, true);
+  gate.resolve();
+  assert.equal(await salvando, true);
+  v = a.render();
+  assert.equal(v.salvando, false);
+  assert.equal(await v.alterarMapa(false), true);
+  v = a.render();
+  assert.equal(v.salvando, false);
+  assert.equal(a.server.aparecer_mapa, false);
+  assert.equal(
+    a.requests.at(-1).headers.Authorization,
+    "Bearer token-renovado",
+  );
+});
+test("renovar token durante permissão não invalida a operação nem prende controles", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  const gate = a.pendingPermission();
+  const ligando = v.alterarUso(true);
+  await tick();
+  a.setToken("token-novo");
+  a.render();
+  await tick();
+  gate.resolve({ status: "granted" });
+  assert.equal(await ligando, true);
+  v = a.render();
+  assert.equal(v.salvando, false);
+  assert.equal(await v.alterarUso(false), true);
+  assert.equal(a.server.usar_localizacao, false);
+});
+
+test("operação antiga não libera o bloqueio de uma revogação posterior", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  const primeira = a.pendingMutation();
+  const ligando = a.render().alterarMapa(true);
+  await tick();
+  const segunda = a.pendingMutation();
+  const revogando = a.render().alterarMapa(false);
+  primeira.resolve();
+  await tick();
+  assert.equal(await ligando, false);
+  assert.equal(a.render().salvando, true);
+  segunda.resolve();
+  assert.equal(await revogando, true);
+  assert.equal(a.render().salvando, false);
+  assert.equal(a.server.aparecer_mapa, false);
+});
+
+test("revogações offline simultâneas preservam os dois vetos", async () => {
+  const a = ambiente();
+  a.setServer({ usar_localizacao: true, aparecer_mapa: true });
+  a.render();
+  await tick();
+  a.setOffline(true);
+  const v = a.render();
+  await Promise.all([v.alterarUso(false), v.alterarMapa(false)]);
+  assert.deepEqual(JSON.parse(a.storage.get("localizacao-pendente:conta-a")), {
+    usar_localizacao: false,
+    aparecer_mapa: false,
+  });
+  assert.equal(a.render().salvando, false);
 });

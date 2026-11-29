@@ -88,15 +88,31 @@ test('pular avaliação concluída vai ao histórico sem enviar feedback',()=>{
  encontrar(telaAtual.props.rodape,n=>n.type==='Pressable').props.onPress();
  assert.deepEqual(t.navegacoes,['/principal/perfil/historico']);assert.equal(t.alertas.length,0);
 });
-test('editor envia snapshot original depois de recarga concorrente e mantém rascunho após conflito',async()=>{
- let enviado;
- const t=tela('modules/doacoes/screens/DetalhesDoacaoScreen.tsx',{alterarDoacao:async(d)=>{enviado=d;throw new Error('Conflito');}});
+test('conflito preserva rascunho e exige revisão explícita antes de salvar com nova versão',async()=>{
+ const enviados=[];
+ const t=tela('modules/doacoes/screens/DetalhesDoacaoScreen.tsx',{alterarDoacao:async(d,_s,dados)=>{enviados.push({d,dados});if(enviados.length===1)throw new Error('Conflito');}});
  encontrar(t.render(),n=>n.props?.title==='Alterar combinação').props.onPress();
- t.atualizar({...registro,versao:3,forma_entrega:'Entrega combinada'});
+ encontrar(t.render(),n=>n.props?.accessibilityLabel==='Data combinada').props.onChangeText('03/12/2026');
  encontrar(t.render(),n=>n.props?.title==='Salvar combinação').props.onPress();
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(enviado.versao,2);assert.equal(enviado.forma_entrega,'Retirada combinada');
- assert.ok(encontrar(t.render(),n=>n.props?.title==='Salvar combinação'));
+ assert.equal(enviados[0].d.versao,2);
+ t.atualizar({...registro,versao:3,forma_entrega:'Entrega combinada',data_combinada:'2026-12-02'});
+ assert.equal(encontrar(t.render(),n=>n.props?.title==='Salvar combinação').props.disabled,true);
+ encontrar(t.render(),n=>n.props?.title==='Salvar combinação').props.onPress();assert.equal(enviados.length,1);
+ encontrar(t.render(),n=>n.props?.title==='Revisar dados atualizados').props.onPress();
+ const alerta=t.alertas.at(-1);assert.match(alerta[1],/Entrega combinada, 02\/12\/2026/);assert.match(alerta[1],/Retirada combinada, 03\/12\/2026/);
+ alerta[2].find(b=>b.text==='Reaplicar rascunho').onPress();assert.equal(enviados.length,1);
+ assert.equal(encontrar(t.render(),n=>n.props?.title==='Salvar combinação').props.disabled,false);
+ encontrar(t.render(),n=>n.props?.title==='Salvar combinação').props.onPress();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(enviados[1].d.versao,3);assert.equal(enviados[1].dados.data_combinada,'2026-12-03');assert.equal(enviados[1].dados.forma_entrega,'Retirada combinada');
+});
+test('nova atualização enquanto revisa não autoriza sobrescrita automática',()=>{
+ const t=tela('modules/doacoes/screens/DetalhesDoacaoScreen.tsx');
+ encontrar(t.render(),n=>n.props?.title==='Alterar combinação').props.onPress();
+ t.atualizar({...registro,versao:3});encontrar(t.render(),n=>n.props?.title==='Revisar dados atualizados').props.onPress();
+ t.atualizar({...registro,versao:4});t.alertas.at(-1)[2].find(b=>b.text==='Reaplicar rascunho').onPress();
+ assert.equal(encontrar(t.render(),n=>n.props?.title==='Salvar combinação').props.disabled,true);
+ t.atualizar({...registro,versao:5,status:'AGUARDANDO_CONFIRMACAO'});assert.equal(encontrar(t.render(),n=>n.props?.title==='Salvar combinação'),undefined);
 });
 test('início pendente não navega depois de invalidar o contexto',async()=>{
  let resolver; const pendente=new Promise(resolve=>{resolver=resolve;});

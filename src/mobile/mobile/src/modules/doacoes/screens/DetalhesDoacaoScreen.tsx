@@ -56,7 +56,8 @@ export default function DetalhesDoacaoScreen() {
   const [dataSelecionada, setDataSelecionada] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const trava = useRef(false);
-  const original = useRef<Doacao | null>(null);
+  const [original, setOriginal] = useState<Doacao | null>(null);
+  const acordoDesatualizado = combinacaoAberta && !!original && !!registro && original.versao !== registro.versao;
   async function executar(acao: () => Promise<unknown>) {
     if (trava.current) return;
     trava.current = true;
@@ -85,12 +86,26 @@ export default function DetalhesDoacaoScreen() {
   }
   function abrirCombinacao() {
     if (finalizada || status === "AGUARDANDO_CONFIRMACAO") return;
-    original.current = registro ?? null;
+    setOriginal(registro ?? null);
     setFormaSelecionada((combinacao?.formaEntrega as FormaEntrega) ?? null);
 
     setDataSelecionada(combinacao?.dataCombinada ?? "");
 
     setCombinacaoAberta(true);
+  }
+
+  function revisarRascunho() {
+    if (!registro || original?.id !== registro.id || ocupado || finalizada || status === "AGUARDANDO_CONFIRMACAO") return;
+    const atual = registro;
+    const dataAtual = atual.data_combinada ? atual.data_combinada.split("-").reverse().join("/") : "A combinar";
+    Alert.alert(
+      "Revisar combinação atualizada",
+      `Combinação atual: ${atual.forma_entrega || "A combinar"}, ${dataAtual}.\nSeu rascunho: ${formaSelecionada || "A combinar"}, ${dataSelecionada || "A combinar"}.\nReaplicar mantém o que você digitou. Confira e salve para enviar.`,
+      [
+        { text: "Voltar", style: "cancel" },
+        { text: "Reaplicar rascunho", onPress: () => setOriginal(atual) },
+      ],
+    );
   }
 
   function salvarCombinacao() {
@@ -129,8 +144,8 @@ export default function DetalhesDoacaoScreen() {
       return;
     }
 
-    const base = original.current;
-    if (!base) return;
+    const base = original;
+    if (!base || base.id !== registro.id || acordoDesatualizado) return;
     void executar(() =>
       alterarDoacao(base, base.status, {
         forma_entrega: formaSelecionada,
@@ -406,6 +421,14 @@ export default function DetalhesDoacaoScreen() {
               />
             ) : (
               <View style={styles.espacoBotoes}>
+                {acordoDesatualizado && (
+                  <View>
+                    <Text accessibilityRole="alert" style={styles.descricao}>
+                      A combinação foi atualizada. Seu rascunho está preservado. Revise os dados atuais antes de salvar novamente.
+                    </Text>
+                    <AppButton title="Revisar dados atualizados" variant="outline" onPress={revisarRascunho} disabled={ocupado || carregando || !!erro} />
+                  </View>
+                )}
                 <Text style={styles.rotuloDetalhe}>Forma de entrega</Text>
 
                 <AppButton
@@ -434,6 +457,7 @@ export default function DetalhesDoacaoScreen() {
                   style={styles.campoData}
                   placeholder="DD/MM/AAAA"
                   accessibilityLabel="Data combinada"
+                  editable={!ocupado}
                   value={dataSelecionada}
                   onChangeText={setDataSelecionada}
                   maxLength={10}
@@ -441,7 +465,7 @@ export default function DetalhesDoacaoScreen() {
 
                 <AppButton
                   title={ocupado ? "Salvando…" : "Salvar combinação"}
-                  disabled={ocupado}
+                  disabled={ocupado || acordoDesatualizado || carregando || !!erro}
                   onPress={salvarCombinacao}
                 />
 

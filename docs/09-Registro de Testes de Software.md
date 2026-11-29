@@ -55,7 +55,7 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 | Obtido — Ofertas | O filtro **Ofertas** exibiu 2 registros, incluindo `TESTE CT28 Oferta de cadernos`. O cartão mostrou **Local não informado** e os detalhes exibiram **2 un.**, conforme os dados de preparação. |
 | Obtido — Campanhas | O filtro **Campanhas** exibiu `[TESTE UI 296] Campanha do agasalho` como **Ativa**. Título e local (**Centro, Belo Horizonte, MG**) coincidiram entre lista e detalhe. A campanha cancelada no CT-12 ficou fora da listagem. A conferência da campanha ativa se limitou aos campos exibidos pelo app. |
 | Obtido — Instituições | O filtro **Instituições** exibiu **ONG Teste Principal 2211** e **Horizonte Testes**. Nos dois detalhes, o nome e o local (**Centro, Belo Horizonte, MG**) coincidiram com a listagem. Categoria aprovada para listagem e consistência entre lista e detalhe. |
-| Observação | Antes da gravação complementar, a lista de instituições exibiu “Erro interno do servidor” e carregou após **Tentar novamente**. |
+| Observação | 1ª tentativa: ao abrir o filtro **Instituições**, a lista exibiu “Erro interno do servidor”. 2ª tentativa: depois de tocar em **Tentar novamente**, a lista carregou normalmente. A falha está registrada para investigação na [#311](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/311). |
 | Situação | **Aprovado** para as quatro listagens no escopo dos registros e campos conferidos. |
 | Evidência | [Vídeo do CT-14](evidencias-testes/ct14-listagem-publicacoes-instituicoes-android-2026-11-29.mp4) · MP4, 720p, 30 fps, 42,9 s, 624 155 bytes. |
 

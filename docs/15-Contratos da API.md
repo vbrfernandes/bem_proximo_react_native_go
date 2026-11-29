@@ -819,6 +819,10 @@ A validação automática do backend executa `TestIntegracaoPerfilInstitucionalP
 
 O campo `localidade` do perfil institucional usa o endereço principal. Na ausência de principal, seleciona o primeiro endereço com CEP, ordenado por criação e ID. A resposta expõe somente bairro, cidade e UF.
 
+### Validações de contato público (#282)
+
+O cliente valida e normaliza o UUID da publicação antes de `POST /conversas`, rejeita respostas com UUID de participante inválido ou igual ao usuário autenticado e trata falhas de obtenção da sessão antes de chamar a API. Respostas inválidas não entram no cache. A autorização permanece no backend.
+
 ## 12. Operação persistida de doações — issue 225
 
 Todas as rotas exigem Bearer válido e conta ATIVA. Autor e papéis são extraídos da identidade autenticada, da publicação e dos dois participantes da conversa. Publicação própria não permite iniciar contato consigo mesmo; o autor pode iniciar uma doação com o interessado a partir de uma conversa existente. Em OFERTA, o autor doa; em NECESSIDADE/CAMPANHA, o autor recebe. Terceiros recebem 404, sem confirmação de existência da operação.
@@ -871,6 +875,6 @@ Os contratos de publicações e as interfaces de confirmação/histórico são i
 
 Cada chave de início/retomada é persistida com autor, conversa, itens solicitados e doação retornada, inclusive quando retoma negociação existente. Reenvio idêntico recupera a mesma doação após encerramento; nova chave permite nova negociação quando a anterior termina. Mudança de conteúdo ou uso da chave por outro autor gera conflito, preservando a autorização.
 
-No PUT de doação, `forma_entrega`, `data_combinada` e `observacao` omitidos preservam os valores atuais. String vazia é limpeza explícita permitida somente na negociação ou ajuste da combinação; entrega, confirmação e cancelamento rejeitam campos de acordo diferentes dos persistidos; `null` não é aceito. A edição usa a versão original de abertura do formulário. Conflito recarrega o registro e mantém o rascunho. Salvar fica bloqueado até revisar os valores atuais e escolher explicitamente Reaplicar rascunho; essa ação atualiza somente a versão de referência, sem enviar a alteração. Uma nova atualização concorrente exige nova revisão.
+No PUT de doação, `forma_entrega`, `data_combinada` e `observacao` omitidos preservam os valores atuais. Para modalidade e data, string vazia é limpeza explícita permitida somente na negociação ou ajuste da combinação; entrega, confirmação e cancelamento rejeitam campos de acordo diferentes dos persistidos; `null` não é aceito. A edição usa a versão original de abertura do formulário. Conflito recarrega o registro e mantém o rascunho. Salvar fica bloqueado até revisar os valores atuais e escolher explicitamente Reaplicar rascunho; essa ação atualiza somente a versão de referência, sem enviar a alteração. Uma nova atualização concorrente exige nova revisão.
 
 O detalhe público preserva condição e tamanho e apresenta a meta, a disponibilidade após reservas e a arrecadação por item/unidade. Somente doações concluídas contam como arrecadação; cancelamento libera reserva sem aumentar arrecadação.

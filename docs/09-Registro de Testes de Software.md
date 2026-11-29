@@ -44,6 +44,33 @@ https://github.com/user-attachments/assets/be73ebae-d221-4421-98d5-18c91cbbef25
 
 https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 
+### CT-11 — Editar publicação própria
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-07 · [#160](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/160) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64` com Android 17, Expo Go 57.0.9 e backend local integrado. Branch `release`, commit `c43b04e`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A, proprietária da necessidade ativa `TESTE CT11 Cesta solidaria`, com 2 unidades de arroz e sem localização cadastrada na publicação. |
+| Esperado | As informações atualizadas devem ser salvas e exibidas corretamente. |
+| Obtido | Em **Minhas publicações**, o título foi alterado para `TESTE CT11 Cesta solidaria revisada`. O app exibiu **Alterações salvas**. O novo título apareceu na lista de publicações ativas e nos detalhes. Após fechar e reabrir o app, o título revisado continuou em **Ativas**. |
+| Situação | **Aprovado** para edição, exibição e persistência da alteração. |
+| Observação | O detalhe da necessidade exibe “Seu pedido está visível para pessoas próximas” mesmo com “Sem localização”. Observação de interface sem impacto no resultado do caso, registrada na [#312](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/312). |
+| Evidência | [Vídeo do CT-11](evidencias-testes/ct11-edicao-publicacao-android-2026-11-29.mp4) · MP4, 720p, 30 fps constantes, 30,567 s, 372 216 bytes. |
+
+### CT-12 — Cancelar publicação própria
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-07 · [#160](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/160) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64` com Android 17, Expo Go 57.0.9 e backend local integrado. Branch `release`, commit `c43b04e`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A, proprietária da campanha `TESTE CT12 Campanha de agasalhos`, inicialmente **Aberta**. |
+| Esperado | O aplicativo deve solicitar confirmação e atualizar a situação da publicação após o cancelamento. |
+| Obtido | Em **Minhas publicações**, a opção **Cancelar publicação** abriu o aviso de confirmação. **Manter publicação** fechou o aviso sem cancelar, e a campanha continuou **Aberta**. Após reabrir o aviso e confirmar, o app exibiu **Publicação cancelada**. A campanha saiu de **Ativas** e apareceu em **Canceladas**, com situação **Cancelada** nos detalhes. Após fechar e reabrir o app, a campanha continuou em **Canceladas**. |
+| Situação | **Aprovado** para confirmação, cancelamento e persistência da situação. |
+| Evidência | [Vídeo do CT-12](evidencias-testes/ct12-cancelamento-publicacao-android-2026-11-29.mp4) · MP4, 720p, 30 fps constantes, 33,400 s, 499 101 bytes. |
+
+**Tratamento das evidências dos CT-11 e CT-12.** As gravações começam em **Minhas publicações**. As pausas sem ação foram encurtadas para no máximo 1,5 s, com todos os passos preservados. Durante a execução, essas pausas correspondiam ao tempo que o agente usava para ler a tela e decidir a próxima ação. As durações acima descrevem os arquivos editados e ficam fora das métricas de tempo de tarefa, desempenho do app e hesitação, inclusive no TU-08.
+
 ### CT-26 — Mensagens de erro nos formulários
 
 | Campo | Registro |
@@ -101,7 +128,6 @@ Os casos abaixo não tiveram execução completa registrada. Quando a funcionali
 | CT-08 | Bloqueado: publicação de necessidade em implementação. | [#157](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/157) |
 | CT-09 | Bloqueado: publicação de oferta em implementação. | [#158](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/158) |
 | CT-10 | Bloqueado: campanha em implementação. | [#159](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/159) |
-| CT-11–12 | Bloqueados: edição e cancelamento de publicações em implementação. | [#160](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/160) |
 | CT-13 | Bloqueado: detalhes de publicações em implementação. | [#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161) |
 | CT-14 | Bloqueado: listagens reais em implementação; tela inicial usa dados demonstrativos. | [#162](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/162) |
 | CT-15–16 | Bloqueados: pesquisa, filtros e ordenação reais em implementação. | [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |

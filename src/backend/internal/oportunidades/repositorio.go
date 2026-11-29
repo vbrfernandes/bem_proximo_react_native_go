@@ -24,6 +24,8 @@ type Item struct {
 	Unidade          string  `json:"unidade"`
 	Categoria        string  `json:"categoria"`
 	Prioridade       *string `json:"prioridade,omitempty"`
+	Condicao         *string `json:"condicao,omitempty"`
+	Tamanho          *string `json:"tamanho,omitempty"`
 }
 
 type Oportunidade struct {
@@ -109,7 +111,9 @@ WITH oportunidades AS (
      'disponivel', GREATEST(0, ip.quantidade-COALESCE((SELECT SUM(di.quantidade) FROM public.item_doacao di JOIN public.doacao d ON d.id=di.doacao_id WHERE di.item_publicacao_id=ip.id AND d.status<>'CANCELADA'),0)),
      'arrecadado', COALESCE((SELECT SUM(di.quantidade) FROM public.item_doacao di JOIN public.doacao d ON d.id=di.doacao_id WHERE di.item_publicacao_id=ip.id AND d.status='CONCLUIDA'),0),
      'nome', it.nome, 'quantidade', ip.quantidade,
-     'unidade', ip.unidade, 'categoria', cat.nome, 'prioridade', ip.prioridade::text
+     'unidade', ip.unidade, 'categoria', cat.nome, 'prioridade', ip.prioridade::text,
+ 'condicao', ip.condicao::text, 'tamanho', ip.tamanho
+
     ) ORDER BY it.nome)
     FROM public.item_publicacao ip
     JOIN public.item it ON it.id = ip.item_id

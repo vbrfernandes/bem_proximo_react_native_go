@@ -62,13 +62,45 @@ type ItemPedido struct {
 	Quantidade int    `json:"quantidade"`
 }
 type Alteracao struct {
-	VersaoEsperada int    `json:"versao_esperada"`
-	Status         string `json:"status"`
-	StatusEsperado string `json:"status_esperado"`
-	FormaEntrega   string `json:"forma_entrega"`
-	DataCombinada  string `json:"data_combinada"`
-	Observacao     string `json:"observacao"`
+	VersaoEsperada    int    `json:"versao_esperada"`
+	Status            string `json:"status"`
+	StatusEsperado    string `json:"status_esperado"`
+	FormaEntrega      string `json:"forma_entrega"`
+	DataCombinada     string `json:"data_combinada"`
+	Observacao        string `json:"observacao"`
+	formaOmitida      bool
+	dataOmitida       bool
+	observacaoOmitida bool
 }
+
+// Omitir preserva o acordo; string vazia representa uma limpeza explícita.
+func (a *Alteracao) UnmarshalJSON(b []byte) error {
+	type campos Alteracao
+	var valor campos
+	dec := json.NewDecoder(strings.NewReader(string(b)))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&valor); err != nil {
+		return err
+	}
+	var presentes map[string]json.RawMessage
+	if err := json.Unmarshal(b, &presentes); err != nil {
+		return err
+	}
+	for _, nome := range []string{"forma_entrega", "data_combinada", "observacao"} {
+		if string(presentes[nome]) == "null" {
+			return ErrInvalido
+		}
+	}
+	*a = Alteracao(valor)
+	_, forma := presentes["forma_entrega"]
+	a.formaOmitida = !forma
+	_, data := presentes["data_combinada"]
+	a.dataOmitida = !data
+	_, obs := presentes["observacao"]
+	a.observacaoOmitida = !obs
+	return nil
+}
+
 type Repositorio struct{ db *pgxpool.Pool }
 
 func NovoRepositorio(db *pgxpool.Pool) *Repositorio { return &Repositorio{db} }
@@ -214,7 +246,28 @@ func (r *Repositorio) Iniciar(ctx context.Context, u string, n Inicio) (Doacao, 
 	if dono != u && dono != outro {
 		return Doacao{}, ErrConflito
 	}
-	// A chave enviada é permanente, inclusive depois de uma situação final.
+	// A chave de retomada continua válida depois do encerramento da doação.
+	var operacaoID string
+	var pedidoAnterior []byte
+	e = tx.QueryRow(ctx, `SELECT doacao_id::text,itens FROM public.inicio_doacao WHERE id=$1::uuid AND usuario_id=$2::uuid AND conversa_id=$3::uuid`, n.ID, u, n.ConversaID).Scan(&operacaoID, &pedidoAnterior)
+	if e == nil {
+		var anteriores []ItemPedido
+		if json.Unmarshal(pedidoAnterior, &anteriores) != nil || !mesmosItens(anteriores, n.Itens) {
+			return Doacao{}, ErrConflito
+		}
+		return buscar(ctx, tx, u, operacaoID)
+	}
+	if !errors.Is(e, pgx.ErrNoRows) {
+		return Doacao{}, e
+	}
+	var chaveUsada bool
+	if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM public.inicio_doacao WHERE id=$1::uuid)`, n.ID).Scan(&chaveUsada); e != nil {
+		return Doacao{}, e
+	}
+	if chaveUsada {
+		return Doacao{}, ErrConflito
+	}
+	// Compatibilidade com chaves originais anteriores ao registro de retomadas.
 	var id string
 	e = tx.QueryRow(ctx, `SELECT id::text FROM public.doacao WHERE id=$1::uuid AND conversa_id=$2::uuid AND (doador_id=$3::uuid OR donatario_id=$3::uuid)`, n.ID, n.ConversaID, u).Scan(&id)
 	if e == nil {
@@ -241,7 +294,14 @@ func (r *Repositorio) Iniciar(ctx context.Context, u string, n Inicio) (Doacao, 
 	}
 	e = tx.QueryRow(ctx, `SELECT id::text FROM public.doacao WHERE conversa_id=$1::uuid AND status NOT IN ('CONCLUIDA','CANCELADA')`, n.ConversaID).Scan(&id)
 	if e == nil {
-		return buscar(ctx, tx, u, id)
+		if e = registrarInicio(ctx, tx, u, n, id); e != nil {
+			return Doacao{}, e
+		}
+		d, err := buscar(ctx, tx, u, id)
+		if err != nil {
+			return d, err
+		}
+		return d, tx.Commit(ctx)
 	}
 	if !errors.Is(e, pgx.ErrNoRows) {
 		return Doacao{}, e
@@ -295,11 +355,37 @@ func (r *Repositorio) Iniciar(ctx context.Context, u string, n Inicio) (Doacao, 
 			return Doacao{}, e
 		}
 	}
+	if e = registrarInicio(ctx, tx, u, n, n.ID); e != nil {
+		return Doacao{}, e
+	}
 	d, e := buscar(ctx, tx, u, n.ID)
 	if e != nil {
 		return d, e
 	}
 	return d, tx.Commit(ctx)
+}
+func mesmosItens(a, b []ItemPedido) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	mapa := map[string]int{}
+	for _, i := range a {
+		mapa[strings.ToLower(i.ID)] = i.Quantidade
+	}
+	for _, i := range b {
+		if mapa[strings.ToLower(i.ID)] != i.Quantidade {
+			return false
+		}
+	}
+	return true
+}
+func registrarInicio(ctx context.Context, tx pgx.Tx, u string, n Inicio, id string) error {
+	itens, e := json.Marshal(n.Itens)
+	if e != nil {
+		return e
+	}
+	_, e = tx.Exec(ctx, `INSERT INTO public.inicio_doacao(id,usuario_id,conversa_id,doacao_id,itens) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::jsonb)`, n.ID, u, n.ConversaID, id, itens)
+	return e
 }
 func transicao(atual, novo, u, doador, recebedor string) bool {
 	if atual == "CONCLUIDA" || atual == "CANCELADA" {
@@ -338,6 +424,15 @@ func (r *Repositorio) Alterar(ctx context.Context, u, id string, a Alteracao) (D
 	d, e := buscar(ctx, tx, u, id)
 	if e != nil {
 		return d, e
+	}
+	if a.formaOmitida {
+		a.FormaEntrega = d.FormaEntrega
+	}
+	if a.dataOmitida {
+		a.DataCombinada = d.DataCombinada
+	}
+	if a.observacaoOmitida {
+		a.Observacao = d.Observacao
 	}
 	if a.Status == d.Status && a.FormaEntrega == d.FormaEntrega && a.DataCombinada == d.DataCombinada && a.Observacao == d.Observacao {
 		return d, nil

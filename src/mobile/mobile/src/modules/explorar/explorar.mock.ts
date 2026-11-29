@@ -106,7 +106,7 @@ export const publicacoesMock: PublicacaoMock[] = [
     id: 'campanha-1',
     tipo: 'campanha',
     titulo: 'Campanha do agasalho',
-    descricao: 'Arrecadação de agasalhos.',
+    descricao: 'Arrecadação de agasalhos para familias atendidas pelas instituição neste inverno.',
     categoria: 'Roupas',
     local: 'Centro, BH',
     distancia: '1,6 km',

@@ -124,7 +124,7 @@ function FormularioDenuncia() {
               return (
                 <Pressable
                   key={opcao}
-                  accessibilityRole="radio"
+                  disabled={envio.enviando} accessibilityRole="radio"
                   accessibilityState={{ checked: selecionado }}
                   style={[estilos.motivo, selecionado && estilos.escolhido]}
                   onPress={() => {
@@ -140,7 +140,7 @@ function FormularioDenuncia() {
               );
             })}
           </View>
-          <CampoFeedback
+          <CampoFeedback editable={!envio.enviando}
             rotulo="Detalhes (opcional)"
             placeholder="Descreva o que aconteceu."
             valor={detalhes}

@@ -721,6 +721,8 @@ Requer Bearer. `tipo` pertence ao mesmo domínio; `id` é UUID de publicação o
 
 No detalhe, `autor_publico` contém o nome fantasia de uma instituição ou o rótulo `Pessoa participante`. Para campanhas, `campanha` contém as datas (AAAA-MM-DD) e a forma de entrega. A listagem omite esses campos. O perfil completo de instituição usa `GET /instituicoes/:id`.
 
+Os itens de listagem e detalhe também preservam `condicao` (`NOVO`, `SEMINOVO`, `USADO_BOM_ESTADO`) e `tamanho` quando preenchidos. Esses campos são dados do item, sem contatos privados. Nas telas 15–17, as situações são traduzidas para Disponível/Aberto/Aberta; o responsável público aparece nos três tipos. O chat e a denúncia preservam as rotas existentes. Telefone/e-mail permanecem desabilitados enquanto não houver contato público autorizado no contrato; não são inferidos da conta. Não há selo de verificação nem progresso fictícios. O fluxo de doação real e envio de feedback permanece nas integrações #225/#226; os detalhes não iniciam mais doações simuladas.
+
 Modelo de oportunidade, sem pressupor registros de exemplo:
 
 ```ts
@@ -741,6 +743,8 @@ interface Oportunidade {
   itens: Array<{
     id: string; nome: string; quantidade: number; unidade: string; // id do item do catálogo
     categoria: string; prioridade?: string | null;
+    condicao?: 'NOVO' | 'SEMINOVO' | 'USADO_BOM_ESTADO' | null;
+    tamanho?: string | null;
   }>;
 }
 ```
@@ -860,6 +864,14 @@ A consulta recarrega ao ganhar foco e após mutações. Estado de consulta é is
 
 Os contratos de publicações e as interfaces de confirmação/histórico são integrados à operação persistida de doação. A aplicação das migrations versionadas é parte da atualização do banco desta entrega.
 
+### Revisão da integração de doações após #296
+
+Cada chave de início/retomada é persistida com autor, conversa, itens solicitados e doação retornada, inclusive quando retoma negociação existente. Reenvio idêntico recupera a mesma doação após encerramento; nova chave permite nova negociação quando a anterior termina. Mudança de conteúdo ou uso da chave por outro autor gera conflito, preservando a autorização.
+
+No PUT de doação, `forma_entrega`, `data_combinada` e `observacao` omitidos preservam os valores atuais. String vazia é limpeza explícita, sujeita às regras de combinação e estado; `null` não é aceito. A edição usa a versão original de abertura do formulário. Conflito recarrega o registro e mantém o rascunho para decisão explícita do usuário.
+
+O detalhe público preserva condição e tamanho e apresenta a meta, a disponibilidade após reservas e a arrecadação por item/unidade. Somente doações concluídas contam como arrecadação; cancelamento libera reserva sem aumentar arrecadação.
+
 ## 13. Denúncias e avaliações reais — INT-08 (#226)
 
 Todas as rotas abaixo exigem Bearer válido e conta `ATIVA`. A autoria é exclusivamente a identidade autenticada; campos `usuario_id`, `avaliador_id` e `avaliado_id` enviados pelo cliente são rejeitados. UUIDs reais e JSON estrito são obrigatórios. Não há gravação direta pelo cliente nas tabelas: RLS permanece habilitada e os privilégios de `PUBLIC`, `anon` e `authenticated` são revogados para `avaliacao` e `denuncia`. A API usa a conexão de backend já adotada no projeto.
@@ -942,3 +954,4 @@ Formulários preservam navegação, Pular e retorno. Envio é protegido contra t
 Migration versionada `20261128220855_integrar_denuncias_avaliacoes.sql`. Não remove duplicatas históricas: caso existam, a criação de índices únicos falha e exige conciliação explícita antes da aplicação. Não aplicar migrations ou fixtures no Supabase compartilhado durante os testes.
 
 A entrega da #226 é a implementação dos três recortes, contratos e verificações técnicas relevantes. CT-25, roteiro institucional e homologação Android/iOS ficam na issue de CT e não são requisitos para concluir esta implementação, conforme alinhamento de 28/11/2026. Não interpretar implementação concluída como implantação ou homologação executada.
+

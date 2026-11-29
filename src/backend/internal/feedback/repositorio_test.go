@@ -193,6 +193,13 @@ func TestIntegracaoFeedbackPostgres(t *testing.T) {
 		}
 		entrada.Motivo = Motivos[1]
 		exec(`UPDATE public.publicacao SET status='CONCLUIDA' WHERE id=$1::uuid`, pub)
+		repetida, e := r.Denunciar(ctx, autor, Denuncia{PublicacaoID: pub, Motivo: Motivos[0]})
+		if e != nil || repetida.ID != id {
+			t.Fatal("reenvio após encerramento não recuperou denúncia", e)
+		}
+		if _, e = r.Denunciar(ctx, terceiro, Denuncia{PublicacaoID: pub, Motivo: Motivos[0]}); !errors.Is(e, ErrNaoEncontrado) {
+			t.Fatal("reenvio por outro autor", e)
+		}
 		if _, e = r.Denunciar(ctx, autor, entrada); !errors.Is(e, ErrNaoEncontrado) {
 			t.Fatal("oculta", e)
 		}

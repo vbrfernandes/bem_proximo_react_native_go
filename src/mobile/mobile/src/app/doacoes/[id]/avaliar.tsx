@@ -158,7 +158,7 @@ function FormularioAvaliacaoDoacao() {
             {notas.map((valor) => (
               <Pressable
                 key={valor}
-                accessibilityRole="radio"
+                disabled={envio.enviando} accessibilityRole="radio"
                 accessibilityLabel={
                   valor === 1 ? "1 estrela" : `${valor} estrelas`
                 }
@@ -189,7 +189,7 @@ function FormularioAvaliacaoDoacao() {
                   return (
                     <Pressable
                       key={opcao}
-                      accessibilityRole="checkbox"
+                      disabled={envio.enviando} accessibilityRole="checkbox"
                       accessibilityState={{ checked: selecionada }}
                       style={[
                         estilos.opcao,
@@ -210,7 +210,7 @@ function FormularioAvaliacaoDoacao() {
               </View>
             ))}
           </View>
-          <CampoFeedback
+          <CampoFeedback editable={!envio.enviando}
             rotulo="Comentário (opcional)"
             placeholder="Conte como foi a experiência."
             valor={comentario}

@@ -184,11 +184,11 @@ export default function PerfilPublicoInstituicaoScreen() {
           </Pressable>
           {perfil.id !== sessao?.user.id && perfil.publicacoes.length === 0 ? <Text style={styles.aviso}>Contato disponível quando houver uma publicação ativa.</Text> : null}
           {perfil.id === sessao?.user.id ? <Text style={styles.aviso}>Você está visualizando sua própria instituição.</Text> : null}
-          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.botaoContorno, pressed && styles.pressionado]}
+          {perfil.id !== sessao?.user.id && <Pressable accessibilityRole="button" style={({ pressed }) => [styles.botaoContorno, pressed && styles.pressionado]}
             onPress={() => router.push({ pathname: '/instituicoes/[id]/avaliar', params: { id: perfil.id } })}>
             <SymbolView name={{ ios: 'star', android: 'star_border', web: 'star_border' }} size={20} tintColor={cores.azul} />
             <Text style={styles.textoContorno}>Avaliar instituição</Text>
-          </Pressable>
+          </Pressable>}
         </View>
       ) : null}
       <Modal visible={escolherPublicacao && pronto} transparent animationType="fade" onRequestClose={() => setEscolherPublicacao(false)}>

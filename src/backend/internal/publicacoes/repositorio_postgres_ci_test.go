@@ -278,7 +278,7 @@ func TestIntegracaoPublicacoesPostgres(t *testing.T) {
 				t.Fatalf("detalhe campanha: %+v %v", detalhe, err)
 			}
 			if expirada {
-				if _, err := pool.Exec(ctx, `UPDATE public.campanha SET inicio=CURRENT_DATE-2, fim=CURRENT_DATE-1 WHERE publicacao_id=$1::uuid`, id); err != nil {
+				if _, err := pool.Exec(ctx, `UPDATE public.campanha SET inicio=(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-2, fim=(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-1 WHERE publicacao_id=$1::uuid`, id); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := repo.CancelarPropria(ctx, dono, id); !errors.Is(err, ErrSituacaoPublicacao) {

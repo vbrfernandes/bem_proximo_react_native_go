@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/conversas"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/oportunidades"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/publicacoes"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -116,9 +117,18 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 			a.FormaEntrega = "Retirada combinada"
 			a.DataCombinada = time.Now().AddDate(0, 0, 1).Format("2006-01-02")
 		}
+		if s == "AGUARDANDO_CONFIRMACAO" || s == "CANCELADA" {
+			body := fmt.Sprintf(`{"versao_esperada":%d,"status":%q,"status_esperado":%q}`, d.Versao, s, d.Status)
+			if e := Decodificar([]byte(body), &a); e != nil {
+				t.Fatal(e)
+			}
+		}
 		n, e := r.Alterar(ctx, u, d.ID, a)
 		if e != nil {
 			t.Fatal(e)
+		}
+		if (s == "AGUARDANDO_CONFIRMACAO" || s == "CANCELADA") && (n.FormaEntrega != d.FormaEntrega || n.DataCombinada != d.DataCombinada) {
+			t.Fatal("apagou combinação omitida")
 		}
 		return n
 	}
@@ -133,7 +143,8 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		if d.DoadorID != dono || d.DonatarioID != a {
 			t.Fatal("papéis incorretos")
 		}
-		repetida, e := r.Iniciar(ctx, dono, inicio(c, p, 2))
+		retomada := inicio(c, p, 2)
+		repetida, e := r.Iniciar(ctx, dono, retomada)
 		if e != nil || repetida.ID != d.ID {
 			t.Fatal("não retomou operação", e)
 		}
@@ -162,6 +173,13 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		}
 		if _, e = r.Iniciar(ctx, a, n); e != nil {
 			t.Fatal("reenvio após conclusão", e)
+		}
+		reenvio, e := r.Iniciar(ctx, dono, retomada)
+		if e != nil || reenvio.ID != d.ID {
+			t.Fatal("retomada encerrada duplicou doação", e)
+		}
+		if _, e = r.Iniciar(ctx, terceiro, retomada); !errors.Is(e, ErrNaoEncontrada) {
+			t.Fatal("retomada alheia", e)
 		}
 		nova, e := r.Iniciar(ctx, a, inicio(c, p, 7))
 		if e != nil || nova.ID == d.ID {
@@ -225,7 +243,7 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 			t.Fatal("sobrescreveu versão antiga", e)
 		}
 		// Fato histórico: uma combinação passada não impede registrar a entrega depois.
-		if _, e = db.Exec(ctx, `UPDATE public.doacao SET data_combinada=current_date-1 WHERE id=$1::uuid`, d.ID); e != nil {
+		if _, e = db.Exec(ctx, `UPDATE public.doacao SET data_combinada=(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-1 WHERE id=$1::uuid`, d.ID); e != nil {
 			t.Fatal(e)
 		}
 		d, e = r.Buscar(ctx, a, d.ID)
@@ -260,6 +278,36 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		}
 	})
 
+	t.Run("contadores públicos da campanha refletem reserva e conclusão sem duplicar", func(t *testing.T) {
+		p := criar("CAMPANHA", 10)
+		c := abrir(a, p.ID)
+		n := inicio(c, p, 3)
+		d, e := r.Iniciar(ctx, a, n)
+		if e != nil {
+			t.Fatal(e)
+		}
+		conferir := func(disponivel, arrecadado int) {
+			t.Helper()
+			o, e := oportunidades.NovoRepositorio(db).Detalhar(ctx, p.ID, "campanha")
+			if e != nil || len(o.Itens) != 1 || o.Itens[0].Disponivel != disponivel || o.Itens[0].Arrecadado != arrecadado {
+				t.Fatalf("contadores: %+v %v", o.Itens, e)
+			}
+		}
+		conferir(7, 0)
+		d = atualizar(a, d, "AGUARDANDO_ENTREGA")
+		d = atualizar(a, d, "AGUARDANDO_CONFIRMACAO")
+		d = atualizar(dono, d, "CONCLUIDA")
+		atualizar(dono, d, "CONCLUIDA")
+		conferir(7, 3)
+		d, e = r.Iniciar(ctx, a, inicio(c, p, 2))
+		if e != nil {
+			t.Fatal(e)
+		}
+		conferir(5, 3)
+		atualizar(a, d, "CANCELADA")
+		conferir(7, 3)
+	})
+
 	t.Run("campanha expirada preserva operação e arrecadação", func(t *testing.T) {
 		p := criar("CAMPANHA", 5)
 		ca, cb := abrir(a, p.ID), abrir(b, p.ID)
@@ -267,7 +315,7 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if _, e = db.Exec(ctx, `UPDATE public.campanha SET inicio=current_date-2,fim=current_date-1 WHERE publicacao_id=$1::uuid`, p.ID); e != nil {
+		if _, e = db.Exec(ctx, `UPDATE public.campanha SET inicio=(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-2,fim=(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-1 WHERE publicacao_id=$1::uuid`, p.ID); e != nil {
 			t.Fatal(e)
 		}
 		if _, e = r.Iniciar(ctx, b, inicio(cb, p, 1)); !errors.Is(e, ErrConflito) {

@@ -76,9 +76,10 @@ export default function ConfirmarDoacaoScreen() {
           "Doação concluída",
           "O histórico foi atualizado. Você já pode avaliar esta doação.",
           [
-            { text: "Agora não", onPress: voltar },
+            { text: "Ver histórico", onPress: () => router.replace("/principal/perfil/historico") },
             { text: "Avaliar", onPress: avaliar },
           ],
+
         );
       else voltar();
     } catch (e) {

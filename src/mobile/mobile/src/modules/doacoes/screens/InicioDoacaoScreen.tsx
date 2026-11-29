@@ -25,6 +25,11 @@ export default function InicioDoacaoScreen() {
     publicacaoId?: string;
     conversaId?: string;
   }>();
+  return <InicioDoacaoContexto key={`${sessao?.user.id ?? ''}:${publicacaoId ?? ''}:${conversaId ?? ''}`} />;
+}
+function InicioDoacaoContexto() {
+ const { sessao } = useSessao();
+ const { publicacaoId, conversaId } = useLocalSearchParams<{ publicacaoId?: string; conversaId?: string }>();
   const [contexto, setContexto] = useState<ContextoDoacao | null>(null);
   const [conversa, setConversa] = useState("");
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
@@ -34,11 +39,17 @@ export default function InicioDoacaoScreen() {
   const [tentativa, setTentativa] = useState(0);
   const chave = useRef("");
   const trava = useRef(false);
+  const foco = useRef<AbortSignal | null>(null);
   const usuario = sessao?.user.id;
   useFocusEffect(
     useCallback(() => {
       let ativo = true;
       const controller = new AbortController();
+      foco.current = controller.signal;
+      trava.current = false;
+      setOcupado(false);
+      setCarregando(true);
+      setContexto(null);
       async function carregar() {
         try {
           if (!usuario || (!publicacaoId && !conversaId))
@@ -85,7 +96,8 @@ export default function InicioDoacaoScreen() {
     else router.replace("/principal/explorar");
   }
   async function iniciar() {
-    if (trava.current || !contexto) return;
+    const signal = foco.current;
+    if (trava.current || !contexto || !signal || signal.aborted) return;
     const itens = contexto.itens
       .map((i) => ({
         item_publicacao_id: i.item_publicacao_id,
@@ -104,12 +116,14 @@ export default function InicioDoacaoScreen() {
     if (!chave.current) chave.current = randomUUID();
     try {
       const d = await iniciarDoacao(chave.current, conversa, itens);
-      router.replace({ pathname: "/doacao/[id]", params: { id: d.id } });
+      if (!signal.aborted) router.replace({ pathname: "/doacao/[id]", params: { id: d.id } });
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não foi possível iniciar.");
+      if (!signal.aborted) setErro(e instanceof Error ? e.message : "Não foi possível iniciar.");
     } finally {
-      trava.current = false;
-      setOcupado(false);
+      if (foco.current === signal && !signal.aborted) {
+        trava.current = false;
+        setOcupado(false);
+      }
     }
   }
   return (

@@ -281,9 +281,6 @@ func (r *Repositorio) Denunciar(ctx context.Context, u string, d Denuncia) (Resu
 		}
 		publica = true
 	}
-	if !publica {
-		return Resultado{}, ErrNaoEncontrado
-	}
 	var resultado Resultado
 	e = tx.QueryRow(ctx, `SELECT id::text FROM public.denuncia WHERE usuario_id=$1::uuid AND publicacao_id=$2::uuid AND motivo=$3 AND descricao=$4 ORDER BY criada_em,id LIMIT 1`, u, d.PublicacaoID, d.Motivo, d.Descricao).Scan(&resultado.ID)
 	if e == nil {
@@ -291,6 +288,9 @@ func (r *Repositorio) Denunciar(ctx context.Context, u string, d Denuncia) (Resu
 	}
 	if !errors.Is(e, pgx.ErrNoRows) {
 		return Resultado{}, e
+	}
+	if !publica {
+		return Resultado{}, ErrNaoEncontrado
 	}
 	e = tx.QueryRow(ctx, `INSERT INTO public.denuncia(usuario_id,publicacao_id,motivo,descricao) VALUES($1::uuid,$2::uuid,$3,$4) RETURNING id::text`, u, d.PublicacaoID, d.Motivo, d.Descricao).Scan(&resultado.ID)
 	if e != nil {

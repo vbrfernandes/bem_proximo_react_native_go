@@ -86,7 +86,7 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 		campanhaID, inicioCampanha, fimCampanha, "Retirada agendada")
 	executar("INSERT INTO public.categoria(id,nome) VALUES ($1::uuid,$2)", categoria, "Vestuário")
 	executar("INSERT INTO public.item(id,categoria_id,nome) VALUES ($1::uuid,$2::uuid,$3)", item, categoria, "Cobertor")
-	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade) VALUES ($1::uuid,$2::uuid,3,'unidades','ALTA')", publicacao, item)
+	executar("INSERT INTO public.item_publicacao(publicacao_id,item_id,quantidade,unidade,prioridade,condicao,tamanho) VALUES ($1::uuid,$2::uuid,3,'unidades','ALTA','USADO_BOM_ESTADO','Solteiro')", publicacao, item)
 
 	repo := NovoRepositorio(pool)
 	filtros := Filtros{Tipo: "pedido", Busca: titulo, Ordem: "recentes", Pagina: 1, Limite: 20}
@@ -151,6 +151,15 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	if detalhe.AutorPublico != "Pessoa participante" || detalhe.Campanha != nil {
 		t.Fatalf("detalhe pedido deve preservar privacidade e não conter dados de campanha: %+v", detalhe)
 	}
+	var encontrouCondicao bool
+	for _, registro := range detalhe.Itens {
+		if registro.ID == item {
+			encontrouCondicao = registro.Condicao != nil && *registro.Condicao == "USADO_BOM_ESTADO" && registro.Tamanho != nil && *registro.Tamanho == "Solteiro"
+		}
+	}
+	if !encontrouCondicao {
+		t.Fatal("a consulta pública deve preservar condição e tamanho persistidos")
+	}
 	campanha, err := repo.Detalhar(ctx, campanhaID, "campanha")
 	if err != nil || campanha.ID != campanhaID || campanha.Campanha == nil {
 		t.Fatalf("detalhe da campanha persistida indisponível: %+v, %v", campanha, err)
@@ -210,7 +219,7 @@ func TestIntegracaoConsultaPostgres(t *testing.T) {
 	// não relacionadas a campanhas; expira também uma campanha pausada.
 	for _, caso := range []struct {
 		nome, status, esperado string
-		inicio, fim int
+		inicio, fim            int
 	}{
 		{"futura", "ATIVA", "ATIVA", 1, 2},
 		{"vigente", "ATIVA", "ATIVA", -1, 1},

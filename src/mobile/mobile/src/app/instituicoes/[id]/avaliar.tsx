@@ -99,7 +99,7 @@ function FormularioAvaliacaoInstituicao() {
           {elegibilidade.contexto?.pode_avaliar && !envio.enviado ? <>
           <View accessibilityRole="radiogroup" accessibilityLabel="Nota da instituição" style={styles.estrelas}>
             {[1, 2, 3, 4, 5].map((valor) => (
-              <Pressable key={valor} accessibilityRole="radio"
+              <Pressable key={valor} disabled={envio.enviando} accessibilityRole="radio"
                 accessibilityLabel={valor === 1 ? '1 estrela' : `${valor} estrelas`}
                 accessibilityState={{ checked: nota === valor }}
                 style={styles.estrelaBotao} onPress={() => { setNota(valor); setErro(''); }}>
@@ -114,7 +114,7 @@ function FormularioAvaliacaoInstituicao() {
                 {linha.map((opcao) => {
                   const selecionada = feedback.includes(opcao);
                   return (
-                    <Pressable key={opcao} accessibilityRole="checkbox"
+                    <Pressable key={opcao} disabled={envio.enviando} accessibilityRole="checkbox"
                       accessibilityState={{ checked: selecionada }}
                       style={[styles.opcao, selecionada && styles.opcaoSelecionada]}
                       onPress={() => setFeedback((atual) => atual.includes(opcao)
@@ -126,7 +126,7 @@ function FormularioAvaliacaoInstituicao() {
               </View>
             ))}
           </View>
-          <CampoFeedback rotulo="Comentário (opcional)" placeholder="Conte como foi a experiência."
+          <CampoFeedback editable={!envio.enviando} rotulo="Comentário (opcional)" placeholder="Conte como foi a experiência."
             valor={comentario} onChangeText={setComentario} />
           </> : null}
         </>

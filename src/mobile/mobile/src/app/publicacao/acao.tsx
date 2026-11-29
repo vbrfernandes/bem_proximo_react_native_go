@@ -12,11 +12,6 @@ const ACOES = {
     descricao:
       "A edição não está disponível para este tipo de publicação.",
   },
-
-  acompanhar: {
-    titulo: "Acompanhar publicação",
-    descricao: "A situação e o histórico desta publicação aparecem na tela de detalhes.",
-  },
 } as const;
 
 export default function AcaoPublicacaoScreen() {
@@ -55,9 +50,6 @@ export default function AcaoPublicacaoScreen() {
             : "Não foi possível identificar a publicação ou a ação solicitada."}
         </Text>
 
-        <Text style={styles.aviso}>
-          Nenhuma alteração foi realizada.
-        </Text>
 
         <AppButton title="Voltar" onPress={voltar} />
       </View>
@@ -93,10 +85,5 @@ const styles = StyleSheet.create({
     color: UI.muted,
     fontSize: 16,
     lineHeight: 24,
-  },
-  aviso: {
-    color: UI.muted,
-    fontSize: 13,
-    lineHeight: 20,
   },
 });

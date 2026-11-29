@@ -29,7 +29,7 @@ import { UI } from "@/styles/tokens";
 
 import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamentoModal";
 
-type Acao = "editar" | "cancelar" | "acompanhar";
+type Acao = "editar" | "cancelar";
 
 const TITULOS = {
   oferta: "Minha oferta",
@@ -477,16 +477,6 @@ export default function DetalhesPublicacaoScreen() {
                   </Pressable>
                 </View>
               ))
-            )}
-
-            {interessados.length === 0 && (
-              <View style={{ marginTop: 16 }}>
-                <AppButton
-                  title="Acompanhar publicação"
-                  variant="outline"
-                  onPress={() => irParaAcao("acompanhar")}
-                />
-              </View>
             )}
           </View>
         </ScrollView>

@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { router } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
 import {
   Alert,
   Image,
+  Linking,
   Pressable,
   ScrollView,
   Switch,
@@ -99,6 +101,7 @@ function Documento({ titulo, descricao, icone, aoAbrir }: DocumentoProps) {
 
 /** Tela 38 — consentimento independente da visibilidade pública. */
 export default function PrivacidadeLocalizacaoScreen() {
+  const [mostrarDetalhes, setMostrarDetalhes] = useState(false);
   const {
     preferencias,
     alterarUso,
@@ -166,7 +169,7 @@ export default function PrivacidadeLocalizacaoScreen() {
             />
             <Preferencia
               titulo="Aparecer no mapa"
-              descricao="Autoriza pontos aproximados para pessoa física; instituições autorizam a posição exata dos endereços cadastrados. Não publica a posição do aparelho."
+              descricao="Ponto aproximado para pessoas; exato para instituições."
               icone={ICONES.mapa}
               valor={preferencias.aparecer_mapa}
               aoAlterar={(v) => void alterarMapa(v)}
@@ -186,18 +189,86 @@ export default function PrivacidadeLocalizacaoScreen() {
             />
           </View>
 
-          <Text style={styles.mockNotice}>
-            {erro ||
-              "As opções são independentes. Desativar o mapa oculta os pontos e as distâncias; suas publicações continuam na busca por localidade."}
-          </Text>
           {erro && (
-            <Pressable
-              onPress={() => void atualizar()}
-              accessibilityRole="button"
-            >
-              <Text style={styles.cardTitle}>Tentar novamente</Text>
-            </Pressable>
+            <View style={styles.feedback} accessibilityRole="alert">
+              <Text style={styles.feedbackText}>{erro}</Text>
+              <Pressable
+                onPress={() => void atualizar()}
+                accessibilityRole="button"
+                style={styles.retryButton}
+              >
+                <Text style={styles.detailLink}>Tentar novamente</Text>
+              </Pressable>
+            </View>
           )}
+
+          <View style={styles.details}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: mostrarDetalhes }}
+              onPress={() => setMostrarDetalhes((valor) => !valor)}
+              style={styles.detailsHeader}
+            >
+              <SymbolView
+                name={ICONES.privacidade}
+                size={18}
+                tintColor={UI.muted}
+              />
+              <Text style={styles.detailsTitle}>
+                Como usamos sua localização
+              </Text>
+              <SymbolView
+                name={
+                  mostrarDetalhes
+                    ? {
+                        ios: "chevron.up",
+                        android: "expand_less",
+                        web: "expand_less",
+                      }
+                    : {
+                        ios: "chevron.down",
+                        android: "expand_more",
+                        web: "expand_more",
+                      }
+                }
+                size={14}
+                tintColor={UI.muted}
+              />
+            </Pressable>
+            {mostrarDetalhes && (
+              <View style={styles.detailsContent}>
+                <Text style={styles.detailText}>
+                  As opções são independentes. O mapa usa o endereço cadastrado,
+                  nunca a posição do aparelho. Ao desativar a visibilidade, suas
+                  publicações continuam na busca por localidade, sem pontos ou
+                  distâncias.
+                </Text>
+                <Text style={styles.detailText}>
+                  Para localizar endereços, enviamos ao Geoapify somente o
+                  endereço, sem nome, documento, complemento ou posição do
+                  aparelho. O processamento ocorre na União Europeia; o provedor
+                  informa que registros de consultas bem-sucedidas geralmente
+                  são mantidos por até 24 horas.
+                </Text>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() =>
+                    void Linking.openURL(
+                      "https://www.geoapify.com/privacy-policy/",
+                    )
+                  }
+                  style={styles.providerLink}
+                >
+                  <Text style={styles.detailLink}>Privacidade do Geoapify</Text>
+                  <SymbolView
+                    name={ICONES.proximo}
+                    size={13}
+                    tintColor={UI.teal}
+                  />
+                </Pressable>
+              </View>
+            )}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>

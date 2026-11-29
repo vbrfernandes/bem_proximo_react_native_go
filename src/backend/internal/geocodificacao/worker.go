@@ -1,4 +1,4 @@
-// Package geocodificacao resolve endereços no backend através de um gateway
+// Package geocodificacao resolve endereços no backend através do Geoapify ou de um gateway
 // configurado pelo operador. Não há envio a terceiros sem configuração explícita.
 package geocodificacao
 
@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"math"
 	"net/http"
 	"net/url"
@@ -32,8 +33,10 @@ type Ponto struct {
 	Longitude *float64 `json:"longitude"`
 }
 type Cliente struct {
-	URL, Token string
-	HTTP       *http.Client
+	URL, Token   string
+	HTTP         *http.Client
+	geoapify     bool
+	limiteDiario int
 }
 
 func NovoCliente(endpoint, token string) (*Cliente, error) {
@@ -47,6 +50,9 @@ func NovoCliente(endpoint, token string) (*Cliente, error) {
 	return &Cliente{URL: endpoint, Token: token, HTTP: &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 func (c *Cliente) Resolver(ctx context.Context, e Endereco) (Ponto, error) {
+	if c.geoapify {
+		return c.resolverGeoapify(ctx, e)
+	}
 	raw, _ := json.Marshal(e)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.URL, bytes.NewReader(raw))
 	if err != nil {
@@ -100,6 +106,15 @@ func Processar(ctx context.Context, pool *pgxpool.Pool, c *Cliente) error {
 	}
 	e.Estado = strings.TrimSpace(e.Estado)
 	e.Pais = "BR"
+	if c.geoapify {
+		reservado, err := reservarCota(ctx, tx, c.limiteDiario)
+		if err != nil {
+			return err
+		}
+		if !reservado {
+			return nil
+		}
+	}
 	p, resolveErr := c.Resolver(ctx, e)
 	if resolveErr != nil {
 		_, err = tx.Exec(ctx, `UPDATE public.endereco SET geocodificar_apos=now()+interval '6 hours' WHERE id=$1::uuid`, id)
@@ -123,7 +138,10 @@ func Manter(ctx context.Context, pool *pgxpool.Pool, c *Cliente) {
 			return
 		case <-ticker.C:
 			tentativa, cancel := context.WithTimeout(ctx, 12*time.Second)
-			_ = Processar(tentativa, pool, c)
+			if err := Processar(tentativa, pool, c); err != nil {
+				// Não registrar erros SQL/HTTP brutos: podem conter endereço ou credenciais.
+				log.Print("geocodificação: fila temporariamente indisponível; nova tentativa automática")
+			}
 			cancel()
 		}
 	}

@@ -16,6 +16,7 @@ import FiltrosExplorar, {
 } from "@/modules/explorar/FiltrosExplorar";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { CreditoGeocodificacao } from "@/modules/localizacao/CreditoGeocodificacao";
 import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
 import { EstadoSemConexao } from "@/modules/comum/components/EstadoSemConexao";
 import { UI, spacing } from "@/styles/tokens";
@@ -478,29 +479,32 @@ export default function ExplorarScreen() {
           </View>
         }
         ListFooterComponent={
-          carregandoMais ? (
-            <Text style={styles.vazioTexto}>
-              Carregando mais oportunidades...
-            </Text>
-          ) : erro instanceof ErroConexaoOportunidades &&
-            publicacoes.length > 0 ? (
-            <EstadoSemConexao
-              descricao={erro.message}
-              aoTentarNovamente={() => void carregarMais(true)}
-            />
-          ) : erro && publicacoes.length > 0 ? (
-            <View>
-              <Text style={styles.vazioTexto}>{erro.message}</Text>
-              <Pressable
-                style={styles.botaoTentarNovamente}
-                onPress={() => void carregarMais(true)}
-              >
-                <Text style={styles.textoTentarNovamente}>
-                  Tentar novamente
-                </Text>
-              </Pressable>
-            </View>
-          ) : null
+          <>
+            {carregandoMais ? (
+              <Text style={styles.vazioTexto}>
+                Carregando mais oportunidades...
+              </Text>
+            ) : erro instanceof ErroConexaoOportunidades &&
+              publicacoes.length > 0 ? (
+              <EstadoSemConexao
+                descricao={erro.message}
+                aoTentarNovamente={() => void carregarMais(true)}
+              />
+            ) : erro && publicacoes.length > 0 ? (
+              <View>
+                <Text style={styles.vazioTexto}>{erro.message}</Text>
+                <Pressable
+                  style={styles.botaoTentarNovamente}
+                  onPress={() => void carregarMais(true)}
+                >
+                  <Text style={styles.textoTentarNovamente}>
+                    Tentar novamente
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
+            <CreditoGeocodificacao />
+          </>
         }
       />
       <FiltrosExplorar

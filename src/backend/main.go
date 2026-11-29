@@ -191,7 +191,7 @@ func run() error {
 	)
 	defer stop()
 
-	geocoder, err := geocodificacao.NovoCliente(os.Getenv("GEOCODIFICACAO_URL"), os.Getenv("GEOCODIFICACAO_TOKEN"))
+	geocoder, err := geocodificacao.NovoClienteConfigurado(os.Getenv("GEOCODIFICACAO_URL"), os.Getenv("GEOCODIFICACAO_TOKEN"), os.Getenv("GEOAPIFY_API_KEY"), os.Getenv("GEOAPIFY_LIMITE_DIARIO"))
 	if err != nil {
 		return err
 	}

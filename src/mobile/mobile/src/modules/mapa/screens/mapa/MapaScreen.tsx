@@ -1,10 +1,19 @@
+import { SymbolView } from "expo-symbols";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  ActivityIndicator,
+  Image,
   Linking,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -12,16 +21,21 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import WebView from "react-native-webview";
 
+import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
+import { styles } from "./mapa.styles";
+import { EstadoMapa } from "./EstadoMapa";
+import { iconesMapa } from "./iconesMapa";
 import { AppButton } from "@/components/ui/AppButton";
 import FiltrosExplorar, {
   filtrosIniciais,
   type OpcoesFiltros,
 } from "@/modules/explorar/FiltrosExplorar";
+import { CreditoGeocodificacao } from "@/modules/localizacao/CreditoGeocodificacao";
 import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
 import { listarOportunidades } from "@/modules/oportunidades/service";
 import type { Oportunidade } from "@/modules/oportunidades/types";
 import { leafletJS, leafletCSS } from "../../vendor/leaflet";
-import { UI, radius, spacing } from "@/styles/tokens";
+import { UI } from "@/styles/tokens";
 
 const origemMapa = "https://bemproximo.local/";
 const identificacao =
@@ -53,6 +67,9 @@ export default function MapaScreen() {
   const [selecionadaId, setSelecionadaId] = useState<string | null>(null);
   const [revisao, setRevisao] = useState(0);
   const bloqueioPagina = useRef(false);
+  const [revisaoMapa, setRevisaoMapa] = useState(0);
+  const [localizando, setLocalizando] = useState(false);
+  const [mostrarPrivacidade, setMostrarPrivacidade] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -172,7 +189,7 @@ export default function MapaScreen() {
     [dados],
   );
   const html = useMemo(() => montarHtml(marcadores), [marcadores]);
-  const chaveMapa = `${grupo}:${revisao}:${JSON.stringify(marcadores.map((d) => [d.id, d.tipo, d.latitude, d.longitude]))}`;
+  const chaveMapa = `${grupo}:${revisao}:${revisaoMapa}:${JSON.stringify(marcadores.map((d) => [d.id, d.tipo, d.latitude, d.longitude]))}`;
   const selecionada = dados.find((d) => `${d.tipo}:${d.id}` === selecionadaId);
   function abrirDetalhe(item: Oportunidade) {
     if (item.tipo === "instituicao")
@@ -183,62 +200,181 @@ export default function MapaScreen() {
         params: { tipo: item.tipo, id: item.id },
       });
   }
+  const filtrosAtivos = [
+    filtros.tipo !== "todos",
+    filtros.categoria !== "Todas",
+    filtros.prioridade !== "Todas",
+    Boolean(filtros.local.trim()),
+    Boolean(filtros.raioMetros),
+  ].filter(Boolean).length;
+  function limparBusca() {
+    setBusca("");
+    setBuscaAplicada("");
+    setFiltros({ ...filtrosIniciais, ordem: "proximidade" });
+    setPaginacao({ grupo: "", numero: 1 });
+  }
+  function abrirLista() {
+    router.navigate("/principal/explorar");
+  }
+  async function buscarProximos() {
+    if (!preferencias.usar_localizacao) {
+      router.push("/autenticacao/permissao-localizacao");
+      return;
+    }
+    setLocalizando(true);
+    setPaginacao({ grupo: "", numero: 1 });
+    try {
+      await obterPosicao();
+    } finally {
+      setLocalizando(false);
+    }
+  }
+  const temBusca = Boolean(buscaAplicada || filtrosAtivos);
+
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.conteudo}>
-        <Text style={styles.titulo} accessibilityRole="header">
-          Perto de mim
-        </Text>
-        <TextInput
-          style={styles.resumo}
-          value={busca}
-          onChangeText={setBusca}
-          maxLength={120}
-          placeholder="Pesquisar por palavra ou localidade"
-          accessibilityLabel="Pesquisar no mapa"
-        />
-        <AppButton
-          title="Filtros do mapa"
-          variant="outline"
-          onPress={() => setMostrarFiltros(true)}
-        />
-        <View style={styles.aviso}>
-          <Text style={styles.avisoTexto}>
-            {erroGPS ||
-              (posicao
-                ? "Posição obtida. As distâncias são calculadas até os pontos públicos."
-                : "Busque por bairro ou cidade, ou use sua localização para filtrar por proximidade.")}
-          </Text>
-          <AppButton
-            title={
-              preferencias.usar_localizacao
-                ? "Atualizar minha localização"
-                : "Autorizar localização"
-            }
-            disabled={lendoPreferencias}
-            variant="outline"
-            onPress={() => {
-              setPagina(1);
-              if (preferencias.usar_localizacao) void obterPosicao();
-              else router.push("/autenticacao/permissao-localizacao");
-            }}
-          />
-        </View>
-        {carregando && (
-          <Text style={styles.dica}>Carregando oportunidades...</Text>
-        )}
-        {erro && (
-          <Text style={styles.avisoTexto} accessibilityRole="alert">
-            {erro}
-          </Text>
-        )}
-        {!carregando && !erro && !marcadores.length && (
-          <Text style={styles.dica}>
-            Nenhuma oportunidade com ponto público nesta busca. Publicações sem
-            coordenadas ou sem autorização continuam disponíveis em Explorar.
-          </Text>
-        )}
-        {!!marcadores.length && (
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+      <ScrollView
+        contentContainerStyle={styles.rolagem}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.conteudo}>
+          <View style={styles.cabecalho}>
+            <Image
+              source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
+              style={styles.logo}
+              resizeMode="contain"
+              accessibilityLabel="Bem Próximo"
+            />
+            <Pressable
+              style={styles.perfil}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir meu perfil"
+              onPress={() => router.navigate("/principal/perfil")}
+            >
+              <SymbolView
+                name={{ ios: "person", android: "person", web: "person" }}
+                size={22}
+                tintColor={UI.muted}
+              />
+            </Pressable>
+          </View>
+
+          <View style={styles.barraBusca}>
+            <SymbolView
+              name={{
+                ios: "magnifyingglass",
+                android: "search",
+                web: "search",
+              }}
+              size={20}
+              tintColor={UI.muted}
+            />
+            <TextInput
+              style={styles.inputBusca}
+              value={busca}
+              onChangeText={setBusca}
+              maxLength={120}
+              placeholder="Pesquisar pedidos, instituições ou locais..."
+              placeholderTextColor={UI.muted}
+              accessibilityLabel="Pesquisar no mapa"
+              returnKeyType="search"
+              autoCorrect={false}
+            />
+            {!!busca && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Limpar pesquisa"
+                onPress={() => setBusca("")}
+                style={styles.limparPesquisa}
+              >
+                <SymbolView
+                  name={{
+                    ios: "xmark.circle.fill",
+                    android: "cancel",
+                    web: "cancel",
+                  }}
+                  size={18}
+                  tintColor={UI.muted}
+                />
+              </Pressable>
+            )}
+          </View>
+
+          <View style={styles.acoesBusca}>
+            <Pressable
+              style={styles.acaoBusca}
+              accessibilityRole="button"
+              accessibilityLabel="Filtros do mapa"
+              accessibilityHint={
+                filtrosAtivos
+                  ? `${filtrosAtivos} filtros ativos`
+                  : "Filtrar por tipo, categoria, bairro ou distância"
+              }
+              onPress={() => setMostrarFiltros(true)}
+            >
+              <SymbolView
+                name={{
+                  ios: "slider.horizontal.3",
+                  android: "tune",
+                  web: "tune",
+                }}
+                size={19}
+                tintColor={UI.navy}
+              />
+              <Text style={styles.textoAcao}>Filtros</Text>
+              {filtrosAtivos > 0 && (
+                <View style={styles.contadorFiltros}>
+                  <Text style={styles.textoContador}>{filtrosAtivos}</Text>
+                </View>
+              )}
+            </Pressable>
+            <Pressable
+              style={[styles.acaoBusca, posicao && styles.acaoSelecionada]}
+              accessibilityRole="button"
+              accessibilityLabel="Buscar oportunidades próximas"
+              accessibilityState={{
+                selected: Boolean(posicao),
+                disabled: lendoPreferencias || localizando,
+              }}
+              disabled={lendoPreferencias || localizando}
+              onPress={() => void buscarProximos()}
+            >
+              {localizando ? (
+                <ActivityIndicator size="small" color={UI.teal} />
+              ) : (
+                <SymbolView
+                  name={{
+                    ios: "mappin.and.ellipse",
+                    android: "location_on",
+                    web: "location_on",
+                  }}
+                  size={19}
+                  tintColor={UI.navy}
+                />
+              )}
+              <Text style={styles.textoAcao}>
+                {localizando ? "Localizando..." : "Próximos"}
+              </Text>
+            </Pressable>
+          </View>
+          {!!erroGPS && !posicao && !erro && (
+            <View style={styles.avisoLocalizacao} accessibilityRole="alert">
+              <SymbolView
+                name={{
+                  ios: "location.slash",
+                  android: "location_off",
+                  web: "location_off",
+                }}
+                size={17}
+                tintColor={UI.teal}
+              />
+              <Text style={styles.textoAviso}>
+                Localização indisponível. Você pode buscar por bairro ou cidade.
+              </Text>
+            </View>
+          )}
+
           <View
             style={styles.mapa}
             accessibilityLabel="Mapa de oportunidades públicas"
@@ -250,71 +386,182 @@ export default function MapaScreen() {
                 if (marcadores.some((d) => `${d.tipo}:${d.id}` === id))
                   setSelecionadaId(id);
               }}
-            />
+              aoTentarNovamente={() => setRevisaoMapa((n) => n + 1)}
+              aoAbrirLista={abrirLista}
+            >
+              <View style={styles.controlesMapa} pointerEvents="box-none">
+                <View
+                  style={styles.statusMapa}
+                  accessibilityLiveRegion="polite"
+                >
+                  {carregando && (
+                    <ActivityIndicator size="small" color={UI.teal} />
+                  )}
+                  <Text style={styles.textoStatus}>
+                    {carregando
+                      ? "Buscando oportunidades..."
+                      : `${marcadores.length} ${marcadores.length === 1 ? "ponto nesta busca" : "pontos nesta busca"}`}
+                  </Text>
+                </View>
+                <Pressable
+                  style={styles.reenquadrar}
+                  accessibilityRole="button"
+                  accessibilityLabel="Reenquadrar oportunidades no mapa"
+                  onPress={() => setRevisaoMapa((n) => n + 1)}
+                >
+                  <SymbolView
+                    name={{
+                      ios: "scope",
+                      android: "center_focus_strong",
+                      web: "center_focus_strong",
+                    }}
+                    size={23}
+                    tintColor={UI.teal}
+                  />
+                </Pressable>
+              </View>
+              {!!erro && (
+                <View style={styles.avisoMapa} accessibilityRole="alert">
+                  <Text style={styles.tituloAviso}>
+                    Não foi possível buscar as oportunidades
+                  </Text>
+                  <Text style={styles.descricaoAviso}>
+                    O mapa continua disponível. Tente atualizar a busca.
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setRevisao((n) => n + 1)}
+                    style={styles.linkAviso}
+                  >
+                    <Text style={styles.textoLink}>Tentar novamente</Text>
+                  </Pressable>
+                </View>
+              )}
+              {!carregando && !erro && !marcadores.length && (
+                <View style={styles.avisoMapa} accessibilityLiveRegion="polite">
+                  <View style={styles.linhaAviso}>
+                    <View style={styles.iconeAviso}>
+                      <SymbolView
+                        name={{
+                          ios: "mappin",
+                          android: "location_on",
+                          web: "location_on",
+                        }}
+                        size={23}
+                        tintColor={UI.teal}
+                      />
+                    </View>
+                    <View style={styles.conteudoAviso}>
+                      <Text style={styles.tituloAviso}>
+                        Nenhum ponto nesta busca
+                      </Text>
+                      <Text style={styles.descricaoAviso}>
+                        {temBusca
+                          ? "Experimente outro bairro ou remova alguns filtros."
+                          : "Busque por bairro ou veja outras publicações na lista."}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.acoesAviso}>
+                    <Pressable
+                      accessibilityRole="button"
+                      style={styles.linkAviso}
+                      onPress={
+                        temBusca ? limparBusca : () => setMostrarFiltros(true)
+                      }
+                    >
+                      <Text style={styles.textoLink}>
+                        {temBusca ? "Limpar filtros" : "Buscar por bairro"}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      style={styles.linkAviso}
+                      onPress={abrirLista}
+                    >
+                      <Text style={styles.textoLink}>Ver em lista</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              )}
+            </MapaWeb>
           </View>
-        )}
-        <Text style={styles.dica}>
-          O OpenStreetMap recebe seu IP e a área dos pontos públicos exibidos. A
-          posição do aparelho é enviada apenas à API do Bem Próximo, após
-          autorização. Pontos e distâncias de pessoas físicas são aproximados.
-        </Text>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() =>
-            void Linking.openURL("https://www.openstreetmap.org/copyright")
-          }
-        >
-          <Text style={styles.link}>© OpenStreetMap contributors</Text>
-        </Pressable>
-        {selecionada && (
-          <View style={styles.resumo}>
-            <Text style={styles.resumoTipo}>{selecionada.tipo}</Text>
-            <Text style={styles.resumoTitulo}>{selecionada.titulo}</Text>
-            <Text style={styles.resumoTexto}>{selecionada.descricao}</Text>
-            <Text style={styles.resumoLocal}>{selecionada.local}</Text>
-            {selecionada.distancia_metros !== undefined && (
-              <Text style={styles.dica}>
-                {(selecionada.distancia_metros / 1000).toFixed(1)} km até o
-                ponto público
+
+          {selecionada && (
+            <View style={styles.resumo}>
+              <PublicacaoCard
+                publicacao={selecionada}
+                compact
+                mostrarSeta
+                onPress={() => abrirDetalhe(selecionada)}
+                resumo={`${selecionada.local}${selecionada.distancia_metros !== undefined ? ` · ${(selecionada.distancia_metros / 1000).toFixed(1)} km até o ponto público` : ""}`}
+              />
+            </View>
+          )}
+          {proxima && !erro && (
+            <View style={styles.paginacao}>
+              <AppButton
+                title={
+                  carregando ? "Carregando pontos..." : "Carregar mais pontos"
+                }
+                variant="outline"
+                disabled={carregando}
+                onPress={() => {
+                  if (!bloqueioPagina.current) setPagina(proxima);
+                }}
+              />
+            </View>
+          )}
+          {!!marcadores.length && (
+            <View style={styles.publicar}>
+              <AppButton
+                title="＋ Doar ou receber"
+                onPress={() => router.push("/publicar")}
+              />
+            </View>
+          )}
+          <View style={styles.rodape}>
+            <CreditoGeocodificacao />
+            <View style={styles.linksRodape}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: mostrarPrivacidade }}
+                onPress={() => setMostrarPrivacidade((v) => !v)}
+                style={styles.linkRodape}
+              >
+                <Text style={styles.textoRodape}>Sobre a localização</Text>
+              </Pressable>
+              <Text style={styles.separador}>·</Text>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() =>
+                  void Linking.openURL(
+                    "https://www.openstreetmap.org/copyright",
+                  )
+                }
+                style={styles.linkRodape}
+              >
+                <Text style={styles.textoRodape}>Dados do mapa</Text>
+              </Pressable>
+            </View>
+            {mostrarPrivacidade && (
+              <Text style={styles.privacidade}>
+                O OpenStreetMap recebe seu IP e a área exibida. A posição do
+                aparelho é enviada apenas à API do Bem Próximo, após
+                autorização, e não é incluída no mapa externo. Pontos e
+                distâncias de pessoas físicas são aproximados. Sem pontos
+                públicos para enquadrar, o mapa começa na visão do Brasil.
               </Text>
             )}
-            <AppButton
-              title={
-                selecionada.tipo === "instituicao"
-                  ? "Ver instituição"
-                  : "Ver publicação"
-              }
-              onPress={() => abrirDetalhe(selecionada)}
-            />
           </View>
-        )}
-        <AppButton
-          title="Tentar novamente"
-          variant="outline"
-          onPress={() => setRevisao((v) => v + 1)}
-        />
-        {proxima && !erro && (
-          <AppButton
-            title="Carregar mais pontos"
-            disabled={carregando}
-            onPress={() => {
-              if (!bloqueioPagina.current) setPagina(proxima);
-            }}
-          />
-        )}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.navigate("/principal/explorar")}
-        >
-          <Text style={styles.link}>Continuar buscando sem GPS</Text>
-        </Pressable>
+        </View>
       </ScrollView>
       <FiltrosExplorar
         visivel={mostrarFiltros}
         filtros={filtros}
         onFechar={() => setMostrarFiltros(false)}
         onAplicar={(f) => {
-          setPagina(1);
+          setPaginacao({ grupo: "", numero: 1 });
           setFiltros(f);
         }}
         onLimpar={() => {
@@ -329,19 +576,31 @@ export default function MapaScreen() {
 function MapaWeb({
   html,
   aoSelecionar,
+  aoTentarNovamente,
+  aoAbrirLista,
+  children,
 }: {
   html: string;
   aoSelecionar: (id: string) => void;
+  aoTentarNovamente: () => void;
+  aoAbrirLista: () => void;
+  children: ReactNode;
 }) {
-  const [falha, setFalha] = useState(false);
-  const [pronto, setPronto] = useState(false);
+  const [estado, setEstado] = useState<"carregando" | "pronto" | "erro">(
+    "carregando",
+  );
+  const falhou = useRef(false);
+  const falhar = useCallback(() => {
+    falhou.current = true;
+    setEstado("erro");
+  }, []);
   useEffect(() => {
-    if (pronto) return;
-    const timer = setTimeout(() => setFalha(true), 15000);
+    if (estado !== "carregando") return;
+    const timer = setTimeout(falhar, 15000);
     return () => clearTimeout(timer);
-  }, [pronto]);
+  }, [estado, falhar]);
   return (
-    <>
+    <View style={styles.mapaConteudo}>
       <WebView
         originWhitelist={["https://bemproximo.local", "about:blank"]}
         source={{ html, baseUrl: origemMapa }}
@@ -360,31 +619,40 @@ function MapaWeb({
           if (e.nativeEvent.data.length > 200) return;
           try {
             const m = JSON.parse(e.nativeEvent.data);
-            if (m.tipo === "pronto") {
-              setPronto(true);
-              setFalha(false);
-            }
-            if (m.tipo === "falha") setFalha(true);
-            if (m.tipo === "marcador" && typeof m.id === "string")
+            if (m.tipo === "pronto" && !falhou.current) setEstado("pronto");
+            if (m.tipo === "falha") falhar();
+            if (
+              m.tipo === "marcador" &&
+              typeof m.id === "string" &&
+              !falhou.current
+            )
               aoSelecionar(m.id);
           } catch {
-            /* Ignora mensagens fora do contrato. */
+            /* Mensagens fora do contrato são ignoradas. */
           }
         }}
-        onError={() => setFalha(true)}
-        onHttpError={() => setFalha(true)}
-        onContentProcessDidTerminate={() => setFalha(true)}
+        onError={falhar}
+        onHttpError={falhar}
+        onContentProcessDidTerminate={falhar}
         style={styles.webview}
       />
-      {falha && (
-        <View style={styles.falha}>
-          <Text style={styles.falhaTexto}>
-            Não foi possível carregar o mapa. Verifique sua conexão e tente
-            novamente.
-          </Text>
-        </View>
+      {estado === "carregando" && (
+        <EstadoMapa
+          carregando
+          titulo="Abrindo o mapa"
+          descricao="Só um instante para encontrar seu próximo gesto de ajuda."
+        />
       )}
-    </>
+      {estado === "erro" && (
+        <EstadoMapa
+          titulo="Mapa indisponível"
+          descricao="Não foi possível abrir o mapa agora. Tente novamente ou continue pela lista de oportunidades."
+          aoTentarNovamente={aoTentarNovamente}
+          aoAbrirLista={aoAbrirLista}
+        />
+      )}
+      {estado === "pronto" && children}
+    </View>
   );
 }
 
@@ -393,77 +661,44 @@ export function montarHtml(itens: Oportunidade[]): string {
     id: `${d.tipo}:${d.id}`,
     lat: d.latitude,
     lng: d.longitude,
+    icone: d.categoria?.toLowerCase().includes("roup") ? "roupa" : "cesta",
   }));
   const dados = JSON.stringify(pontos).replace(/</g, "\\u003c");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-bpMapa220'; style-src 'unsafe-inline'; img-src https://tile.openstreetmap.org data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<style>${leafletCSS} html,body,#mapa{margin:0;height:100%;width:100%}</style></head><body><div id="mapa"></div>
+<style>${leafletCSS} html,body,#mapa{margin:0;height:100%;width:100%}.marcador-publicacao{background:transparent;border:0}.marcador-miniatura{box-sizing:border-box;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:3px solid #0A415C;border-radius:15px;background:#EAE6D8;box-shadow:0 3px 10px #05182c40;position:relative}.marcador-miniatura:after{content:"";position:absolute;bottom:-9px;left:16px;width:10px;height:10px;background:#0A415C;transform:rotate(45deg);z-index:-1}.marcador-miniatura img{width:25px;height:25px;object-fit:contain}.marcador-quantidade{position:absolute;right:-7px;top:-7px;min-width:18px;height:18px;box-sizing:border-box;padding:0 4px;border-radius:10px;background:#0A415C;color:white;font:bold 11px/18px sans-serif;text-align:center}.marcador-publicacao:focus-visible .marcador-miniatura{outline:3px solid #FEAA01;outline-offset:3px}.leaflet-control-attribution{font-size:10px!important}.leaflet-control-zoom{border:0!important;border-radius:14px!important;overflow:hidden;box-shadow:0 2px 8px #05182c20!important}.leaflet-bar a{color:#0A415C!important}</style></head><body><div id="mapa"></div>
 <script nonce="bpMapa220">${leafletJS}</script><script nonce="bpMapa220">
 function enviar(m){window.ReactNativeWebView.postMessage(JSON.stringify(m))}
 window.onerror=function(){enviar({tipo:'falha'})};
 try {
  var pontos=${dados};
  var mapa=L.map('mapa');
+ mapa.attributionControl.setPrefix(false);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).on('tileerror',function(){enviar({tipo:'falha'})}).on('load',function(){enviar({tipo:'pronto'})}).addTo(mapa);
- pontos.forEach(function(p){L.circleMarker([p.lat,p.lng],{radius:9,color:'#0A415C',fillColor:'#0A415C',fillOpacity:0.8}).addTo(mapa).on('click',function(){enviar({tipo:'marcador',id:p.id})})});
- if(pontos.length)mapa.fitBounds(pontos.map(function(p){return [p.lat,p.lng]}),{padding:[30,30],maxZoom:14});
+ var imagens=${JSON.stringify(iconesMapa)};
+ function miniatura(tipo){
+  return '<span class="marcador-miniatura"><img alt="" src="'+imagens[tipo]+'"></span>';
+ }
+ // A grade de privacidade pode reunir publicações no mesmo ponto público.
+ // Alternar os registros mantém todos acessíveis sem deslocar coordenadas.
+ var grupos={};
+ pontos.forEach(function(p){
+  var chave=p.lat+','+p.lng;
+  (grupos[chave]||(grupos[chave]=[])).push(p);
+ });
+ Object.keys(grupos).forEach(function(chave){
+  var grupo=grupos[chave],indice=0,p=grupo[0];
+  var conteudo=miniatura(p.icone);
+  if(grupo.length>1)conteudo=conteudo.replace('</span>','<span class="marcador-quantidade">'+grupo.length+'</span></span>');
+  var icone=L.divIcon({className:'marcador-publicacao',html:conteudo,iconSize:[48,56],iconAnchor:[24,56]});
+  var titulo=grupo.length>1?grupo.length+' publicações neste ponto. Toque para alternar.':'Selecionar publicação';
+  L.marker([p.lat,p.lng],{icon:icone,title:titulo,alt:titulo,riseOnHover:true}).addTo(mapa).on('click',function(){
+   enviar({tipo:'marcador',id:grupo[indice].id});
+   indice=(indice+1)%grupo.length;
+  });
+ });
+ if(pontos.length)mapa.fitBounds(pontos.map(function(p){return [p.lat,p.lng]}),{padding:[40,40],maxZoom:14});
+ else mapa.setView([-14.235,-51.9253],4);
 } catch(e){enviar({tipo:'falha'})}
 </script></body></html>`;
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: UI.background },
-  conteudo: {
-    padding: spacing.xl,
-    paddingBottom: spacing.xxl,
-    gap: spacing.md,
-  },
-  titulo: { color: UI.navy, fontSize: 26, fontWeight: "700" },
-  aviso: {
-    backgroundColor: UI.softBackground,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  avisoTitulo: { color: UI.navy, fontWeight: "700", fontSize: 16 },
-  avisoTexto: { color: UI.muted, fontSize: 14, lineHeight: 20 },
-  mapa: {
-    height: 340,
-    borderRadius: radius.card,
-    overflow: "hidden",
-    borderColor: UI.border,
-    borderWidth: 1,
-  },
-  webview: { flex: 1, backgroundColor: "#E9EFE7" },
-  falha: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: UI.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.lg,
-  },
-  falhaTexto: { color: UI.muted, fontSize: 14, textAlign: "center" },
-  resumo: {
-    backgroundColor: UI.surface,
-    borderColor: UI.border,
-    borderWidth: 1,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    gap: spacing.xs,
-  },
-  resumoTipo: { color: UI.teal, fontWeight: "700", fontSize: 13 },
-  resumoTitulo: { color: UI.navy, fontWeight: "700", fontSize: 17 },
-  resumoTexto: { color: UI.muted, fontSize: 14, lineHeight: 20 },
-  resumoLocal: { color: UI.navy, fontSize: 13, marginTop: spacing.xs },
-  dica: { color: UI.muted, fontSize: 14 },
-  link: {
-    color: UI.teal,
-    fontWeight: "700",
-    textAlign: "center",
-    paddingVertical: spacing.md,
-  },
-});

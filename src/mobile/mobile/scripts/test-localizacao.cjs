@@ -333,8 +333,19 @@ test("HTML usa somente pontos públicos e Leaflet local, sem texto interpolado",
     "react-native-safe-area-context": {},
     "react-native-webview": {},
     "@/components/ui/AppButton": {},
+    "expo-symbols": {},
+    "@/modules/explorar/PublicacaoCard": {},
+    "./mapa.styles": { styles: {} },
+    "./EstadoMapa": {},
+    "./iconesMapa": {
+      iconesMapa: {
+        roupa: "data:image/png;base64,roupa",
+        cesta: "data:image/png;base64,cesta",
+      },
+    },
     "@/modules/explorar/FiltrosExplorar": {},
     "@/modules/localizacao/LocalizacaoContext": {},
+    "@/modules/localizacao/CreditoGeocodificacao": {},
     "@/modules/oportunidades/service": {},
     "../../vendor/leaflet": {
       leafletJS: "/* bundled Leaflet */",
@@ -360,4 +371,91 @@ test("HTML usa somente pontos públicos e Leaflet local, sem texto interpolado",
   );
   assert.match(html, /tile.openstreetmap.org/);
   assert.match(html, /OpenStreetMap contributors/);
+  assert.match(html, /data:image\/png;base64,cesta/);
+  assert.doesNotMatch(html, /<path d=/);
+
+  // Mesmo sem oportunidades, Leaflet precisa inicializar uma área navegável.
+  // Nenhum marcador pode ser criado para preencher uma busca vazia.
+  const areaInicial = [];
+  const mensagens = [];
+  const mapa = {
+    attributionControl: { setPrefix() {} },
+    setView: (coordenadas, zoom) => areaInicial.push({ coordenadas, zoom }),
+    fitBounds: () =>
+      assert.fail("Busca vazia não possui pontos para enquadrar"),
+  };
+  const camada = {
+    on() {
+      return this;
+    },
+    addTo() {
+      return this;
+    },
+  };
+  const htmlVazio = api.montarHtml([]);
+  const scripts = [...htmlVazio.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+  vm.runInNewContext(scripts.at(-1)[1], {
+    window: {
+      ReactNativeWebView: { postMessage: (m) => mensagens.push(JSON.parse(m)) },
+    },
+    L: {
+      map: () => mapa,
+      tileLayer: () => camada,
+      marker: () => assert.fail("Busca vazia não deve inventar marcadores"),
+    },
+  });
+  // Pontos públicos coincidentes precisam preservar a seleção de todos os UUIDs.
+  const ids = ["oferta:primeira", "pedido:segunda"];
+  const cliques = [];
+  const icones = [];
+  const registros = [];
+  const htmlAgrupado = api.montarHtml(
+    ids.map((id) => ({
+      tipo: id.split(":")[0],
+      id: id.split(":")[1],
+      categoria: "Alimentos",
+      latitude: -19.93,
+      longitude: -43.93,
+    })),
+  );
+  const scriptAgrupado = [
+    ...htmlAgrupado.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g),
+  ].at(-1)[1];
+  vm.runInNewContext(scriptAgrupado, {
+    window: {
+      ReactNativeWebView: { postMessage: (m) => registros.push(JSON.parse(m)) },
+    },
+    L: {
+      map: () => ({ ...mapa, fitBounds() {} }),
+      tileLayer: () => camada,
+      divIcon: (opcoes) => {
+        icones.push(opcoes);
+        return opcoes;
+      },
+      marker: () => ({
+        addTo() {
+          return this;
+        },
+        on(_evento, callback) {
+          cliques.push(callback);
+          return this;
+        },
+      }),
+    },
+  });
+  assert.equal(cliques.length, 1);
+  assert.match(icones[0].html, /marcador-quantidade">2/);
+  cliques[0]();
+  cliques[0]();
+  cliques[0]();
+  assert.deepEqual(
+    registros.map((m) => m.id),
+    [ids[0], ids[1], ids[0]],
+  );
+
+  assert.equal(areaInicial.length, 1);
+  assert.equal(areaInicial[0].coordenadas.length, 2);
+  assert.ok(areaInicial[0].coordenadas.every(Number.isFinite));
+  assert.ok(areaInicial[0].zoom > 0);
+  assert.equal(mensagens.length, 0);
 });

@@ -797,7 +797,7 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 - Publicações são exibidas somente quando a situação é `ATIVA` e a conta autora está `ATIVA`; os tipos são identificados pelas especializações `necessidade`, `oferta` e `campanha`.
 - Instituições são listadas apenas se a conta institucional está `ATIVA`. A consulta pública utiliza exclusivamente o nome fantasia, tipo de instituição e localidade aproximada do endereço principal. Se não houver principal, usa o primeiro endereço com CEP, por criação e ID. Publicações mantêm a localidade do endereço vinculado à publicação.
 - **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; nenhuma distância é inferida.
-- A consulta de instituições atualmente não possui descrição ou avaliações persistidas vinculáveis no schema utilizado. O campo descrição fica vazio; avaliações serão integradas pela #226.
+- O perfil institucional retorna descrição vazia e consulta as avaliações persistidas, conforme a seção 11. O envio de avaliações fica desabilitado.
 - `ordem=proximidade` não é aceita nesta fase. Geolocalização/dados reais pertencem à #220.
 - Se a oportunidade foi concluída, cancelada, pausada ou removida, não aparece no catálogo público.
 
@@ -809,7 +809,7 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 - Novas conversas com campanha vencida retornam 404 `PUBLICATION_NOT_FOUND`; conversas existentes e suas mensagens permanecem acessíveis.
 - O reenvio idempotente de criação devolve a situação efetiva, inclusive antes da persistência.
 - Contrato para #223: permitir prorrogação somente enquanto a campanha está ATIVA e com prazo vigente; não reativar nem prorrogar campanha expirada. A área privada deve exibir o histórico e status efetivo, sem expor a campanha publicamente. A edição deve bloquear a linha de `publicacao` antes de ler status e prazo, revalidar o dia de Brasília após o lock e manter o bloqueio até o commit. O atualizador periódico usa o mesmo lock, ignora registros ocupados e revalida o prazo antes de gravar.
-- Contrato para #225: impedir novas doações/negociações incompatíveis com a expiração e permitir conclusão de doações já em andamento, preservando histórico e autorização. Os endpoints de gerenciamento e doações ainda são entregas separadas.
+- Novas doações exigem campanha com prazo vigente; operações iniciadas anteriormente podem ser concluídas ou canceladas, preservando histórico e autorização. Os endpoints persistidos de doações estão descritos na seção 12.
 
 ### Alinhamento com outras entregas
 
@@ -832,14 +832,14 @@ Cenários necessários em ambiente com banco de teste e dados persistidos (não 
 7. GET detalhe por UUID retorna 200 para ativo, 404 para inexistente/inativo.
 8. Falha de conexão, sessão ausente, timeout e lista vazia são distinguíveis no app.
 
-Rodar `go test ./...` em `src/backend` e `npx tsc --noEmit` em `src/mobile/mobile` e validar no Expo Go. Esses comandos ainda requerem execução e evidências.
+Verificações técnicas: `go test ./...` em `src/backend` e `npx tsc --noEmit` em `src/mobile/mobile`. A validação funcional e visual em dispositivos é registrada na etapa de testes.
 
 ## 11. Perfil público da instituição
 
 ### Contrato autenticado
 `GET /instituicoes/:id` com Bearer do Supabase Auth. `id` é UUID de `instituicao.usuario_cnpj_id`, igual ao ID do card de instituição em Explorar (#256).
 
-Resposta: `id`, `nome` (nome fantasia), `descricao` (vazia enquanto não existe coluna institucional), `tipo`, `localidade` (somente bairro/cidade/UF), `publicacoes` (até 30 itens de publicações **ATIVAS** do perfil) e `avaliacoes` (até 30 avaliações persistidas sem `doacao_id`). Resultados vazios retornam `[]`.
+Resposta: `id`, `nome` (nome fantasia), `descricao` (string vazia), `tipo`, `localidade` (somente bairro/cidade/UF), `publicacoes` (até 30 itens de publicações **ATIVAS** do perfil) e `avaliacoes` (até 30 avaliações persistidas sem `doacao_id`). Resultados vazios retornam `[]`.
 
 Campos de publicações: `id`, `tipo`, `titulo`. Campos de avaliação: `id`, `nota`, `comentario`, `criada_em`. Não expor identidade de quem avaliou. Não devolver CPF, CNPJ, e-mail, telefone, nome de responsável, CEP, logradouro ou número.
 
@@ -863,3 +863,59 @@ O campo `localidade` do perfil institucional usa o endereço principal. Na ausê
 ### Validações de contato público (#282)
 
 O cliente valida e normaliza o UUID da publicação antes de `POST /conversas`, rejeita respostas com UUID de participante inválido ou igual ao usuário autenticado e trata falhas de obtenção da sessão antes de chamar a API. Respostas inválidas não entram no cache. A autorização permanece no backend.
+
+## 12. Operação persistida de doações — issue 225
+
+Todas as rotas exigem Bearer válido e conta ATIVA. Autor e papéis são extraídos da identidade autenticada, da publicação e dos dois participantes da conversa. Publicação própria não permite iniciar contato consigo mesmo; o autor pode iniciar uma doação com o interessado a partir de uma conversa existente. Em OFERTA, o autor doa; em NECESSIDADE/CAMPANHA, o autor recebe. Terceiros recebem 404, sem confirmação de existência da operação.
+
+### Rotas e representações
+
+- `GET /conversas/{id}/doacao-contexto`: participante consulta `publicacao_id`, `titulo`, `descricao`, `doacao_id` (operação em andamento, ou string vazia) e `itens`. Cada item tem `item_publicacao_id`, `nome`, `unidade`, `categoria` e `quantidade` disponível para reservar. Os UUIDs de `item_publicacao` são diferentes dos UUIDs do catálogo `item`.
+- `POST /doacoes`: corpo `{ "id": "UUID gerado pelo cliente", "conversa_id": "UUID", "itens": [{ "item_publicacao_id": "UUID", "quantidade": 2 }] }`. De 1 a 20 itens distintos, quantidades inteiras entre 1 e 9999. Responde 200 com a operação criada ou retomada. Não aceita doador, donatário, papel ou publicação arbitrários.
+- `GET /doacoes/{id}`: consulta uma operação, inclusive concluída/cancelada ou vinculada a publicação encerrada.
+- `GET /doacoes`: `{ "doacoes": [...] }`, somente operações em que a conta é doadora ou recebedora, ordenadas por início decrescente e UUID. A interface separa em andamento, realizadas, recebidas e canceladas.
+- `PUT /doacoes/{id}`: representação mutável completa `{ "status": "AGUARDANDO_ENTREGA", "status_esperado": "EM_NEGOCIACAO", "versao_esperada": 1, "forma_entrega": "Retirada combinada", "data_combinada": "2026-11-30", "observacao": "Texto opcional" }`. Retorna 200 com a operação persistida. A versão impede sobrescrever uma combinação alterada por outro participante, inclusive sem mudança de status.
+
+A representação de doação contém `id`, `versao`, `publicacao_id`, `conversa_id`, `doador_id`, `donatario_id`, `status`, `titulo`, `descricao`, `tipo` (`pedido`, `oferta`, `campanha`), `local` (bairro/cidade), `forma_entrega`, `data_combinada`, `observacao`, `iniciada_em`, `concluida_em`, `itens` (quantidades efetivamente reservadas/doadas) e `participantes` (`id`, `nome`, `papel`). Sem combinação, forma/data são strings vazias; sem conclusão, `concluida_em` é null. Nenhum documento, telefone ou endereço completo é exposto.
+
+### Matriz de transições
+
+| Situação atual | Ação / destino | Quem executa |
+| --- | --- | --- |
+| EM_NEGOCIACAO | Salvar combinação, mantendo estado | Qualquer participante |
+| EM_NEGOCIACAO | Confirmar combinação → AGUARDANDO_ENTREGA | Qualquer participante |
+| AGUARDANDO_ENTREGA | Ajustar combinação, mantendo estado | Qualquer participante |
+| AGUARDANDO_ENTREGA | Informar entrega → AGUARDANDO_CONFIRMACAO | Doador |
+| AGUARDANDO_CONFIRMACAO | Confirmar recebimento → CONCLUIDA | Recebedor |
+| Qualquer situação não final | CANCELADA | Qualquer participante |
+| CONCLUIDA / CANCELADA | Reenvio idêntico | Participante, sem nova escrita |
+
+Demais transições são rejeitadas. A combinação é obrigatória para AGUARDANDO_ENTREGA e fica preservada após informar entrega e em estados finais. Modalidade: `Retirada combinada` ou `Entrega combinada`. Datas são dias civis `AAAA-MM-DD`; uma data nova deve existir e ser hoje ou futura em America/Sao_Paulo. Uma combinação já persistida não se torna inválida só porque seu dia passou. Observação tem até 1000 caracteres e não pode alterar estado final.
+
+### Integridade, disponibilidade e repetição
+
+O início bloqueia a linha de publicação, a mesma usada pela edição/cancelamento da issue 223. Conferem-se participantes, contas ativas, estado ATIVA, prazo de campanha e validade de oferta dentro da transação. Campanha expirada bloqueia novos inícios, mas uma operação anterior pode prosseguir ou ser cancelada sem reativar a publicação.
+
+A chave `id` é permanente: reenvio com mesma conversa/itens/quantidades retorna a mesma operação, mesmo após finalização; conteúdo divergente retorna 409. Uma conversa tem no máximo uma doação em andamento: novas tentativas com outro UUID retomam essa operação sem substituir os itens. Após encerramento, outro UUID permite nova operação, sujeito à disponibilidade e elegibilidade atuais. Não existe unicidade por publicação.
+
+Quantidades são reservadas desde EM_NEGOCIACAO. Disponível = quantidade original menos a soma de itens de doações não CANCELADAS. Cancelamento libera a reserva; conclusão conserva o consumo. A arrecadação soma exclusivamente CONCLUIDAS, sem atualizar contadores incrementais. A confirmação repetida/concorrente é idempotente. Alterações de uma mesma publicação são serializadas pelo lock; a versão e o estado esperado rejeitam escritas desatualizadas. Quando todos os itens forem integralmente atendidos, a conclusão encerra uma publicação ainda ATIVA e não vencida como CONCLUIDA. Estados finais e expiração não são revertidos.
+
+A consulta pública de oportunidades conserva `quantidade` original e adiciona em cada item `item_publicacao_id`, `disponivel` e `arrecadado`. O detalhe próprio de campanha mantém a arrecadação derivada já usada pela issue 223. Uma publicação integralmente reservada pode permanecer ATIVA até a conclusão; tentativas acima do saldo respondem 409.
+
+Códigos: 401 sessão inválida; 403 FORBIDDEN conta indisponível; 404 DONATION_NOT_FOUND para operação/conversa inexistente ou alheia; 409 DONATION_CONFLICT para estado, versão, chave ou disponibilidade incompatíveis; 422 VALIDATION_ERROR para campos/quantidades/datas inválidos; 500 INTERNAL_ERROR para falha interna. Sem sucesso local ou fallback para mocks.
+
+### Mobile e limites de escopo
+
+As rotas existentes são conciliadas preservando `/doacao/iniciar` e `/doacao/{id}` para início/acompanhamento, `/doacoes/{id}/confirmar` para confirmação e `/doacoes/{id}/avaliar` para a interface de avaliação com envio desabilitado. Todo parâmetro de acompanhamento/confirmar é UUID de doação. Histórico abre acompanhamento; início por detalhes abre/retoma a conversa real; chat → Combinar doação preserva a mesma conversa. Voltar mantém a pilha/origem quando disponível.
+
+A consulta recarrega ao ganhar foco e após mutações. Estado de consulta é isolado pela identidade da sessão; nenhuma doação, mensagem, confirmação ou histórico é gravado em mapas de simulação. A avaliação da issue 226 permanece desabilitada, inclusive por acesso direto à rota, sem mensagem de envio fictício. Não há implementação de avaliações ou denúncias nesta issue.
+
+Os contratos de publicações e as interfaces de confirmação/histórico são integrados à operação persistida de doação. A aplicação das migrations versionadas é parte da atualização do banco desta entrega.
+
+### Revisão da integração de doações após #296
+
+Cada chave de início/retomada é persistida com autor, conversa, itens solicitados e doação retornada, inclusive quando retoma negociação existente. Reenvio idêntico recupera a mesma doação após encerramento; nova chave permite nova negociação quando a anterior termina. Mudança de conteúdo ou uso da chave por outro autor gera conflito, preservando a autorização.
+
+No PUT de doação, `forma_entrega`, `data_combinada` e `observacao` omitidos preservam os valores atuais. Para modalidade e data, string vazia é limpeza explícita permitida somente na negociação ou ajuste da combinação; entrega, confirmação e cancelamento rejeitam campos de acordo diferentes dos persistidos; `null` não é aceito. A edição usa a versão original de abertura do formulário. Conflito recarrega o registro e mantém o rascunho. Salvar fica bloqueado até revisar os valores atuais e escolher explicitamente Reaplicar rascunho; essa ação atualiza somente a versão de referência, sem enviar a alteração. Uma nova atualização concorrente exige nova revisão.
+
+O detalhe público preserva condição e tamanho e apresenta a meta, a disponibilidade após reservas e a arrecadação por item/unidade. Somente doações concluídas contam como arrecadação; cancelamento libera reserva sem aumentar arrecadação.

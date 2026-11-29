@@ -447,6 +447,11 @@ func (r *Repositorio) Alterar(ctx context.Context, u, id string, a Alteracao) (D
 	} else if !transicao(d.Status, a.Status, u, d.DoadorID, d.DonatarioID) {
 		return d, ErrConflito
 	}
+	// O acordo só muda na negociação ou no ajuste, nunca junto da entrega ou cancelamento.
+	podeAjustar := d.Status == "EM_NEGOCIACAO" && (a.Status == "EM_NEGOCIACAO" || a.Status == "AGUARDANDO_ENTREGA") || d.Status == "AGUARDANDO_ENTREGA" && a.Status == "AGUARDANDO_ENTREGA"
+	if !podeAjustar && (a.FormaEntrega != d.FormaEntrega || a.DataCombinada != d.DataCombinada) {
+		return d, ErrConflito
+	}
 	if a.Status == "AGUARDANDO_ENTREGA" || a.FormaEntrega != "" || a.DataCombinada != "" {
 		if a.FormaEntrega != "Retirada combinada" && a.FormaEntrega != "Entrega combinada" {
 			return d, ErrInvalido
@@ -462,9 +467,6 @@ func (r *Repositorio) Alterar(ctx context.Context, u, id string, a Alteracao) (D
 				return d, ErrInvalido
 			}
 		}
-	}
-	if (d.Status == "AGUARDANDO_CONFIRMACAO" || a.Status == "CONCLUIDA") && (a.FormaEntrega != d.FormaEntrega || a.DataCombinada != d.DataCombinada) {
-		return d, ErrConflito
 	}
 	_, e = tx.Exec(ctx, `UPDATE public.doacao SET versao=versao+1,status=$2::public.status_doacao,forma_entrega=NULLIF($3,''),data_combinada=NULLIF($4,'')::date,observacao=$5,confirmada_em=CASE WHEN $2='AGUARDANDO_ENTREGA' THEN COALESCE(confirmada_em,now()) ELSE confirmada_em END,concluida_em=CASE WHEN $2='CONCLUIDA' THEN now() ELSE concluida_em END WHERE id=$1::uuid`, id, a.Status, a.FormaEntrega, a.DataCombinada, strings.TrimSpace(a.Observacao))
 	if e != nil {

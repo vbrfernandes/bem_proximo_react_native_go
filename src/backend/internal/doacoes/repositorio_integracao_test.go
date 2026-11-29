@@ -278,6 +278,48 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		}
 	})
 
+	t.Run("entrega confirmação e cancelamento rejeitam alteração explícita do acordo", func(t *testing.T) {
+		for _, caso := range [][2]string{{"EM_NEGOCIACAO", "CANCELADA"}, {"AGUARDANDO_ENTREGA", "AGUARDANDO_CONFIRMACAO"}, {"AGUARDANDO_ENTREGA", "CANCELADA"}, {"AGUARDANDO_CONFIRMACAO", "CONCLUIDA"}, {"AGUARDANDO_CONFIRMACAO", "CANCELADA"}} {
+			t.Run(caso[0]+"_"+caso[1], func(t *testing.T) {
+				p := criar("OFERTA", 5)
+				c := abrir(a, p.ID)
+				d, e := r.Iniciar(ctx, a, inicio(c, p, 2))
+				if e != nil {
+					t.Fatal(e)
+				}
+				acordo := Alteracao{VersaoEsperada: d.Versao, StatusEsperado: d.Status, Status: d.Status, FormaEntrega: "Retirada combinada", DataCombinada: time.Now().AddDate(0, 0, 2).Format("2006-01-02")}
+				d, e = r.Alterar(ctx, a, d.ID, acordo)
+				if e != nil {
+					t.Fatal("ajuste permitido", e)
+				}
+				if caso[0] != "EM_NEGOCIACAO" {
+					d = atualizar(a, d, "AGUARDANDO_ENTREGA")
+				}
+				if caso[0] == "AGUARDANDO_CONFIRMACAO" {
+					d = atualizar(dono, d, "AGUARDANDO_CONFIRMACAO")
+				}
+				u := dono
+				if caso[1] == "CONCLUIDA" {
+					u = a
+				}
+				for _, campos := range [][2]string{{"", ""}, {"Entrega combinada", d.DataCombinada}, {d.FormaEntrega, time.Now().AddDate(0, 0, 4).Format("2006-01-02")}, {"", d.DataCombinada}, {d.FormaEntrega, ""}} {
+					_, e = r.Alterar(ctx, u, d.ID, Alteracao{VersaoEsperada: d.Versao, StatusEsperado: d.Status, Status: caso[1], FormaEntrega: campos[0], DataCombinada: campos[1]})
+					if !errors.Is(e, ErrConflito) {
+						t.Fatalf("aceitou mudança de acordo %q: %v", campos, e)
+					}
+					atual, e := r.Buscar(ctx, a, d.ID)
+					if e != nil || atual.Versao != d.Versao || atual.Status != d.Status || atual.FormaEntrega != d.FormaEntrega || atual.DataCombinada != d.DataCombinada {
+						t.Fatalf("alterou registro após rejeição: %+v %v", atual, e)
+					}
+				}
+				atual := atualizar(u, d, caso[1])
+				if atual.FormaEntrega != d.FormaEntrega || atual.DataCombinada != d.DataCombinada {
+					t.Fatal("não preservou acordo")
+				}
+			})
+		}
+	})
+
 	t.Run("contadores públicos da campanha refletem reserva e conclusão sem duplicar", func(t *testing.T) {
 		p := criar("CAMPANHA", 10)
 		c := abrir(a, p.ID)

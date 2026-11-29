@@ -44,3 +44,6 @@ jobs:
 
       - name: Verificar regressões de finalização de doações
         run: node --test scripts/test-finalizacao-doacoes.cjs
+
+      - name: Verificar detalhes públicos e contato real
+        run: node --test scripts/test-detalhes-publicacao.cjs scripts/test-contato-publicacao.cjs

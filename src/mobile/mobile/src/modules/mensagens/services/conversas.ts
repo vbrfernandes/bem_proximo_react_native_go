@@ -238,14 +238,10 @@ export async function abrirConversaDaPublicacao(
   publicacaoId: string,
   signal?: AbortSignal,
 ): Promise<string> {
-  const cancelamento = () =>
-    new ConversasServiceError('Abertura da conversa cancelada.', 'conexao');
+  const cancelamento = () => new ConversasServiceError('Abertura da conversa cancelada.', 'conexao');
   if (signal?.aborted) throw cancelamento();
   if (!UUID.test(publicacaoId)) {
-    throw new ConversasServiceError(
-      'Identificador de publicação inválido.',
-      'validacao',
-    );
+    throw new ConversasServiceError('Identificador de publicação inválido.', 'validacao');
   }
   publicacaoId = publicacaoId.toLowerCase();
 
@@ -265,10 +261,7 @@ export async function abrirConversaDaPublicacao(
     });
     if (controller.signal.aborted) throw cancelamento();
 
-    const conversa = dadosOuErro(
-      resultado,
-      'Não foi possível abrir a conversa agora.',
-    );
+    const conversa = dadosOuErro(resultado, 'Não foi possível abrir a conversa agora.');
     conferirDono(usuarioId);
     if (
       typeof conversa?.id !== 'string' ||
@@ -278,25 +271,18 @@ export async function abrirConversaDaPublicacao(
       typeof conversa.publicacao.local !== 'string' ||
       typeof conversa.participante?.usuario_id !== 'string' ||
       !UUID.test(conversa.participante.usuario_id) ||
-      conversa.participante.usuario_id.toLowerCase() ===
-        usuarioId.toLowerCase() ||
+      conversa.participante.usuario_id.toLowerCase() === usuarioId.toLowerCase() ||
       typeof conversa.participante.nome !== 'string' ||
       typeof conversa.participante.perfil_verificado !== 'boolean'
     ) {
-      throw new ConversasServiceError(
-        'O servidor retornou uma conversa inválida. Tente novamente.',
-        'servidor',
-      );
+      throw new ConversasServiceError('O servidor retornou uma conversa inválida. Tente novamente.', 'servidor');
     }
     guardarNaLista(conversa);
     return conversa.id;
   } catch (erro) {
     if (signal?.aborted) throw cancelamento();
     if (controller.signal.aborted) {
-      throw new ConversasServiceError(
-        'A abertura da conversa demorou demais. Tente novamente.',
-        'conexao',
-      );
+      throw new ConversasServiceError('A abertura da conversa demorou demais. Tente novamente.', 'conexao');
     }
     throw erro;
   } finally {

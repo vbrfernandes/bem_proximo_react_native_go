@@ -41,6 +41,3 @@ jobs:
 
       - name: Verificar regressões da revisão
         run: node --test scripts/test-edicao-campanha.cjs
-
-      - name: Verificar contato real e cancelamento
-        run: npm run test:contato

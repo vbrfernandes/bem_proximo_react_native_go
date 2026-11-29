@@ -815,10 +815,6 @@ A validação automática do backend executa `TestIntegracaoPerfilInstitucionalP
 
 O campo `localidade` do perfil institucional usa o endereço principal. Na ausência de principal, seleciona o primeiro endereço com CEP, ordenado por criação e ID. A resposta expõe somente bairro, cidade e UF.
 
-### Contato nos detalhes públicos (#282)
+### Validações de contato público (#282)
 
-- A conciliação da interface da #180/PR #296 mantém consulta por UUID, contato real, formulário de denúncia com contexto e atalho de doação simulada da release (#225 permanece responsável pela persistência da doação). Explorar continua utilizando o serviço real, sem incorporar o fallback para mocks da PR #296.
-- A abertura valida UUID da publicação, conversa e participante, rejeita participante igual ao usuário autenticado e só atualiza o cache após conferir a conta atual. UUIDs de entrada em maiúsculas são normalizados. A autorização do proprietário e de terceiros permanece no backend, conforme seção 6.8; o detalhe público não expõe o UUID do proprietário.
-- Toques repetidos são bloqueados durante a abertura. Saída da tela, mudança de publicação ou de conta cancelam o contexto; respostas antigas não navegam nem liberam o bloqueio de uma tentativa posterior. O timeout de 15 segundos permite tentar novamente com a mesma publicação, respeitando a idempotência da API.
-- Prazo da campanha continua validado pelo backend ao criar a conversa. Conversas existentes permanecem acessíveis pela lista de mensagens, mesmo quando o detalhe público deixa de estar disponível.
-- Dados de arrecadação, telefone e e-mail não previstos na consulta pública não são preenchidos com valores simulados. Não há alteração de rotas, schema ou migrations nesta entrega.
+O cliente valida e normaliza o UUID da publicação antes de `POST /conversas`, rejeita respostas com UUID de participante inválido ou igual ao usuário autenticado e trata falhas de obtenção da sessão antes de chamar a API. Respostas inválidas não entram no cache. A autorização permanece no backend.

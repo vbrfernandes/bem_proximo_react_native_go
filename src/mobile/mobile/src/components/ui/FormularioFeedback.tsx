@@ -35,11 +35,12 @@ export function FormularioFeedback({
 }
 
 export function CampoFeedback({
-  rotulo, placeholder, valor, onChangeText,
+  rotulo, placeholder, valor, onChangeText, editable = true,
 }: {
   rotulo: string;
   placeholder: string;
   valor: string;
+  editable?: boolean;
   onChangeText: (valor: string) => void;
 }) {
   return (
@@ -60,6 +61,7 @@ export function CampoFeedback({
           maxLength={500}
           textAlignVertical="top"
           value={valor}
+          editable={editable}
           onChangeText={onChangeText}
         />
       </View>

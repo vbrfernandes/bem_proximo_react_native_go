@@ -617,6 +617,17 @@ export default function DetalhesDoacaoScreen() {
             }
           />
 
+          {status === "CONCLUIDA" && registro && (
+            <AppButton
+              title="Avaliar doação"
+              onPress={() =>
+                router.push({
+                  pathname: "/doacoes/[id]/avaliar",
+                  params: { id: registro.id, origem: "historico" },
+                })
+              }
+            />
+          )}
           {!finalizada && (
             <AppButton
               title="Cancelar doação"

@@ -12,6 +12,7 @@ export interface AvaliacaoInstitucional {
   nota: number;
   comentario: string;
   criada_em: string;
+  feedback: string[];
 }
 
 export interface PerfilPublicoInstituicao {
@@ -22,6 +23,8 @@ export interface PerfilPublicoInstituicao {
   localidade: string;
   publicacoes: PublicacaoInstitucional[];
   avaliacoes: AvaliacaoInstitucional[];
+  media_avaliacoes: number | null;
+  total_avaliacoes: number;
 }
 
 export class ErroPerfilInstitucional extends Error {
@@ -69,7 +72,9 @@ export async function obterPerfilPublicoInstituicao(id: string, signal?: AbortSi
       typeof perfil.localidade !== 'string' ||
       typeof perfil.tipo !== 'string' ||
       !Array.isArray(perfil.publicacoes) ||
-      !Array.isArray(perfil.avaliacoes)
+      !Array.isArray(perfil.avaliacoes) ||
+      !Number.isInteger(perfil.total_avaliacoes) || (perfil.total_avaliacoes ?? -1) < 0 ||
+      !(perfil.media_avaliacoes === null || (typeof perfil.media_avaliacoes === 'number' && perfil.media_avaliacoes >= 1 && perfil.media_avaliacoes <= 5))
     ) {
       throw new ErroPerfilInstitucional(500, 'Resposta incompleta do servidor.');
     }

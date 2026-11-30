@@ -43,7 +43,7 @@ jobs:
         run: node --test scripts/test-historico-publicacao.cjs
 
       - name: Verificar regressões da revisão
-        run: node --test scripts/test-edicao-campanha.cjs scripts/test-catalogo-explorar.cjs
+        run: node --test scripts/test-edicao-campanha.cjs scripts/test-feedback.cjs scripts/test-catalogo-explorar.cjs
 
       - name: Verificar regressões de finalização de doações
         run: node --test scripts/test-finalizacao-doacoes.cjs

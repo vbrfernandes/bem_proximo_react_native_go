@@ -16,20 +16,23 @@ type PublicacaoInstitucional struct {
 }
 
 type AvaliacaoInstitucional struct {
-	ID        string    `json:"id"`
-	Nota      int       `json:"nota"`
-	Comentario string   `json:"comentario"`
-	CriadaEm  time.Time `json:"criada_em"`
+	ID         string    `json:"id"`
+	Nota       int       `json:"nota"`
+	Comentario string    `json:"comentario"`
+	Feedback   []string  `json:"feedback"`
+	CriadaEm   time.Time `json:"criada_em"`
 }
 
 type PerfilInstitucional struct {
-	ID         string                     `json:"id"`
-	Nome       string                     `json:"nome"`
-	Descricao  string                     `json:"descricao"`
-	Tipo       string                     `json:"tipo"`
-	Localidade string                     `json:"localidade"`
-	Publicacoes []PublicacaoInstitucional `json:"publicacoes"`
-	Avaliacoes []AvaliacaoInstitucional  `json:"avaliacoes"`
+	ID              string                    `json:"id"`
+	Nome            string                    `json:"nome"`
+	Descricao       string                    `json:"descricao"`
+	Tipo            string                    `json:"tipo"`
+	Localidade      string                    `json:"localidade"`
+	Publicacoes     []PublicacaoInstitucional `json:"publicacoes"`
+	MediaAvaliacoes *float64                  `json:"media_avaliacoes"`
+	TotalAvaliacoes int                       `json:"total_avaliacoes"`
+	Avaliacoes      []AvaliacaoInstitucional  `json:"avaliacoes"`
 }
 
 // ConsultarPerfilInstitucional retorna apenas informações publicamente exibíveis.
@@ -37,9 +40,9 @@ type PerfilInstitucional struct {
 // devolvemos string vazia até existir um campo persistido e autorizado.
 func (r *Repositorio) ConsultarPerfilInstitucional(ctx context.Context, id string) (PerfilInstitucional, error) {
 	perfil := PerfilInstitucional{
-		ID: id,
+		ID:          id,
 		Publicacoes: []PublicacaoInstitucional{},
-		Avaliacoes: []AvaliacaoInstitucional{},
+		Avaliacoes:  []AvaliacaoInstitucional{},
 	}
 	err := r.pool.QueryRow(ctx, `
 		SELECT cj.nome_fantasia, i.tipo_instituicao::text,
@@ -91,10 +94,14 @@ func (r *Repositorio) ConsultarPerfilInstitucional(ctx context.Context, id strin
 		return PerfilInstitucional{}, fmt.Errorf("percorrer publicações institucionais: %w", err)
 	}
 
+	err = r.pool.QueryRow(ctx, `SELECT AVG(a.nota)::float8,COUNT(*)::int FROM public.avaliacao a JOIN public.usuario u ON u.id=a.avaliador_id AND u.status='ATIVA' WHERE a.avaliado_id=$1::uuid AND a.doacao_id IS NULL`, id).Scan(&perfil.MediaAvaliacoes, &perfil.TotalAvaliacoes)
+	if err != nil {
+		return PerfilInstitucional{}, fmt.Errorf("consultar média institucional: %w", err)
+	}
 	// Doações possuem doacao_id; para a leitura institucional consideramos
-	// apenas avaliações sem vínculo com uma doação, alinhamento final na #226.
+	// apenas avaliações institucionais sem vínculo com uma doação (#226).
 	rows, err = r.pool.Query(ctx, `
-		SELECT a.id::text, a.nota, COALESCE(a.comentario, ''), a.criada_em
+		SELECT a.id::text, a.nota, COALESCE(a.comentario, ''), a.feedback, a.criada_em
 		FROM public.avaliacao a
 		JOIN public.usuario avaliador ON avaliador.id=a.avaliador_id AND avaliador.status='ATIVA'
 		WHERE a.avaliado_id=$1::uuid AND a.doacao_id IS NULL
@@ -106,7 +113,7 @@ func (r *Repositorio) ConsultarPerfilInstitucional(ctx context.Context, id strin
 	}
 	for rows.Next() {
 		var avaliacao AvaliacaoInstitucional
-		if err = rows.Scan(&avaliacao.ID, &avaliacao.Nota, &avaliacao.Comentario, &avaliacao.CriadaEm); err != nil {
+		if err = rows.Scan(&avaliacao.ID, &avaliacao.Nota, &avaliacao.Comentario, &avaliacao.Feedback, &avaliacao.CriadaEm); err != nil {
 			rows.Close()
 			return PerfilInstitucional{}, fmt.Errorf("ler avaliação institucional: %w", err)
 		}

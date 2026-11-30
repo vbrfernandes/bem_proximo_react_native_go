@@ -74,8 +74,12 @@ export default function ConfirmarDoacaoScreen() {
       if (selecao === "CONCLUIDA")
         Alert.alert(
           "Doação concluída",
-          "O histórico foi atualizado. A avaliação estará disponível em uma próxima entrega.",
-          [{ text: "Ver histórico", onPress: () => router.replace("/principal/perfil/historico") }],
+          "O histórico foi atualizado. Você já pode avaliar esta doação.",
+          [
+            { text: "Ver histórico", onPress: () => router.replace("/principal/perfil/historico") },
+            { text: "Avaliar", onPress: avaliar },
+          ],
+
         );
       else voltar();
     } catch (e) {
@@ -112,7 +116,7 @@ export default function ConfirmarDoacaoScreen() {
             />
           ) : null}
           {doacao?.situacao === "CONCLUIDA" ? (
-            <AppButton title="Avaliar doação" onPress={avaliar} disabled />
+            <AppButton title="Avaliar doação" onPress={avaliar} />
           ) : null}
           <AppButton title="Voltar" variant="outline" onPress={voltar} />
         </>

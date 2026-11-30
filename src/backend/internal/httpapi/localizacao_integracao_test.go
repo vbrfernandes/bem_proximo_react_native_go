@@ -66,7 +66,7 @@ func TestIntegracaoLocalizacaoPostgres(t *testing.T) {
 	}
 	exec(`INSERT INTO public.necessidade(publicacao_id) VALUES($1::uuid)`, ids[0])
 	exec(`INSERT INTO public.oferta(publicacao_id) VALUES($1::uuid)`, ids[1])
-	exec(`INSERT INTO public.campanha(publicacao_id,inicio,fim,forma_entrega) VALUES($1::uuid,current_date-1,current_date+1,'Retirada')`, ids[2])
+	exec(`INSERT INTO public.campanha(publicacao_id,inicio,fim,forma_entrega) VALUES($1::uuid,(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-1,(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date+1,'Retirada')`, ids[2])
 	gin.SetMode(gin.TestMode)
 	routerPara := func(id string) *gin.Engine {
 		r := gin.New()
@@ -193,7 +193,7 @@ func TestIntegracaoLocalizacaoPostgres(t *testing.T) {
 	if p := decode("/oportunidades?busca=Mapa%20CI%20220"); len(p.Dados) != 4 {
 		t.Fatal("revogação removeu busca manual")
 	}
-	exec(`UPDATE public.campanha SET fim=current_date-1,inicio=current_date-2 WHERE publicacao_id=$1::uuid`, ids[2])
+	exec(`UPDATE public.campanha SET fim=(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-1,inicio=(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date-2 WHERE publicacao_id=$1::uuid`, ids[2])
 	put(true, true)
 	if p := decode(mapa); len(p.Dados) != 3 {
 		t.Fatal("campanha expirada no mapa")

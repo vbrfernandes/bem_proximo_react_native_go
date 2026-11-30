@@ -2,22 +2,13 @@
 
 ## 1. Introdução
 
-Este documento apresenta o desenvolvimento das funcionalidades do projeto Bem Próximo durante a Etapa 3, registrando a estrutura da aplicação, os recursos implementados, as tecnologias utilizadas, os testes realizados e as funcionalidades que ainda precisam ser concluídas.
+Este documento apresenta as funcionalidades do Bem Próximo na Etapa 4, sua organização e as evidências disponíveis. O aplicativo conecta pessoas e instituições para divulgar necessidades, ofertas e campanhas e acompanhar doações.
 
-O Bem Próximo é uma aplicação voltada à conexão entre pessoas, instituições e organizações, facilitando a divulgação de necessidades e ofertas de itens, além da comunicação entre os participantes.
-
-O desenvolvimento está dividido entre a aplicação mobile, o backend e a estrutura do banco de dados.
-
-As funcionalidades são classificadas conforme seu estágio atual:
-
-- **Implementada:** funcionalidade desenvolvida e disponível no código.
-- **Em desenvolvimento:** funcionalidade que ainda precisa de implementação, integração ou complementação e será concluída nas próximas etapas do projeto.
+**Referência: 29/11/2026.** “Integrada” indica conexão entre aplicativo e serviços; a aprovação dos testes é registrada separadamente. Entregas em revisão e interfaces ainda sem persistência são identificadas nas seções correspondentes.
 
 ## 2. Foco do desenvolvimento nesta entrega
 
-A Etapa 3 consolidou o cadastro de pessoa física e organização, a confirmação de e-mail por código OTP, o login e a sessão no Supabase Auth. O mobile envia o token à API Go para criar e consultar o perfil; a tela de perfil também consulta e salva alterações pela API. As rotas autenticadas são protegidas e há fluxo de logout.
-
-As estruturas de publicações, mensagens e outras funções do domínio seguem em desenvolvimento. A presença de tabelas, telas ou dados simulados não indica integração concluída.
+A Etapa 4 amplia os fluxos de conta com publicações, pesquisa, perfil institucional, endereços e mensagens. Doações, avaliações, denúncias, mapa integrado e histórico persistido de publicações têm entregas em revisão.
 
 ## 3. Organização do código e padrões de desenvolvimento
 
@@ -62,6 +53,10 @@ A estrutura principal está organizada da seguinte forma:
 | `internal/usuarios/` | Modelos e operações relacionadas aos usuários. |
 | `internal/database/` | Conexão e gerenciamento do banco de dados. |
 | `internal/validacao/` | Validações de dados. |
+| `internal/enderecos/` | Endereços do usuário e consulta de CEP. |
+| `internal/oportunidades/` | Pesquisa, listagens, detalhes e perfil institucional. |
+| `internal/publicacoes/` | Criação e gerenciamento das publicações. |
+| `internal/conversas/` | Conversas e mensagens. |
 
 O backend utiliza Go e Gin para disponibilizar os endpoints HTTP.
 
@@ -81,129 +76,63 @@ O modelo físico e as decisões de arquitetura estão documentados em [05 - Arqu
 
 ### 4.1. Cadastro e autenticação de usuários
 
-**Status: integrado para cadastro, confirmação de e-mail, login e sessão.**
+**Status: integrado.**
 
-O cadastro de pessoa física e organização cria a identidade no Supabase Auth e, após obter sessão válida, envia os dados do perfil para `POST /usuarios/perfil` na API Go. A confirmação de e-mail usa OTP pelo Supabase Auth, com reenvio de código. O login usa e-mail e senha no Supabase Auth; a aplicação restaura a sessão, protege as rotas autenticadas e oferece logout. A API Go valida o Bearer token nas rotas de perfil. O controle de sessão, logout e proteção de rotas da [issue #81](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/81) já está na `release` (PR #213).
+O cadastro de pessoa física e organização utiliza o Supabase Auth e grava o perfil pela API Go. Confirmação de e-mail, reenvio de código, login, restauração da sessão, proteção de rotas e logout estão implementados. A recuperação de senha usa código por e-mail e permite definir nova senha ([PR #279](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/279)).
 
-Principais arquivos: `src/mobile/mobile/src/modules/autenticacao/`, `src/mobile/mobile/src/app/autenticacao/` e `src/backend/internal/httpapi/`.
-
-Telas desenvolvidas (com níveis diferentes de integração):
-
-- Login.
-- Escolha do tipo de conta.
-- Cadastro de pessoa física.
-- Cadastro de organização.
-- Confirmação de e-mail.
-- Recuperação de senha.
-- Alteração de senha (interface).
-- Permissão de localização.
-
-**Pendente:** a tela de recuperação de senha valida o e-mail, mas não envia o link; a tela de alteração de senha ainda não conclui o fluxo com Supabase Auth. A existência dessas telas não equivale a recuperação/alteração funcional.
+A lógica está em `src/mobile/mobile/src/modules/autenticacao/`; as rotas protegidas da API validam o token da sessão.
 
 ### 4.2. Perfil do usuário
 
-**Status: consulta e edição integradas.**
+**Status: consulta, edição, endereços e alterações de senha/e-mail integrados; exclusão depende de habilitação.**
 
-A tela consulta `GET /usuarios/me` e salva campos editáveis com `PATCH /usuarios/me` na API Go, usando o token da sessão Supabase Auth. O backend identifica o usuário pelo token e persiste as alterações no PostgreSQL. As validações, estados de carregamento e mensagens de erro permanecem na interface.
+O perfil consulta e salva dados pela API Go. O aplicativo também permite gerenciar endereços, definir o principal e consultar CEP. A senha autenticada é alterada pelo Supabase Auth, assim como o e-mail, que exige confirmação no endereço atual e no novo ([PRs #268](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/268) e [#252](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/252)).
 
-Principais arquivos: `src/mobile/mobile/src/modules/perfil/screens/perfil/PerfilScreen.tsx`, `src/mobile/mobile/src/modules/perfil/services/perfil.ts`, `src/backend/internal/httpapi/perfil_routes.go` e `src/backend/internal/perfil/`.
-
-Outras operações de conta, como recuperação/alteração de senha e exclusão, devem ser avaliadas separadamente; esta integração cobre consulta e edição do perfil.
+A exclusão lógica possui implementação no aplicativo e na API, mas sua disponibilidade depende da habilitação nas duas camadas. Os contratos e as condições estão em [15 - Contratos da API](15-Contratos%20da%20API.md).
 
 ### 4.3. Navegação principal
 
-**Status: Em desenvolvimento.**
+**Status: navegação implementada; integração do mapa em revisão.**
 
-Foi desenvolvida a estrutura de navegação principal da aplicação mobile, com acesso às seguintes áreas:
-
-- Início.
-- Explorar.
-- Mapa.
-- Mensagens.
-- Perfil.
-
-Os arquivos de navegação estão organizados em:
-
-`src/mobile/mobile/src/app/principal/`
-
-A estrutura utiliza Expo Router.
-
-As telas e os fluxos que ainda não possuem funcionalidades completas continuarão sendo desenvolvidos nas próximas etapas.
+O Expo Router organiza o acesso a Início, Explorar, Mapa, Mensagens e Perfil em `src/mobile/mobile/src/app/principal/`. Início consulta oportunidades reais; Explorar oferece pesquisa, filtros e categorias do catálogo. A integração de localização, privacidade e mapa está na [PR #303](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/303).
 
 ### 4.4. Publicações, necessidades e ofertas
 
-**Status: Em desenvolvimento.**
+**Status: criação, consulta, edição e cancelamento integrados; histórico persistido em revisão.**
 
-O banco de dados já possui migrations relacionadas às publicações, necessidades, ofertas, categorias e itens.
+Necessidades, ofertas e campanhas são criadas com itens e endereço, consultadas nas listagens e detalhes e gerenciadas pelo responsável. O perfil público institucional apresenta dados, publicações e avaliações disponíveis. A criação está documentada na [PR #276](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/276).
 
-Essas estruturas fornecem a base para o desenvolvimento das funcionalidades de divulgação e consulta de itens.
-
-A implementação dos fluxos completos de criação, edição, consulta e gerenciamento dessas publicações ainda precisa ser concluída e integrada à aplicação.
+A interface de acompanhamento já foi incorporada, mas o histórico ainda é composto a partir dos dados atuais da publicação. O registro persistido dos eventos e a integração das situações derivadas de doações estão na [PR #306](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/306).
 
 ### 4.5. Conversas e mensagens
 
-**Status: Em desenvolvimento.**
+**Status: integrado; validação dos cenários completos continua nos registros de testes.**
 
-O banco de dados possui migrations relacionadas às conversas, participantes e mensagens.
-
-Essas estruturas permitem organizar a persistência das informações necessárias para a comunicação entre os usuários.
-
-A área de mensagens ainda usa interface em desenvolvimento; o fluxo de conversas e mensagens não está integrado de ponta a ponta.
+O aplicativo inicia conversas a partir das publicações, lista conversas e envia/consulta mensagens pela API Go. O acesso é restrito aos participantes. A implementação está na [PR #277](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/277), com ajustes de contato e sessão na [PR #298](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/298).
 
 ### 4.6. Doações e avaliações
 
-**Status: Em desenvolvimento.**
+**Status: interfaces disponíveis; integração real em revisão.**
 
-Existem migrations relacionadas às doações, itens de doação e avaliações.
-
-Essas estruturas representam a base de dados para o gerenciamento de doações e avaliações entre os participantes.
-
-Os fluxos completos dessas funcionalidades ainda precisam ser desenvolvidos e integrados.
+Negociação, confirmação e histórico de doações possuem interfaces com estado local. A persistência e as regras das doações estão na [PR #299](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/299); o envio real de avaliações de doações e instituições está na [PR #300](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/300). Essas entregas ainda não representam fluxos integrados na versão de referência.
 
 ### 4.7. Campanhas e denúncias
 
-**Status: Em desenvolvimento.**
+**Status: campanhas integradas; envio real de denúncias em revisão.**
 
-O banco de dados possui uma migration relacionada às campanhas e denúncias.
-
-A interface e os fluxos completos para gerenciamento dessas funcionalidades ainda precisam ser desenvolvidos ou integrados.
+Campanhas têm criação, consulta e gerenciamento, incluindo expiração automática ([PR #289](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/289)). A interface de denúncia está disponível; persistência, autorização e tratamento de reenvio fazem parte da PR #300, citada acima.
 
 ## 5. Banco de dados e persistência
 
-O banco de dados utiliza PostgreSQL, disponibilizado pelo Supabase, com suporte a PostGIS.
+O PostgreSQL do Supabase armazena contas, endereços, publicações, itens, conversas, doações, avaliações e denúncias, com PostGIS para localização. O esquema evolui em `src/supabase/migrations/`; modelo físico e relações estão em [05 - Arquitetura da Solução](05-Arquitetura%20da%20Solução.md). As fixtures e verificações de banco ficam em `src/supabase/tests/`.
 
-A estrutura está organizada por migrations SQL em:
-
-`src/supabase/migrations/`
-
-Entre as estruturas contempladas pelas migrations estão:
-
-- Usuários.
-- Endereços.
-- Publicações.
-- Categorias.
-- Itens.
-- Necessidades.
-- Ofertas.
-- Conversas.
-- Participantes de conversas.
-- Mensagens.
-- Doações.
-- Itens de doação.
-- Avaliações.
-- Campanhas e denúncias.
-
-O modelo físico está documentado em [05 - Arquitetura da Solução](05-Arquitetura%20da%20Solução.md).
-
-As migrations são responsáveis pelas alterações estruturais do banco de dados.
-
-Também existem scripts SQL de apoio aos testes em `src/supabase/tests/`, incluindo dados utilizados como preparação para testes automatizados.
-
-### 5.1. Scripts SQL DML (Etapa 3)
+### 5.1. Scripts SQL DML (Etapa 4)
 
 A issue [#120](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/120) documenta exemplos de `INSERT`, `SELECT`, `UPDATE` e `DELETE` compativeis com o modelo fisico PostgreSQL/Supabase. Os scripts estao em [`src/supabase/dml/`](../src/supabase/dml/), com [instrucoes, ordem, pre-requisitos e limites](../src/supabase/dml/README.md).
 
 A validacao automatizada usa exclusivamente PostgreSQL/PostGIS descartavel no GitHub Actions, aplica as migrations de `src/supabase/migrations/`, executa os scripts com `ON_ERROR_STOP=1` e faz `ROLLBACK`. Nao insere dados no Supabase compartilhado. Consultas de cadastro e perfil ja possuem implementacoes no backend Go; exemplos de publicacoes/interacoes demonstram o esquema e nao devem ser confundidos com funcionalidades de API/tela concluídas. As evidencias de execucao devem ser consultadas nos logs da workflow de seguranca do Supabase.
+
+**Atualização da Etapa 4:** os exemplos incluem endereço principal, preferências de localização, exclusão lógica, cancelamento com histórico, negociação e avaliações institucionais/de doações. A validação local de 29/11/2026 aplicou as 27 migrations e executou os três scripts e a regressão de segurança em PostgreSQL/PostGIS descartável, com sucesso e rollback. Procedimento e limites no README dos scripts.
 
 **Evidencia registrada:** [GitHub Actions #42404595758](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/42404595758), concluido com sucesso em 07/11/2026; os tres scripts DML retornaram `OK` apos `ROLLBACK`, e a regressao de seguranca tambem foi aprovada.
 
@@ -211,89 +140,21 @@ Esses exemplos representam operações sobre o modelo físico em banco descartá
 
 ## 6. Testes e evidências de execução
 
-Foram realizadas verificações locais no backend utilizando as ferramentas oficiais do Go.
+Os resultados funcionais estão em [09 - Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md), e as avaliações de uso em [11 - Registro de Testes de Usabilidade](11-Registro%20de%20Testes%20de%20Usabilidade.md). A atualização desses registros acompanha as entregas; pendências antigas devem ser confrontadas com novas execuções.
 
-### 6.1. Testes automatizados
+A CI do backend executa testes Go, análise estática, formatação e verificações de integração em PostgreSQL/PostGIS temporário. A verificação de TypeScript da [execução #46303693250](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/46303693250), referente ao catálogo de filtros, foi aprovada. Cada execução comprova somente o conjunto verificado naquela versão.
 
-Foi executado o comando:
-
-`go test ./...`
-
-O ambiente Windows conseguiu executar os testes dos seguintes pacotes:
-
-| Pacote | Resultado |
-|---|---|
-| `internal/config` | Aprovado |
-| `internal/database` | Aprovado |
-| `internal/perfil` | Aprovado |
-| `internal/usuarios` | Aprovado |
-| `internal/validacao` | Aprovado |
-| `internal/auth` | Não executado: bloqueio de segurança do Windows |
-| `internal/httpapi` | Não executado: bloqueio de segurança do Windows |
-
-**Observação:** Os pacotes `internal/auth` e `internal/httpapi` não tiveram seus testes executados porque o Controle de Aplicativo do Windows bloqueou a execução dos arquivos de teste. Portanto, não é possível afirmar que esses dois pacotes foram aprovados ou reprovados.
-
-### 6.2. Análise estática
-
-Foi executado:
-
-`go vet ./...`
-
-O comando foi concluído sem apresentar mensagens de erro.
-
-Essa ferramenta verifica possíveis problemas no código Go.
-
-### 6.3. Verificação de formatação
-
-Foi executado:
-
-`gofmt -l internal/database internal/usuarios`
-
-A verificação identificou arquivos que ainda não seguem completamente a formatação padrão do Go.
-
-Os arquivos identificados foram:
-
-- `internal/database/pool.go`
-- `internal/database/pool_integracao_test.go`
-- `internal/database/pool_test.go`
-- `internal/usuarios/modelos.go`
-- `internal/usuarios/repositorio.go`
-- `internal/usuarios/repositorio_integracao_test.go`
-- `internal/usuarios/repositorio_test.go`
-- `internal/usuarios/validacao.go`
-
-Esses arquivos precisam de ajustes de formatação.
-
-### 6.4. Integração contínua
-
-O projeto possui configuração de integração contínua no arquivo:
-
-`.github/workflows/backend-go.yml`
-
-O workflow está configurado para executar verificações automatizadas, incluindo:
-
-- Verificação de formatação com `gofmt`.
-- Testes automatizados com `go test`.
-- Análise estática com `go vet`.
-- Testes de integração utilizando PostgreSQL e PostGIS.
-
-A existência dessa configuração não significa que todas as etapas já foram aprovadas no GitHub Actions. Os resultados das execuções remotas devem ser consultados no próprio repositório.
+A validação manual dos fluxos permanece vinculada às evidências dos registros de testes.
 
 ## 7. Acompanhamento do desenvolvimento
 
-O acompanhamento das funcionalidades e dos requisitos é realizado por meio das issues, branches e pull requests do GitHub.
-
-A relação entre os objetivos, histórias de usuário, requisitos funcionais, requisitos não funcionais e atividades de desenvolvimento está registrada na [14 - Matriz de Rastreabilidade](14-Matriz%20de%20Rastreabilidade.md).
-
-As contribuições individuais devem ser acompanhadas pelos respectivos registros de tarefas, commits e pull requests, sem atribuir responsabilidades que não tenham sido definidas pela equipe.
+Issues e pull requests registram atividades e entregas. O quadro e as contribuições individuais são acompanhados em [03 - Metodologia](03-Metodologia.md); a atualização da Etapa 4 é tratada na [issue #238](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/238). A [14 - Matriz de Rastreabilidade](14-Matriz%20de%20Rastreabilidade.md) relaciona requisitos e atividades e também precisa acompanhar as entregas.
 
 ## 8. Limitações e próximas etapas
 
-- Integrar recuperação e alteração de senha ao Supabase Auth.
-- Desenvolver e integrar publicações, necessidades, ofertas, conversas e mensagens; as estruturas de banco e telas parciais não representam fluxos completos.
-- Concluir doações, avaliações, campanhas e denúncias.
-- Registrar testes funcionais e de integração efetivamente executados. Este documento não afirma a existência de testes E2E dos fluxos mobile.
-- Consultar os resultados das verificações no GitHub Actions e resolver eventuais falhas de ambiente.
+- Concluir a revisão e a integração de doações, avaliações, denúncias, mapa e histórico persistido de publicações.
+- Completar os testes de integração e de uso, registrando resultados, falhas e retestes.
+- Consolidar o quadro e as contribuições da Etapa 4 no acompanhamento da equipe.
 
 ## 9. Instruções para verificação
 
@@ -311,7 +172,7 @@ A partir do diretório `src/backend`, podem ser executados os seguintes comandos
 
 **Verificar a formatação:**
 
-`gofmt -l internal/database internal/usuarios`
+`gofmt -l internal/`
 
 Para verificar a aplicação mobile, é necessário ter o Node.js e as dependências instaladas no diretório `src/mobile/mobile`.
 

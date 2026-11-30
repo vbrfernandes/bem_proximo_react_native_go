@@ -31,7 +31,7 @@ import FiltrosExplorar, {
   type OpcoesFiltros,
 } from "@/modules/explorar/FiltrosExplorar";
 import { CreditoGeocodificacao } from "@/modules/localizacao/CreditoGeocodificacao";
-import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
+import { useLocalizacao, type Posicao } from "@/modules/localizacao/LocalizacaoContext";
 import { listarOportunidades } from "@/modules/oportunidades/service";
 import type { Oportunidade } from "@/modules/oportunidades/types";
 import { leafletJS, leafletCSS } from "../../vendor/leaflet";
@@ -64,6 +64,23 @@ export function respostaMapaComErro(
     grupo,
     erro: erro instanceof Error ? erro.message : "Não foi possível consultar o mapa.",
   };
+}
+
+export function PosicaoAtual({
+  posicao,
+  autorizada,
+}: {
+  posicao: Posicao | null;
+  autorizada: boolean;
+}) {
+  if (!autorizada || !posicao) return null;
+  return (
+    <View style={styles.avisoLocalizacao}>
+      <Text style={styles.textoAviso}>
+        {`Sua posição atual: latitude ${posicao.latitude.toFixed(5)}, longitude ${posicao.longitude.toFixed(5)}.`}
+      </Text>
+    </View>
+  );
 }
 
 export default function MapaScreen() {
@@ -370,6 +387,10 @@ export default function MapaScreen() {
               </Text>
             </Pressable>
           </View>
+          <PosicaoAtual
+            posicao={posicao}
+            autorizada={preferencias.usar_localizacao && !lendoPreferencias}
+          />
           {!!erroGPS && !posicao && !erro && (
             <View style={styles.avisoLocalizacao} accessibilityRole="alert">
               <SymbolView

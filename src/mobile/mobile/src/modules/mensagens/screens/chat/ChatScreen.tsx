@@ -341,6 +341,9 @@ export default function ChatScreen() {
           </View>
         </View>
 
+        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/doacao/iniciar', params: { conversaId: conversa.id } })} style={styles.publicacao}>
+          <Text style={styles.publicacaoTitulo}>Combinar doação</Text>
+        </Pressable>
         {/* Histórico */}
         {mensagens === null && !erro ? (
           <View style={styles.centro}>

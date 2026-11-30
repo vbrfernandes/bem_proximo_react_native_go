@@ -17,14 +17,17 @@ var ErrSemConsentimento = errors.New("localização não autorizada")
 var ErrNaoEncontrada = errors.New("oportunidade não encontrada")
 
 type Item struct {
-	ID         string  `json:"id"`
-	Nome       string  `json:"nome"`
-	Quantidade int     `json:"quantidade"`
-	Unidade    string  `json:"unidade"`
-	Categoria  string  `json:"categoria"`
-	Prioridade *string `json:"prioridade,omitempty"`
-	Condicao   *string `json:"condicao,omitempty"`
-	Tamanho    *string `json:"tamanho,omitempty"`
+	ID               string  `json:"id"`
+	ItemPublicacaoID string  `json:"item_publicacao_id"`
+	Disponivel       int     `json:"disponivel"`
+	Arrecadado       int     `json:"arrecadado"`
+	Nome             string  `json:"nome"`
+	Quantidade       int     `json:"quantidade"`
+	Unidade          string  `json:"unidade"`
+	Categoria        string  `json:"categoria"`
+	Prioridade       *string `json:"prioridade,omitempty"`
+	Condicao         *string `json:"condicao,omitempty"`
+	Tamanho          *string `json:"tamanho,omitempty"`
 }
 
 type Oportunidade struct {
@@ -127,9 +130,13 @@ WITH pontos AS (
   p.criado_em,
   COALESCE((
     SELECT jsonb_agg(jsonb_build_object(
-     'id', ip.item_id::text, 'nome', it.nome, 'quantidade', ip.quantidade,
+     'id', ip.item_id::text, 'item_publicacao_id', ip.id::text,
+     'disponivel', GREATEST(0, ip.quantidade-COALESCE((SELECT SUM(di.quantidade) FROM public.item_doacao di JOIN public.doacao d ON d.id=di.doacao_id WHERE di.item_publicacao_id=ip.id AND d.status<>'CANCELADA'),0)),
+     'arrecadado', COALESCE((SELECT SUM(di.quantidade) FROM public.item_doacao di JOIN public.doacao d ON d.id=di.doacao_id WHERE di.item_publicacao_id=ip.id AND d.status='CONCLUIDA'),0),
+     'nome', it.nome, 'quantidade', ip.quantidade,
      'unidade', ip.unidade, 'categoria', cat.nome, 'prioridade', ip.prioridade::text,
-     'condicao', ip.condicao::text, 'tamanho', ip.tamanho
+ 'condicao', ip.condicao::text, 'tamanho', ip.tamanho
+
     ) ORDER BY it.nome)
     FROM public.item_publicacao ip
     JOIN public.item it ON it.id = ip.item_id

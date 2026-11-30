@@ -362,6 +362,12 @@ test("HTML usa somente pontos públicos e Leaflet local, sem texto interpolado",
     },
     "@/styles/tokens": { UI: {}, radius: {}, spacing: {} },
   });
+  const posicao = { latitude: -19.87654, longitude: -43.98765, timestamp: Date.now() };
+  const exibida = api.PosicaoAtual({ posicao, autorizada: true });
+  assert.match(exibida.props.children.props.children, /latitude -19\.87654, longitude -43\.98765/);
+  assert.equal(api.PosicaoAtual({ posicao, autorizada: false }), null);
+  assert.equal(api.PosicaoAtual({ posicao: null, autorizada: true }), null);
+  assert.doesNotMatch(api.montarHtml([]), /-19\.87654|-43\.98765/);
   const html = api.montarHtml([
     {
       id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",

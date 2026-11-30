@@ -2,7 +2,7 @@ name: Mobile TypeScript
 
 on:
   pull_request:
-    branches: [release]
+    branches: [release, task-INT-07-doacoes-reais]
     paths:
       - "src/mobile/mobile/**"
       - ".github/workflows/mobile-typescript.yml"
@@ -40,7 +40,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Verificar regressões da revisão
-        run: node --test scripts/test-edicao-campanha.cjs scripts/test-catalogo-explorar.cjs
+        run: node --test scripts/test-edicao-campanha.cjs scripts/test-feedback.cjs scripts/test-catalogo-explorar.cjs
 
       - name: Verificar regressões de finalização de doações
         run: node --test scripts/test-finalizacao-doacoes.cjs

@@ -9,7 +9,6 @@ import {
   sessaoAutorizada,
 } from '../services/controleAcesso';
 import { supabase } from '../services/supabaseClient';
-import { limparSimulacoesDoacoes } from '@/modules/doacoes/doacoes.mock';
 
 type EstadoSessao = { sessao: Session | null; carregando: boolean; sessaoEncerrada: boolean };
 const SessaoContext = createContext<EstadoSessao | null>(null);
@@ -23,24 +22,9 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     let ativo = true;
     let sessaoAtual: Session | null = null;
 
-    let usuarioAutorizadoAnterior: string | null = null;
-
-    function publicarSessao(novaSessao: Session | null) {
-      const novoUsuarioId =
-        novaSessao?.user.id ?? null;
-
-      if (usuarioAutorizadoAnterior !== novoUsuarioId) {
-        limparSimulacoesDoacoes();
-      }
-
-      usuarioAutorizadoAnterior = novoUsuarioId;
-
-      setSessao(novaSessao);
-    }
-
     function atualizarAcesso() {
       if (ativo) {
-        publicarSessao(
+        setSessao(
           sessaoAutorizada(sessaoAtual)
             ? sessaoAtual
             : null,
@@ -59,9 +43,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
           bloquearAcesso();
 
-          limparSimulacoesDoacoes();
-
-          publicarSessao(null);
+          setSessao(null);
 
           setCarregando(false);
 

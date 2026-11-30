@@ -1,0 +1,52 @@
+name: Mobile TypeScript
+
+on:
+  pull_request:
+    branches: [release, task-INT-07-doacoes-reais]
+    paths:
+      - "src/mobile/mobile/**"
+      - ".github/workflows/mobile-typescript.yml"
+  push:
+    branches: [release]
+    paths:
+      - "src/mobile/mobile/**"
+      - ".github/workflows/mobile-typescript.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: Checagem TypeScript (Expo)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/mobile/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: src/mobile/mobile/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Verificar TypeScript
+        run: npx tsc --noEmit
+
+      - name: Verificar histórico privado de publicações
+        run: node --test scripts/test-historico-publicacao.cjs
+
+      - name: Verificar regressões da revisão
+        run: node --test scripts/test-edicao-campanha.cjs scripts/test-feedback.cjs scripts/test-catalogo-explorar.cjs
+
+      - name: Verificar regressões de finalização de doações
+        run: node --test scripts/test-finalizacao-doacoes.cjs
+
+      - name: Verificar detalhes públicos e contato real
+        run: node --test scripts/test-detalhes-publicacao.cjs scripts/test-contato-publicacao.cjs

@@ -1,0 +1,180 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  consultarPerfilHttp,
+  salvarPerfilHttp,
+} from "../../modules/perfil/services/perfilHttp";
+
+const perfil = {
+  id: "usuario-teste",
+  tipo_conta: "CPF",
+  dados_cpf: {
+    nome_completo: "Ana Costa",
+    cpf: "52998224725",
+  },
+};
+
+function respostaSucesso() {
+  return new Response(JSON.stringify(perfil), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+beforeEach(() => {
+  vi.stubEnv("EXPO_PUBLIC_API_URL", "http://192.168.1.10:8080/");
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("Issue #211 - Requisicoes de perfil", () => {
+  it("GET usa URL normalizada e token Bearer", async () => {
+    const fetchSimulado = vi.fn().mockResolvedValue(respostaSucesso());
+    vi.stubGlobal("fetch", fetchSimulado);
+
+    const resultado = await consultarPerfilHttp("token-teste");
+
+    expect(resultado.id).toBe("usuario-teste");
+    expect(fetchSimulado).toHaveBeenCalledTimes(1);
+
+    const [url, opcoes] = fetchSimulado.mock.calls[0];
+
+    expect(url).toBe("http://192.168.1.10:8080/usuarios/me");
+    expect(opcoes.method).toBe("GET");
+    expect(opcoes.headers.Authorization).toBe("Bearer token-teste");
+  });
+
+  it("PATCH envia dados e preserva autenticacao", async () => {
+    const fetchSimulado = vi.fn().mockResolvedValue(respostaSucesso());
+    vi.stubGlobal("fetch", fetchSimulado);
+
+    await salvarPerfilHttp("token-teste", {
+      nome_completo: "Ana Maria Costa",
+    });
+
+    const [url, opcoes] = fetchSimulado.mock.calls[0];
+
+    expect(url).toBe("http://192.168.1.10:8080/usuarios/me");
+    expect(opcoes.method).toBe("PATCH");
+    expect(opcoes.headers.Authorization).toBe("Bearer token-teste");
+    expect(opcoes.headers["Content-Type"]).toBe("application/json");
+    expect(JSON.parse(opcoes.body)).toEqual({
+      nome_completo: "Ana Maria Costa",
+    });
+  });
+
+  it("identifica falha de rede", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new TypeError("Failed to fetch")),
+    );
+
+    await expect(consultarPerfilHttp("token-teste")).rejects.toThrow(
+      "Não foi possível conectar ao servidor.",
+    );
+  });
+
+  it("cancela requisicao apos 15 segundos", async () => {
+    vi.useFakeTimers();
+
+    let sinal: AbortSignal | undefined;
+
+    const fetchSimulado = vi.fn((_url: string, opcoes: RequestInit) => {
+      sinal = opcoes.signal ?? undefined;
+
+      // Simula um servidor que nunca responde.
+      return new Promise<Response>(() => {});
+    });
+
+    vi.stubGlobal("fetch", fetchSimulado);
+
+    const verificacao = expect(
+      consultarPerfilHttp("token-teste"),
+    ).rejects.toThrow("A solicitação demorou demais.");
+
+    await vi.advanceTimersByTimeAsync(15_000);
+
+    await verificacao;
+
+    expect(fetchSimulado).toHaveBeenCalledTimes(1);
+    expect(sinal?.aborted).toBe(true);
+  });
+
+  it("preserva erro 401 de autenticacao", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: {
+              code: "UNAUTHENTICATED",
+              message: "Sessão ausente ou inválida.",
+            },
+          }),
+          { status: 401 },
+        ),
+      ),
+    );
+
+    await expect(consultarPerfilHttp("token-teste")).rejects.toMatchObject({
+      apiError: {
+        error: {
+          code: "UNAUTHENTICATED",
+          message: "Sessão ausente ou inválida.",
+        },
+      },
+    });
+  });
+
+  it("preserva erro 422 e campos de validacao", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: {
+              code: "VALIDATION_ERROR",
+              message: "Dados inválidos.",
+              fields: {
+                "instituicao.nome_responsavel": "Nome obrigatório.",
+              },
+            },
+          }),
+          { status: 422 },
+        ),
+      ),
+    );
+
+    await expect(
+      salvarPerfilHttp("token-teste", {
+        nome_completo: "Ana Maria Costa",
+      }),
+    ).rejects.toMatchObject({
+      apiError: {
+        error: {
+          code: "VALIDATION_ERROR",
+          fields: {
+            nome_responsavel: "Nome obrigatório.",
+          },
+        },
+      },
+    });
+  });
+
+  it("nao envia requisicao quando a URL nao esta configurada", async () => {
+    vi.stubEnv("EXPO_PUBLIC_API_URL", "");
+
+    const fetchSimulado = vi.fn();
+    vi.stubGlobal("fetch", fetchSimulado);
+
+    await expect(consultarPerfilHttp("token-teste")).rejects.toThrow(
+      "Endereço da API não configurado.",
+    );
+
+    expect(fetchSimulado).not.toHaveBeenCalled();
+  });
+});

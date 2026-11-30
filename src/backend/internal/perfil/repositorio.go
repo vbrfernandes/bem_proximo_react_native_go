@@ -117,7 +117,9 @@ func consultarPerfil(
 
 	resultado.Status = StatusConta(status)
 
-	if resultado.Status == StatusExcluida {
+	// Somente contas ATIVA podem consultar o perfil.
+	// Contas em exclusao ou ja excluidas sao bloqueadas.
+	if resultado.Status != StatusAtiva {
 		return Perfil{}, ErrContaExcluida
 	}
 
@@ -175,17 +177,16 @@ func consultarPerfil(
 	// Lista completa para clientes que suportam vários endereços.
 	resultado.Enderecos = enderecos
 
-	// Compatibilidade com o contrato atual do aplicativo.
-	// A consulta define uma ordem estável, mas não identifica
-	// um endereço principal cadastrado pelo usuário.
+	// `endereco` é o endereço principal (a consulta o coloca primeiro).
+	// Se por algum motivo não houver principal, vale a ordem estável.
 	resultado.Endereco = enderecos[0].Endereco
 
 	return resultado, nil
 }
 
 // consultarEnderecos recupera todos os endereços de um usuário.
-// A ordenação é determinística e prioriza endereços completos.
-// Não existe ainda indicador de endereço principal no banco.
+// O principal vem primeiro (#227); os demais seguem a ordem de criação.
+// (cep IS NULL) e id mantêm a ordem estável para endereços antigos.
 func consultarEnderecos(
 	ctx context.Context,
 	db consultadorSQL,
@@ -200,10 +201,11 @@ func consultarEnderecos(
 			complemento,
 			bairro,
 			cidade,
-			estado
+			estado,
+			principal
 		FROM public.endereco
 		WHERE usuario_id = $1::uuid
-		ORDER BY (cep IS NULL) ASC, id ASC
+		ORDER BY principal DESC, (cep IS NULL) ASC, criado_em ASC, id ASC
 	`
 
 	rows, err := db.Query(ctx, consulta, usuarioID)
@@ -231,6 +233,7 @@ func consultarEnderecos(
 			&endereco.Bairro,
 			&endereco.Cidade,
 			&endereco.Estado,
+			&endereco.Principal,
 		)
 
 		if err != nil {

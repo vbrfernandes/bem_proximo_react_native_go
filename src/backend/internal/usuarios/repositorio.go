@@ -17,6 +17,11 @@ type iniciadorTransacao interface {
 	Begin(ctx context.Context) (pgx.Tx, error)
 }
 
+// sqlTravarCadastro trava o cadastro de um usuário até o fim da transação.
+// O POST de perfil (Criar) e o descarte da identidade pendente (#214) usam a
+// mesma trava, então um sempre espera o outro terminar.
+const sqlTravarCadastro = `SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))`
+
 type RepositorioPostgres struct {
 	pool iniciadorTransacao
 }
@@ -51,6 +56,13 @@ func (r *RepositorioPostgres) Criar(
 		defer cancel()
 		_ = tx.Rollback(rollbackCtx)
 	}()
+
+	// Espera um descarte da mesma identidade terminar antes de inserir (#214).
+	// Se a identidade tiver sido apagada, a FK de usuario falha e vira
+	// ErrIdentidadeSemAuth.
+	if _, err := tx.Exec(ctx, sqlTravarCadastro, identidade.UserID); err != nil {
+		return fmt.Errorf("travar cadastro: %w", err)
+	}
 
 	var telefone any
 	if cadastro.Telefone != nil {
@@ -99,10 +111,11 @@ func (r *RepositorioPostgres) Criar(
 	if e.Complemento != nil {
 		complemento = *e.Complemento
 	}
+	// O endereço do cadastro é o primeiro do usuário, então já nasce principal (#227).
 	if err := executarInsercao(ctx, tx, "endereco", `
 		INSERT INTO public.endereco
-			(usuario_id, cep, logradouro, numero, complemento, bairro, cidade, estado)
-		VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8)
+			(usuario_id, cep, logradouro, numero, complemento, bairro, cidade, estado, principal)
+		VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, TRUE)
 	`, identidade.UserID, e.CEP, e.Logradouro, e.Numero,
 		complemento, e.Bairro, e.Cidade, e.Estado); err != nil {
 		return err
@@ -110,6 +123,36 @@ func (r *RepositorioPostgres) Criar(
 
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("confirmar transação do cadastro: %w", err)
+	}
+	return nil
+}
+
+// ComCadastroTravado executa acao com o cadastro do usuário travado, usando a
+// mesma trava de Criar. Enquanto acao roda, nenhum perfil novo dessa identidade
+// pode ser gravado; um POST concluído antes já está visível para acao.
+func (r *RepositorioPostgres) ComCadastroTravado(
+	ctx context.Context,
+	usuarioID string,
+	acao func(context.Context) error,
+) error {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("iniciar transação da trava de cadastro: %w", err)
+	}
+	defer func() {
+		rollbackCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = tx.Rollback(rollbackCtx)
+	}()
+
+	if _, err := tx.Exec(ctx, sqlTravarCadastro, usuarioID); err != nil {
+		return fmt.Errorf("travar cadastro: %w", err)
+	}
+	if err := acao(ctx); err != nil {
+		return err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("liberar trava de cadastro: %w", err)
 	}
 	return nil
 }

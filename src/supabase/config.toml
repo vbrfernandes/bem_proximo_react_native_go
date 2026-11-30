@@ -226,7 +226,10 @@ double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
 enable_confirmations = true
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
-secure_password_change = false
+secure_password_change = true
+# O Auth valida current_password ao alterar a senha fora do fluxo de recuperação.
+# Requer Supabase CLI 3.1.0 ou posterior.
+require_current_password = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
 max_frequency = "1s"
 # Number of characters used in the email OTP.
@@ -238,6 +241,10 @@ otp_expiry = 3600
 [auth.email.template.confirmation]
 subject = "Seu código de confirmação do Bem Próximo"
 content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Seu código de recuperação do Bem Próximo"
+content_path = "./supabase/templates/recovery.html"
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]

@@ -18,10 +18,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { AuthField } from '@/modules/autenticacao/components/AuthField';
-import {
-    cadastrarConta,
-    camposParaFormulario,
-} from '@/modules/autenticacao/services/cadastro';
+import { useEnvioCadastro } from '@/modules/autenticacao/hooks/useEnvioCadastro';
+import { camposParaFormulario } from '@/modules/autenticacao/services/cadastro';
 import {
     CAMPOS_ENDERECO,
     ENDERECO_VAZIO,
@@ -38,6 +36,7 @@ import {
     validarSenha,
     validarTelefone,
 } from '@/modules/autenticacao/utils/validacoes';
+import { useBuscaCep } from '@/modules/enderecos/hooks/useBuscaCep';
 import { UI } from '@/styles/tokens';
 
 import { styles } from './cadastro-pessoa-fisica.styles';
@@ -71,11 +70,16 @@ export default function CadastroPessoaFisicaScreen() {
     const [erros, setErros] = useState<Erros>({});
 
     const [aceitouTermos, setAceitouTermos] = useState(false);
-    const [enviando, setEnviando] = useState(false);
+    // Uma tentativa de cadastro por vez, com tempo limite (#229).
+    const { enviando, enviar } = useEnvioCadastro();
 
     const [endereco, setEndereco] = useState<EnderecoFormulario>(ENDERECO_VAZIO);
     const [rascunhoEndereco, setRascunhoEndereco] =
         useState<EnderecoFormulario>(ENDERECO_VAZIO);
+    // Ao terminar de digitar o CEP, preenche rua, bairro, cidade e UF (#227).
+    const buscaCep = useBuscaCep((dadosCep) =>
+        setRascunhoEndereco((anterior) => ({ ...anterior, ...dadosCep })),
+    );
 
     const [modalVisivel, setModalVisivel] = useState(false);
     const [erroModal, setErroModal] = useState<string | null>(null);
@@ -102,6 +106,7 @@ export default function CadastroPessoaFisicaScreen() {
 
     function abrirLocalizacao() {
         setRascunhoEndereco(endereco);
+        buscaCep.limpar();
         setErroModal(null);
         setModalVisivel(true);
     }
@@ -196,8 +201,7 @@ export default function CadastroPessoaFisicaScreen() {
             return;
         }
 
-        setEnviando(true);
-        const resultado = await cadastrarConta({
+        const resultado = await enviar({
             tipo: 'CPF',
             email: dados.email.trim(),
             senha: dados.senha,
@@ -206,7 +210,11 @@ export default function CadastroPessoaFisicaScreen() {
             cpf: dados.cpf,
             endereco,
         });
-        setEnviando(false);
+
+        // null: já havia uma tentativa em andamento (toque repetido).
+        if (!resultado) {
+            return;
+        }
 
         if (resultado.status === 'concluido') {
             Alert.alert('Conta criada', 'Seu cadastro foi concluído.');
@@ -254,6 +262,8 @@ export default function CadastroPessoaFisicaScreen() {
                                 <Pressable
                                     accessibilityRole="button"
                                     accessibilityLabel="Voltar"
+                                    accessibilityState={{ disabled: enviando }}
+                                    disabled={enviando}
                                     onPress={voltar}
                                     style={({ pressed }) => [
                                         styles.backButton,
@@ -461,13 +471,15 @@ export default function CadastroPessoaFisicaScreen() {
                             {/* Ações e mensagem inferior */}
                             <View style={styles.footer}>
                                 <AppButton
-                                    title="Criar conta"
+                                    title={enviando ? 'Criando conta…' : 'Criar conta'}
                                     onPress={criarConta}
+                                    disabled={enviando}
                                 />
 
                                 <AppButton
                                     title="Já tenho conta"
                                     variant="outline"
+                                    disabled={enviando}
                                     onPress={() =>
                                         router.push('/autenticacao/login')
                                     }
@@ -542,11 +554,27 @@ export default function CadastroPessoaFisicaScreen() {
                                                 ...anterior,
                                                 [campo.chave]: valor,
                                             }));
+                                            if (campo.chave === 'cep') {
+                                                buscaCep.aoDigitarCep(valor);
+                                            }
                                             setErroModal(null);
                                         }}
                                     />
                                 ))}
                             </ScrollView>
+
+                            {buscaCep.mensagem && (
+                                <Text
+                                    accessibilityLiveRegion="polite"
+                                    style={
+                                        buscaCep.erro
+                                            ? styles.errorText
+                                            : styles.modalDescription
+                                    }
+                                >
+                                    {buscaCep.mensagem}
+                                </Text>
+                            )}
 
                             {erroModal && (
                                 <Text style={styles.errorText}>

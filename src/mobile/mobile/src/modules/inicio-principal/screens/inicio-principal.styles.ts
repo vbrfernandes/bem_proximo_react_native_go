@@ -1,253 +1,183 @@
-import { StyleSheet } from 'react-native';
-
-import { radius, spacing, UI } from '@/styles/tokens';
+import { StyleSheet } from "react-native";
+import { spacing, UI } from "@/styles/tokens";
 
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: UI.background,
   },
+
   scrollContent: {
     flexGrow: 1,
-    alignItems: 'center',
-    paddingHorizontal: 22,
-    paddingTop: 10,
-    paddingBottom: 34,
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 36,
   },
+
   content: {
-    width: '100%',
+    width: "100%",
     maxWidth: 460,
   },
+
   brandRow: {
     minHeight: 70,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 12,
   },
+
   logo: {
-    width: 158,
-    height: 62,
+    width: 160,
+    height: 60,
   },
+
   perfilAtalho: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1.5,
-    borderColor: UI.border,
-    backgroundColor: UI.surface,
-    justifyContent: 'center',
-    alignItems: 'center',
+    position: "absolute",
+    right: 0,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: "#E9E5D9",
+    alignItems: "center",
+    justifyContent: "center",
   },
-  introducao: {
-    marginBottom: spacing.xl,
-  },
-  boasVindas: {
-    color: UI.teal,
-    fontSize: 15,
-    fontWeight: '700',
-    marginBottom: spacing.xs,
-  },
-  titulo: {
-    color: UI.navy,
-    fontSize: 29,
-    lineHeight: 36,
-    fontWeight: '800',
-    marginBottom: spacing.sm,
-  },
-  subtitulo: {
-    color: UI.muted,
-    fontSize: 15,
-    lineHeight: 23,
-  },
+
   busca: {
-    minHeight: 58,
+    minHeight: 50,
     backgroundColor: UI.surface,
+    borderWidth: 1,
     borderColor: UI.border,
-    borderWidth: 1.5,
-    borderRadius: radius.input,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    marginBottom: spacing.lg,
+    borderRadius: 28,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 16,
+    marginBottom: 12,
   },
+
   buscaTexto: {
-    color: UI.muted,
-    flex: 1,
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  atalhos: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginBottom: spacing.xxl,
-  },
-  atalho: {
-    flex: 1,
-    minHeight: 142,
-    backgroundColor: UI.surface,
-    borderColor: UI.border,
-    borderWidth: 1.5,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    alignItems: 'flex-start',
-  },
-  atalhoIcone: {
-    width: 45,
-    height: 45,
-    backgroundColor: UI.softBackground,
-    borderRadius: radius.button,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
-  atalhoTitulo: {
-    color: UI.navy,
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
-  atalhoDescricao: {
-    color: UI.muted,
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  secaoCabecalho: {
-    marginBottom: spacing.md,
-  },
-  secaoTitulo: {
-    color: UI.navy,
-    fontSize: 21,
-    lineHeight: 28,
-    fontWeight: '800',
-    marginBottom: spacing.xs,
-  },
-  secaoDescricao: {
-    color: UI.muted,
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  filtros: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-    paddingRight: spacing.md,
-    marginBottom: spacing.md,
-  },
-  filtro: {
-    borderRadius: 999,
-    borderWidth: 1.5,
-    borderColor: UI.border,
-    backgroundColor: UI.surface,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    minHeight: 42,
-    justifyContent: 'center',
-  },
-  filtroAtivo: {
-    borderColor: UI.orange,
-    backgroundColor: UI.orange,
-  },
-  filtroTexto: {
-    color: UI.teal,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  filtroTextoAtivo: {
-    color: UI.navy,
-  },
-  lista: {
-    gap: spacing.md,
-  },
-  card: {
-    backgroundColor: UI.surface,
-    borderColor: UI.border,
-    borderWidth: 1.5,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-  },
-  cardCabecalho: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  categoria: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  categoriaIcone: {
-    fontSize: 22,
-  },
-  categoriaTexto: {
-    color: UI.teal,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  tipoMarcador: {
-    borderRadius: 999,
-    backgroundColor: UI.softBackground,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  tipoTexto: {
-    color: UI.teal,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  cardTitulo: {
-    color: UI.navy,
-    fontSize: 17,
-    lineHeight: 24,
-    fontWeight: '700',
-    marginBottom: spacing.xs,
-  },
-  cardDescricao: {
-    color: UI.muted,
-    fontSize: 14,
-    lineHeight: 21,
-    marginBottom: spacing.md,
-  },
-  cardRodape: {
-    borderTopWidth: 1,
-    borderColor: UI.border,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingTop: spacing.md,
-    gap: spacing.xs,
-  },
-  cardLocal: {
     flex: 1,
     color: UI.muted,
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  aviso: {
-    backgroundColor: UI.softBackground,
-    borderRadius: radius.input,
-    padding: spacing.lg,
-    marginTop: spacing.lg,
-    marginBottom: spacing.xl,
-  },
-  avisoTitulo: {
-    color: UI.navy,
-    fontSize: 13,
-    fontWeight: '700',
-    marginBottom: spacing.xs,
-  },
-  avisoTexto: {
-    color: UI.muted,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
   },
-  acaoFinal: {
-    marginBottom: spacing.sm,
+
+  acoesBusca: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 22,
   },
+
+  acaoBusca: {
+    borderWidth: 1,
+    borderColor: UI.border,
+    borderRadius: 26,
+    backgroundColor: UI.surface,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+
+  acaoBuscaTexto: {
+    color: UI.navy,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+
+  secaoTitulo: {
+    color: UI.navy,
+    fontSize: 19,
+    fontWeight: "800",
+    marginBottom: 12,
+  },
+
+  campanhaCard: {
+    backgroundColor: UI.surface,
+    borderColor: UI.border,
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 20,
+  },
+
+  campanhaImagem: {
+    height: 128,
+    backgroundColor: "#E9E5D9",
+    borderRadius: 13,
+    justifyContent: "center",
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 12,
+  },
+
+  campanhaTopo: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+
+  campanhaTitulo: {
+    flex: 1,
+    color: UI.navy,
+    fontSize: 16,
+    fontWeight: "800",
+  },
+
+  etiquetaCampanha: {
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    backgroundColor: "#DFECF2",
+  },
+
+  etiquetaCampanhaTexto: {
+    color: UI.teal,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+
+  campanhaLocal: {
+    color: UI.muted,
+    fontSize: 12,
+    marginTop: 8,
+    marginBottom: 10,
+  },
+
+  cabecalhoSecao: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+
+  verTudo: {
+    color: UI.teal,
+    fontSize: 12,
+    fontWeight: "800",
+    marginBottom: 12,
+  },
+
+  listaCompacta: {
+    marginBottom: 10,
+  },
+
+  textoVazio: {
+    color: UI.muted,
+    fontSize: 13,
+    marginBottom: 16,
+  },
+
+  rodapeAcoes: {
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
+
   pressed: {
     opacity: 0.75,
   },

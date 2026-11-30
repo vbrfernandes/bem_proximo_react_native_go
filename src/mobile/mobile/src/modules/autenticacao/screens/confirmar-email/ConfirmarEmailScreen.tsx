@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   Image,
@@ -46,6 +46,7 @@ type Status =
   | 'reenviando'
   | 'concluindo'
   | 'perfil_pendente'
+  | 'cancelado'
   | 'confirmado';
 
 type Feedback = {
@@ -78,6 +79,23 @@ export default function ConfirmarEmailScreen() {
   );
 
   const ocupado = status !== 'parado';
+
+  // Trava imediata: o `status` só muda no próximo render, então toques rápidos
+  // poderiam disparar duas verificações ou dois reenvios (#229).
+  const acaoEmAndamento = useRef(false);
+
+  async function comTrava(acao: () => Promise<void>) {
+    if (acaoEmAndamento.current) {
+      return;
+    }
+
+    acaoEmAndamento.current = true;
+    try {
+      await acao();
+    } finally {
+      acaoEmAndamento.current = false;
+    }
+  }
 
   useEffect(() => {
     if (emailDaRota) {
@@ -182,6 +200,14 @@ export default function ConfirmarEmailScreen() {
       return;
     }
 
+    // #214: CPF/CNPJ de outra conta. A conta deste e-mail foi apagada,
+    // então não há como tentar de novo: só resta voltar ao cadastro.
+    if (resultado.status === 'erro' && resultado.cadastroCancelado) {
+      setStatus('cancelado');
+      setFeedback({ tipo: 'erro', texto: resultado.mensagem });
+      return;
+    }
+
     setStatus('perfil_pendente');
     setFeedback({
       tipo: 'erro',
@@ -236,6 +262,10 @@ export default function ConfirmarEmailScreen() {
 
     router.replace('/autenticacao/cadastro');
   }
+
+  // Só faz sentido antes de confirmar o código; depois, o e-mail já está confirmado.
+  const podeAlterarEmail =
+    status === 'parado' || status === 'verificando' || status === 'reenviando';
 
   const tituloConfirmar =
     status === 'verificando'
@@ -313,7 +343,7 @@ export default function ConfirmarEmailScreen() {
               <TextInput
                 value={codigo}
                 onChangeText={alterarCodigo}
-                onSubmitEditing={verificarCodigo}
+                onSubmitEditing={() => void comTrava(verificarCodigo)}
                 keyboardType="number-pad"
                 textContentType="oneTimeCode"
                 autoComplete="one-time-code"
@@ -353,54 +383,65 @@ export default function ConfirmarEmailScreen() {
                 </View>
               ) : null}
 
-              {/* Alterar e-mail */}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Alterar e-mail"
-                onPress={alterarEmail}
-                disabled={ocupado}
-                hitSlop={8}
-                style={({ pressed }) => [
-                  styles.changeEmailButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.changeEmailText}>
-                  Alterar e-mail
-                </Text>
-              </Pressable>
+              {/* Alterar e-mail (só antes da confirmação) */}
+              {podeAlterarEmail && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Alterar e-mail"
+                  onPress={alterarEmail}
+                  disabled={ocupado}
+                  hitSlop={8}
+                  style={({ pressed }) => [
+                    styles.changeEmailButton,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={styles.changeEmailText}>
+                    Alterar e-mail
+                  </Text>
+                </Pressable>
+              )}
 
             </View>
 
             {/* Botões inferiores */}
             <View style={styles.footer}>
-              <AppButton
-                title={tituloConfirmar}
-                onPress={
-                  status === 'perfil_pendente'
-                    ? () => void concluirPerfil()
-                    : verificarCodigo
-                }
-                disabled={
-                  status === 'perfil_pendente'
-                    ? false
-                    : !codigoCompleto(codigo) || ocupado
-                }
-              />
-
-              {status === 'perfil_pendente' ? (
+              {status === 'cancelado' ? (
                 <AppButton
-                  title="Corrigir dados do cadastro"
-                  variant="outline"
-                  onPress={() => void corrigirCadastro()}
+                  title="Voltar ao cadastro"
+                  onPress={() => router.replace('/autenticacao/cadastro')}
                 />
               ) : (
-                <AppButton
-                  title={tituloReenviar}
-                  variant="outline"
-                  onPress={reenviarEmail}
-                  disabled={ocupado || segundosParaReenviar > 0}
-                />
+                <>
+                  <AppButton
+                    title={tituloConfirmar}
+                    onPress={
+                      status === 'perfil_pendente'
+                        ? () => void comTrava(concluirPerfil)
+                        : () => void comTrava(verificarCodigo)
+                    }
+                    disabled={
+                      status === 'perfil_pendente'
+                        ? false
+                        : !codigoCompleto(codigo) || ocupado
+                    }
+                  />
+
+                  {status === 'perfil_pendente' ? (
+                    <AppButton
+                      title="Corrigir dados do cadastro"
+                      variant="outline"
+                      onPress={() => void comTrava(corrigirCadastro)}
+                    />
+                  ) : (
+                    <AppButton
+                      title={tituloReenviar}
+                      variant="outline"
+                      onPress={() => void comTrava(reenviarEmail)}
+                      disabled={ocupado || segundosParaReenviar > 0}
+                    />
+                  )}
+                </>
               )}
             </View>
           </View>

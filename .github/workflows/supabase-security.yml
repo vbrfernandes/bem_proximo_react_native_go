@@ -2,7 +2,7 @@ name: Segurança das funções Supabase
 
 on:
   pull_request:
-    branches: [release]
+    branches: [release, task-INT-07-doacoes-reais]
     paths:
       - "src/supabase/migrations/**"
       - "src/supabase/tests/**"

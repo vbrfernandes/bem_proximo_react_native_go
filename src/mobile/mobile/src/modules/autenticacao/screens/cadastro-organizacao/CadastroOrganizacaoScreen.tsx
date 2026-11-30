@@ -25,10 +25,8 @@ import {
   type TipoOrganizacao,
 } from '@/modules/autenticacao/utils/organizacao';
 
-import {
-  cadastrarConta,
-  camposParaFormulario,
-} from '@/modules/autenticacao/services/cadastro';
+import { useEnvioCadastro } from '@/modules/autenticacao/hooks/useEnvioCadastro';
+import { camposParaFormulario } from '@/modules/autenticacao/services/cadastro';
 import {
   CAMPOS_ENDERECO,
   ENDERECO_VAZIO,
@@ -47,6 +45,7 @@ import {
   validarTelefone,
   validarTexto,
 } from '@/modules/autenticacao/utils/validacoes';
+import { useBuscaCep } from '@/modules/enderecos/hooks/useBuscaCep';
 
 import { UI } from '@/styles/tokens';
 
@@ -101,11 +100,16 @@ export default function CadastroOrganizacaoScreen() {
   const [erros, setErros] = useState<Erros>({});
   const [aceitouTermos, setAceitouTermos] = useState(false);
 
-  const [enviando, setEnviando] = useState(false);
+  // Uma tentativa de cadastro por vez, com tempo limite (#229).
+  const { enviando, enviar } = useEnvioCadastro();
 
   const [endereco, setEndereco] = useState<EnderecoFormulario>(ENDERECO_VAZIO);
   const [rascunhoEndereco, setRascunhoEndereco] =
     useState<EnderecoFormulario>(ENDERECO_VAZIO);
+  // Ao terminar de digitar o CEP, preenche rua, bairro, cidade e UF (#227).
+  const buscaCep = useBuscaCep((dadosCep) =>
+    setRascunhoEndereco((anterior) => ({ ...anterior, ...dadosCep })),
+  );
 
   const [modal, setModal] = useState<
     'tipo' | 'localizacao' | null
@@ -144,6 +148,7 @@ export default function CadastroOrganizacaoScreen() {
 
   function abrirLocalizacao() {
     setRascunhoEndereco(endereco);
+    buscaCep.limpar();
     setErroModal('');
     setModal('localizacao');
   }
@@ -262,8 +267,7 @@ export default function CadastroOrganizacaoScreen() {
       return;
     }
 
-    setEnviando(true);
-    const resultado = await cadastrarConta({
+    const resultado = await enviar({
       tipo: 'CNPJ',
       email: dados.email.trim(),
       senha: dados.senha,
@@ -275,7 +279,11 @@ export default function CadastroOrganizacaoScreen() {
       nomeResponsavel: dados.responsavel,
       endereco,
     });
-    setEnviando(false);
+
+    // null: já havia uma tentativa em andamento (toque repetido).
+    if (!resultado) {
+      return;
+    }
 
     if (resultado.status === 'concluido') {
       Alert.alert('Conta criada', 'Seu cadastro foi concluído.');
@@ -317,8 +325,10 @@ export default function CadastroOrganizacaoScreen() {
               <View style={styles.navigationHeader}>
                 <Pressable
                   onPress={voltar}
+                  disabled={enviando}
                   accessibilityRole="button"
                   accessibilityLabel="Voltar"
+                  accessibilityState={{ disabled: enviando }}
                   style={({ pressed }) => [
                     styles.backButton,
                     pressed && styles.pressed,
@@ -587,13 +597,15 @@ export default function CadastroOrganizacaoScreen() {
               {/* Ações */}
               <View style={styles.footer}>
                 <AppButton
-                  title="Criar conta"
+                  title={enviando ? 'Criando conta…' : 'Criar conta'}
                   onPress={criarConta}
+                  disabled={enviando}
                 />
 
                 <AppButton
                   title="Já tenho conta"
                   variant="outline"
+                  disabled={enviando}
                   onPress={() =>
                     router.push('/autenticacao/login')
                   }
@@ -676,11 +688,23 @@ export default function CadastroOrganizacaoScreen() {
                             ...anterior,
                             [campo.chave]: valor,
                           }));
+                          if (campo.chave === 'cep') {
+                            buscaCep.aoDigitarCep(valor);
+                          }
                           setErroModal('');
                         }}
                       />
                     ))}
                   </ScrollView>
+
+                  {buscaCep.mensagem ? (
+                    <Text
+                      accessibilityLiveRegion="polite"
+                      style={buscaCep.erro ? styles.errorText : styles.modalDescription}
+                    >
+                      {buscaCep.mensagem}
+                    </Text>
+                  ) : null}
 
                   {erroModal ? (
                     <Text style={styles.errorText}>

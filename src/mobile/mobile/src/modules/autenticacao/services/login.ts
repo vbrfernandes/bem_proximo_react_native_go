@@ -66,6 +66,14 @@ async function verificarConta(email: string): Promise<ResultadoLogin> {
 
   const { erro } = perfil;
 
+  if (erro.tipo === 'configuracao') {
+    return {
+      status: 'erro',
+      mensagem:
+        'O endereço do servidor não está configurado. Verifique a configuração da API.',
+    };
+  }
+
   if (erro.tipo === 'conexao') {
     return { status: 'erro', mensagem: MENSAGEM_SEM_CONEXAO };
   }

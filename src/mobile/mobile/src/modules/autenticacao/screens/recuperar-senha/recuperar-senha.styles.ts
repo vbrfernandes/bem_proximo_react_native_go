@@ -1,7 +1,7 @@
 
 import { StyleSheet } from 'react-native';
 
-import { radius, UI } from '@/styles/tokens';
+import { UI } from '@/styles/tokens';
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -53,6 +53,39 @@ export const styles = StyleSheet.create({
     height: 70,
   },
 
+  navigationHeaderCodigo: {
+    marginBottom: 0,
+  },
+
+  codigoPrincipal: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 24,
+  },
+
+  requisitos: {
+    gap: 6,
+    paddingHorizontal: 8,
+    paddingTop: 4,
+  },
+
+  requisito: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+
+  requisitoTexto: {
+    color: UI.muted,
+    fontSize: 14,
+    flexShrink: 1,
+  },
+
+  requisitoCumprido: {
+    color: UI.success,
+  },
+
   header: {
     alignItems: 'center',
     gap: 12,
@@ -79,31 +112,14 @@ export const styles = StyleSheet.create({
     marginBottom: 22,
   },
 
-  informationCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    paddingHorizontal: 17,
-    paddingVertical: 18,
-    backgroundColor: UI.softBackground,
-    borderRadius: radius.card,
+  fields: {
+    gap: 16,
   },
 
-  informationContent: {
-    flex: 1,
-    gap: 4,
-  },
-
-  informationTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: UI.navy,
-  },
-
-  informationDescription: {
-    fontSize: 14,
-    lineHeight: 21,
-    color: UI.muted,
+  error: {
+    marginTop: 12,
+    color: UI.error,
+    textAlign: 'center',
   },
 
   footer: {

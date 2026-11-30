@@ -10,19 +10,26 @@ import {
 } from '../services/controleAcesso';
 import { supabase } from '../services/supabaseClient';
 
-type EstadoSessao = { sessao: Session | null; carregando: boolean };
+type EstadoSessao = { sessao: Session | null; carregando: boolean; sessaoEncerrada: boolean };
 const SessaoContext = createContext<EstadoSessao | null>(null);
 
 export function SessaoProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Session | null>(null);
   const [carregando, setCarregando] = useState(true);
+  const [sessaoEncerrada, setSessaoEncerrada] = useState(false);
 
   useEffect(() => {
     let ativo = true;
     let sessaoAtual: Session | null = null;
 
     function atualizarAcesso() {
-      if (ativo) setSessao(sessaoAutorizada(sessaoAtual) ? sessaoAtual : null);
+      if (ativo) {
+        setSessao(
+          sessaoAutorizada(sessaoAtual)
+            ? sessaoAtual
+            : null,
+        );
+      }
     }
 
     const pararObservacao = observarAutorizacao(atualizarAcesso);
@@ -32,11 +39,18 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         sessaoAtual = novaSessao;
 
         if (!novaSessao) {
+          if (evento === 'SIGNED_OUT') setSessaoEncerrada(true);
+
           bloquearAcesso();
+
           setSessao(null);
+
           setCarregando(false);
+
           return;
         }
+
+        setSessaoEncerrada(false);
 
         if (evento === 'INITIAL_SESSION') {
           // Uma sessão persistida só libera as rotas após consulta à API Go.
@@ -76,7 +90,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const contexto = useMemo(() => ({ sessao, carregando }), [sessao, carregando]);
+  const contexto = useMemo(() => ({ sessao, carregando, sessaoEncerrada }), [sessao, carregando, sessaoEncerrada]);
   return <SessaoContext.Provider value={contexto}>{children}</SessaoContext.Provider>;
 }
 

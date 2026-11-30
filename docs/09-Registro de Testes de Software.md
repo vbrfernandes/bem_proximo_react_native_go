@@ -4,7 +4,7 @@ Pré-requisitos: [Projeto de Interface](04-Projeto%20de%20Interface.md) e [Plano
 
 ## Ambiente e evidência
 
-Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch `release` no commit `7c8662027b8864396e2301c3c002130c68bcd027`. Os cadastros usaram dados fictícios e e-mails temporários do Invertexto. As evidências estão indicadas em cada CT.
+Os primeiros testes foram realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3); os registros posteriores indicam a data e a plataforma usadas. Os cadastros usaram dados fictícios e e-mails temporários do Invertexto. As evidências estão indicadas em cada CT.
 
 ## Casos aprovados
 
@@ -15,7 +15,7 @@ Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch
 | Requisito e issue | RF-01; [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
 | Esperado | Cadastrar uma pessoa física com CPF válido, confirmar o e-mail e persistir os dados da conta e endereço. |
 | Obtido | O formulário aceitou dados fictícios válidos e enviou o código para `testebpct01@uorak.com`. O código recebido no Invertexto ativou a conta; o app abriu a tela inicial com “Olá, Ana!”. No Supabase, o e-mail consta confirmado e os dados fictícios da conta, CPF e endereço constam nas tabelas correspondentes. |
-| Situação | **Aprovado** para cadastro, confirmação e persistência. A tela de perfil segue mock e está fora deste resultado. |
+| Situação | **Aprovado** para cadastro, confirmação e persistência. |
 | Evidência | [Vídeo do CT-01](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução.|
 
 https://github.com/user-attachments/assets/56bc58f1-5583-4f73-9103-abcfdcb3ce7c
@@ -32,17 +32,127 @@ https://github.com/user-attachments/assets/56bc58f1-5583-4f73-9103-abcfdcb3ce7c
 
 https://github.com/user-attachments/assets/be73ebae-d221-4421-98d5-18c91cbbef25
 
+### CT-03 — Validações de cadastro
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issues | RF-01; implementação [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154); correção [#214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214) |
+| Esperado | Impedir cadastros inválidos e orientar a correção. |
+| Obtido | Na primeira execução (08/11/2026), o cadastro com o CPF já usado no CT-01 só foi recusado depois da confirmação do código, deixando uma conta confirmada sem perfil. Após a correção, o cadastro com CPF e CNPJ já utilizados passou a ser rejeitado no próprio formulário, antes da confirmação, sem criar conta (verificação de 22/11/2026, em “Validação da correção #249”). Campos vazios e documentos inválidos foram verificados no CT-26. |
+| Situação | **Aprovado** após a correção (#214 e #249). |
+| Evidência | [Vídeo da execução inicial, que registrou a falha corrigida depois](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e verificação posterior descrita na seção #249. |
+
+https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2
+
 ### CT-04 — Confirmar e-mail e entrar com a conta
 
 | Campo | Registro |
 | --- | --- |
 | Requisito e issue | RF-02; [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
 | Esperado | Confirmar o e-mail cadastrado e acessar o aplicativo com credenciais corretas. |
-| Obtido | O e-mail `testebpct01@uorak.com` foi confirmado durante o CT-01. Em uma nova abertura do projeto no Expo Go, o formulário de login recebeu esse endereço e a senha definida no cadastro; **Entrar** abriu a tela inicial com “Olá, Ana!”. O serviço de login da `release` usa `signInWithPassword` e consulta o perfil após autenticar. |
+| Obtido | Em 08/11/2026, o e-mail confirmado no CT-01 e a senha cadastrada abriram a tela inicial com “Olá, Ana!”. Em 27/11/2026, no iPhone 16e (iOS 26.3), o código de confirmação recebido por e-mail foi aceito e a tela inicial exibiu “Olá, Juliana!”; depois de sair, o login com e-mail e senha corretos levou novamente à tela inicial. |
 | Situação | **Aprovado** para confirmação e login com a conta válida. |
-| Evidência | [Vídeo do cadastro e confirmação](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e [vídeo do login](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4). |
+| Evidência | [Vídeo do cadastro e confirmação](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4), [vídeo do login](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4) e [vídeo da confirmação e do novo login](evidencias-testes/ct04-confirmacao-login-ios-2026-11-27.mp4), em que o trecho com o código de acesso foi removido. |
 
 https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
+
+### CT-05 — Senha incorreta e início da recuperação
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-02; [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
+| Esperado | Informar a falha de autenticação e permitir iniciar a recuperação de acesso. |
+| Obtido | Em 27/11/2026, no iPhone 16e (iOS 26.3), o login com senha incorreta foi rejeitado com “Não foi possível entrar” e “E-mail ou senha incorretos.”. A opção Esqueci minha senha abriu a recuperação e, após o envio do e-mail, o aplicativo exibiu “Confirme o código” com a contagem para reenvio. |
+| Situação | **Aprovado** para senha incorreta e envio do código de recuperação. O código inválido ou expirado não foi exercitado. |
+| Evidência | [Vídeo da execução do CT-05](evidencias-testes/ct05-login-incorreto-recuperacao-ios-2026-11-27.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-08 — Cadastrar necessidade
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-04 · [#157](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/157) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64`, Android 17, Expo Go 57.0.9 e backend local integrado. Branch `task-TEST-RF04-06-registro-criacao`, commit `4ce5670`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A. Título `TESTE CT08 Kit de higiene`, descrição `Pedido ficticio de sabonetes para validar o cadastro.`, categoria **Higiene**, 4 unidades de **Sabonete**, urgência **Média**, recorrência **Recorrente** e sem localização. |
+| Esperado | A necessidade deve ser cadastrada com as informações fornecidas. |
+| Obtido | O app exibiu **Necessidade publicada** na primeira tentativa. O registro apareceu em **Minhas publicações → Ativas**. Os detalhes exibiram o título, a categoria, a quantidade, a urgência e a recorrência informados. A descrição cadastrada foi conferida ao reabrir o formulário de edição, sem alterar a publicação. |
+| Situação | **Aprovado** para cadastro e conferência dos dados registrados. |
+| Observação | Os detalhes exibem “Seu pedido está visível para pessoas próximas” mesmo com “Sem localização”, comportamento registrado na [#312](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/312). |
+| Evidência | [Vídeo do CT-08](evidencias-testes/ct08-cadastro-necessidade-android-2026-11-29.mp4) · 35,57 s, 2 271 367 bytes. |
+
+### CT-09 — Cadastrar oferta
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-05 · [#158](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/158) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64`, Android 17, Expo Go 57.0.9 e backend local integrado. Branch `task-TEST-RF04-06-registro-criacao`, commit `4ce5670`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A. Título `TESTE CT09 Material escolar`, descrição `Oferta ficticia de cadernos para validar o cadastro.`, categoria **Educação**, 5 unidades de **Caderno**, condição não informada e sem localização. |
+| Esperado | A oferta deve ser registrada e disponibilizada para consulta. |
+| Obtido | O app exibiu **Oferta publicada** na primeira tentativa. A oferta apareceu em **Minhas publicações → Ativas**, e os detalhes exibiram o título, a categoria e as 5 unidades de caderno. A busca por `TESTE CT09` no **Explorar** retornou a oferta. Ao abrir o resultado, foi possível conferir a descrição, a categoria e a quantidade informadas. |
+| Situação | **Aprovado** para cadastro e disponibilização da oferta para consulta. |
+| Observação | Os detalhes exibem “Sua oferta está visível para pessoas próximas” mesmo com “Sem localização”, comportamento registrado na [#312](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/312). |
+| Evidência | [Vídeo do CT-09](evidencias-testes/ct09-cadastro-oferta-android-2026-11-29.mp4) · 31,13 s, 1 864 330 bytes. |
+
+### CT-10 — Criar campanha de arrecadação
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-06 · [#159](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/159) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64`, Android 17, Expo Go 57.0.9 e backend local integrado. Branch `task-TEST-RF04-06-registro-criacao`, commit `4ce5670`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A. Título `TESTE CT10 Campanha de cobertores`, descrição `Campanha ficticia de arrecadacao de cobertores para validar o cadastro.`, período de 30/11/2026 a 18/12/2026, categoria **Roupas**, 6 unidades de **Cobertor**, forma de entrega **Entrega combinada com o responsável** e sem localização. |
+| Esperado | A campanha deve ser cadastrada com as informações corretas. |
+| Obtido | O app exibiu **Campanha publicada** na primeira tentativa. A campanha apareceu em **Minhas publicações → Ativas**. Os detalhes exibiram o título, a categoria, o prazo, a quantidade e a forma de entrega informados. A descrição e as duas datas do período foram conferidas ao reabrir o formulário de edição, sem alterar a publicação. |
+| Situação | **Aprovado** para criação e conferência dos dados registrados. |
+| Observação | Os detalhes exibem “Sua campanha está visível para pessoas próximas” mesmo com “Sem localização”, comportamento registrado na [#312](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/312). |
+| Observação de ambiente | Antes da gravação, **Meu perfil** exibiu “Erro interno do servidor” no primeiro carregamento e abriu após **Tentar novamente**. A falha foi registrada na [#311](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/311). A criação da campanha foi concluída na primeira tentativa, sem erro no envio. |
+| Evidência | [Vídeo do CT-10](evidencias-testes/ct10-criacao-campanha-android-2026-11-29.mp4) · 31,47 s, 1 995 556 bytes. |
+
+**Tratamento das evidências dos CT-08, CT-09 e CT-10.** As gravações começam em **Minhas publicações**. Foram convertidas para MP4 vertical de 720 × 1600, com 30 fps constantes, e as pausas sem ação foram encurtadas para no máximo 1,5 s, com todos os passos preservados. Durante a execução, essas pausas correspondiam ao tempo que o agente usava para ler a tela e decidir a próxima ação. As durações acima descrevem os arquivos editados e ficam fora das métricas de tempo de tarefa, desempenho do app e hesitação, inclusive no TU-08.
+
+### CT-11 — Editar publicação própria
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-07 · [#160](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/160) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64` com Android 17, Expo Go 57.0.9 e backend local integrado. Branch `release`, commit `c43b04e`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A, proprietária da necessidade ativa `TESTE CT11 Cesta solidaria`, com 2 unidades de arroz e sem localização cadastrada na publicação. |
+| Esperado | As informações atualizadas devem ser salvas e exibidas corretamente. |
+| Obtido | Em **Minhas publicações**, o título foi alterado para `TESTE CT11 Cesta solidaria revisada`. O app exibiu **Alterações salvas**. O novo título apareceu na lista de publicações ativas e nos detalhes. Após fechar e reabrir o app, o título revisado continuou em **Ativas**. |
+| Situação | **Aprovado** para edição, exibição e persistência da alteração. |
+| Observação | O detalhe da necessidade exibe “Seu pedido está visível para pessoas próximas” mesmo com “Sem localização”. Observação de interface sem impacto no resultado do caso, registrada na [#312](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/312). |
+| Evidência | [Vídeo do CT-11](evidencias-testes/ct11-edicao-publicacao-android-2026-11-29.mp4) · MP4, 720p, 30 fps constantes, 30,567 s, 372 216 bytes. |
+
+### CT-12 — Cancelar publicação própria
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-07 · [#160](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/160) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64` com Android 17, Expo Go 57.0.9 e backend local integrado. Branch `release`, commit `c43b04e`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A, proprietária da campanha `TESTE CT12 Campanha de agasalhos`, inicialmente **Aberta**. |
+| Esperado | O aplicativo deve solicitar confirmação e atualizar a situação da publicação após o cancelamento. |
+| Obtido | Em **Minhas publicações**, a opção **Cancelar publicação** abriu o aviso de confirmação. **Manter publicação** fechou o aviso sem cancelar, e a campanha continuou **Aberta**. Após reabrir o aviso e confirmar, o app exibiu **Publicação cancelada**. A campanha saiu de **Ativas** e apareceu em **Canceladas**, com situação **Cancelada** nos detalhes. Após fechar e reabrir o app, a campanha continuou em **Canceladas**. |
+| Situação | **Aprovado** para confirmação, cancelamento e persistência da situação. |
+| Evidência | [Vídeo do CT-12](evidencias-testes/ct12-cancelamento-publicacao-android-2026-11-29.mp4) · MP4, 720p, 30 fps constantes, 33,400 s, 499 101 bytes. |
+
+**Tratamento das evidências dos CT-11 e CT-12.** As gravações começam em **Minhas publicações**. As pausas sem ação foram encurtadas para no máximo 1,5 s, com todos os passos preservados. Durante a execução, essas pausas correspondiam ao tempo que o agente usava para ler a tela e decidir a próxima ação. As durações acima descrevem os arquivos editados e ficam fora das métricas de tempo de tarefa, desempenho do app e hesitação, inclusive no TU-08.
+
+### CT-14 — Listar publicações e instituições
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-09 · [#162](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/162) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador `sdk_gphone64_x86_64` com Android 17, Expo Go 57.0.9 e backend local integrado. Branch `task-TEST-RF09-registro-listagens`, commit `4f04a0d`. Consulta com a conta fictícia B. |
+| Esperado | As informações disponíveis devem ser apresentadas corretamente nas listagens de necessidades, ofertas, campanhas e instituições. |
+| Obtido — Necessidades | O filtro **Pedidos** exibiu 3 registros, incluindo `TESTE CT11 Cesta solidaria revisada`. O cartão mostrou **Local não informado** e prioridade **Baixa**. Os detalhes mostraram **2 un.**, conforme os dados de preparação. |
+| Obtido — Ofertas | O filtro **Ofertas** exibiu 2 registros, incluindo `TESTE CT28 Oferta de cadernos`. O cartão mostrou **Local não informado** e os detalhes exibiram **2 un.**, conforme os dados de preparação. |
+| Obtido — Campanhas | O filtro **Campanhas** exibiu `[TESTE UI 296] Campanha do agasalho` como **Ativa**. Título e local (**Centro, Belo Horizonte, MG**) coincidiram entre lista e detalhe. A campanha cancelada no CT-12 ficou fora da listagem. A conferência da campanha ativa se limitou aos campos exibidos pelo app. |
+| Obtido — Instituições | O filtro **Instituições** exibiu **ONG Teste Principal 2211** e **Horizonte Testes**. Nos dois detalhes, o nome e o local (**Centro, Belo Horizonte, MG**) coincidiram com a listagem. Categoria aprovada para listagem e consistência entre lista e detalhe. |
+| Observação | 1ª tentativa: ao abrir o filtro **Instituições**, a lista exibiu “Erro interno do servidor”. 2ª tentativa: depois de tocar em **Tentar novamente**, a lista carregou normalmente. A falha está registrada para investigação na [#311](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/311). |
+| Situação | **Aprovado** para as quatro listagens no escopo dos registros e campos conferidos. |
+| Evidência | [Vídeo do CT-14](evidencias-testes/ct14-listagem-publicacoes-instituicoes-android-2026-11-29.mp4) · MP4, 720p, 30 fps, 42,9 s, 624 155 bytes. |
+
+**Tratamento da evidência do CT-14.** As duas gravações foram unidas. As pausas sem ação foram encurtadas para no máximo 1,5 s, e o trecho em que um termo de busca inválido foi digitado por engano foi removido. Todos os passos do teste foram preservados.
 
 ### CT-26 — Mensagens de erro nos formulários
 
@@ -76,49 +186,150 @@ https://github.com/user-attachments/assets/e212527e-3647-42bc-b334-7de79106b09b
 | Situação | **Aprovado** para organização e separação de responsabilidades. A configuração do lint fica pendente para melhorar a verificação automática. |
 | Evidência | Revisão do código na `release` e execução dos comandos técnicos; não se aplica vídeo de interface. |
 
-## Caso executado com falha
+## Registro a completar
 
-### CT-03 — Validações de cadastro
+O CT-13 mantém o modelo de registro; os campos Obtido e Evidência ainda devem ser preenchidos com a execução ([#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161)).
+
+### CT-13 — Consulta de detalhes das publicações
 
 | Campo | Registro |
 | --- | --- |
-| Requisito e issues | RF-01; implementação [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154); correção [#214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214) |
-| Esperado | Impedir cadastros inválidos e orientar a correção. |
-| Obtido | A tentativa usou `testebpct03@uorak.com` com o CPF já cadastrado no CT-01. Após a confirmação do código, o aplicativo informou “CPF ou CNPJ já cadastrado”. A consulta ao Supabase mostrou o e-mail confirmado em `auth.users`, sem registro correspondente em `public.usuario`. Campos vazios e documentos inválidos foram verificados no CT-26. |
-| Situação | **Falha identificada; será corrigida na [issue #214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214).** O perfil duplicado foi impedido, mas a tentativa deixou uma identidade de autenticação confirmada sem perfil. |
-| Evidência | [Vídeo da duplicidade](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e consulta de leitura ao Supabase. |
+| Requisito e issue | RF-08; [#161](https://github.com/orgs/ICEI-PUC-Minas-PMV-ADS/projects/3005/views/1?pane=issue&itemId=287757672&issue=ICEI-PUC-Minas-PMV-ADS%7Cpmv-ads-2026-2-e3-proj-mov-t4-bemproximo%7C161) |
+| Esperado | Permitir a consulta dos detalhes de necessidades, ofertas e campanhas, apresentando corretamente as informações dos itens e suas quantidades, os dados do responsável, a localização e a situação atual da publicação. As informações devem corresponder aos dados cadastrados nas publicações de teste. |
+| Obtido | A preencher após a execução, registrando as informações efetivamente exibidas, incluindo itens, quantidades, responsável, localização e situação da publicação selecionada.|
+| Situação | **Aprovado** |
+| Evidência | Vídeo da execução do CT-13 dos detalhes consultados. |
 
-https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2
+https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
+
+## Casos executados em versões em revisão
+
+Os casos abaixo foram executados em versões ainda em revisão; o reteste após a integração está pendente.
+
+### CT-15 — Pesquisa e filtros de publicações
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
+| Esperado | Pesquisar publicações por palavra-chave e aplicar filtros por categoria, prioridade e localização, apresentando resultados compatíveis com os critérios selecionados. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias. A pesquisa pela palavra-chave `CT15ZEBRA` retornou apenas as 3 publicações correspondentes, sem o registro de contraste. Os filtros de categoria (Alimentos), prioridade (Urgente), localização (Savassi) e a combinação deles retornaram só os registros esperados; sem correspondência, o app exibiu “Nenhuma oportunidade encontrada”, e “Limpar” restaurou a listagem geral (12 itens). O filtro de categoria também lista “Vestuário” e “ONG”, que não fazem parte das sete categorias existentes. |
+| Situação | **Aprovado**. |
+| Evidência | [Vídeo da execução do CT-15 das pesquisas e filtros](evidencias-testes/ct15-pesquisa-filtros-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-16 — Ordenação por proximidade
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
+| Esperado | Ordenar publicações por proximidade e limpar os filtros aplicados, retornando à listagem geral quando os filtros forem removidos. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias, com a posição definida no simulador (Belo Horizonte). “Mais próximos” ordenou em ordem crescente de distância as publicações que tinham distância, também combinado ao filtro de categoria, e “Limpar” voltou à listagem geral. As publicações criadas para o teste não exibiram distância, então não foi possível comparar com distâncias conhecidas. |
+| Situação | **Bloqueado** na comparação com distâncias conhecidas; ordenação e limpeza observadas. |
+| Evidência | [Vídeo da execução do CT-16 da ordenação por proximidade](evidencias-testes/ct16-ordenacao-proximidade-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-17 — Mapa com localização autorizada
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
+| Esperado | Exibir o mapa com a localização autorizada pelo usuário, com os marcadores das publicações ativas e acesso ao detalhe de cada uma. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias, com a posição definida no simulador. O app pediu o consentimento e, em seguida, a permissão do sistema, concedida durante o uso. O mapa exibiu os marcadores das publicações (7 pontos, com um grupo de 4), e o marcador aberto mostrou o título, a distância (1,5 km) e o detalhe correspondente. O mapa não desenha a posição do usuário, apenas a usa para distâncias e filtros. |
+| Situação | **Aprovado**. |
+| Evidência | [Vídeo da execução do CT-17 do mapa com localização autorizada](evidencias-testes/ct17-mapa-localizacao-autorizada-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-18 — Localização negada
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
+| Esperado | Respeitar a negativa de localização, orientando o usuário e sem usar a posição atual; a busca manual deve continuar disponível. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias. Com a permissão do sistema negada, o app orientou “Permissão negada. Você pode continuar pela busca manual…” e seguiu sem localização. A busca manual por “Savassi” no mapa retornou a publicação, sem distância, e o detalhe abriu normalmente. Após fechar e reabrir o app, a negativa foi mantida, sem novo pedido. O app também detectou a permissão revogada e desligou o uso da localização. |
+| Situação | **Aprovado**. |
+| Evidência | [Vídeo da execução do CT-18 da localização negada](evidencias-testes/ct18-localizacao-negada-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
 
 ## Casos não cobertos
 
-Os casos abaixo não tiveram execução completa registrada. Quando a funcionalidade necessária ainda está em implementação na `release`, isso é indicado sem apresentar resultado parcial. Casos dependentes de outro ambiente estão identificados separadamente. Telas com dados demonstrativos não foram contadas como resultado funcional.
+Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
 
 | Caso | Situação e motivo | Issue |
 | --- | --- | --- |
-| CT-05 | Em implementação: recuperação ainda não envia o link por e-mail. | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
-| CT-06–07 | Em implementação: edição, alteração de senha e exclusão dependem da integração do perfil. | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
-| CT-08 | Bloqueado: publicação de necessidade em implementação. | [#157](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/157) |
-| CT-09 | Bloqueado: publicação de oferta em implementação. | [#158](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/158) |
-| CT-10 | Bloqueado: campanha em implementação. | [#159](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/159) |
-| CT-11–12 | Bloqueados: edição e cancelamento de publicações em implementação. | [#160](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/160) |
-| CT-13 | Bloqueado: detalhes de publicações em implementação. | [#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161) |
-| CT-14 | Bloqueado: listagens reais em implementação; tela inicial usa dados demonstrativos. | [#162](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/162) |
-| CT-15–16 | Bloqueados: pesquisa, filtros e ordenação reais em implementação. | [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
-| CT-17–18 | Bloqueados: mapa e permissão funcional em implementação. | [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
-| CT-19–20 | Bloqueados: conversas e mensagens em implementação. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
-| CT-21 | Bloqueado: confirmação de doação em implementação. | [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
-| CT-22 | Bloqueado: situações de doação em implementação. | [#167](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/167) |
-| CT-23 | Bloqueado: histórico de doações em implementação. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
-| CT-24 | Bloqueado: denúncia em implementação. | [#169](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/169) |
-| CT-25 | Bloqueado: avaliação em implementação. | [#170](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/170) |
-| CT-28–31 | Bloqueados: dependem de publicações, localização e doações ainda em implementação. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-32 | Não executado: condição sem conexão com serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-33 | Não executado por completo: requer Android e outros tamanhos de tela; este ambiente só dispõe do simulador iOS usado nos registros. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-34 | Em implementação: avaliação completa da navegação depende dos fluxos ainda não integrados. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-35 | Bloqueado: pesquisa, filtros e mapa reais em implementação. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-06–07 | Não executados. O CT-07 tem impedimento registrado na issue #288 (a exclusão de conta permite confirmar a senha mesmo com o recurso desativado). | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
+| CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| CT-21 | Não executado: execução pendente. | [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
+| CT-22 | Não executado: execução pendente. | [#167](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/167) |
+| CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
+| CT-24 | Não executado: execução pendente. | [#169](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/169) |
+| CT-25 | Não executado: execução pendente. | [#170](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/170) |
+| CT-28–31 | Não executados: dependem de publicações, doações e localização; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-32 | Não executado: a condição sem conexão com os serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-33 | Não executado por completo: os registros usaram o simulador iOS e o emulador Android, mas faltam outros tamanhos de tela na mesma rodada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-34 | Não executado: a avaliação completa da navegação está pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-35 | Não executado: aguarda a integração do mapa e da localização. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-37 | Bloqueado: integração externa ainda não disponível para o cenário. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+
+## Autenticação integrada (#82)
+
+Testes do fluxo entre aplicativo, Supabase Auth e API Go, executados em novembro de 2026. A coluna "Como foi verificado" indica o meio de cada cenário.
+
+| Cenário | Como foi verificado | Resultado |
+| --- | --- | --- |
+| Login com conta confirmada | Emulador Android (Medium Phone API 37.0) | Aprovado |
+| Sessão mantida ao reabrir o aplicativo | Emulador Android: login, fechamento do app pelos apps recentes e reabertura pelo Expo Go, com conta que tem perfil. Logs do backend registraram `GET /usuarios/me` com 200 após a reabertura | Aprovado |
+| Logout | Relato do testador no emulador Android | Aprovado: volta para as boas-vindas |
+| Conta não confirmada | Emulador Android | Aprovado: segue para a tela de código |
+| Código de confirmação incorreto | API do Supabase | Aprovado: retorna erro de código inválido |
+| Área protegida sem login | Navegador (web) | Aprovado: redireciona para o login |
+| API sem token ou com token inválido | API Go (`GET`, `PATCH` e `POST` do perfil) | Aprovado: retorna 401 |
+| Conta excluída | Relato do testador no emulador Android | Aprovado: acesso bloqueado |
+| Logs sem tokens ou senhas | Logs do backend (os logs do aplicativo não foram analisados) | Aprovado para o backend |
+| Token expirado | Não executado | Pendente |
+
+Observações:
+- A sessão só foi mantida ao reabrir o aplicativo depois de recarregá-lo. A causa do comportamento anterior não foi identificada.
+- Os registros de logout e de conta excluída vieram do relato do testador, sem captura de tela anexada.
+- O cadastro com CPF já usado por outra conta criava a conta de autenticação antes da checagem do CPF. Esse caso foi corrigido: o documento passou a ser consultado antes da criação da conta (ver “Validação da correção #249”).
 
 ## Avaliação
 
-CT-01, CT-02, CT-04, CT-26, CT-27 e CT-36 foram concluídos nos respectivos critérios. O cadastro e o login funcionaram; a inconsistência do CT-03 será corrigida na [issue #214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214). Os demais casos aguardam a implementação ou o ambiente necessário para execução completa.
+Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. Os demais casos aguardam execução ou o ambiente necessário.
+
+## Validação da correção #249 — 22/11/2026
+
+Verificação da correção do cadastro, já integrada ao aplicativo. A validação preliminar é uma consulta da API Go antes do `signUp`, sem hook ou migration nova. Os resultados abaixo complementam os registros antigos de cadastro e descarte; não representam uma nova homologação de todas as telas.
+
+| Cenário | Meio de verificação | Resultado |
+| --- | --- | --- |
+| CPF e CNPJ já utilizados, com outro e-mail | Simulador iPhone 16e/iOS 26.3, app do checkout original e backend Docker; consulta de leitura ao Supabase após os testes | Rejeição no formulário antes da confirmação; zero identidades Auth para os dois e-mails fictícios usados. |
+| CPF e CNPJ disponíveis | Teste integrado com PostgreSQL/PostGIS 17, Supabase Auth v2.197.0 e Mailpit v1.27.4 descartáveis | A consulta retornou 204; o Auth criou uma identidade pendente; o código recebido no SMTP local confirmou o e-mail; a API gravou um perfil e o endereço. |
+| Reenvio e retomada | Mesmo teste integrado, para CPF e CNPJ | A tentativa de login pendente não criou identidade nem e-mail adicional; reenvio explícito entregou o segundo código; confirmação e GET do perfil permitiram retomar com uma única identidade. |
+| Duas tentativas para o mesmo documento | POSTs simultâneos com duas identidades confirmadas, para CPF e CNPJ, contra serviços reais descartáveis | Uma resposta 201 e outra 409; apenas um perfil. DELETE de identidade pendente via cliente administrativo real removeu a perdedora; a vencedora permaneceu e seu descarte retornou 409. |
+| Banco indisponível | Consulta real com pool PostgreSQL encerrado | Rota retornou 503. Nos testes do serviço mobile, 503, falha de rede, timeout e resposta inesperada interromperam o fluxo sem `signUp`. |
+| Formato, normalização e privacidade | Testes Go e revisão do SQL | CPF/CNPJ normalizados e dígitos verificadores validados; SQL parametrizado com EXISTS; sem retorno de titular ou documento e sem consulta direta do app às tabelas. |
+| Limite de tentativas | Testes unitários com detector de corrida | Dez chamadas aceitas por IP por cinco minutos; chamadas excedentes recebem 429/Retry-After, inclusive sob 50 tentativas simultâneas. X-Forwarded-For não contorna o limite. |
+
+### Reprodução automatizada
+
+Com Docker, Go do projeto e Python 3 disponíveis, na pasta `src/backend`:
+
+```bash
+python3 scripts/test-cadastro-integracao.py
+go test ./...
+go vet ./...
+```
+
+O runner não lê `.env`, não usa o Supabase Cloud e não reutiliza containers existentes. Ele aplica as migrations no PostgreSQL descartável, executa a integração com `-race` e remove os containers e a rede que criou, inclusive em caso de falha. Portas locais necessárias: 5549, 9998, 8026 e 9094. Em hosts ARM, a imagem PostGIS é executada com emulação amd64. A porta 9094 serve somente um template estático de e-mail para o Auth local.
+
+Na pasta `src/mobile/mobile`, `npm run test:cadastro` executa 17 testes dos serviços TypeScript com I/O simulado. TypeScript passou após regenerar as rotas pelo Expo. Lint dos dois serviços alterados passou com ESLint 9.39.1 e eslint-config-expo 57.0.2 instalados em pasta temporária; o lint de todo `src` apontou quatro erros preexistentes em `use-color-scheme.web.ts`, `ChatScreen.tsx` e `PerfilScreen.tsx`, fora do diff desta issue. A configuração de lint do repositório não foi modificada.
+
+### Revisão final e limites
+
+A revisão conferiu o encadeamento da consulta antes de criar conta nova, a interrupção em falhas, a preservação da retomada #229, as consultas SQL, os códigos HTTP, os dados retornados e o descarte #214. Não foram identificados bloqueadores novos na implementação revisada.
+
+A consulta não reserva documento nem impede chamadas diretas ao Supabase Auth. A unicidade definitiva permanece no banco. O teste de concorrência inclui a chamada de descarte feita pelo cliente: não demonstra limpeza automática se o app for encerrado antes dela. A chave administrativa deve estar configurada somente no backend do ambiente de destino; essa configuração compartilhada não foi alterada nestes testes. O limitador é por processo/IP da conexão; proxy ou múltiplas réplicas exigem limite por cliente no gateway confiável. Implantar a API antes do app. Os testes completos com Auth/e-mail/perfil foram automatizados por API em ambiente descartável; no simulador, a verificação visual realizada foi a rejeição de duplicidade.

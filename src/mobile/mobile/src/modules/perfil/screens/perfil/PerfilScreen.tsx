@@ -11,9 +11,9 @@
  * as mensagens de erro e a confirmação de descarte.
  */
 
-import { SymbolView } from 'expo-symbols';
-import { router } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { SymbolView } from "expo-symbols";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
@@ -24,22 +24,22 @@ import {
   ScrollView,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AppButton } from '@/components/ui/AppButton';
-import { UI } from '@/styles/tokens';
-import type { PerfilUsuario } from '@/types/api';
+import { AppButton } from "@/components/ui/AppButton";
+import { UI } from "@/styles/tokens";
+import type { PerfilUsuario } from "@/types/api";
 
-import { AvisoPerfil } from '../../components/AvisoPerfil';
-import { ConfirmarDescarteModal } from '../../components/ConfirmarDescarteModal';
-import { PerfilEdicao } from '../../components/PerfilEdicao';
-import { PerfilVisualizacao } from '../../components/PerfilVisualizacao';
+import { AvisoPerfil } from "../../components/AvisoPerfil";
+import { ConfirmarDescarteModal } from "../../components/ConfirmarDescarteModal";
+import { PerfilEdicao } from "../../components/PerfilEdicao";
+import { PerfilVisualizacao } from "../../components/PerfilVisualizacao";
 import {
   atualizarPerfil,
   obterPerfil,
   PerfilServiceError,
-} from '../../services/perfil';
+} from "../../services/perfil";
 import {
   criarFormulario,
   montarAtualizacao,
@@ -47,18 +47,28 @@ import {
   type CampoFormulario,
   type ErrosFormulario,
   type FormularioPerfil,
-} from '../../utils/perfil';
-import { styles } from './perfil.styles';
+} from "../../utils/perfil";
+import { styles } from "./perfil.styles";
 
-type Modo = 'visualizacao' | 'edicao';
-type Mensagem = { tipo: 'sucesso' | 'erro'; texto: string } | null;
+type Modo = "visualizacao" | "edicao";
+type Mensagem = { tipo: "sucesso" | "erro"; texto: string } | null;
 
-export default function PerfilScreen() {
+type PerfilScreenProps = {
+  onSair?: () => void;
+  saindo?: boolean;
+};
+
+export default function PerfilScreen({
+  onSair,
+  saindo = false,
+}: PerfilScreenProps) {
+  // Volta da alteração de e-mail (#145/#146) com ?emailAlterado=1.
+  const { emailAlterado } = useLocalSearchParams<{ emailAlterado?: string }>();
   const [perfil, setPerfil] = useState<PerfilUsuario | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
 
-  const [modo, setModo] = useState<Modo>('visualizacao');
+  const [modo, setModo] = useState<Modo>("visualizacao");
   const [formulario, setFormulario] = useState<FormularioPerfil | null>(null);
   const [erros, setErros] = useState<ErrosFormulario>({});
   const [salvando, setSalvando] = useState(false);
@@ -67,7 +77,8 @@ export default function PerfilScreen() {
 
   const scrollRef = useRef<ScrollView>(null);
 
-  const alterado = !!perfil && !!formulario && montarAtualizacao(perfil, formulario) !== null;
+  const alterado =
+    !!perfil && !!formulario && montarAtualizacao(perfil, formulario) !== null;
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -76,20 +87,32 @@ export default function PerfilScreen() {
       setPerfil(await obterPerfil());
     } catch (e) {
       setErroCarregamento(
-        e instanceof PerfilServiceError ? e.message : 'Erro inesperado ao carregar o perfil.',
+        e instanceof PerfilServiceError
+          ? e.message
+          : "Erro inesperado ao carregar o perfil.",
       );
     } finally {
       setCarregando(false);
     }
   }, []);
 
-  useEffect(() => {
+  // O perfil permanece montado ao abrir endereços; consulta novamente ao retornar.
+  useFocusEffect(useCallback(() => {
     void carregar();
-  }, [carregar]);
+  }, [carregar]));
+
+  // E-mail alterado: recarrega o perfil (o banco já recebeu o e-mail novo pelo
+  // trigger de auth.users) e avisa uma vez.
+  useEffect(() => {
+    if (emailAlterado !== "1") return;
+    setMensagem({ tipo: "sucesso", texto: "E-mail alterado com sucesso." });
+    void carregar();
+    router.setParams({ emailAlterado: undefined });
+  }, [emailAlterado, carregar]);
 
   // A mensagem de sucesso some sozinha.
   useEffect(() => {
-    if (mensagem?.tipo !== 'sucesso') return;
+    if (mensagem?.tipo !== "sucesso") return;
     const timer = setTimeout(() => setMensagem(null), 4000);
     return () => clearTimeout(timer);
   }, [mensagem]);
@@ -103,12 +126,12 @@ export default function PerfilScreen() {
     setFormulario(criarFormulario(perfil));
     setErros({});
     setMensagem(null);
-    setModo('edicao');
+    setModo("edicao");
     rolarParaTopo();
   }
 
   function sairDaEdicao() {
-    setModo('visualizacao');
+    setModo("visualizacao");
     setFormulario(null);
     setErros({});
     setConfirmarDescarte(false);
@@ -123,8 +146,8 @@ export default function PerfilScreen() {
 
   // Botão "voltar" do Android durante a edição funciona como Cancelar.
   useEffect(() => {
-    if (modo !== 'edicao') return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+    if (modo !== "edicao") return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       pedirCancelamento();
       return true;
     });
@@ -132,7 +155,7 @@ export default function PerfilScreen() {
   }, [modo, pedirCancelamento]);
 
   function voltar() {
-    if (modo === 'edicao') {
+    if (modo === "edicao") {
       pedirCancelamento();
     } else if (router.canGoBack()) {
       router.back();
@@ -150,7 +173,10 @@ export default function PerfilScreen() {
     const errosValidacao = validarFormulario(perfil, formulario);
     if (Object.keys(errosValidacao).length > 0) {
       setErros(errosValidacao);
-      setMensagem({ tipo: 'erro', texto: 'Corrija os campos destacados antes de salvar.' });
+      setMensagem({
+        tipo: "erro",
+        texto: "Corrija os campos destacados antes de salvar.",
+      });
       rolarParaTopo();
       return;
     }
@@ -164,14 +190,17 @@ export default function PerfilScreen() {
       const atualizado = await atualizarPerfil(atualizacao);
       setPerfil(atualizado);
       sairDaEdicao();
-      setMensagem({ tipo: 'sucesso', texto: 'Perfil atualizado com sucesso.' });
+      setMensagem({ tipo: "sucesso", texto: "Perfil atualizado com sucesso." });
     } catch (e) {
       if (e instanceof PerfilServiceError && e.apiError.error.fields) {
         setErros(e.apiError.error.fields as ErrosFormulario);
       }
       setMensagem({
-        tipo: 'erro',
-        texto: e instanceof PerfilServiceError ? e.message : 'Erro inesperado ao salvar.',
+        tipo: "erro",
+        texto:
+          e instanceof PerfilServiceError
+            ? e.message
+            : "Erro inesperado ao salvar.",
       });
       rolarParaTopo();
     } finally {
@@ -179,15 +208,14 @@ export default function PerfilScreen() {
     }
   }
 
-
-  const mostrarVoltar = modo === 'edicao' || router.canGoBack();
+  const mostrarVoltar = modo === "edicao" || router.canGoBack();
 
   return (
     <>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
         <KeyboardAvoidingView
           style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           <ScrollView
             ref={scrollRef}
@@ -203,10 +231,17 @@ export default function PerfilScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Voltar"
                     onPress={voltar}
-                    style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+                    style={({ pressed }) => [
+                      styles.backButton,
+                      pressed && styles.pressed,
+                    ]}
                   >
                     <SymbolView
-                      name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
+                      name={{
+                        ios: "chevron.left",
+                        android: "arrow_back",
+                        web: "arrow_back",
+                      }}
                       size={24}
                       tintColor={UI.navy}
                     />
@@ -214,7 +249,7 @@ export default function PerfilScreen() {
                 )}
 
                 <Image
-                  source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
+                  source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
                   style={styles.logo}
                   resizeMode="contain"
                   accessibilityLabel="Bem Próximo"
@@ -223,12 +258,12 @@ export default function PerfilScreen() {
 
               <View style={styles.header}>
                 <Text style={styles.title} accessibilityRole="header">
-                  {modo === 'edicao' ? 'Editar perfil' : 'Meu perfil'}
+                  {modo === "edicao" ? "Editar perfil" : "Meu perfil"}
                 </Text>
                 <Text style={styles.subtitle}>
-                  {modo === 'edicao'
-                    ? 'Atualize seus dados de contato e identificação.'
-                    : 'Acompanhe e mantenha seus dados atualizados.'}
+                  {modo === "edicao"
+                    ? "Atualize seus dados de contato e identificação."
+                    : "Acompanhe e mantenha seus dados atualizados."}
                 </Text>
               </View>
 
@@ -251,10 +286,13 @@ export default function PerfilScreen() {
                 <View style={styles.state}>
                   <AvisoPerfil tipo="erro" mensagem={erroCarregamento} />
                   <View style={styles.stateAction}>
-                    <AppButton title="Tentar novamente" onPress={() => void carregar()} />
+                    <AppButton
+                      title="Tentar novamente"
+                      onPress={() => void carregar()}
+                    />
                   </View>
                 </View>
-              ) : perfil && modo === 'edicao' && formulario ? (
+              ) : perfil && modo === "edicao" && formulario ? (
                 <PerfilEdicao
                   perfil={perfil}
                   formulario={formulario}
@@ -269,10 +307,49 @@ export default function PerfilScreen() {
                 <PerfilVisualizacao
                   perfil={perfil}
                   onEditar={iniciarEdicao}
-                  onAlterarSenha={() => router.push('/conta/alterar-senha')}
+                  onMinhasPublicacoes={() => router.push("/publicacao/minhas")}
+                  onAlterarSenha={() => router.push("/conta/alterar-senha")}
+                  onEnderecos={() => router.push("/conta/enderecos")}
+                  onAlterarEmail={() => router.push("/conta/alterar-email")}
+                  onMensagens={() => router.push("/principal/mensagens")}
+                  onPrivacidade={() =>
+                    router.push("/conta/privacidade-localizacao")
+                  }
+                  onExcluirConta={() => router.push("/conta/excluir-conta")}
                 />
               ) : null}
 
+              {/* Logout independente do carregamento do perfil */}
+              {onSair && modo === "visualizacao" && (
+                <View style={styles.logoutContainer}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Sair da conta"
+                    accessibilityState={{ disabled: saindo }}
+                    disabled={saindo}
+                    onPress={onSair}
+                    style={({ pressed }) => [
+                      styles.logoutButton,
+                      pressed && styles.pressed,
+                      saindo && styles.logoutDisabled,
+                    ]}
+                  >
+                    <SymbolView
+                      name={{
+                        ios: "rectangle.portrait.and.arrow.right",
+                        android: "logout",
+                        web: "logout",
+                      }}
+                      size={20}
+                      tintColor={UI.teal}
+                    />
+
+                    <Text style={styles.logoutText}>
+                      {saindo ? "Saindo…" : "Sair da conta"}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>

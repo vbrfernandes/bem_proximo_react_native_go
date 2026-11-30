@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { listarCategorias } from "@/modules/publicacao/services/publicacoes";
+import type { CategoriaPublicacao, TipoInstituicao } from "@/types/api";
 import {
   Modal,
   Pressable,
@@ -11,11 +13,7 @@ import {
 
 import { UI, spacing } from "@/styles/tokens";
 import { AppButton } from "@/components/ui/AppButton";
-import type {
-  TipoOportunidade,
-  OrdemOportunidades,
-  PrioridadeOportunidades,
-} from "@/modules/oportunidades/types";
+import type { TipoOportunidade, OrdemOportunidades, PrioridadeOportunidades } from "@/modules/oportunidades/types";
 
 export type OrdemExplorar = OrdemOportunidades;
 
@@ -44,18 +42,26 @@ const opcoesTipo = [
   { id: "instituicao", label: "Instituições" },
 ] as const;
 
-const opcoesCategoria = [
-  "Todas",
-  "Alimentos",
-  "Roupas",
-  "Higiene",
-  "Educação",
-  "Brinquedos",
-  "Outros",
-  "Vestuário",
-  "ONG",
-  "Móveis",
+// Valores do enum institucional do contrato da API (não são categorias de itens).
+const tiposInstituicao: { id: TipoInstituicao; label: string }[] = [
+  { id: "RELIGIOSA", label: "Religiosa" },
+  { id: "GOVERNAMENTAL", label: "Governamental" },
+  { id: "BANCO_DE_ALIMENTOS", label: "Banco de alimentos" },
+  { id: "EMPRESARIAL", label: "Empresarial" },
+  { id: "ONG", label: "ONG" },
+  { id: "OUTRAS", label: "Outras" },
 ];
+
+// Ao mudar de domínio, a categoria anterior não é aplicável.
+export function alterarTipoFiltro(filtros: OpcoesFiltros, tipo: OpcoesFiltros["tipo"]): OpcoesFiltros {
+  const mudouDominio = (filtros.tipo === "instituicao") !== (tipo === "instituicao");
+  return { ...filtros, tipo, categoria: mudouDominio ? "Todas" : filtros.categoria };
+}
+
+type EstadoCatalogo =
+  | { status: "carregando" }
+  | { status: "erro" }
+  | { status: "pronto"; categorias: CategoriaPublicacao[] };
 
 const opcoesPrioridade = [
   { id: "Todas", label: "Todas" },
@@ -80,22 +86,46 @@ export const filtrosIniciais: OpcoesFiltros = {
   ordem: "recentes",
 };
 
-export default function FiltrosExplorar({
-  visivel,
-  filtros,
-  onFechar,
-  onAplicar,
-  onLimpar,
-}: Props) {
+export default function FiltrosExplorar(props: Props) {
+ return props.visivel ? <PainelFiltros {...props} /> : null;
+}
+function PainelFiltros({ filtros, onFechar, onAplicar, onLimpar }: Props) {
   const [rascunho, setRascunho] = useState(filtros);
   const [limparBuscaPendente, setLimparBuscaPendente] = useState(false);
+  const [catalogo, setCatalogo] = useState<EstadoCatalogo>({ status: "carregando" });
+  const [tentativa, setTentativa] = useState(0);
+  const institucional = rascunho.tipo === "instituicao";
 
   useEffect(() => {
-    if (visivel) {
-      setRascunho(filtros);
-      setLimparBuscaPendente(false);
-    }
-  }, [visivel, filtros]);
+    if (institucional) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    listarCategorias(true, controller.signal)
+      .then((categorias) => {
+        if (!controller.signal.aborted) setCatalogo({ status: "pronto", categorias });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setCatalogo({ status: "erro" });
+      })
+      .finally(() => clearTimeout(timeout));
+    const aoAbortar = () => setCatalogo({ status: "erro" });
+    controller.signal.addEventListener("abort", aoAbortar, { once: true });
+    return () => {
+      clearTimeout(timeout);
+      controller.signal.removeEventListener("abort", aoAbortar);
+      controller.abort();
+    };
+  }, [institucional, tentativa]);
+
+  const opcoesCategoria = institucional
+    ? tiposInstituicao
+    : catalogo.status === "pronto"
+      ? catalogo.categorias.map((categoria) => ({ id: categoria.nome, label: categoria.nome }))
+      : [];
+  const categoriaAusente = rascunho.categoria !== "Todas" &&
+    (institucional || catalogo.status === "pronto") &&
+    !opcoesCategoria.some((categoria) => categoria.id === rascunho.categoria);
+
 
   function atualizar<K extends keyof OpcoesFiltros>(
     campo: K,
@@ -105,6 +135,7 @@ export default function FiltrosExplorar({
   }
 
   function limpar() {
+    if (institucional) setCatalogo({ status: "carregando" });
     setRascunho(filtrosIniciais);
     setLimparBuscaPendente(true);
   }
@@ -143,7 +174,7 @@ export default function FiltrosExplorar({
 
   return (
     <Modal
-      visible={visivel}
+      visible
       animationType="slide"
       transparent
       onRequestClose={onFechar}
@@ -161,28 +192,50 @@ export default function FiltrosExplorar({
             <Text style={styles.label}>TIPO DE PUBLICAÇÃO</Text>
             <View style={styles.opcoes}>
               {opcoesTipo.map((item) =>
-                opcao(item.label, rascunho.tipo === item.id, () =>
-                  atualizar("tipo", item.id),
+                opcao(item.label, rascunho.tipo === item.id, () => {
+                  if (institucional && item.id !== "instituicao") setCatalogo({ status: "carregando" });
+                  setRascunho((atual) => alterarTipoFiltro(atual, item.id));
+                },
                 ),
               )}
             </View>
 
-            <Text style={styles.label}>CATEGORIA</Text>
+            <Text style={styles.label}>{institucional ? "TIPO DE INSTITUIÇÃO" : "CATEGORIA"}</Text>
             <View style={styles.opcoes}>
+              {opcao("Todas", rascunho.categoria === "Todas", () => atualizar("categoria", "Todas"))}
               {opcoesCategoria.map((categoria) =>
-                opcao(categoria, rascunho.categoria === categoria, () =>
-                  atualizar("categoria", categoria),
+                opcao(categoria.label, rascunho.categoria === categoria.id, () =>
+                  atualizar("categoria", categoria.id),
                 ),
               )}
             </View>
+            {!institucional && catalogo.status === "carregando" && (
+              <Text style={styles.ajuda} accessibilityLiveRegion="polite">Carregando categorias...</Text>
+            )}
+            {!institucional && (catalogo.status === "erro" ||
+              (catalogo.status === "pronto" && catalogo.categorias.length === 0)) && (
+              <View>
+                <Text style={styles.ajuda} accessibilityLiveRegion="polite">
+                  {catalogo.status === "erro" ? "Não foi possível carregar as categorias." : "Nenhuma categoria disponível."}
+                  {" Você ainda pode pesquisar ou usar outros filtros."}
+                </Text>
+                <Pressable accessibilityRole="button" onPress={() => { setCatalogo({ status: "carregando" }); setTentativa((atual) => atual + 1); }}>
+                  <Text style={styles.ajuda}>Tentar novamente</Text>
+                </Pressable>
+              </View>
+            )}
+            {categoriaAusente && (
+              <Text style={styles.ajuda}>A categoria selecionada ({rascunho.categoria}) não está no catálogo atual. Selecione Todas ou outra opção para alterá-la.</Text>
+            )}
+            {!institucional && catalogo.status !== "pronto" && rascunho.categoria !== "Todas" && (
+              <Text style={styles.ajuda}>Categoria selecionada: {rascunho.categoria}. A seleção será mantida até você alterá-la.</Text>
+            )}
 
             <Text style={styles.label}>PRIORIDADE</Text>
             <View style={styles.opcoes}>
               {opcoesPrioridade.map((prioridade) =>
-                opcao(
-                  prioridade.label,
-                  rascunho.prioridade === prioridade.id,
-                  () => atualizar("prioridade", prioridade.id),
+                opcao(prioridade.label, rascunho.prioridade === prioridade.id, () =>
+                  atualizar("prioridade", prioridade.id),
                 ),
               )}
             </View>

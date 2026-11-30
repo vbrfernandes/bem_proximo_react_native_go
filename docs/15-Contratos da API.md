@@ -713,7 +713,7 @@ Resposta 200:
 
 Os filtros são aplicados antes da paginação. A categoria considera a categoria de exibição e as categorias de todos os itens. A prioridade considera a mais alta entre os itens e exclui instituições quando aplicada. A localidade considera apenas bairro, cidade e UF e trata `%`, `_` e `!` como texto literal.
 
-`distancia_maxima` retorna 422. Filtros por raio e ordenação por proximidade dependem da #220. O aplicativo usa opções locais de categoria até a integração com o catálogo e os contratos da #222.
+`distancia_maxima` e `ordem=proximidade` exigem coordenadas e autorização de localização, conforme o contrato INT-02 (#220) abaixo. O aplicativo consulta o catálogo de GET /categorias ao abrir os filtros de Explorar (#283), enviando o nome da categoria. Ao selecionar Instituições, utiliza os valores de tipo institucional definidos no modelo físico. A mudança entre os domínios limpa somente a categoria incompatível; uma categoria anteriormente selecionada que não conste no catálogo é mantida com aviso até alteração explícita. Falha ou catálogo vazio permitem nova tentativa e não impedem a busca manual.
 
 #### `GET /oportunidades/:tipo/:id`
 

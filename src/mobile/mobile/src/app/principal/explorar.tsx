@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import FiltrosExplorar, {
   filtrosIniciais,
+  alterarTipoFiltro,
   type OpcoesFiltros,
 } from "@/modules/explorar/FiltrosExplorar";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -355,10 +356,7 @@ export default function ExplorarScreen() {
                       accessibilityRole="button"
                       accessibilityState={{ selected: selecionada }}
                       onPress={() =>
-                        setFiltros((atual) => ({
-                          ...atual,
-                          tipo: categoria.id,
-                        }))
+                        setFiltros((atual) => alterarTipoFiltro(atual, categoria.id))
                       }
                       style={[
                         styles.botaoCategoria,

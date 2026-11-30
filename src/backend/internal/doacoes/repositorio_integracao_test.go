@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -92,6 +93,9 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 			extra = fmt.Sprintf(`,"inicio":%q,"fim":%q,"forma_entrega":"Retirada"`, time.Now().Format("2006-01-02"), time.Now().AddDate(0, 0, 2).Format("2006-01-02"))
 		}
 		body := fmt.Sprintf(`{"id":%q,"tipo":%q,"titulo":"Doação de arroz","descricao":"Itens para apoiar famílias próximas.","itens":[{"categoria_id":%q,"nome":"Arroz","quantidade":%d,"unidade":"kg"}]%s}`, novoID(), tipo, categoria, qtd, extra)
+		if tipo == "NECESSIDADE" {
+			body = strings.Replace(body, `"unidade":"kg"`, `"unidade":"kg","prioridade":"ALTA"`, 1)
+		}
 		p, _, e := pubSvc.Criar(ctx, dono, []byte(body))
 		if e != nil {
 			t.Fatal(e)
@@ -132,6 +136,141 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		}
 		return n
 	}
+	t.Run("histórico de situações reais", func(t *testing.T) {
+		anteriores := []string{dono, a, b}
+		dono, a, b = usuario(), usuario(), usuario()
+		defer func() { dono, a, b = anteriores[0], anteriores[1], anteriores[2] }()
+		conferir := func(p publicacoes.Publicacao, estados ...string) {
+			t.Helper()
+			d, err := pubRepo.DetalharPropria(ctx, dono, p.ID)
+			if err != nil || d.HistoricoParcial || len(d.Historico) != len(estados) {
+				t.Fatalf("histórico: %+v %v", d, err)
+			}
+			vistos := map[string]bool{}
+			for i, event := range d.Historico {
+				if event.SituacaoNova == nil || *event.SituacaoNova != estados[i] || vistos[event.ID] {
+					t.Fatalf("evento %d: %+v", i, event)
+				}
+				vistos[event.ID] = true
+			}
+		}
+		for _, tipo := range []string{"OFERTA", "NECESSIDADE"} {
+			p := criar(tipo, 10)
+			ca, cb := abrir(a, p.ID), abrir(b, p.ID)
+			na, nb := inicio(ca, p, 3), inicio(cb, p, 7)
+			da, err := r.Iniciar(ctx, a, na)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err = r.Iniciar(ctx, a, na); err != nil {
+				t.Fatal(err)
+			}
+			dbb, err := r.Iniciar(ctx, b, nb)
+			if err != nil {
+				t.Fatal(err)
+			}
+			conferir(p, "ATIVA", "EM_ANDAMENTO")
+			if _, err = pubRepo.CancelarPropria(ctx, dono, p.ID); !errors.Is(err, publicacoes.ErrPublicacaoComDoacoes) {
+				t.Fatalf("cancelamento durante doação: %v", err)
+			}
+			atualizar(a, da, "CANCELADA")
+			conferir(p, "ATIVA", "EM_ANDAMENTO")
+			atualizar(b, dbb, "CANCELADA")
+			conferir(p, "ATIVA", "EM_ANDAMENTO", "ATIVA")
+			nova := inicio(ca, p, 10)
+			d, err := r.Iniciar(ctx, a, nova)
+			if err != nil {
+				t.Fatal(err)
+			}
+			conferir(p, "ATIVA", "EM_ANDAMENTO", "ATIVA", "EM_ANDAMENTO")
+			d = atualizar(a, d, "AGUARDANDO_ENTREGA")
+			d = atualizar(d.DoadorID, d, "AGUARDANDO_CONFIRMACAO")
+			d = atualizar(d.DonatarioID, d, "CONCLUIDA")
+			atualizar(d.DonatarioID, d, "CONCLUIDA")
+			conferir(p, "ATIVA", "EM_ANDAMENTO", "ATIVA", "EM_ANDAMENTO", "CONCLUIDA")
+		}
+		p := criar("CAMPANHA", 2)
+		d, err := r.Iniciar(ctx, a, inicio(abrir(a, p.ID), p, 2))
+		if err != nil {
+			t.Fatal(err)
+		}
+		conferir(p, "ATIVA")
+		d = atualizar(a, d, "AGUARDANDO_ENTREGA")
+		d = atualizar(d.DoadorID, d, "AGUARDANDO_CONFIRMACAO")
+		atualizar(d.DonatarioID, d, "CONCLUIDA")
+		conferir(p, "ATIVA", "CONCLUIDA")
+		// Duas operações reais concorrentes compartilham um único evento de andamento.
+		p = criar("OFERTA", 10)
+		ca, cb := abrir(a, p.ID), abrir(b, p.ID)
+		var wg sync.WaitGroup
+		errs := make(chan error, 2)
+		for _, n := range []struct{ u, c string }{{a, ca}, {b, cb}} {
+			wg.Add(1)
+			go func() { defer wg.Done(); _, err := r.Iniciar(ctx, n.u, inicio(n.c, p, 5)); errs <- err }()
+		}
+		wg.Wait()
+		close(errs)
+		for err := range errs {
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		conferir(p, "ATIVA", "EM_ANDAMENTO")
+	})
+	t.Run("falha no histórico reverte doação e reservas", func(t *testing.T) {
+		p := criar("OFERTA", 2)
+		n := inicio(abrir(a, p.ID), p, 1)
+		_, err := db.Exec(ctx, fmt.Sprintf(`ALTER TABLE public.publicacao_evento ADD CONSTRAINT ci_223_falha CHECK (publicacao_id <> '%s'::uuid OR tipo <> 'SITUACAO') NOT VALID`, p.ID))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Exec(ctx, "ALTER TABLE public.publicacao_evento DROP CONSTRAINT IF EXISTS ci_223_falha")
+		if _, err = r.Iniciar(ctx, a, n); err == nil {
+			t.Fatal("falha de log deveria abortar início")
+		}
+		var total int
+		if err = db.QueryRow(ctx, `SELECT (SELECT count(*) FROM public.doacao WHERE publicacao_id=$1::uuid)+(SELECT count(*) FROM public.inicio_doacao WHERE id=$2::uuid)`, p.ID, n.ID).Scan(&total); err != nil || total != 0 {
+			t.Fatalf("rollback doação: %d %v", total, err)
+		}
+		d, err := pubRepo.DetalharPropria(ctx, dono, p.ID)
+		if err != nil || len(d.Historico) != 1 || d.DoacoesVinculadas {
+			t.Fatalf("rollback histórico: %+v %v", d, err)
+		}
+		if _, err = db.Exec(ctx, "ALTER TABLE public.publicacao_evento DROP CONSTRAINT ci_223_falha"); err != nil {
+			t.Fatal(err)
+		}
+		// Não reserva nem polui a lista do cenário seguinte: testar repetição em outro usuário.
+	})
+	t.Run("início e cancelamento concorrentes", func(t *testing.T) {
+		p := criar("OFERTA", 2)
+		n := inicio(abrir(a, p.ID), p, 1)
+		inicioErr, cancelErr := make(chan error, 1), make(chan error, 1)
+		go func() { _, err := r.Iniciar(ctx, a, n); inicioErr <- err }()
+		go func() { _, err := pubRepo.CancelarPropria(ctx, dono, p.ID); cancelErr <- err }()
+		ie, ce := <-inicioErr, <-cancelErr
+		if (ie == nil) == (ce == nil) {
+			t.Fatalf("operações incompatíveis: %v %v", ie, ce)
+		}
+		d, err := pubRepo.DetalharPropria(ctx, dono, p.ID)
+		if err != nil || len(d.Historico) != 2 || d.HistoricoParcial {
+			t.Fatalf("histórico concorrente: %+v %v", d, err)
+		}
+		esperado := "CANCELADA"
+		if ie == nil {
+			esperado = "EM_ANDAMENTO"
+		}
+		if d.Historico[1].SituacaoNova == nil || *d.Historico[1].SituacaoNova != esperado {
+			t.Fatalf("situação: %+v", d.Historico)
+		}
+		// Isola a contagem histórica dos próximos cenários.
+		if ie == nil {
+			doacao, err := r.Buscar(ctx, a, n.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			atualizar(a, doacao, "CANCELADA")
+		}
+	})
 	t.Run("persistência autorização confirmação e repetição", func(t *testing.T) {
 		p := criar("OFERTA", 10)
 		c := abrir(a, p.ID)
@@ -168,7 +307,13 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 			t.Fatal("sem data de conclusão")
 		}
 		lista, e := NovoRepositorio(db).Listar(ctx, a)
-		if e != nil || len(lista) != 1 || lista[0].Status != "CONCLUIDA" {
+		encontrada := false
+		for _, item := range lista {
+			if item.ID == d.ID && item.Status == "CONCLUIDA" {
+				encontrada = true
+			}
+		}
+		if e != nil || !encontrada {
 			t.Fatal("histórico não persistido", e)
 		}
 		if _, e = r.Iniciar(ctx, a, n); e != nil {
@@ -371,7 +516,7 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		d = atualizar(dono, d, "CONCLUIDA")
 		atualizar(dono, d, "CONCLUIDA")
 		detalhe, e := pubRepo.DetalharPropria(ctx, dono, p.ID)
-		if e != nil || detalhe.Status != "EXPIRADA" || len(detalhe.Arrecadacao) != 1 || detalhe.Arrecadacao[0].Arrecadado != 5 {
+		if e != nil || detalhe.Status != "EXPIRADA" || len(detalhe.Arrecadacao) != 1 || detalhe.Arrecadacao[0].Arrecadado != 5 || len(detalhe.Historico) != 2 || detalhe.HistoricoParcial || detalhe.Historico[1].SituacaoNova == nil || *detalhe.Historico[1].SituacaoNova != "EXPIRADA" {
 			t.Fatalf("arrecadação ou expiração incorreta: %+v %v", detalhe, e)
 		}
 	})

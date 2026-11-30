@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/publicacoes"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -329,6 +330,10 @@ func (r *Repositorio) Iniciar(ctx context.Context, u string, n Inicio) (Doacao, 
 			return Doacao{}, ErrConflito
 		}
 	}
+	anterior, e := publicacoes.SituacaoDoacao(ctx, tx, pub)
+	if e != nil {
+		return Doacao{}, e
+	}
 	doador, recebedor := u, outro
 	if tipo == "oferta" {
 		doador = dono
@@ -356,6 +361,9 @@ func (r *Repositorio) Iniciar(ctx context.Context, u string, n Inicio) (Doacao, 
 		}
 	}
 	if e = registrarInicio(ctx, tx, u, n, n.ID); e != nil {
+		return Doacao{}, e
+	}
+	if e = publicacoes.RegistrarSituacaoDoacao(ctx, tx, pub, anterior); e != nil {
 		return Doacao{}, e
 	}
 	d, e := buscar(ctx, tx, u, n.ID)
@@ -468,6 +476,10 @@ func (r *Repositorio) Alterar(ctx context.Context, u, id string, a Alteracao) (D
 			}
 		}
 	}
+	anterior, e := publicacoes.SituacaoDoacao(ctx, tx, pub)
+	if e != nil {
+		return d, e
+	}
 	_, e = tx.Exec(ctx, `UPDATE public.doacao SET versao=versao+1,status=$2::public.status_doacao,forma_entrega=NULLIF($3,''),data_combinada=NULLIF($4,'')::date,observacao=$5,confirmada_em=CASE WHEN $2='AGUARDANDO_ENTREGA' THEN COALESCE(confirmada_em,now()) ELSE confirmada_em END,concluida_em=CASE WHEN $2='CONCLUIDA' THEN now() ELSE concluida_em END WHERE id=$1::uuid`, id, a.Status, a.FormaEntrega, a.DataCombinada, strings.TrimSpace(a.Observacao))
 	if e != nil {
 		return d, e
@@ -478,6 +490,9 @@ func (r *Repositorio) Alterar(ctx context.Context, u, id string, a Alteracao) (D
 		if e != nil {
 			return d, e
 		}
+	}
+	if e = publicacoes.RegistrarSituacaoDoacao(ctx, tx, pub, anterior); e != nil {
+		return d, e
 	}
 	d, e = buscar(ctx, tx, u, id)
 	if e != nil {

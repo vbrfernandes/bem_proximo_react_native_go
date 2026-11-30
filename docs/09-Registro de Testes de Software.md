@@ -189,6 +189,56 @@ https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2
 https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
 
 
+## Casos executados em branches de PRs abertas
+
+### CT-15 — Pesquisa e filtros de publicações
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
+| Esperado | Pesquisar publicações por palavra-chave e aplicar filtros por categoria, prioridade e localização, apresentando resultados compatíveis com os critérios selecionados. |
+| Obtido | Em 2026-11-29, na branch `task-INT-02-localizacao-mapa` (commit `5008b3ba`, head da PR #303), no simulador iPhone 16e (iOS 26.3, Expo Go build 57.0.9, SDK 57), com backend Go local em Docker e Geoapify configurado, conta fictícia (CPF do gerador 4devs e e-mail temporário do invertexto) e quatro publicações fictícias criadas pela interface: três com a palavra-chave `CT15ZEBRA` (necessidade de Alimentos/Urgente/Centro, necessidade de Roupas/Baixa/Centro e oferta de Educação/Savassi) e um registro de contraste `CT15OUTRO` (Higiene/Média/Centro). Listagem inicial: 12 oportunidades. Pesquisa `CT15ZEBRA`: 3 resultados, sem o registro de contraste; limpar a pesquisa restaurou a listagem. Categoria Alimentos: 5 resultados, todos de Alimentos, sem Agasalho, Livros nem Fraldas. Prioridade Urgente: 3 resultados, todos Urgente. Localização "Savassi": 1 resultado (a oferta de Savassi). Combinação Roupas + Baixa + Centro: 1 resultado (Agasalho infantil). Palavra sem correspondência (`xqzwv`): mensagem "Nenhuma oportunidade encontrada". "Limpar" zerou categoria, prioridade e localização e a listagem geral voltou a 12 oportunidades. Observações: o filtro de categoria lista também "Vestuário" e "ONG", que não existem no catálogo real de sete categorias (não testadas); o texto "Buscando em todas as categorias" permaneceu com o filtro de categoria ativo; o filtro por raio e proximidade não foi exercitado aqui (CT-16). Durante a preparação dos dados, o app reiniciou sozinho uma vez no formulário de oferta, sem se repetir nos passos do teste. |
+| Situação | **Aprovado** na versão da PR #303 (`5008b3ba`) para pesquisa e filtros de categoria, prioridade e localização manual. Reteste na `release` pendente após a integração da PR. |
+| Evidência | Vídeo da execução do CT-15: [arquivo local](evidencias-testes/ct15-pesquisa-filtros-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-16 — Ordenação por proximidade
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
+| Esperado | Ordenar publicações por proximidade e limpar os filtros aplicados; os resultados devem seguir a ordenação escolhida e retornar à listagem geral quando os filtros forem removidos. |
+| Obtido | Em 2026-11-29, na branch `task-INT-02-localizacao-mapa` (commit `5008b3ba`, head da PR #303), no simulador iPhone 16e (iOS 26.3, Expo Go build 57.0.9), com backend Go local em Docker e conta fictícia. Posição de referência definida no próprio simulador (`xcrun simctl location`, latitude -19.9197, longitude -43.9386, centro de Belo Horizonte), declarada como posição simulada pelo SO, sem coordenadas simuladas pelo aplicativo; permissão do sistema concedida em "Permitir Durante o Uso do App" e consentimento do app dado na tela "Encontre doações perto de você". Em Explorar, sem posição, a ordem era "Mais recentes (sem GPS)" com 12 oportunidades. Após "Tentar localização novamente", o app passou a "Mais próximos": as três publicações com distância apareceram em ordem crescente (0,5 km; "0,…" km; 1,4 km, textos truncados na tela) e as demais, sem distância, ficaram ao final. Com o filtro de categoria Alimentos e "Mais próximos", a lista (5 resultados) manteve a ordem crescente de distância. "Limpar" + "Aplicar" removeu o filtro e a ordem voltou a "Mais recentes", com 12 oportunidades. Limitações: (1) as quatro publicações `CT15…` criadas para o teste não exibiram distância, pois o ponto público só existe quando o endereço foi geocodificado e a conta permite aparecer no mapa; o endereço do Centro ficou com a geocodificação adiada pelo backend e a conta de teste não habilitou a visibilidade no mapa; (2) por isso só três publicações (do ambiente, de outra rodada) tinham distância, e não foi possível comparar os valores com distâncias previamente conhecidas; as distâncias são calculadas sobre pontos públicos aproximados em grade de 0,02°; (3) a ação "Próximos" do Início foi observada em uma tentativa de gravação descartada e não consta do vídeo final; (4) ao trocar de aba, o Explorar voltou a "sem GPS" até tocar em "Tentar localização novamente". |
+| Situação | **Bloqueado** para a comparação com distâncias conhecidas; a ordenação crescente, a combinação com filtro e a limpeza foram observadas na versão da PR #303 (`5008b3ba`). Reteste na `release` pendente. |
+| Evidência | Vídeo da execução do CT-16: [arquivo local](evidencias-testes/ct16-ordenacao-proximidade-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-17 — Mapa com localização autorizada
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
+| Esperado | Exibir o mapa com a localização autorizada pelo usuário, apresentando os marcadores das publicações ativas e permitindo abrir o detalhe de cada uma. |
+| Obtido | Em 2026-11-29, na branch `task-INT-02-localizacao-mapa` (commit `5008b3ba`, head da PR #303), no simulador iPhone 16e (iOS 26.3, Expo Go build 57.0.9), com backend Go local em Docker, Geoapify configurado e conta fictícia. Estado inicial: permissão do sistema redefinida (`xcrun simctl privacy reset`), "Usar minha localização" desligado e "Aparecer no mapa" ligado na conta (esta última preparada fora do vídeo). Posição definida no simulador (`xcrun simctl location`, -19.9197, -43.9386, Belo Horizonte), declarada como posição simulada pelo SO, sem mock do aplicativo. No Mapa, antes da autorização, havia 7 pontos públicos. "Próximos" abriu a tela de consentimento do app ("Encontre doações perto de você"); "Permitir localização" acionou o diálogo do sistema e a opção "Permitir Durante o Uso do App" foi escolhida. O ícone de localização apareceu na barra de status, "Próximos" ficou ativo e o mapa manteve 7 pontos, com o marcador agrupado "4" (as quatro publicações `CT15…` da conta, no ponto público do Centro). Ao tocar no marcador, o cartão exibiu "CT15OUTRO Fraldas · 1,5 km" e o detalhe correspondente (Higiene, 2 un., urgência Média, Centro, Belo Horizonte). Ao trocar de aba e voltar ao Mapa, "Próximos" e os 7 pontos foram mantidos. Limitações: o mapa não desenha a posição do usuário (a posição só alimenta distância e filtros); o grupo "4" não foi expandido para abrir cada publicação, e apenas o primeiro cartão foi aberto; a atualização por nova consulta foi verificada só por reabertura da aba, sem criar ou alterar publicações durante o vídeo. Duas gravações anteriores foram descartadas (toque indevido em "Não Permitir" e diálogo do sistema não exibido após reset sem reiniciar o Expo Go). |
+| Situação | **Aprovado** na versão da PR #303 (`5008b3ba`) para permissão, posição autorizada, marcadores e navegação ao detalhe, com as limitações descritas. Reteste na `release` pendente. |
+| Evidência | Vídeo da execução do CT-17: [arquivo local](evidencias-testes/ct17-mapa-localizacao-autorizada-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-18 — Localização negada
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
+| Esperado | Respeitar a negativa de localização, orientando o usuário e sem usar a posição atual; a busca manual por localidade deve continuar disponível. |
+| Obtido | Em 2026-11-29, na branch `task-INT-02-localizacao-mapa` (commit `5008b3ba`, head da PR #303), no simulador iPhone 16e (iOS 26.3, Expo Go build 57.0.9), com backend Go local em Docker e conta fictícia. Preparação: permissão do sistema do Expo Go redefinida (`xcrun simctl privacy reset`) com a conta ainda marcada como "usando localização" (CT-17). Ao abrir Perfil → Privacidade, o app detectou a permissão revogada, desligou "Usar minha localização" e exibiu "Permissão do aparelho revogada. O uso da localização foi desativado; a busca manual continua disponível." (subcenário de revogação). No vídeo: no Mapa, aviso "Localização indisponível. Você pode buscar por bairro ou cidade."; "Próximos" levou à tela de consentimento do app, que ainda mostrava a mensagem de revogação; "Permitir localização" abriu o diálogo do sistema e "Não Permitir" foi escolhido; a tela passou a informar "Permissão negada. Você pode continuar pela busca manual ou revisar a permissão nas configurações do aparelho."; "Agora não" levou ao Início sem localização. A busca manual por "Savassi" no Mapa retornou "1 ponto nesta busca" (CT15ZEBRA Livros didáticos), sem distância no cartão, e o detalhe abriu normalmente. Após encerrar e reabrir o Expo Go, o Mapa abriu sem posição (sem ícone de localização, "Próximos" inativo e sem diálogo automático), respeitando a negativa. Limitações: a requisição de rede não foi inspecionada, então a ausência de envio de coordenadas se baseia na ausência de distância nos resultados e no estado do app; o rótulo de "Próximos" não muda após a negativa; permissão do sistema (diálogo) e consentimento interno foram observados em telas distintas, como previsto. |
+| Situação | **Aprovado** na versão da PR #303 (`5008b3ba`). Reteste na `release` pendente. |
+| Evidência | Vídeo da execução do CT-18: [arquivo local](evidencias-testes/ct18-localizacao-negada-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
 ## Casos não cobertos
 
 Os casos abaixo não tiveram execução completa registrada. Quando a funcionalidade necessária ainda está em implementação na `release`, isso é indicado sem apresentar resultado parcial. Casos dependentes de outro ambiente estão identificados separadamente. Telas com dados demonstrativos não foram contadas como resultado funcional.
@@ -198,8 +248,8 @@ Os casos abaixo não tiveram execução completa registrada. Quando a funcionali
 | CT-05 | Em implementação: recuperação ainda não envia o link por e-mail. | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
 | CT-06–07 | Em implementação: edição, alteração de senha e exclusão dependem da integração do perfil. | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
 | CT-13 | Bloqueado: detalhes de publicações em implementação. | [#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161) |
-| CT-15–16 | Bloqueados: pesquisa, filtros e ordenação reais em implementação. | [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
-| CT-17–18 | Bloqueados: mapa e permissão funcional em implementação. | [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
+| CT-15–16 | CT-15 executado na branch da PR #303 (registro acima; reteste na `release` pendente). CT-16 executado na mesma branch, com situação Bloqueado para a comparação com distâncias conhecidas (registro acima). | [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
+| CT-17–18 | CT-17 executado na branch da PR #303 (registro acima; reteste na `release` pendente). CT-18 executado na mesma branch (registro acima; reteste na `release` pendente). | [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
 | CT-19–20 | Bloqueados: conversas e mensagens em implementação. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-21 | Bloqueado: confirmação de doação em implementação. | [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
 | CT-22 | Bloqueado: situações de doação em implementação. | [#167](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/167) |

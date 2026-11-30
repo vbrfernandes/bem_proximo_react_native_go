@@ -44,6 +44,48 @@ https://github.com/user-attachments/assets/be73ebae-d221-4421-98d5-18c91cbbef25
 
 https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 
+### CT-08 — Cadastrar necessidade
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-04 · [#157](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/157) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64`, Android 17, Expo Go 57.0.9 e backend local integrado. Branch `task-TEST-RF04-06-registro-criacao`, commit `4ce5670`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A. Título `TESTE CT08 Kit de higiene`, descrição `Pedido ficticio de sabonetes para validar o cadastro.`, categoria **Higiene**, 4 unidades de **Sabonete**, urgência **Média**, recorrência **Recorrente** e sem localização. |
+| Esperado | A necessidade deve ser cadastrada com as informações fornecidas. |
+| Obtido | O app exibiu **Necessidade publicada** na primeira tentativa. O registro apareceu em **Minhas publicações → Ativas**. Os detalhes exibiram o título, a categoria, a quantidade, a urgência e a recorrência informados. A descrição cadastrada foi conferida ao reabrir o formulário de edição, sem alterar a publicação. |
+| Situação | **Aprovado** para cadastro e conferência dos dados registrados. |
+| Observação | Os detalhes exibem “Seu pedido está visível para pessoas próximas” mesmo com “Sem localização”, comportamento registrado na [#312](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/312). |
+| Evidência | [Vídeo do CT-08](evidencias-testes/ct08-cadastro-necessidade-android-2026-11-29.mp4) · 35,57 s, 2 271 367 bytes. |
+
+### CT-09 — Cadastrar oferta
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-05 · [#158](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/158) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64`, Android 17, Expo Go 57.0.9 e backend local integrado. Branch `task-TEST-RF04-06-registro-criacao`, commit `4ce5670`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A. Título `TESTE CT09 Material escolar`, descrição `Oferta ficticia de cadernos para validar o cadastro.`, categoria **Educação**, 5 unidades de **Caderno**, condição não informada e sem localização. |
+| Esperado | A oferta deve ser registrada e disponibilizada para consulta. |
+| Obtido | O app exibiu **Oferta publicada** na primeira tentativa. A oferta apareceu em **Minhas publicações → Ativas**, e os detalhes exibiram o título, a categoria e as 5 unidades de caderno. A busca por `TESTE CT09` no **Explorar** retornou a oferta. Ao abrir o resultado, foi possível conferir a descrição, a categoria e a quantidade informadas. |
+| Situação | **Aprovado** para cadastro e disponibilização da oferta para consulta. |
+| Observação | Os detalhes exibem “Sua oferta está visível para pessoas próximas” mesmo com “Sem localização”, comportamento registrado na [#312](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/312). |
+| Evidência | [Vídeo do CT-09](evidencias-testes/ct09-cadastro-oferta-android-2026-11-29.mp4) · 31,13 s, 1 864 330 bytes. |
+
+### CT-10 — Criar campanha de arrecadação
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-06 · [#159](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/159) |
+| Ambiente | 29/11/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64`, Android 17, Expo Go 57.0.9 e backend local integrado. Branch `task-TEST-RF04-06-registro-criacao`, commit `4ce5670`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia A. Título `TESTE CT10 Campanha de cobertores`, descrição `Campanha ficticia de arrecadacao de cobertores para validar o cadastro.`, período de 30/11/2026 a 18/12/2026, categoria **Roupas**, 6 unidades de **Cobertor**, forma de entrega **Entrega combinada com o responsável** e sem localização. |
+| Esperado | A campanha deve ser cadastrada com as informações corretas. |
+| Obtido | O app exibiu **Campanha publicada** na primeira tentativa. A campanha apareceu em **Minhas publicações → Ativas**. Os detalhes exibiram o título, a categoria, o prazo, a quantidade e a forma de entrega informados. A descrição e as duas datas do período foram conferidas ao reabrir o formulário de edição, sem alterar a publicação. |
+| Situação | **Aprovado** para criação e conferência dos dados registrados. |
+| Observação | Os detalhes exibem “Sua campanha está visível para pessoas próximas” mesmo com “Sem localização”, comportamento registrado na [#312](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/312). |
+| Observação de ambiente | Antes da gravação, **Meu perfil** exibiu “Erro interno do servidor” no primeiro carregamento e abriu após **Tentar novamente**. A falha foi registrada na [#311](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/311). A criação da campanha foi concluída na primeira tentativa, sem erro no envio. |
+| Evidência | [Vídeo do CT-10](evidencias-testes/ct10-criacao-campanha-android-2026-11-29.mp4) · 31,47 s, 1 995 556 bytes. |
+
+**Tratamento das evidências dos CT-08, CT-09 e CT-10.** As gravações começam em **Minhas publicações**. Foram convertidas para MP4 vertical de 720 × 1600, com 30 fps constantes, e as pausas sem ação foram encurtadas para no máximo 1,5 s, com todos os passos preservados. Durante a execução, essas pausas correspondiam ao tempo que o agente usava para ler a tela e decidir a próxima ação. As durações acima descrevem os arquivos editados e ficam fora das métricas de tempo de tarefa, desempenho do app e hesitação, inclusive no TU-08.
+
 ### CT-11 — Editar publicação própria
 
 | Campo | Registro |
@@ -142,9 +184,6 @@ Os casos abaixo não tiveram execução completa registrada. Quando a funcionali
 | --- | --- | --- |
 | CT-05 | Em implementação: recuperação ainda não envia o link por e-mail. | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
 | CT-06–07 | Em implementação: edição, alteração de senha e exclusão dependem da integração do perfil. | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
-| CT-08 | Bloqueado: publicação de necessidade em implementação. | [#157](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/157) |
-| CT-09 | Bloqueado: publicação de oferta em implementação. | [#158](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/158) |
-| CT-10 | Bloqueado: campanha em implementação. | [#159](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/159) |
 | CT-13 | Bloqueado: detalhes de publicações em implementação. | [#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161) |
 | CT-15–16 | Bloqueados: pesquisa, filtros e ordenação reais em implementação. | [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
 | CT-17–18 | Bloqueados: mapa e permissão funcional em implementação. | [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |

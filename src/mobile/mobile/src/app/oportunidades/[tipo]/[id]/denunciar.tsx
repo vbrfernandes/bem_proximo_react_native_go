@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { CampoFeedback, estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
-import { useDoacoesSimuladas } from '@/mocks/doacoes';
+import { useDoacoes, resumoDoacao } from '@/modules/doacoes/service';
 import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
 import { conversaEmCache } from '@/modules/mensagens/services/conversas';
 import { radius, spacing, UI } from '@/styles/tokens';
@@ -29,7 +29,8 @@ export default function DenunciarPublicacaoScreen() {
     simularErro?: string;
   }>();
   const { sessao } = useSessao();
-  const doacoes = useDoacoesSimuladas(sessao?.user.id);
+  const { doacoes: registros } = useDoacoes(tipo === 'doacao' ? id : undefined);
+  const doacoes = registros.map(d => resumoDoacao(d, sessao?.user.id));
   const [motivo, setMotivo] = useState('');
   const [detalhes, setDetalhes] = useState('');
   const [erro, setErro] = useState('');
@@ -63,6 +64,7 @@ export default function DenunciarPublicacaoScreen() {
   }
 
   function enviar() {
+    if (doacao) { setErro('Denúncia de doação indisponível no momento.'); return; }
     if (!motivo) {
       setErro('Selecione um motivo para a denúncia.');
       return;
@@ -76,7 +78,7 @@ export default function DenunciarPublicacaoScreen() {
     setEnviado(true);
   }
 
-  const podeDenunciar = !!alvo && !enviado;
+  const podeDenunciar = !!alvo && !enviado && !doacao;
 
   return (
     <FormularioFeedback

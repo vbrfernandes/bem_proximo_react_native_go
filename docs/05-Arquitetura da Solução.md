@@ -664,7 +664,7 @@ Usuario "2" -- "0..*" Conversa : participa
 
 Publicacao "1" --> "0..*" Conversa : origina
 
-Conversa "0..1" -- "0..1" Doacao : resulta_em
+Conversa "0..1" -- "0..*" Doacao : resulta_em
 
 
 %% =========================================================
@@ -675,6 +675,7 @@ class Avaliacao {
     +UUID id
     +Int nota
     +String comentario
+    +String[] feedback
     +DateTime criadaEm
 }
 
@@ -1564,6 +1565,7 @@ erDiagram
         UUID doacao_id FK "opcional"
         INT nota
         TEXT comentario "opcional"
+        TEXT_ARRAY feedback
         TIMESTAMPTZ criada_em
     }
 
@@ -2257,6 +2259,7 @@ AVALIACAO (
     doacao_id           FK -> DOACAO.id NULL,
     nota,
     comentario          NULL,
+    feedback            TEXT[] DEFAULT '{}',
     criada_em
 )
 ```
@@ -2277,7 +2280,11 @@ AVALIACAO (
 - cada avaliação possui um usuário avaliado;
 - `doacao_id` é opcional;
 - uma doação pode possuir avaliações associadas;
-- `comentario` é opcional.
+- `comentario` é opcional, até 2000 caracteres;
+- `feedback` guarda as opções selecionadas, conforme o alvo (contrato 13 do documento 15);
+- uma avaliação por autor/doação, quando `doacao_id` está preenchido;
+- uma avaliação institucional por autor/instituição, quando `doacao_id IS NULL`;
+- avaliações institucionais e de doações possuem consultas e agregações distintas.
 
 ---
 
@@ -2618,6 +2625,7 @@ AVALIACAO(
     doacao_id FK -> DOACAO.id,
     nota,
     comentario,
+    feedback,
     criada_em
 )
 
@@ -3073,14 +3081,15 @@ O backend deverá controlar o saldo disponível em transação para impedir quan
 | `avaliado_id` | `UUID` | FK → `usuario.id` |
 | `doacao_id` | `UUID` | FK → `doacao.id`, opcional |
 | `nota` | `INTEGER` | `NOT NULL` |
-| `comentario` | `TEXT` | opcional |
+| `comentario` | `TEXT` | opcional, até 2000 caracteres |
+| `feedback` | `TEXT[]` | `NOT NULL DEFAULT '{}'`, opções conforme o alvo |
 | `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 
 ```sql
 CHECK (avaliador_id <> avaliado_id);
 ```
 
-> A faixa da nota foi definida de 1 a 5.
+A nota é de 1 a 5. As restrições `chk_avaliacao_comentario_tamanho` e `chk_avaliacao_feedback` limitam o comentário e restringem as opções de feedback conforme o alvo. Índices únicos parciais garantem uma avaliação por autor/doação ou autor/instituição.
 
 ---
 
@@ -3096,7 +3105,7 @@ CHECK (avaliador_id <> avaliado_id);
 | `status` | `status_denuncia` | `DEFAULT 'PENDENTE'` |
 | `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 
-Os textos de `motivo` e `descricao` não podem estar vazios após remover espaços nas extremidades (`CHECK` com `TRIM`). A tabela usa RLS habilitada, com políticas específicas a definir quando implementarmos os fluxos.
+O `motivo` é obrigatório e não pode estar vazio após remover espaços nas extremidades. A `descricao` aceita string vazia e até 2000 caracteres (`chk_denuncia_descricao_tamanho`). As tabelas `avaliacao` e `denuncia` possuem RLS habilitada e privilégios revogados para `PUBLIC`, `anon` e `authenticated`; a API Go valida autoria, autorização, elegibilidade e reenvio em transação, conforme a seção 13 do documento 15.
 
 ---
 
@@ -3120,6 +3129,10 @@ Esta relação apresenta **os índices efetivamente criados pelas migrations**, 
 | `idx_doacao_donatario_id` | `doacao(donatario_id)` | BTREE |
 | `idx_item_doacao_doacao_id` | `item_doacao(doacao_id)` | BTREE |
 | `idx_item_doacao_item_publicacao_id` | `item_doacao(item_publicacao_id)` | BTREE |
+| `uq_avaliacao_institucional_autor` | `avaliacao(avaliador_id, avaliado_id)` quando `doacao_id IS NULL` | UNIQUE BTREE parcial |
+| `uq_avaliacao_doacao_autor` | `avaliacao(avaliador_id, doacao_id)` quando `doacao_id IS NOT NULL` | UNIQUE BTREE parcial |
+| `idx_avaliacao_institucional_recente` | `avaliacao(avaliado_id, criada_em DESC, id DESC)` quando `doacao_id IS NULL` | BTREE parcial |
+| `idx_denuncia_reenvio` | `denuncia(usuario_id, publicacao_id, motivo)` | BTREE |
 | `idx_avaliacao_avaliado_id` | `avaliacao(avaliado_id)` | BTREE |
 | `idx_avaliacao_avaliador_id` | `avaliacao(avaliador_id)` | BTREE |
 | `idx_avaliacao_doacao_id` | `avaliacao(doacao_id)` | BTREE |
@@ -3265,7 +3278,7 @@ USING GIST(localizacao);
 
 ## Tecnologias Utilizadas
 
-O **Bem Próximo** será um aplicativo móvel para Android e iOS. A arquitetura prevista combina o aplicativo em React Native, uma API REST em Go e os serviços de autenticação e banco de dados do Supabase. O backend já possui uma estrutura inicial e um endpoint de verificação de funcionamento (`/health`); as demais funcionalidades ainda serão implementadas.
+O **Bem Próximo** será um aplicativo móvel para Android e iOS. A arquitetura prevista combina o aplicativo em React Native, uma API REST em Go e os serviços de autenticação e banco de dados do Supabase. O backend possui o endpoint de verificação de funcionamento (`/health`) e os contratos de autenticação, perfis, publicações, oportunidades, conversas, doações, denúncias e avaliações descritos no documento 15.
 
 | Categoria                     | Tecnologia                                        | Utilização no projeto                                                                                                  |
 | ----------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

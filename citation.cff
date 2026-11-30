@@ -1,29 +1,38 @@
 message: Please cite this software using these metadata.
-title:
+title: "Bem Próximo — Plataforma de Doações"
 authors:
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
+  - family-names: Nunes Rodrigues
+    given-names: Anna Flávia
+  - family-names: Moreira Vieira
+    given-names: Arthur
+  - family-names: Alencar Chaves
+    given-names: Diego
+  - family-names: Bretas
+    given-names: Helena
+  - family-names: Duarte Galvão de Ireno
+    given-names: Rodrigo
+  - family-names: de Barros Rigueira Fernandes
+    given-names: Vitor
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names: Gonçalves de Pontes
+    given-names: Diego Roberto
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names:
+    given-names:
 keywords:
-  - 
-  - 
-repository-code: 
-version: 1.0.0
-date-released: 2023-10-31
+  - doações
+  - organizações sociais
+  - solidariedade
+  - participação comunitária
+  - voluntariado
+  - reaproveitamento de itens
+  - aplicação mobile
+  - geolocalização
+  - React Native
+  - Expo
+  - acessibilidade
+repository-code: "https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo"
+version: "1.0.0"
+date-released: 2026-12-06

@@ -1,36 +1,42 @@
+import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { buscarPropria, type PublicacaoPropria } from "../services/proprias";
 export function usePublicacaoPropria(id: string) {
+  const { sessao } = useSessao();
+  const usuarioId = sessao?.user.id ?? null;
   const [estado, setEstado] = useState<{
     id: string;
+    usuarioId: string | null;
     publicacao: PublicacaoPropria | null;
     carregando: boolean;
     erro: string | null;
-  }>({ id, publicacao: null, carregando: true, erro: null });
+  }>({ id, usuarioId, publicacao: null, carregando: true, erro: null });
   const [tentativa, setTentativa] = useState(0);
   useFocusEffect(
     useCallback(() => {
       let ativo = true;
-      setEstado({ id, publicacao: null, carregando: true, erro: null });
-      if (!id) {
+      setEstado({ id, usuarioId, publicacao: null, carregando: true, erro: null });
+      if (!id || !usuarioId) {
         setEstado({
           id,
+          usuarioId,
           publicacao: null,
           carregando: false,
-          erro: "Publicação não encontrada.",
+          erro: usuarioId ? "Publicação não encontrada." : "Sua sessão expirou. Entre novamente.",
         });
         return;
       }
       buscarPropria(id).then(
         (publicacao) => {
           if (ativo)
-            setEstado({ id, publicacao, carregando: false, erro: null });
+            setEstado({ id, usuarioId, publicacao, carregando: false, erro: null });
         },
         (erro) => {
           if (ativo)
             setEstado({
               id,
+              usuarioId,
               publicacao: null,
               carregando: false,
               erro:
@@ -43,12 +49,12 @@ export function usePublicacaoPropria(id: string) {
       return () => {
         ativo = false;
       };
-    }, [id, tentativa]),
+    }, [id, usuarioId, tentativa]),
   );
   return {
-    ...(estado.id === id
+    ...(estado.id === id && estado.usuarioId === usuarioId
       ? estado
-      : { id, publicacao: null, carregando: true, erro: null }),
+      : { id, usuarioId, publicacao: null, carregando: true, erro: null }),
     recarregar: () => setTentativa((v) => v + 1),
   };
 }

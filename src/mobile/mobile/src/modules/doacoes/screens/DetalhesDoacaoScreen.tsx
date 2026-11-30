@@ -405,7 +405,11 @@ export default function DetalhesDoacaoScreen() {
               Combine a forma e a data de entrega dos itens com a outra pessoa.
             </Text>
 
-            {finalizada || status === "AGUARDANDO_CONFIRMACAO" ? (
+            {status === "CANCELADA" ? (
+              <Text style={styles.descricao}>
+                Doação cancelada. Não é possível alterar a combinação.
+              </Text>
+            ) : status === "CONCLUIDA" || status === "AGUARDANDO_CONFIRMACAO" ? (
               <Text style={styles.descricao}>
                 Entrega registrada. A combinação está preservada no histórico.
               </Text>
@@ -535,7 +539,11 @@ export default function DetalhesDoacaoScreen() {
           <View style={styles.cartao}>
             <Text style={styles.tituloSecao}>Andamento</Text>
 
-            {ETAPAS_DOACAO.map((etapa, indice) => {
+            {status === "CANCELADA" ? (
+              <Text style={styles.descricao}>
+                Doação cancelada. A etapa anterior ao cancelamento não está disponível no histórico.
+              </Text>
+            ) : ETAPAS_DOACAO.map((etapa, indice) => {
               const textoSituacao = situacaoEtapaDoacao(status, etapaAtual, indice);
               const concluida = textoSituacao === "Concluído";
               const atual = textoSituacao === "Em andamento";

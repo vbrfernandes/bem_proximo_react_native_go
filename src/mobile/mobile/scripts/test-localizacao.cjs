@@ -580,3 +580,48 @@ test("revogações offline simultâneas preservam os dois vetos", async () => {
   });
   assert.equal(a.render().salvando, false);
 });
+
+test("falha da primeira página descarta marcadores anteriores e paginação", () => {
+  const jsx = (type, props) => ({ type, props });
+  const api = carregar("modules/mapa/screens/mapa/MapaScreen.tsx", {
+    react: {},
+    "react/jsx-runtime": { jsx, jsxs: jsx },
+    "expo-router": {},
+    "react-native": { StyleSheet: { create: (v) => v } },
+    "react-native-safe-area-context": {},
+    "react-native-webview": {},
+    "@/components/ui/AppButton": {},
+    "expo-symbols": {},
+    "@/modules/explorar/PublicacaoCard": {},
+    "./mapa.styles": { styles: {} },
+    "./EstadoMapa": {},
+    "./iconesMapa": {
+      iconesMapa: {
+        roupa: "data:image/png;base64,roupa",
+        cesta: "data:image/png;base64,cesta",
+      },
+    },
+    "@/modules/explorar/FiltrosExplorar": {},
+    "@/modules/localizacao/LocalizacaoContext": {},
+    "@/modules/localizacao/CreditoGeocodificacao": {},
+    "@/modules/oportunidades/service": {},
+    "../../vendor/leaflet": {
+      leafletJS: "/* bundled Leaflet */",
+      leafletCSS: "/* bundled CSS */",
+    },
+    "@/styles/tokens": { UI: {}, radius: {}, spacing: {} },
+  });
+  const pontos = [{id:"publicacao",tipo:"oferta",latitude:1,longitude:2}];
+  const anterior = {chave:"grupo:1:0",grupo:"grupo",dados:pontos,proxima:2,erro:null};
+  const falha = api.respostaMapaComErro(anterior,1,"grupo:1:1","grupo",null);
+  assert.equal(falha.dados.length,0);
+  assert.equal(falha.proxima,null);
+  assert.equal(falha.chave,"grupo:1:1");
+  assert.ok(falha.erro);
+  const pagina = api.respostaMapaComErro(anterior,2,"grupo:2:0","grupo",null);
+  assert.equal(pagina.dados,pontos);
+  assert.equal(pagina.proxima,2);
+  const outro = api.respostaMapaComErro(anterior,2,"outro:2:0","outro",null);
+  assert.equal(outro.dados.length,0);
+  assert.equal(outro.proxima,null);
+});

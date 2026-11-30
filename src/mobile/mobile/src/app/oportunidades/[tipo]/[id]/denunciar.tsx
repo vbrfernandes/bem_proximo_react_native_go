@@ -1,13 +1,15 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { CampoFeedback, estilosFeedback, FormularioFeedback } from '@/components/ui/FormularioFeedback';
-import { useDoacoes, resumoDoacao } from '@/modules/doacoes/service';
+import { chamada, type Doacao } from '@/modules/doacoes/service';
+import { denunciar, useEnvioFeedback, uuidValido, type DadosDenuncia } from '@/modules/feedback/service';
+import { consultarOportunidade } from '@/modules/oportunidades/service';
 import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
-import { conversaEmCache } from '@/modules/mensagens/services/conversas';
+import { buscarConversa } from '@/modules/mensagens/services/conversas';
 import { radius, spacing, UI } from '@/styles/tokens';
 
 const motivos = [
@@ -19,83 +21,85 @@ const motivos = [
 ] as const;
 
 export default function DenunciarPublicacaoScreen() {
-  const { tipo, id, titulo, autor, local, conversaId, simularErro } = useLocalSearchParams<{
-    tipo: string;
-    id: string;
-    titulo?: string;
-    autor?: string;
-    local?: string;
-    conversaId?: string;
-    simularErro?: string;
-  }>();
+  const { id, tipo } = useLocalSearchParams<{ id: string; tipo: string }>();
   const { sessao } = useSessao();
-  const { doacoes: registros } = useDoacoes(tipo === 'doacao' ? id : undefined);
-  const doacoes = registros.map(d => resumoDoacao(d, sessao?.user.id));
+  return <FormularioDenuncia key={`${tipo}:${id}:${sessao?.user.id}`} />;
+}
+function FormularioDenuncia() {
+  const { tipo, id, conversaId } = useLocalSearchParams<{ tipo: string; id: string; conversaId?: string }>();
   const [motivo, setMotivo] = useState('');
   const [detalhes, setDetalhes] = useState('');
   const [erro, setErro] = useState('');
-  const [falhaSimulada, setFalhaSimulada] = useState(false);
-  const [enviado, setEnviado] = useState(false);
-
-  const tipoPublicacao = tipo === 'pedido' || tipo === 'oferta' || tipo === 'campanha';
-  const publicacaoValida = tipoPublicacao && typeof id === 'string' &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-  const conversa = tipo === 'conversa' && typeof conversaId === 'string' ? conversaEmCache(conversaId) : null;
-  const publicacaoDaConversa = conversa && conversa.publicacao.id === id ? conversa.publicacao : null;
-  const doacao = tipo === 'doacao' ? doacoes.find((d) => d.id === id && d.situacao === 'CONCLUIDA') ?? null : null;
-  const tituloPublico = typeof titulo === 'string' && titulo.trim() ? titulo : id;
-  const alvo = publicacaoDaConversa ?? doacao ?? (publicacaoValida ? { titulo: tituloPublico } : null);
-  const contexto = publicacaoDaConversa ? [publicacaoDaConversa.local]
-    : doacao ? [doacao.participante] : [autor, local];
-  const contextoPublico = contexto.filter(Boolean).join(' · ');
-
+  const [tentativa, setTentativa] = useState(0);
+  const [carregando, setCarregando] = useState(true);
+  const [alvo, setAlvo] = useState<{ titulo: string; local: string; publicacao_id: string } | null>(null);
+  const envio = useEnvioFeedback();
+  const { enviado } = envio;
+  const publicacaoValida = (tipo === 'pedido' || tipo === 'oferta' || tipo === 'campanha') && uuidValido(id);
+  const doacao = tipo === 'doacao';
+  useFocusEffect(useCallback(() => {
+    const controller = new AbortController();
+    setAlvo(null); setCarregando(true); setErro('');
+    async function carregar() {
+      if (!uuidValido(id)) throw new Error('Identificador inválido.');
+      if (tipo === 'doacao') {
+        const d = await chamada<Doacao>(`/doacoes/${encodeURIComponent(id)}`);
+        return { titulo: d.titulo, local: d.local, publicacao_id: d.publicacao_id };
+      }
+      if (tipo === 'conversa' && uuidValido(conversaId)) {
+        const c = await buscarConversa(conversaId);
+        if (c.publicacao.id !== id) throw new Error('A publicação não pertence à conversa.');
+        return { titulo: c.publicacao.titulo, local: c.publicacao.local, publicacao_id: c.publicacao.id };
+      }
+      if (tipo === 'pedido' || tipo === 'oferta' || tipo === 'campanha') {
+        const p = await consultarOportunidade(tipo, id, controller.signal);
+        return { titulo: p.titulo, local: p.local, publicacao_id: p.id };
+      }
+      throw new Error('Tipo de denúncia indisponível.');
+    }
+    void carregar().then((p) => { if (!controller.signal.aborted) setAlvo(p); })
+      .catch((e: unknown) => { if (!controller.signal.aborted) setErro(e instanceof Error ? e.message : 'Não foi possível consultar a publicação.'); })
+      .finally(() => { if (!controller.signal.aborted) setCarregando(false); });
+    return () => controller.abort();
+    // A tentativa explícita repete a mesma consulta após uma falha de rede.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tipo, id, conversaId, tentativa]));
+  const contextoPublico = alvo?.local ?? '';
   function voltar() {
-    if (publicacaoValida) {
-      router.dismissTo({ pathname: '/oportunidades/[tipo]/[id]', params: { tipo, id } });
-    } else if (publicacaoDaConversa && conversa) {
-      router.dismissTo({ pathname: '/conversa/[id]', params: { id: conversa.id } });
-    } else if (doacao) {
-      router.dismissTo({ pathname: '/doacoes/[id]/avaliar', params: { id: doacao.id } });
-    } else if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/principal/explorar');
-    }
+    if (router.canGoBack()) router.back();
+    else if (publicacaoValida) router.replace({ pathname: '/oportunidades/[tipo]/[id]', params: { tipo, id } });
+    else if (tipo === 'conversa' && uuidValido(conversaId)) router.replace({ pathname: '/conversa/[id]', params: { id: conversaId } });
+    else if (doacao && uuidValido(id)) router.replace({ pathname: '/doacao/[id]', params: { id } });
+    else router.replace('/principal/explorar');
   }
-
   function enviar() {
-    if (doacao) { setErro('Denúncia de doação indisponível no momento.'); return; }
-    if (!motivo) {
-      setErro('Selecione um motivo para a denúncia.');
-      return;
-    }
-    if (simularErro === '1' && !falhaSimulada) {
-      setFalhaSimulada(true);
-      setErro('Falha simulada ao enviar a denúncia. Tente novamente.');
-      return;
-    }
+    if (!alvo) return;
+    if (!motivo) { setErro('Selecione um motivo para a denúncia.'); return; }
     setErro('');
-    setEnviado(true);
+    const dados: DadosDenuncia = { publicacao_id: alvo.publicacao_id, motivo, descricao: detalhes };
+    if (doacao) dados.doacao_id = id;
+    else if (tipo === 'conversa') dados.conversa_id = conversaId;
+    void envio.enviar((signal) => denunciar(dados, signal));
   }
-
-  const podeDenunciar = !!alvo && !enviado && !doacao;
+  const podeDenunciar = !!alvo && !enviado;
 
   return (
     <FormularioFeedback
-      titulo={doacao ? 'Reportar irregularidade' : 'Reportar publicação'}
+      titulo="Reportar publicação"
       subtitulo={doacao
-        ? 'Conte por que esta doação parece suspeita, inadequada ou irregular.'
+        ? 'Esta denúncia será vinculada à publicação desta doação. Conte por que a publicação parece irregular.'
         : 'Conte por que esta publicação parece suspeita, inadequada ou irregular. Nossa equipe vai analisar.'}
-      erro={alvo ? erro : 'Publicação ou doação indisponível para denúncia.'}
-      sucesso={enviado ? 'Denúncia enviada na simulação.' : undefined}
+      erro={erro || envio.erro || undefined}
+      sucesso={enviado ? 'Denúncia registrada com sucesso.' : undefined}
       voltar={voltar}
       rodape={
         <>
-          {podeDenunciar ? <AppButton title="Enviar denúncia" variant="danger" onPress={enviar} /> : null}
+          {podeDenunciar ? <AppButton title={envio.enviando ? "Enviando…" : "Enviar denúncia"} variant="danger" onPress={enviar} disabled={envio.enviando} /> : null}
           <AppButton title={podeDenunciar ? 'Cancelar' : 'Voltar'} variant="outline" onPress={voltar} />
         </>
       }
     >
+      {carregando ? <Text style={estilosFeedback.ajuda}>Carregando publicação…</Text> : !alvo ? <AppButton title="Tentar novamente" variant="outline" onPress={() => setTentativa((n) => n + 1)} /> : null}
       {alvo ? (
         <View style={estilos.publicacao}>
           <View style={estilos.iconePublicacao}>
@@ -120,7 +124,7 @@ export default function DenunciarPublicacaoScreen() {
               return (
                 <Pressable
                   key={opcao}
-                  accessibilityRole="radio"
+                  disabled={envio.enviando} accessibilityRole="radio"
                   accessibilityState={{ checked: selecionado }}
                   style={[estilos.motivo, selecionado && estilos.escolhido]}
                   onPress={() => {
@@ -136,7 +140,7 @@ export default function DenunciarPublicacaoScreen() {
               );
             })}
           </View>
-          <CampoFeedback
+          <CampoFeedback editable={!envio.enviando}
             rotulo="Detalhes (opcional)"
             placeholder="Descreva o que aconteceu."
             valor={detalhes}

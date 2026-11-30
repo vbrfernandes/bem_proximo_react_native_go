@@ -52,7 +52,7 @@ function encontrar(no, predicado) {
  if(predicado(no)) return no;
  for(const filho of [no.props?.children].flat(Infinity)) { const achado=encontrar(filho,predicado); if(achado)return achado; }
 }
-function tela(arquivo, overrides={}) {
+function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,enviar:async()=>{}}) {
  const estados=[],refs=[],navegacoes=[],alertas=[]; let indice=0,ref=0,limpar;
  const jsx=(type,props,key)=>({type,props,key});
  let atual={...registro};
@@ -72,15 +72,17 @@ function tela(arquivo, overrides={}) {
   '@/modules/mensagens/components/Avatar':{Avatar:'Avatar'},
   '@/modules/mensagens/services/conversas':{},
   '@/modules/doacoes/service':{...servico(),useDoacoes:()=>({doacoes:[atual],recarregar:()=>{}}),...overrides},
+  '@/modules/feedback/service':{useContextoAvaliacao:()=>({contexto:{pode_avaliar:true}}),useEnvioFeedback:()=>feedback,avaliar:async()=>({id:'avaliacao'})},
+  '@/modules/feedback/AvaliacaoEnviada':{AvaliacaoEnviada:'AvaliacaoEnviada'},
   '@/styles/tokens':{UI:{},spacing:{}},'./doacoes.styles':{styles:{}},
   '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png':0,
  });
  return {navegacoes,alertas,atualizar:d=>{atual=d;},limpar:()=>limpar?.(),render:()=>{indice=ref=0;return api.default();}, renderFilho:()=>{indice=ref=0;const outer=api.default();indice=ref=0;return outer.type();}};
 }
-test('pular avaliação concluída vai ao histórico; envio permanece indisponível até #300',()=>{
+test('pular avaliação concluída vai ao histórico sem enviar feedback',()=>{
  const t=tela('app/doacoes/[id]/avaliar.tsx');t.atualizar({...registro,status:'CONCLUIDA'});
- const telaAtual=t.render();
- assert.equal(encontrar(telaAtual.props.rodape,n=>n.type==='AppButton').props.disabled,true);
+ const telaAtual=t.renderFilho();
+ assert.equal(encontrar(telaAtual.props.rodape,n=>n.type==='AppButton').props.disabled,false);
  encontrar(telaAtual.props.rodape,n=>n.type==='Pressable').props.onPress();
  assert.deepEqual(t.navegacoes,['/principal/perfil/historico']);assert.equal(t.alertas.length,0);
 });
@@ -116,6 +118,20 @@ test('início pendente não navega depois de invalidar o contexto',async()=>{
  t.renderFilho();t.limpar();resolver({doacao_id:registro.id,itens:[]});
  await new Promise(resolve=>setImmediate(resolve));
  assert.deepEqual(t.navegacoes,[]);
+});
+
+test('avaliação só confirma depois da persistência e bloqueia campos enquanto envia',async()=>{
+ let resolver;const pendente=new Promise(r=>{resolver=r;});
+ const feedback={enviando:false,enviado:false,enviar:async()=>{feedback.enviando=true;await pendente;feedback.enviado=true;feedback.enviando=false;}};
+ const t=tela('app/doacoes/[id]/avaliar.tsx',{},feedback);t.atualizar({...registro,status:'CONCLUIDA'});
+ encontrar(t.renderFilho(),n=>n.props?.accessibilityLabel==='5 estrelas').props.onPress();
+ encontrar(t.renderFilho().props.rodape,n=>n.type==='AppButton').props.onPress();
+ const durante=t.renderFilho();assert.equal(durante.props.sucesso,undefined);
+ assert.equal(encontrar(durante,n=>n.props?.accessibilityLabel==='5 estrelas').props.disabled,true);
+ assert.equal(encontrar(durante,n=>n.type==='CampoFeedback').props.editable,false);
+ resolver();await new Promise(r=>setImmediate(r));
+ assert.match(t.renderFilho().props.sucesso,/registrada com sucesso/);assert.deepEqual(t.navegacoes,[]);
+ encontrar(t.renderFilho().props.rodape,n=>n.type==='Pressable').props.onPress();assert.deepEqual(t.navegacoes,['/principal/perfil/historico']);
 });
 
 test('cancelamento sem acordo ou após combinação não inventa etapas nem entrega',()=>{

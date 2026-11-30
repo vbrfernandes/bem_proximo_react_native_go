@@ -675,6 +675,7 @@ class Avaliacao {
     +UUID id
     +Int nota
     +String comentario
+    +String[] feedback
     +DateTime criadaEm
 }
 
@@ -2303,7 +2304,7 @@ AVALIACAO (
     doacao_id           FK -> DOACAO.id NULL,
     nota,
     comentario          NULL,
-    feedback,
+    feedback            TEXT[] DEFAULT '{}',
     criada_em
 )
 ```
@@ -2324,9 +2325,11 @@ AVALIACAO (
 - cada avaliação possui um usuário avaliado;
 - `doacao_id` é opcional;
 - uma doação pode possuir avaliações associadas;
-- `comentario` é opcional, limitado a 2.000 caracteres;
-- `feedback` contém opções conforme o tipo de avaliação;
-- a avaliação é única por autor/instituição ou autor/doação.
+- `comentario` é opcional, até 2000 caracteres;
+- `feedback` guarda as opções selecionadas, conforme o alvo (contrato 13 do documento 15);
+- uma avaliação por autor/doação, quando `doacao_id` está preenchido;
+- uma avaliação institucional por autor/instituição, quando `doacao_id IS NULL`;
+- avaliações institucionais e de doações possuem consultas e agregações distintas.
 
 ---
 
@@ -3140,15 +3143,15 @@ O backend deverá controlar o saldo disponível em transação para impedir quan
 | `avaliado_id` | `UUID` | FK → `usuario.id` |
 | `doacao_id` | `UUID` | FK → `doacao.id`, opcional |
 | `nota` | `INTEGER` | `NOT NULL` |
-| `comentario` | `TEXT` | opcional, até 2.000 caracteres |
-| `feedback` | `TEXT[]` | `NOT NULL`, `DEFAULT '{}'`; opções conforme o tipo de avaliação |
+| `comentario` | `TEXT` | opcional, até 2000 caracteres |
+| `feedback` | `TEXT[]` | `NOT NULL DEFAULT '{}'`, opções conforme o alvo |
 | `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 
 ```sql
 CHECK (avaliador_id <> avaliado_id);
 ```
 
-A nota vai de 1 a 5. Com `doacao_id` nulo, a avaliação é institucional e única por autor/instituição; com doação, é única por autor/doação. O feedback aceita até três opções institucionais ou quatro de doação, sem elementos nulos. A API verifica elegibilidade e o destino avaliado.
+A nota é de 1 a 5. As restrições `chk_avaliacao_comentario_tamanho` e `chk_avaliacao_feedback` limitam o comentário e restringem as opções de feedback conforme o alvo. Índices únicos parciais garantem uma avaliação por autor/doação ou autor/instituição.
 
 ---
 
@@ -3164,7 +3167,7 @@ A nota vai de 1 a 5. Com `doacao_id` nulo, a avaliação é institucional e úni
 | `status` | `status_denuncia` | `DEFAULT 'PENDENTE'` |
 | `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 
-O motivo não pode estar vazio. A descrição aceita texto vazio, mas não `NULL`, e tem limite de 2.000 caracteres. O índice de reenvio apoia a identificação de denúncias repetidas pela API.
+O `motivo` é obrigatório e não pode estar vazio após remover espaços nas extremidades. A `descricao` aceita string vazia e até 2000 caracteres (`chk_denuncia_descricao_tamanho`). As tabelas `avaliacao` e `denuncia` possuem RLS habilitada e privilégios revogados para `PUBLIC`, `anon` e `authenticated`; a API Go valida autoria, autorização, elegibilidade e reenvio em transação, conforme a seção 13 do documento 15.
 
 ---
 
@@ -3242,6 +3245,10 @@ Esta relação apresenta **os índices efetivamente criados pelas migrations**, 
 | `idx_doacao_donatario_id` | `doacao(donatario_id)` | BTREE |
 | `idx_item_doacao_doacao_id` | `item_doacao(doacao_id)` | BTREE |
 | `idx_item_doacao_item_publicacao_id` | `item_doacao(item_publicacao_id)` | BTREE |
+| `uq_avaliacao_institucional_autor` | `avaliacao(avaliador_id, avaliado_id)` quando `doacao_id IS NULL` | UNIQUE BTREE parcial |
+| `uq_avaliacao_doacao_autor` | `avaliacao(avaliador_id, doacao_id)` quando `doacao_id IS NOT NULL` | UNIQUE BTREE parcial |
+| `idx_avaliacao_institucional_recente` | `avaliacao(avaliado_id, criada_em DESC, id DESC)` quando `doacao_id IS NULL` | BTREE parcial |
+| `idx_denuncia_reenvio` | `denuncia(usuario_id, publicacao_id, motivo)` | BTREE |
 | `idx_avaliacao_avaliado_id` | `avaliacao(avaliado_id)` | BTREE |
 | `idx_avaliacao_avaliador_id` | `avaliacao(avaliador_id)` | BTREE |
 | `idx_avaliacao_doacao_id` | `avaliacao(doacao_id)` | BTREE |
@@ -3400,7 +3407,7 @@ As migrations posteriores acrescentam endereço principal, catálogo fixo, motiv
 
 ## Tecnologias Utilizadas
 
-O **Bem Próximo** será um aplicativo móvel para Android e iOS. A arquitetura prevista combina o aplicativo em React Native, uma API REST em Go e os serviços de autenticação e banco de dados do Supabase. O backend já possui uma estrutura inicial e um endpoint de verificação de funcionamento (`/health`); as demais funcionalidades ainda serão implementadas.
+O **Bem Próximo** será um aplicativo móvel para Android e iOS. A arquitetura prevista combina o aplicativo em React Native, uma API REST em Go e os serviços de autenticação e banco de dados do Supabase. O backend possui o endpoint de verificação de funcionamento (`/health`) e os contratos de autenticação, perfis, publicações, oportunidades, conversas, doações, denúncias e avaliações descritos no documento 15.
 
 | Categoria                     | Tecnologia                                        | Utilização no projeto                                                                                                  |
 | ----------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

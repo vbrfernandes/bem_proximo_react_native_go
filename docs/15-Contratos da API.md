@@ -756,7 +756,7 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 - Publicações são exibidas somente quando a situação é `ATIVA` e a conta autora está `ATIVA`; os tipos são identificados pelas especializações `necessidade`, `oferta` e `campanha`.
 - Instituições são listadas apenas se a conta institucional está `ATIVA`. A consulta pública utiliza exclusivamente o nome fantasia, tipo de instituição e localidade aproximada do endereço principal. Se não houver principal, usa o primeiro endereço com CEP, por criação e ID. Publicações mantêm a localidade do endereço vinculado à publicação.
 - **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; nenhuma distância é inferida.
-- O perfil institucional retorna descrição vazia e consulta as avaliações persistidas, conforme a seção 11. O envio de avaliações fica desabilitado.
+- O perfil institucional retorna descrição vazia e consulta as avaliações institucionais persistidas, conforme as seções 11 e 13.
 - `ordem=proximidade` não é aceita nesta fase. Geolocalização/dados reais pertencem à #220.
 - Se a oportunidade foi concluída, cancelada, pausada ou removida, não aparece no catálogo público.
 
@@ -775,7 +775,7 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 - #219 e #220 podem reutilizar `src/mobile/mobile/src/modules/oportunidades/types.ts` e `service.ts`.
 - #222 deve persistir `publicacao` e a especialização correspondente antes de o registro aparecer nas consultas; precisa alinhar os nomes dos campos e os valores de situação.
 - A interface de filtros da #178 usa a consulta real. As telas de detalhe usam IDs persistidos e ainda serão conciliadas com o layout da #180. O contato depende da #224.
-- O card de instituição abre o perfil público da etapa 5 da #221. Na entrega integrada da tela 49, o envio fica desativado até a #226. Consulte a seção [Perfil público da instituição](#11-perfil-público-da-instituição) deste documento.
+- O card de instituição abre o perfil público da etapa 5 da #221. A tela 49 registra avaliações institucionais conforme a elegibilidade da seção 13. Consulte a seção [Perfil público da instituição](#11-perfil-público-da-instituição) deste documento.
 
 ### Testes e validações
 
@@ -798,18 +798,15 @@ Verificações técnicas: `go test ./...` em `src/backend` e `npx tsc --noEmit` 
 ### Contrato autenticado
 `GET /instituicoes/:id` com Bearer do Supabase Auth. `id` é UUID de `instituicao.usuario_cnpj_id`, igual ao ID do card de instituição em Explorar (#256).
 
-Resposta: `id`, `nome` (nome fantasia), `descricao` (string vazia), `tipo`, `localidade` (somente bairro/cidade/UF), `publicacoes` (até 30 itens de publicações **ATIVAS** do perfil) e `avaliacoes` (até 30 avaliações persistidas sem `doacao_id`). Resultados vazios retornam `[]`.
+Resposta: `id`, `nome` (nome fantasia), `descricao` (string vazia), `tipo`, `localidade` (somente bairro/cidade/UF), `publicacoes` (até 30 itens de publicações **ATIVAS** do perfil) e `avaliacoes` (até 30 avaliações institucionais recentes de autores ativos, sem `doacao_id`), `media_avaliacoes` e `total_avaliacoes` (agregados globais). Listas vazias retornam `[]`, média vazia retorna `null` e total vazio retorna `0`.
 
-Campos de publicações: `id`, `tipo`, `titulo`. Campos de avaliação: `id`, `nota`, `comentario`, `criada_em`. Não expor identidade de quem avaliou. Não devolver CPF, CNPJ, e-mail, telefone, nome de responsável, CEP, logradouro ou número.
+Campos de publicações: `id`, `tipo`, `titulo`. Campos de avaliação: `id`, `nota`, `comentario`, `feedback`, `criada_em`. Não expor identidade de quem avaliou. Não devolver CPF, CNPJ, e-mail, telefone, nome de responsável, CEP, logradouro ou número.
 
 Códigos: **200** perfil ativo, **401** sem sessão, **422** UUID inválido, **404** inexistente/inativo, **500** erro de banco. Dados e avaliações são lidos diretamente do PostgreSQL, nunca simulados.
 
-**Critério provisório para classificação institucional:** `avaliacao.doacao_id IS NULL` e `avaliado_id` é a instituição. A issue #226 deve manter/confirmar esse contrato ao implementar a gravação de avaliações institucionais, para distingui-las de avaliações de doação.
+**Classificação institucional:** `avaliacao.doacao_id IS NULL` e `avaliado_id` é a instituição. Avaliações de doação não entram nas consultas e agregações institucionais.
 
-**Tela 49:** apenas interface. O envio de avaliação fica desativado até a #226 e nunca cria um registro local fictício.
-
-### Dependência de integração
-Esta PR (#257) fica **baseada na branch da PR #256** enquanto a #256 não estiver incorporada na `release`; não duplicar serviços HTTP e tipos de oportunidades. Assim que a #256 for mesclada, a #257 poderá ser direcionada à `release` e manter sua mudança isolada.
+**Tela 49:** registra e recupera a avaliação própria pela API, conforme elegibilidade e contrato da seção 13.
 
 ### Validações
 - Testes de rota: 200, 401, 404, 422 e 500 em `perfil_instituicao_routes_test.go`.
@@ -865,9 +862,9 @@ Códigos: 401 sessão inválida; 403 FORBIDDEN conta indisponível; 404 DONATION
 
 ### Mobile e limites de escopo
 
-As rotas existentes são conciliadas preservando `/doacao/iniciar` e `/doacao/{id}` para início/acompanhamento, `/doacoes/{id}/confirmar` para confirmação e `/doacoes/{id}/avaliar` para a interface de avaliação com envio desabilitado. Todo parâmetro de acompanhamento/confirmar é UUID de doação. Histórico abre acompanhamento; início por detalhes abre/retoma a conversa real; chat → Combinar doação preserva a mesma conversa. Voltar mantém a pilha/origem quando disponível.
+As rotas existentes são conciliadas preservando `/doacao/iniciar` e `/doacao/{id}` para início/acompanhamento, `/doacoes/{id}/confirmar` para confirmação e `/doacoes/{id}/avaliar` para avaliação persistida da doação, conforme a seção 13. Todo parâmetro de acompanhamento/confirmar é UUID de doação. Histórico abre acompanhamento; início por detalhes abre/retoma a conversa real; chat → Combinar doação preserva a mesma conversa. Voltar mantém a pilha/origem quando disponível.
 
-A consulta recarrega ao ganhar foco e após mutações. Estado de consulta é isolado pela identidade da sessão; nenhuma doação, mensagem, confirmação ou histórico é gravado em mapas de simulação. A avaliação da issue 226 permanece desabilitada, inclusive por acesso direto à rota, sem mensagem de envio fictício. Não há implementação de avaliações ou denúncias nesta issue.
+A consulta recarrega ao ganhar foco e após mutações. Estado de consulta é isolado pela identidade da sessão; nenhuma doação, mensagem, confirmação ou histórico é gravado em mapas de simulação. Avaliações e denúncias utilizam os contratos da seção 13, sem envio fictício.
 
 Os contratos de publicações e as interfaces de confirmação/histórico são integrados à operação persistida de doação. A aplicação das migrations versionadas é parte da atualização do banco desta entrega.
 
@@ -878,3 +875,86 @@ Cada chave de início/retomada é persistida com autor, conversa, itens solicita
 No PUT de doação, `forma_entrega`, `data_combinada` e `observacao` omitidos preservam os valores atuais. Para modalidade e data, string vazia é limpeza explícita permitida somente na negociação ou ajuste da combinação; entrega, confirmação e cancelamento rejeitam campos de acordo diferentes dos persistidos; `null` não é aceito. A edição usa a versão original de abertura do formulário. Conflito recarrega o registro e mantém o rascunho. Salvar fica bloqueado até revisar os valores atuais e escolher explicitamente Reaplicar rascunho; essa ação atualiza somente a versão de referência, sem enviar a alteração. Uma nova atualização concorrente exige nova revisão.
 
 O detalhe público preserva condição e tamanho e apresenta a meta, a disponibilidade após reservas e a arrecadação por item/unidade. Somente doações concluídas contam como arrecadação; cancelamento libera reserva sem aumentar arrecadação.
+
+## 13. Denúncias e avaliações reais — INT-08 (#226)
+
+Todas as rotas abaixo exigem Bearer válido e conta `ATIVA`. A autoria é exclusivamente a identidade autenticada; campos `usuario_id`, `avaliador_id` e `avaliado_id` enviados pelo cliente são rejeitados. UUIDs reais e JSON estrito são obrigatórios. Não há gravação direta pelo cliente nas tabelas: RLS permanece habilitada e os privilégios de `PUBLIC`, `anon` e `authenticated` são revogados para `avaliacao` e `denuncia`. A API usa a conexão de backend já adotada no projeto.
+
+### 13.1 `POST /denuncias`
+
+```json
+{
+  "publicacao_id": "UUID da publicação",
+  "motivo": "Suspeita de golpe",
+  "descricao": "Relato opcional"
+}
+```
+
+- Motivos permitidos, conforme tela 34: `Suspeita de golpe`, `Conteúdo inadequado`, `Informação falsa ou desatualizada`, `Item não permitido`, `Outro`.
+- `descricao`: opcional, normalizada com trim, até 2000 caracteres; o formulário preserva seu limite visual de 500. O banco aceita string vazia, alinhando a restrição anterior ao formulário. Motivo e publicação são obrigatórios.
+- Publicação deve ser de outra conta ativa, estar `ATIVA` e, se campanha, não estar expirada em America/Sao_Paulo. Uma publicação encerrada pode ser reportada por participante autenticado de sua conversa ou doação: enviar **um** dos campos opcionais `conversa_id` ou `doacao_id`; a API verifica vínculo com a mesma publicação e participação. Contexto alheio é rejeitado mesmo se a publicação estiver visível.
+- Denúncia sempre pertence à publicação. O atalho da avaliação de doação explicita “Reportar publicação vinculada” e resolve `publicacao_id` pela doação real. Nunca usa UUID de doação como UUID de publicação. Não há denúncia autônoma de pessoa/doação neste contrato (RF-16).
+- Reenvio com mesmo autor, publicação, motivo e descrição normalizada retorna o mesmo registro, inclusive após resposta incerta e de forma concorrente. Relatos de conteúdos diferentes são registros distintos. A verificação é serializada por autor/publicação em transação; não muda status de relatos anteriores.
+- Resposta **200**: `{ "id": "UUID persistido" }`, somente depois do commit. Não há rota pública de listagem de denúncias, nem retorno de relatos ou identidades de terceiros.
+
+### 13.2 `POST /avaliacoes`
+
+Escolher exatamente um alvo:
+
+```json
+{
+  "doacao_id": "UUID da doação",
+  "nota": 5,
+  "comentario": "Opcional",
+  "feedback": ["Pontual", "Cordial"]
+}
+```
+
+Ou `instituicao_id` no lugar de `doacao_id`.
+
+- Nota inteira entre 1 e 5. Comentário opcional, trim, até 2000 caracteres (formulário: 500). `feedback` opcional, padrão `[]`, sem repetições, persistido integralmente; sua ordem não altera a identidade de um reenvio.
+- Doação: exige `CONCLUIDA`, autor participante e contraparte ativa. A API obtém doador/donatário pelo registro real da #225 e deriva `avaliado_id` como o outro participante. Cada participante pode registrar uma avaliação por doação. Feedbacks: `Pontual`, `Cordial`, `Item como descrito`, `Combinou bem`.
+- Instituição: exige cadastro institucional ativo, diferente do autor. Não exige doação anterior. Persiste `avaliado_id` da instituição e `doacao_id=NULL`. Uma avaliação institucional por par autor/instituição. Feedbacks: `Atendimento cordial`, `Informações claras`, `Boa organização`.
+- Reenvio idêntico retorna o mesmo ID. Uma segunda avaliação com conteúdo diferente para a mesma chave retorna **409**, sem sobrescrever a primeira. Não há edição de avaliação neste recorte. Índices únicos parciais e serialização transacional protegem duplicação/concorrência.
+- Resposta **200**: `{ "id": "UUID persistido" }`, somente depois do commit.
+
+### 13.3 Elegibilidade e recuperação da avaliação própria
+
+`GET /doacoes/{id}/avaliacao` e `GET /instituicoes/{id}/avaliacao` retornam:
+
+```json
+{
+  "pode_avaliar": false,
+  "avaliacao_id": "UUID já persistido",
+  "avaliacao": {
+    "id": "UUID já persistido",
+    "nota": 5,
+    "comentario": "Opcional",
+    "feedback": ["Pontual"]
+  }
+}
+```
+
+`avaliacao_id` e `avaliacao` são omitidos quando não há avaliação própria. Doação acessível ainda não concluída retorna `pode_avaliar=false`. A gravação sempre revalida elegibilidade, independentemente desta consulta. A avaliação recuperada é exclusivamente a do autor autenticado e reaparece ao reabrir a tela ou iniciar nova sessão.
+
+### 13.4 Perfil público institucional
+
+`GET /instituicoes/{id}` mantém a lista de até 30 avaliações recentes sem identidade do avaliador, acrescenta `feedback` em cada registro e retorna `media_avaliacoes` (`null` se vazio) e `total_avaliacoes` globais. Lista, média e total consideram somente autores ativos e `doacao_id IS NULL`. Avaliações de doações não entram no perfil institucional. A tela 18 recarrega ao receber foco após o envio na tela 49 e distingue a média global da amostra recente.
+
+### 13.5 Erros e comportamento mobile
+
+- **401** `UNAUTHENTICATED`: sessão ausente/inválida.
+- **403** `FORBIDDEN`: conta inativa, autoavaliação institucional ou denúncia da própria publicação.
+- **404** `FEEDBACK_TARGET_NOT_FOUND`: alvo inexistente/inativo/indisponível ou contexto privado sem autorização, sem distinguir existência de dados alheios.
+- **409** `FEEDBACK_CONFLICT`: doação não concluída ou avaliação já registrada com outro conteúdo.
+- **422** `VALIDATION_ERROR`: alvo/UUID/campos/nota/opções inválidos, ambos os alvos ou campos de autoria enviados.
+- **400** `BAD_REQUEST`: corpo ausente, grande demais ou Content-Type incompatível.
+- **500** `INTERNAL_ERROR`: falha interna, sem dados do banco na resposta.
+
+Formulários preservam navegação, Pular e retorno. Envio é protegido contra toque duplo, tem timeout de 15 segundos e ignora respostas após perda de foco/troca de alvo/sessão. Erro ou resposta sem UUID persistido nunca gera sucesso; após falha incerta, repetir o mesmo conteúdo é seguro. Sem mocks ou sucesso local fictício.
+
+### 13.6 Entrega e validação
+
+Migration versionada `20261128220855_integrar_denuncias_avaliacoes.sql`. Não remove duplicatas históricas: caso existam, a criação de índices únicos falha e exige conciliação explícita antes da aplicação. Não aplicar migrations ou fixtures no Supabase compartilhado durante os testes.
+
+A entrega da #226 é a implementação dos três recortes, contratos e verificações técnicas relevantes. CT-25, roteiro institucional e homologação Android/iOS ficam na issue de CT e não são requisitos para concluir esta implementação, conforme alinhamento de 28/11/2026. Não interpretar implementação concluída como implantação ou homologação executada.

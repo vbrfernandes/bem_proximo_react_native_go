@@ -43,11 +43,9 @@ test('conflito não é apresentado como sucesso', async () => {
  const s=servico(async()=>({ok:false,erro:{codigo:'DONATION_CONFLICT'}}));
  await assert.rejects(s.alterarDoacao(registro,'CANCELADA'),/Recarregue/);
 });
-test('etapas concluídas e canceladas não permanecem em andamento', () => {
+test('etapas concluídas não permanecem em andamento', () => {
  const s=servico();
  for(let i=0;i<4;i++) assert.equal(s.situacaoEtapaDoacao('CONCLUIDA',3,i),'Concluído');
- assert.equal(s.situacaoEtapaDoacao('CANCELADA',1,0),'Concluído');
- for(let i=1;i<4;i++) assert.equal(s.situacaoEtapaDoacao('CANCELADA',1,i),'Cancelado');
 });
 function encontrar(no, predicado) {
  if (!no || typeof no !== 'object') return;
@@ -134,4 +132,21 @@ test('avaliação só confirma depois da persistência e bloqueia campos enquant
  resolver();await new Promise(r=>setImmediate(r));
  assert.match(t.renderFilho().props.sucesso,/registrada com sucesso/);assert.deepEqual(t.navegacoes,[]);
  encontrar(t.renderFilho().props.rodape,n=>n.type==='Pressable').props.onPress();assert.deepEqual(t.navegacoes,['/principal/perfil/historico']);
+});
+
+test('cancelamento sem acordo ou após combinação não inventa etapas nem entrega',()=>{
+ const t=tela('modules/doacoes/screens/DetalhesDoacaoScreen.tsx');
+ for(const acordo of [{forma_entrega:'',data_combinada:''},{forma_entrega:registro.forma_entrega,data_combinada:registro.data_combinada}]){
+  t.atualizar({...registro,...acordo,status:'CANCELADA'});
+  const arvore=t.render();
+  assert.ok(encontrar(arvore,n=>n.props?.children==='Doação cancelada. A etapa anterior ao cancelamento não está disponível no histórico.'));
+  assert.ok(encontrar(arvore,n=>n.props?.children==='Doação cancelada. Não é possível alterar a combinação.'));
+  assert.equal(encontrar(arvore,n=>n.props?.children==='Entrega registrada. A combinação está preservada no histórico.'),undefined);
+  assert.equal(encontrar(arvore,n=>n.props?.children==='Cancelado'),undefined);
+  assert.equal(encontrar(arvore,n=>n.props?.title==='Alterar combinação'),undefined);
+ }
+ for(const status of ['AGUARDANDO_CONFIRMACAO','CONCLUIDA']){
+  t.atualizar({...registro,status});
+  assert.ok(encontrar(t.render(),n=>n.props?.children==='Entrega registrada. A combinação está preservada no histórico.'));
+ }
 });

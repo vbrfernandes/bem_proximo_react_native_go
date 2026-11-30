@@ -1,6 +1,6 @@
 # Scripts SQL DML — DOC-BD01 / issue #120
 
-Esta pasta apresenta exemplos **DML** (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) para as estruturas da Etapa 3 do Bem Próximo. O **DDL** permanece exclusivamente nas migrations de `src/supabase/migrations/`; estes exemplos nao criam nem alteram tabelas.
+Esta pasta apresenta exemplos **DML** (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) para as estruturas da Etapa 4 do Bem Próximo. O **DDL** permanece exclusivamente nas migrations de `src/supabase/migrations/`; estes exemplos nao criam nem alteram tabelas.
 
 ## Seguranca e pre-requisitos
 
@@ -15,9 +15,9 @@ Esta pasta apresenta exemplos **DML** (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) p
 
 | Ordem | Arquivo | Cenarios |
 | --- | --- | --- |
-| 1 | `01_contas_enderecos.sql` | PF, PJ, instituicao, endereco, consulta e edicao de perfil, exclusao de endereco |
-| 2 | `02_catalogo_publicacoes.sql` | Categoria e item; publicacao, necessidade, oferta, campanha, itens de publicacao, consulta, atualizacao e exclusao |
-| 3 | `03_interacoes.sql` | Conversa, participantes, mensagem, doacao, item de doacao, denuncia, avaliacao e operacoes DML |
+| 1 | `01_contas_enderecos.sql` | PF, PJ, instituição, edição de perfil, troca de endereço principal, preferências, exclusão lógica e DELETE de endereço |
+| 2 | `02_catalogo_publicacoes.sql` | Catálogo, publicações e itens; cancelamento com motivo, histórico e DELETE com cascata |
+| 3 | `03_interacoes.sql` | Conversas, mensagens, negociação e confirmação; início de doação, denúncias, avaliações e duplicidade |
 
 As operacoes de publicacoes e interacoes mostram o **modelo fisico**, nao comprovam que suas telas ou rotas HTTP ja foram finalizadas. Para cadastro e perfil, os repositórios Go e respectivos testes de integracao estao em `src/backend/internal/usuarios` e `src/backend/internal/perfil`.
 
@@ -44,3 +44,9 @@ done
 - `OK: interacoes testadas com ROLLBACK`.
 
 A verificacao de seguranca de funcoes, grants e triggers tambem foi aprovada na mesma execucao.
+
+## Validação local — 29/11/2026
+
+As 27 migrations, os três DML revisados e `src/supabase/tests/security_functions.sql` foram executados com `ON_ERROR_STOP=1` em PostgreSQL/PostGIS descartável (`postgis/postgis:17-3.6`), usando as fixtures da CI. Os três scripts concluíram com `OK` após `ROLLBACK`; a regressão de segurança também passou. Nenhum DML foi executado no banco compartilhado.
+
+Os exemplos demonstram persistência e restrições do banco. Autorização, elegibilidade, transições e controle de saldo da API exigem seus próprios testes.

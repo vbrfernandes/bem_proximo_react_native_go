@@ -1434,6 +1434,10 @@ erDiagram
         DECIMAL latitude "opcional"
         DECIMAL longitude "opcional"
         GEOGRAPHY localizacao "gerada automaticamente"
+        BOOLEAN principal
+        TIMESTAMPTZ criado_em
+        TIMESTAMPTZ geocodificar_apos
+        TIMESTAMPTZ geocodificado_em "opcional"
     }
 
 
@@ -1665,6 +1669,42 @@ erDiagram
     USUARIO ||--o{ DENUNCIA : "registra"
 
     PUBLICACAO ||--o{ DENUNCIA : "recebe"
+
+    INICIO_DOACAO {
+        UUID id PK
+        UUID usuario_id FK
+        UUID conversa_id FK
+        UUID doacao_id FK
+        JSONB itens
+    }
+    PREFERENCIA_LOCALIZACAO {
+        UUID usuario_id PK, FK
+        BOOLEAN usar_localizacao
+        BOOLEAN aparecer_mapa
+        TIMESTAMPTZ atualizado_em
+    }
+    GEOCODIFICACAO_COTA {
+        TEXT provedor PK
+        DATE dia PK
+        INT solicitacoes
+        TIMESTAMPTZ ultima_solicitacao
+    }
+    PUBLICACAO_EVENTO {
+        BIGINT id PK
+        UUID publicacao_id FK
+        TEXT tipo
+        StatusPublicacao status_anterior
+        StatusPublicacao status_novo
+        TEXT situacao_anterior
+        TEXT situacao_nova
+        TIMESTAMPTZ registrado_em
+        TEXT motivo
+    }
+    USUARIO ||--o{ INICIO_DOACAO : "solicita"
+    CONVERSA ||--o{ INICIO_DOACAO : "identifica"
+    DOACAO ||--o{ INICIO_DOACAO : "retoma"
+    USUARIO ||--o| PREFERENCIA_LOCALIZACAO : "configura"
+    PUBLICACAO ||--o{ PUBLICACAO_EVENTO : "registra"
 ```
 
 ### Como interpretar as cardinalidades
@@ -1868,6 +1908,10 @@ ENDERECO (
     estado,
     latitude            NULL,
     longitude           NULL,
+    principal,
+    criado_em,
+    geocodificar_apos,
+    geocodificado_em      NULL,
     localizacao          GERADA
 )
 ```
@@ -1884,7 +1928,8 @@ ENDERECO (
 
 - cada endereço pertence a um único usuário;
 - um usuário pode possuir vários endereços;
-- `complemento`, `latitude` e `longitude` são opcionais;
+- `cep`, `logradouro`, `numero`, `complemento`, `latitude` e `longitude` são opcionais;
+- cada usuário tem no máximo um endereço principal;
 - `localizacao` é gerada pelo PostGIS quando latitude e longitude são informadas.
 
 ---
@@ -2380,7 +2425,7 @@ Entre eles estão:
 - `USUARIO.email`;
 - `USUARIO_CPF.cpf`;
 - `USUARIO_CNPJ.cnpj`;
-- `DOACAO.conversa_id`, quando informado;
+- `DOACAO.conversa_id`, para doações em andamento;
 - a combinação (`conversa_id`, `usuario_id`) em `CONVERSA_PARTICIPANTE`.
 
 ---
@@ -2473,6 +2518,8 @@ No modelo físico PostgreSQL, essas restrições poderão ser implementadas util
 
 ---
 
+As tabelas de apoio `INICIO_DOACAO`, `PREFERENCIA_LOCALIZACAO`, `GEOCODIFICACAO_COTA` e `PUBLICACAO_EVENTO` e suas restrições estão detalhadas no Modelo Físico abaixo.
+
 ### Representação Consolidada
 
 De forma resumida, o Esquema Relacional do **Bem Próximo** pode ser representado da seguinte maneira:
@@ -2519,6 +2566,10 @@ ENDERECO(
     estado,
     latitude,
     longitude,
+    principal,
+    criado_em,
+    geocodificar_apos,
+    geocodificado_em,
     localizacao
 )
 
@@ -2661,6 +2712,8 @@ Além de documentar tabelas e tipos, este documento registra decisões de implem
 > Este documento deve ser utilizado como fonte de referência durante a manutenção das migrations SQL, das estruturas de acesso a dados do backend e das futuras migrations do projeto.
 
 ---
+
+Conferência de 29/11/2026: 27 migrations registradas no banco. Os arquivos já aplicados de doações, avaliações, localização e histórico foram preservados com o conteúdo original. A presença do esquema não comprova a conclusão das integrações do aplicativo.
 
 ## Tecnologias e padrões
 
@@ -2871,16 +2924,22 @@ As tabelas `campanha` e `denuncia` são criadas pela migration `20261030161542_c
 |---|---|---|
 | `id` | `UUID` | PK |
 | `usuario_id` | `UUID` | FK → `usuario.id` |
-| `cep` | `VARCHAR(8)` | `NOT NULL` |
-| `logradouro` | `VARCHAR(200)` | `NOT NULL` |
-| `numero` | `VARCHAR(20)` | `NOT NULL` |
+| `cep` | `VARCHAR(8)` | opcional; oito dígitos quando informado |
+| `logradouro` | `VARCHAR(200)` | opcional |
+| `numero` | `VARCHAR(20)` | opcional |
 | `complemento` | `VARCHAR(100)` | opcional |
 | `bairro` | `VARCHAR(100)` | `NOT NULL` |
 | `cidade` | `VARCHAR(100)` | `NOT NULL` |
 | `estado` | `CHAR(2)` | `NOT NULL` |
 | `latitude` | `NUMERIC(9,6)` | opcional |
 | `longitude` | `NUMERIC(9,6)` | opcional |
-| `localizacao` | `GEOGRAPHY(POINT,4326)` | gerada automaticamente a partir de latitude e longitude quando ambas estão informadas |
+| `localizacao` | `GEOGRAPHY(POINT,4326)` | gerada a partir das coordenadas |
+| `principal` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE`; no máximo um por usuário |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+| `geocodificar_apos` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+| `geocodificado_em` | `TIMESTAMPTZ` | opcional |
+
+Alterar os dados do endereço invalida as coordenadas e agenda nova geocodificação. Coordenadas de pessoas físicas são privadas.
 
 ### Restrições
 
@@ -2903,6 +2962,7 @@ CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180);
 | `status` | `status_publicacao` | `DEFAULT 'ATIVA'` |
 | `criado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 | `atualizado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
+| `motivo_cancelamento` | `VARCHAR(150)` | opcional; não vazio e somente com status `CANCELADA` |
 
 ---
 
@@ -3041,6 +3101,8 @@ CHECK (length(trim(conteudo)) > 0);
 | `confirmada_em` | `TIMESTAMPTZ` | opcional |
 | `concluida_em` | `TIMESTAMPTZ` | opcional |
 
+Uma conversa admite novas doações após o encerramento da anterior. A API valida participantes, saldo e transições de situação.
+
 ```sql
 CHECK (doador_id <> donatario_id);
 CHECK (versao > 0);
@@ -3109,9 +3171,63 @@ O `motivo` é obrigatório e não pode estar vazio após remover espaços nas ex
 
 ---
 
+## `inicio_doacao`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | `UUID` | PK; identificador da solicitação |
+| `usuario_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
+| `conversa_id` | `UUID` | `NOT NULL`, FK → `conversa.id` |
+| `doacao_id` | `UUID` | `NOT NULL`, FK → `doacao.id` |
+| `itens` | `JSONB` | `NOT NULL`, array |
+
+Relaciona solicitações à negociação criada ou retomada, evitando duplicação por repetição de envio.
+
+## `preferencia_localizacao`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `usuario_id` | `UUID` | PK, FK → `usuario.id`, `ON DELETE CASCADE` |
+| `usar_localizacao` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` |
+| `aparecer_mapa` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` |
+| `atualizado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+As duas preferências são independentes.
+
+## `geocodificacao_cota`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `provedor` | `TEXT` | PK composta, somente `geoapify` |
+| `dia` | `DATE` | PK composta |
+| `solicitacoes` | `INTEGER` | `NOT NULL`, maior ou igual a zero |
+| `ultima_solicitacao` | `TIMESTAMPTZ` | `NOT NULL` |
+
+Contador operacional diário, sem endereços ou coordenadas.
+
+## `publicacao_evento`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | `BIGINT` | PK, identidade gerada automaticamente |
+| `publicacao_id` | `UUID` | `NOT NULL`, FK → `publicacao.id`, `ON DELETE CASCADE` |
+| `tipo` | `TEXT` | `CRIACAO`, `STATUS`, `SITUACAO` ou `CRIACAO_LEGADA` |
+| `status_anterior`, `status_novo` | `status_publicacao` | opcionais conforme o tipo |
+| `situacao_anterior`, `situacao_nova` | `TEXT` | status da publicação ou `EM_ANDAMENTO`, conforme o evento |
+| `registrado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT clock_timestamp()` |
+| `motivo` | `TEXT` | opcional, somente para cancelamento |
+
+O trigger registra criação e mudança de status; o registro pela API das mudanças de situação derivadas de doações depende da integração da PR #306. Registros legados preservam a data de criação sem inventar transições anteriores. Há no máximo um evento de criação por publicação.
+
+### Acesso às estruturas da Etapa 4
+
+As novas tabelas usam RLS e não permitem acesso direto por `anon` ou `authenticated`. Doações, itens de doação, avaliações e denúncias também têm acesso direto revogado; as operações passam pela API autenticada.
+
+---
+
 # Índices principais
 
-Esta relação apresenta **os índices efetivamente criados pelas migrations**, usando os nomes reais do banco (sem renomear índices existentes). Os índices de PK e de restrições `UNIQUE` são criados automaticamente pelo PostgreSQL e não estão repetidos aqui.
+Esta relação apresenta **os índices efetivamente criados pelas migrations**, usando os nomes reais do banco (sem renomear índices existentes). Os índices de PK e de restrições `UNIQUE` são criados automaticamente pelo PostgreSQL e não estão repetidos aqui; os índices únicos parciais ou por expressão estão incluídos.
 
 | Índice | Tabela e coluna(s) | Método |
 |---|---|---|
@@ -3138,6 +3254,17 @@ Esta relação apresenta **os índices efetivamente criados pelas migrations**, 
 | `idx_avaliacao_doacao_id` | `avaliacao(doacao_id)` | BTREE |
 | `idx_denuncia_usuario_id` | `denuncia(usuario_id)` | BTREE |
 | `idx_denuncia_publicacao_id` | `denuncia(publicacao_id)` | BTREE |
+| `uq_endereco_principal_por_usuario` | `endereco(usuario_id) WHERE principal` | BTREE único |
+| `idx_endereco_geocodificar` | `endereco(geocodificar_apos) WHERE geocodificado_em IS NULL` | BTREE |
+| `uq_categoria_nome` | `categoria(LOWER(nome))` | BTREE único |
+| `uq_item_categoria_nome` | `item(categoria_id, LOWER(nome))` | BTREE único |
+| `uq_doacao_conversa_em_andamento` | `doacao(conversa_id)` nos três estados em andamento | BTREE único |
+| `uq_avaliacao_institucional_autor` | `avaliacao(avaliador_id, avaliado_id) WHERE doacao_id IS NULL` | BTREE único |
+| `uq_avaliacao_doacao_autor` | `avaliacao(avaliador_id, doacao_id) WHERE doacao_id IS NOT NULL` | BTREE único |
+| `idx_avaliacao_institucional_recente` | `avaliacao(avaliado_id, criada_em DESC, id DESC) WHERE doacao_id IS NULL` | BTREE |
+| `idx_denuncia_reenvio` | `denuncia(usuario_id, publicacao_id, motivo)` | BTREE |
+| `idx_publicacao_evento_ordem` | `publicacao_evento(publicacao_id, id)` | BTREE |
+| `idx_publicacao_evento_criacao` | `publicacao_evento(publicacao_id)` para criação atual ou legada | BTREE único |
 
 Os índices `idx_conversa_publicacao_id`, `idx_conversa_participante_usuario_id` e `idx_mensagem_conversa_enviada_em` constavam na proposta anterior, mas **não estão criados nas migrations atuais**. Devem ser considerados somente em uma etapa de otimização, após avaliação das consultas reais.
 
@@ -3272,6 +3399,8 @@ USING GIST(localizacao);
 24. Triggers
 ```
 
+As migrations posteriores acrescentam endereço principal, catálogo fixo, motivo de cancelamento, dados de negociação e `inicio_doacao`, feedback e índices de avaliações, preferências/geocodificação e `publicacao_evento`.
+
 ---
 
 
@@ -3378,5 +3507,3 @@ Para garantir que as subcaracterísticas selecionadas sejam atendidas, algumas m
 - Taxa de compatibilidade operacional: Percentual de execução estável do aplicativo nas versões suportadas do Android e iOS.
 
 Ao adotar essas práticas e acompanhar continuamente essas métricas, o Bem Próximo garantirá um alto padrão de qualidade, proporcionando aos usuários uma experiência confiável, segura e eficiente no apoio a causas sociais.
-
-O campo opcional `PUBLICACAO.motivo_cancelamento` registra o motivo informado pelo responsável ao cancelar, sem excluir a publicação ou alterar doações vinculadas.

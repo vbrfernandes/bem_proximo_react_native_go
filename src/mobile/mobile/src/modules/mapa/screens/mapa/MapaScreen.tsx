@@ -41,6 +41,31 @@ const origemMapa = "https://bemproximo.local/";
 const identificacao =
   "BemProximo/1.0 (+https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo)";
 
+type RespostaMapa = {
+  chave: string;
+  grupo: string;
+  dados: Oportunidade[];
+  proxima: number | null;
+  erro: string | null;
+};
+
+export function respostaMapaComErro(
+  antes: RespostaMapa,
+  pagina: number,
+  chave: string,
+  grupo: string,
+  erro: unknown,
+): RespostaMapa {
+  const manter = pagina !== 1 && antes.grupo === grupo;
+  return {
+    dados: manter ? antes.dados : [],
+    proxima: manter ? antes.proxima : null,
+    chave,
+    grupo,
+    erro: erro instanceof Error ? erro.message : "Não foi possível consultar o mapa.",
+  };
+}
+
 export default function MapaScreen() {
   const {
     preferencias,
@@ -49,13 +74,7 @@ export default function MapaScreen() {
     erro: erroGPS,
     carregando: lendoPreferencias,
   } = useLocalizacao();
-  const [resposta, setResposta] = useState<{
-    chave: string;
-    grupo: string;
-    dados: Oportunidade[];
-    proxima: number | null;
-    erro: string | null;
-  }>({ chave: "", grupo: "", dados: [], proxima: null, erro: null });
+  const [resposta, setResposta] = useState<RespostaMapa>({ chave: "", grupo: "", dados: [], proxima: null, erro: null });
   const [paginacao, setPaginacao] = useState({ grupo: "", numero: 1 });
   const [filtros, setFiltros] = useState<OpcoesFiltros>({
     ...filtrosIniciais,
@@ -162,18 +181,11 @@ export default function MapaScreen() {
         }));
       })
       .catch((e) => {
-        if (!controller.signal.aborted)
-          setResposta((antes) => ({
-            ...antes,
-            dados: antes.grupo === grupo ? antes.dados : [],
-            proxima: antes.grupo === grupo ? antes.proxima : null,
-            chave: chaveConsulta,
-            grupo,
-            erro:
-              e instanceof Error
-                ? e.message
-                : "Não foi possível consultar o mapa.",
-          }));
+        if (controller.signal.aborted) return;
+        if (pagina === 1) setSelecionadaId(null);
+        setResposta((antes) =>
+          respostaMapaComErro(antes, pagina, chaveConsulta, grupo, e),
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) bloqueioPagina.current = false;

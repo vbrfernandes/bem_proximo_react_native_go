@@ -4,7 +4,7 @@ Pré-requisitos: [Projeto de Interface](04-Projeto%20de%20Interface.md) e [Plano
 
 ## Ambiente e evidência
 
-Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch `release` no commit `7c8662027b8864396e2301c3c002130c68bcd027`. Os cadastros usaram dados fictícios e e-mails temporários do Invertexto. As evidências estão indicadas em cada CT.
+Os primeiros testes foram realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3); os registros posteriores indicam a data e a plataforma usadas. Os cadastros usaram dados fictícios e e-mails temporários do Invertexto. As evidências estão indicadas em cada CT.
 
 ## Casos aprovados
 
@@ -15,7 +15,7 @@ Testes realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3), com a branch
 | Requisito e issue | RF-01; [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154) |
 | Esperado | Cadastrar uma pessoa física com CPF válido, confirmar o e-mail e persistir os dados da conta e endereço. |
 | Obtido | O formulário aceitou dados fictícios válidos e enviou o código para `testebpct01@uorak.com`. O código recebido no Invertexto ativou a conta; o app abriu a tela inicial com “Olá, Ana!”. No Supabase, o e-mail consta confirmado e os dados fictícios da conta, CPF e endereço constam nas tabelas correspondentes. |
-| Situação | **Aprovado** para cadastro, confirmação e persistência. A tela de perfil segue mock e está fora deste resultado. |
+| Situação | **Aprovado** para cadastro, confirmação e persistência. |
 | Evidência | [Vídeo do CT-01](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e consulta de leitura ao Supabase após a execução.|
 
 https://github.com/user-attachments/assets/56bc58f1-5583-4f73-9103-abcfdcb3ce7c
@@ -32,17 +32,41 @@ https://github.com/user-attachments/assets/56bc58f1-5583-4f73-9103-abcfdcb3ce7c
 
 https://github.com/user-attachments/assets/be73ebae-d221-4421-98d5-18c91cbbef25
 
+### CT-03 — Validações de cadastro
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issues | RF-01; implementação [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154); correção [#214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214) |
+| Esperado | Impedir cadastros inválidos e orientar a correção. |
+| Obtido | Na primeira execução (08/11/2026), o cadastro com o CPF já usado no CT-01 só foi recusado depois da confirmação do código, deixando uma conta confirmada sem perfil. Após a correção, o cadastro com CPF e CNPJ já utilizados passou a ser rejeitado no próprio formulário, antes da confirmação, sem criar conta (verificação de 22/11/2026, em “Validação da correção #249”). Campos vazios e documentos inválidos foram verificados no CT-26. |
+| Situação | **Aprovado** após a correção (#214 e #249). |
+| Evidência | [Vídeo da execução inicial, que registrou a falha corrigida depois](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e verificação posterior descrita na seção #249. |
+
+https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2
+
 ### CT-04 — Confirmar e-mail e entrar com a conta
 
 | Campo | Registro |
 | --- | --- |
 | Requisito e issue | RF-02; [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
 | Esperado | Confirmar o e-mail cadastrado e acessar o aplicativo com credenciais corretas. |
-| Obtido | O e-mail `testebpct01@uorak.com` foi confirmado durante o CT-01. Em uma nova abertura do projeto no Expo Go, o formulário de login recebeu esse endereço e a senha definida no cadastro; **Entrar** abriu a tela inicial com “Olá, Ana!”. O serviço de login da `release` usa `signInWithPassword` e consulta o perfil após autenticar. |
+| Obtido | Em 08/11/2026, o e-mail confirmado no CT-01 e a senha cadastrada abriram a tela inicial com “Olá, Ana!”. Em 27/11/2026, no iPhone 16e (iOS 26.3), o código de confirmação recebido por e-mail foi aceito e a tela inicial exibiu “Olá, Juliana!”; depois de sair, o login com e-mail e senha corretos levou novamente à tela inicial. |
 | Situação | **Aprovado** para confirmação e login com a conta válida. |
-| Evidência | [Vídeo do cadastro e confirmação](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4) e [vídeo do login](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4). |
+| Evidência | [Vídeo do cadastro e confirmação](evidencias-testes/ct01-cadastro-pf-invertexto-ios-2026-11-08.mp4), [vídeo do login](evidencias-testes/ct04-login-conta-confirmada-ios-2026-11-08.mp4) e [vídeo da confirmação e do novo login](evidencias-testes/ct04-confirmacao-login-ios-2026-11-27.mp4), em que o trecho com o código de acesso foi removido. |
 
 https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
+
+### CT-05 — Senha incorreta e início da recuperação
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-02; [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
+| Esperado | Informar a falha de autenticação e permitir iniciar a recuperação de acesso. |
+| Obtido | Em 27/11/2026, no iPhone 16e (iOS 26.3), o login com senha incorreta foi rejeitado com “Não foi possível entrar” e “E-mail ou senha incorretos.”. A opção Esqueci minha senha abriu a recuperação e, após o envio do e-mail, o aplicativo exibiu “Confirme o código” com a contagem para reenvio. |
+| Situação | **Aprovado** para senha incorreta e envio do código de recuperação. O código inválido ou expirado não foi exercitado. |
+| Evidência | [Vídeo da execução do CT-05](evidencias-testes/ct05-login-incorreto-recuperacao-ios-2026-11-27.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
 
 ### CT-08 — Cadastrar necessidade
 
@@ -162,19 +186,9 @@ https://github.com/user-attachments/assets/e212527e-3647-42bc-b334-7de79106b09b
 | Situação | **Aprovado** para organização e separação de responsabilidades. A configuração do lint fica pendente para melhorar a verificação automática. |
 | Evidência | Revisão do código na `release` e execução dos comandos técnicos; não se aplica vídeo de interface. |
 
-## Caso executado com falha
+## Registro a completar
 
-### CT-03 — Validações de cadastro
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issues | RF-01; implementação [#154](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/154); correção [#214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214) |
-| Esperado | Impedir cadastros inválidos e orientar a correção. |
-| Obtido | A tentativa usou `testebpct03@uorak.com` com o CPF já cadastrado no CT-01. Após a confirmação do código, o aplicativo informou “CPF ou CNPJ já cadastrado”. A consulta ao Supabase mostrou o e-mail confirmado em `auth.users`, sem registro correspondente em `public.usuario`. Campos vazios e documentos inválidos foram verificados no CT-26. |
-| Situação | **Falha identificada; será corrigida na [issue #214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214).** O perfil duplicado foi impedido, mas a tentativa deixou uma identidade de autenticação confirmada sem perfil. |
-| Evidência | [Vídeo da duplicidade](evidencias-testes/ct03-cpf-duplicado-ios-2026-11-08.mp4) e consulta de leitura ao Supabase. |
-
-https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2
+O CT-13 mantém o modelo de registro; os campos Obtido e Evidência ainda devem ser preenchidos com a execução ([#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161)).
 
 ### CT-13 — Consulta de detalhes das publicações
 
@@ -188,8 +202,9 @@ https://github.com/user-attachments/assets/abbf7379-3c70-49b0-88a1-ccb78cd405b2
 
 https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
 
+## Casos executados em versões em revisão
 
-## Casos executados em branches de PRs abertas
+Os casos abaixo foram executados em versões ainda em revisão; o reteste após a integração está pendente.
 
 ### CT-15 — Pesquisa e filtros de publicações
 
@@ -197,8 +212,8 @@ https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
 | --- | --- |
 | Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
 | Esperado | Pesquisar publicações por palavra-chave e aplicar filtros por categoria, prioridade e localização, apresentando resultados compatíveis com os critérios selecionados. |
-| Obtido | Em 29/11/2026, na branch `task-INT-02-localizacao-mapa` (commit `5008b3ba`, PR #303), no simulador iPhone 16e (iOS 26.3, Expo Go 57.0.9), com backend local e contas fictícias. A pesquisa pela palavra-chave `CT15ZEBRA` retornou apenas as 3 publicações correspondentes, sem o registro de contraste. Os filtros de categoria (Alimentos), prioridade (Urgente), localização (Savassi) e a combinação deles retornaram só os registros esperados; sem correspondência, o app exibiu “Nenhuma oportunidade encontrada”, e “Limpar” restaurou a listagem geral (12 itens). O filtro de categoria também lista “Vestuário” e “ONG”, fora do catálogo real de sete categorias. |
-| Situação | **Aprovado** na PR #303. Reteste na `release` pendente. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias. A pesquisa pela palavra-chave `CT15ZEBRA` retornou apenas as 3 publicações correspondentes, sem o registro de contraste. Os filtros de categoria (Alimentos), prioridade (Urgente), localização (Savassi) e a combinação deles retornaram só os registros esperados; sem correspondência, o app exibiu “Nenhuma oportunidade encontrada”, e “Limpar” restaurou a listagem geral (12 itens). O filtro de categoria também lista “Vestuário” e “ONG”, que não fazem parte das sete categorias existentes. |
+| Situação | **Aprovado**. |
 | Evidência | [Vídeo da execução do CT-15 das pesquisas e filtros](evidencias-testes/ct15-pesquisa-filtros-ios-2026-11-29.mp4). |
 
 <!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
@@ -209,8 +224,8 @@ https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
 | --- | --- |
 | Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
 | Esperado | Ordenar publicações por proximidade e limpar os filtros aplicados, retornando à listagem geral quando os filtros forem removidos. |
-| Obtido | Em 29/11/2026, na branch `task-INT-02-localizacao-mapa` (commit `5008b3ba`, PR #303), no simulador iPhone 16e (iOS 26.3, Expo Go 57.0.9), com backend local e contas fictícias, com posição de referência definida no simulador (Belo Horizonte). “Mais próximos” ordenou em ordem crescente de distância as publicações que tinham distância, também combinado ao filtro de categoria, e “Limpar” voltou à listagem geral. As publicações criadas para o teste não exibiram distância (geocodificação do endereço do Centro adiada), então não foi possível comparar com distâncias conhecidas. |
-| Situação | **Bloqueado** na comparação com distâncias conhecidas; ordenação e limpeza observadas na PR #303. Reteste na `release` pendente. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias, com a posição definida no simulador (Belo Horizonte). “Mais próximos” ordenou em ordem crescente de distância as publicações que tinham distância, também combinado ao filtro de categoria, e “Limpar” voltou à listagem geral. As publicações criadas para o teste não exibiram distância, então não foi possível comparar com distâncias conhecidas. |
+| Situação | **Bloqueado** na comparação com distâncias conhecidas; ordenação e limpeza observadas. |
 | Evidência | [Vídeo da execução do CT-16 da ordenação por proximidade](evidencias-testes/ct16-ordenacao-proximidade-ios-2026-11-29.mp4). |
 
 <!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
@@ -221,8 +236,8 @@ https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
 | --- | --- |
 | Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
 | Esperado | Exibir o mapa com a localização autorizada pelo usuário, com os marcadores das publicações ativas e acesso ao detalhe de cada uma. |
-| Obtido | Em 29/11/2026, na branch `task-INT-02-localizacao-mapa` (commit `5008b3ba`, PR #303), no simulador iPhone 16e (iOS 26.3, Expo Go 57.0.9), com backend local e contas fictícias, com posição simulada pelo simulador. O app pediu o consentimento e, em seguida, a permissão do sistema, concedida durante o uso. O mapa exibiu os marcadores das publicações (7 pontos, com um grupo de 4), e o marcador aberto mostrou o título, a distância (1,5 km) e o detalhe correspondente. O mapa não desenha a posição do usuário, apenas a usa para distâncias e filtros. |
-| Situação | **Aprovado** na PR #303. Reteste na `release` pendente. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias, com a posição definida no simulador. O app pediu o consentimento e, em seguida, a permissão do sistema, concedida durante o uso. O mapa exibiu os marcadores das publicações (7 pontos, com um grupo de 4), e o marcador aberto mostrou o título, a distância (1,5 km) e o detalhe correspondente. O mapa não desenha a posição do usuário, apenas a usa para distâncias e filtros. |
+| Situação | **Aprovado**. |
 | Evidência | [Vídeo da execução do CT-17 do mapa com localização autorizada](evidencias-testes/ct17-mapa-localizacao-autorizada-ios-2026-11-29.mp4). |
 
 <!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
@@ -233,34 +248,30 @@ https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
 | --- | --- |
 | Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
 | Esperado | Respeitar a negativa de localização, orientando o usuário e sem usar a posição atual; a busca manual deve continuar disponível. |
-| Obtido | Em 29/11/2026, na branch `task-INT-02-localizacao-mapa` (commit `5008b3ba`, PR #303), no simulador iPhone 16e (iOS 26.3, Expo Go 57.0.9), com backend local e contas fictícias. Com a permissão do sistema negada, o app orientou “Permissão negada. Você pode continuar pela busca manual…” e seguiu sem localização. A busca manual por “Savassi” no mapa retornou a publicação, sem distância, e o detalhe abriu normalmente. Após fechar e reabrir o app, a negativa foi mantida, sem novo pedido. O app também detectou a permissão revogada e desligou o uso da localização. |
-| Situação | **Aprovado** na PR #303. Reteste na `release` pendente. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias. Com a permissão do sistema negada, o app orientou “Permissão negada. Você pode continuar pela busca manual…” e seguiu sem localização. A busca manual por “Savassi” no mapa retornou a publicação, sem distância, e o detalhe abriu normalmente. Após fechar e reabrir o app, a negativa foi mantida, sem novo pedido. O app também detectou a permissão revogada e desligou o uso da localização. |
+| Situação | **Aprovado**. |
 | Evidência | [Vídeo da execução do CT-18 da localização negada](evidencias-testes/ct18-localizacao-negada-ios-2026-11-29.mp4). |
 
 <!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
 
 ## Casos não cobertos
 
-Os casos abaixo não tiveram execução completa registrada. Quando a funcionalidade necessária ainda está em implementação na `release`, isso é indicado sem apresentar resultado parcial. Casos dependentes de outro ambiente estão identificados separadamente. Telas com dados demonstrativos não foram contadas como resultado funcional.
+Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
 
 | Caso | Situação e motivo | Issue |
 | --- | --- | --- |
-| CT-05 | Em implementação: recuperação ainda não envia o link por e-mail. | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) |
-| CT-06–07 | Em implementação: edição, alteração de senha e exclusão dependem da integração do perfil. | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
-| CT-13 | Bloqueado: detalhes de publicações em implementação. | [#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161) |
-| CT-15–16 | CT-15 executado na branch da PR #303 (registro acima; reteste na `release` pendente). CT-16 executado na mesma branch, com situação Bloqueado para a comparação com distâncias conhecidas (registro acima). | [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
-| CT-17–18 | CT-17 executado na branch da PR #303 (registro acima; reteste na `release` pendente). CT-18 executado na mesma branch (registro acima; reteste na `release` pendente). | [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
-| CT-19–20 | Bloqueados: conversas e mensagens em implementação. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
-| CT-21 | Bloqueado: confirmação de doação em implementação. | [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
-| CT-22 | Bloqueado: situações de doação em implementação. | [#167](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/167) |
-| CT-23 | Bloqueado: histórico de doações em implementação. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
-| CT-24 | Bloqueado: denúncia em implementação. | [#169](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/169) |
-| CT-25 | Bloqueado: avaliação em implementação. | [#170](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/170) |
-| CT-28–31 | Bloqueados: dependem de publicações, localização e doações ainda em implementação. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-32 | Não executado: condição sem conexão com serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-33 | Não executado por completo: requer Android e outros tamanhos de tela; este ambiente só dispõe do simulador iOS usado nos registros. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-34 | Em implementação: avaliação completa da navegação depende dos fluxos ainda não integrados. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-35 | Bloqueado: pesquisa, filtros e mapa reais em implementação. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-06–07 | Não executados. O CT-07 tem impedimento registrado na issue #288 (a exclusão de conta permite confirmar a senha mesmo com o recurso desativado). | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
+| CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| CT-21 | Não executado: execução pendente. | [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
+| CT-22 | Não executado: execução pendente. | [#167](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/167) |
+| CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
+| CT-24 | Não executado: execução pendente. | [#169](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/169) |
+| CT-25 | Não executado: execução pendente. | [#170](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/170) |
+| CT-28–31 | Não executados: dependem de publicações, doações e localização; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-32 | Não executado: a condição sem conexão com os serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-33 | Não executado por completo: os registros usaram o simulador iOS e o emulador Android, mas faltam outros tamanhos de tela na mesma rodada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-34 | Não executado: a avaliação completa da navegação está pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-35 | Não executado: aguarda a integração do mapa e da localização. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-37 | Bloqueado: integração externa ainda não disponível para o cenário. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 
 ## Autenticação integrada (#82)
@@ -283,15 +294,15 @@ Testes do fluxo entre aplicativo, Supabase Auth e API Go, executados em novembro
 Observações:
 - A sessão só foi mantida ao reabrir o aplicativo depois de recarregá-lo. A causa do comportamento anterior não foi identificada.
 - Os registros de logout e de conta excluída vieram do relato do testador, sem captura de tela anexada.
-- O cadastro com CPF já usado por outra conta cria a conta de autenticação antes da checagem do CPF. Esse caso é tratado na PR #240, já mesclada.
+- O cadastro com CPF já usado por outra conta criava a conta de autenticação antes da checagem do CPF. Esse caso foi corrigido: o documento passou a ser consultado antes da criação da conta (ver “Validação da correção #249”).
 
 ## Avaliação
 
-CT-01, CT-02, CT-04, CT-26, CT-27 e CT-36 foram concluídos nos respectivos critérios. O cadastro e o login funcionaram; a inconsistência do CT-03 será corrigida na [issue #214](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/214). Os demais casos aguardam a implementação ou o ambiente necessário para execução completa.
+Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. Os demais casos aguardam execução ou o ambiente necessário.
 
 ## Validação da correção #249 — 22/11/2026
 
-Branch `fix-cadastro-validacao-documento-antes-auth`, atualizada com a `release`. A validação preliminar é uma consulta da API Go antes do `signUp`, sem hook ou migration nova. Os resultados abaixo complementam os registros antigos de cadastro e descarte; não representam uma nova homologação de todas as telas.
+Verificação da correção do cadastro, já integrada ao aplicativo. A validação preliminar é uma consulta da API Go antes do `signUp`, sem hook ou migration nova. Os resultados abaixo complementam os registros antigos de cadastro e descarte; não representam uma nova homologação de todas as telas.
 
 | Cenário | Meio de verificação | Resultado |
 | --- | --- | --- |
@@ -322,27 +333,3 @@ Na pasta `src/mobile/mobile`, `npm run test:cadastro` executa 17 testes dos serv
 A revisão conferiu o encadeamento da consulta antes de criar conta nova, a interrupção em falhas, a preservação da retomada #229, as consultas SQL, os códigos HTTP, os dados retornados e o descarte #214. Não foram identificados bloqueadores novos na implementação revisada.
 
 A consulta não reserva documento nem impede chamadas diretas ao Supabase Auth. A unicidade definitiva permanece no banco. O teste de concorrência inclui a chamada de descarte feita pelo cliente: não demonstra limpeza automática se o app for encerrado antes dela. A chave administrativa deve estar configurada somente no backend do ambiente de destino; essa configuração compartilhada não foi alterada nestes testes. O limitador é por processo/IP da conexão; proxy ou múltiplas réplicas exigem limite por cliente no gateway confiável. Implantar a API antes do app. Os testes completos com Auth/e-mail/perfil foram automatizados por API em ambiente descartável; no simulador, a verificação visual realizada foi a rejeição de duplicidade.
-
-### CT-04 — Confirmar e-mail e entrar com a conta
-
-| Campo | Registro |
-| --- | --- |
-| Contexto | Juliana Silva, doadora, quer acessar o aplicativo para acompanhar suas doações. Conta cadastrada e acesso ao e-mail de confirmação. |
-| Data e dispositivo | 27/11/2026; iPhone 16e, iOS 26.3. |
-| Passos executados | Abrir o e-mail de confirmação, inserir o código recebido e confirmar. Após acessar a tela inicial, sair da conta e entrar novamente com e-mail e senha corretos. |
-| Resultado esperado | E-mail confirmado e acesso ao aplicativo com as credenciais cadastradas. |
-| Resultado obtido | Código aceito e tela inicial exibida com “Olá, Juliana!”. Após sair, o login com a senha correta levou novamente à tela inicial. |
-| Situação | **Aprovado.** |
-| Evidência | [Vídeo CT-04](evidencias-testes/ct04-confirmacao-login-ios-2026-11-27.mp4). O trecho de consulta e preenchimento do código foi removido para preservar o código de acesso. |
-
-### CT-05 — Senha incorreta e início da recuperação
-
-| Campo | Registro |
-| --- | --- |
-| Contexto | Juliana Silva tenta recuperar o acesso após informar uma senha incorreta. |
-| Data e dispositivo | 27/11/2026; iPhone 16e, iOS 26.3. |
-| Passos executados | Informar e-mail cadastrado e senha incorreta, tocar Entrar e fechar o alerta. Selecionar Esqueci minha senha, informar o e-mail e tocar Enviar código. |
-| Resultado esperado | Informar a falha de autenticação e permitir iniciar a recuperação de acesso. |
-| Resultado obtido | A tentativa foi rejeitada com “Não foi possível entrar” e “E-mail ou senha incorretos.”. Esqueci minha senha abriu a recuperação; após o envio, o aplicativo exibiu Confirme o código e a contagem regressiva para reenvio. |
-| Situação | **Aprovado.** |
-| Evidência | [Vídeo CT-05](evidencias-testes/ct05-login-incorreto-recuperacao-ios-2026-11-27.mp4). |

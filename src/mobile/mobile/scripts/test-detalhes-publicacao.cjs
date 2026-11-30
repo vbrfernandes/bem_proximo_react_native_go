@@ -70,6 +70,8 @@ function tela(tipo = 'oferta', consulta) {
         id: outroId,
         nome: 'Cesta',
         quantidade: 2,
+        arrecadado: 1,
+        disponivel: 1,
         unidade: 'cestas',
         condicao: 'NOVO',
       },
@@ -211,6 +213,7 @@ for (const tipo of ['oferta', 'pedido', 'campanha']) {
       t.texto(),
       /simulada|simulado|0 de 0|Perfil verificado/,
     );
+    if (tipo === 'campanha') assert.match(t.texto(), /1 de 2 cestas arrecadados/);
     t.botao('Voltar').onPress();
     assert.equal(t.navegacoes[0], '/principal/explorar');
     const label =

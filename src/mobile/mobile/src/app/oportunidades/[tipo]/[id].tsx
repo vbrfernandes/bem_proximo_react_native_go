@@ -320,7 +320,7 @@ export default function DetalheOportunidadeScreen() {
             </Text>
             {campanha ? (
               <>
-                {/* A API fornece a meta, sem arrecadação: não fabricar progresso. */}
+                {/* Contadores derivados das doações persistidas, por item e unidade. */}
                 <Cartao>
                   <Text style={styles.secao}>Itens necessários</Text>
                   {detalhe.itens.length === 0 ? (
@@ -333,9 +333,10 @@ export default function DetalheOportunidadeScreen() {
                         <View style={styles.itemLinha}>
                           <Text style={styles.itemNome}>{item.nome}</Text>
                           <Text style={styles.itemQuantidade}>
-                            {item.quantidade} {item.unidade}
+                            {item.arrecadado} de {item.quantidade} {item.unidade} arrecadados
                           </Text>
                         </View>
+                        <Text style={styles.itemDetalhe}>{item.disponivel} {item.unidade} disponíveis para combinar</Text>
                         {item.tamanho && (
                           <Text style={styles.itemDetalhe}>{item.tamanho}</Text>
                         )}
@@ -577,6 +578,7 @@ export default function DetalheOportunidadeScreen() {
               onPress={() => void entrarEmContato()}
               carregando={contatoCarregando}
             />
+            <Acao titulo="Iniciar doação" onPress={() => router.push({ pathname: '/doacao/iniciar', params: { publicacaoId: detalhe.id } })} outline />
             <Acao titulo="Voltar" onPress={voltar} outline />
           </>
         )}

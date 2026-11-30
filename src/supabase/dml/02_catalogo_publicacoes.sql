@@ -105,7 +105,25 @@ BEGIN
   END IF;
 END $$;
 
--- DELETE: excluir publicacao de oferta (e a especializacao por CASCADE).
+-- Cancelamento logico: preserva a publicacao e registra o motivo no historico.
+UPDATE public.publicacao
+SET status = 'CANCELADA', motivo_cancelamento = 'Item indisponivel'
+WHERE id = '550e8400-e29b-41d4-a716-44665544d230';
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.publicacao p
+      JOIN public.publicacao_evento e ON e.publicacao_id = p.id
+      WHERE p.id = '550e8400-e29b-41d4-a716-44665544d230'
+        AND p.status = 'CANCELADA' AND p.motivo_cancelamento = 'Item indisponivel'
+        AND e.tipo = 'STATUS' AND e.status_anterior = 'ATIVA'
+        AND e.status_novo = 'CANCELADA' AND e.motivo = p.motivo_cancelamento)
+     OR NOT EXISTS (SELECT 1 FROM public.publicacao_evento
+      WHERE publicacao_id = '550e8400-e29b-41d4-a716-44665544d230' AND tipo = 'CRIACAO') THEN
+    RAISE EXCEPTION 'Cancelamento ou historico da publicacao nao registrado';
+  END IF;
+END $$;
+
+-- DELETE fisico: demonstracao de integridade e cascata, nao fluxo de cancelamento.
 DELETE FROM public.publicacao WHERE id = '550e8400-e29b-41d4-a716-44665544d231';
 
 DO $$

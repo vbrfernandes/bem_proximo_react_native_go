@@ -117,7 +117,7 @@ Para o acompanhamento do desenvolvimento do projeto, a equipe utilizou a metodol
 
 O acompanhamento do Bem Próximo é realizado por meio do GitHub Projects, que permite organizar as atividades, distribuir responsabilidades e acompanhar o progresso das entregas. As issues são utilizadas para registrar as tarefas, enquanto os pull requests permitem acompanhar as alterações realizadas pelos integrantes e sua integração ao repositório.
 
-Os registros apresentados a seguir documentam o andamento do projeto durante a Etapa 2, a distribuição das atividades e as contribuições da equipe.
+Os registros apresentados a seguir documentam o acompanhamento das Etapas 1 a 4 do projeto, a distribuição das atividades, o andamento das entregas e as contribuições individuais dos integrantes da equipe, considerando os registros históricos e as evidências de cada etapa.
 
 #### Acompanhamento das atividades - etapa 1 e 2
 O GitHub Projects é utilizado como quadro de acompanhamento, permitindo visualizar as atividades de acordo com seu estágio de desenvolvimento. As tarefas são organizadas entre as colunas Backlog, To Do, Doing, Review e Done, conforme o fluxo de trabalho estabelecido pela equipe.
@@ -226,6 +226,113 @@ Parte dos cartões apresentava vínculos com pull requests, permitindo relaciona
 *Figura – Registro das atividades em revisão e das entregas concluídas no quadro durante a Etapa 3.*
 
 Os registros complementam o acompanhamento das etapas anteriores e documentam a situação do projeto no momento das capturas. A coluna Done reúne entregas acumuladas no quadro e, portanto, não representa exclusivamente atividades concluídas na Etapa 3.
+
+
+#### Acompanhamento das atividades — Etapa 4
+
+**Data de referência: 29/11/2026.**
+
+Durante a Etapa 4, a equipe manteve o GitHub Projects como ferramenta de acompanhamento das atividades do Bem Próximo, seguindo o fluxo de trabalho estabelecido nas etapas anteriores: Backlog, To Do, Doing, Review e Done.
+
+Nesta etapa, o desenvolvimento concentrou-se na implementação das funcionalidades da aplicação mobile, na integração com o backend e o Supabase, na correção de erros identificados durante os testes e na atualização dos artefatos de documentação do projeto.
+
+Em relação à Etapa 3, houve avanços nos fluxos de publicações, recuperação de senha, consulta de oportunidades, comunicação entre usuários, acompanhamento de doações, localização, avaliações e execução dos testes de software.
+
+As figuras a seguir apresentam os registros do quadro de acompanhamento das atividades durante a Etapa 4.
+
+![Quadro de acompanhamento do projeto na Etapa 4](img/etapa-4.png)
+
+*Figura – Visão geral do quadro de acompanhamento do Bem Próximo durante a Etapa 4.*
+
+![Detalhamento das atividades da Etapa 4](img/etapa-4.1.png)
+
+*Figura – Registro complementar da distribuição e do andamento das atividades durante a Etapa 4.*
+
+Os registros permitem acompanhar a distribuição das tarefas entre as colunas do quadro, identificando atividades pendentes, planejadas, em desenvolvimento, em revisão e concluídas.
+
+Assim como nas etapas anteriores, a coluna Done reúne entregas acumuladas ao longo do desenvolvimento do projeto, não representando exclusivamente atividades concluídas durante a Etapa 4.
+
+A data das capturas e a distribuição dos cartões deverão ser confirmadas nas imagens originais.
+
+#### Distribuição das responsabilidades e andamento das atividades — Etapa 4
+
+A distribuição das responsabilidades permanece registrada nas issues do GitHub, permitindo identificar os integrantes responsáveis pelas atividades e acompanhar as respectivas entregas por meio dos pull requests.
+
+A tabela a seguir apresenta um recorte das principais atividades identificadas na consulta realizada em 29/11/2026, considerando a branch `release` e o commit de referência `49bbd37`.
+
+| Atividade | Responsável | Situação da issue | Evidência |
+|---|---|---|---|
+| Recuperação de senha por código | Anna Flávia | Fechada | [#267](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/267) / [PR #279](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/279) |
+| Visualização do mapa de oportunidades | Diego Alencar | Fechada — interface com dados simulados | [#179](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/179) / [PR #278](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/278) |
+| Detalhes de necessidades, ofertas e campanhas | Arthur Vieira | Fechada | [#180](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/180) / [PR #296](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/296) |
+| Início de doação e acompanhamento da negociação | Vitor de Barros | Fechada — fluxo simulado | [#189](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/189) / [PR #294](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/294) |
+| Confirmação e histórico de doações | Anna Flávia | Fechada — fluxo simulado | [#190](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/190) / [PR #291](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/291) |
+| Acompanhamento de publicações ativas e encerradas | Diego Alencar | Fechada | [#187](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/187) / [PR #302](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/302) |
+| Testes de autenticação — CT-04 e CT-05 | Anna Flávia | Fechada | [#155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) / [PR #295](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/295) |
+| Testes de edição e cancelamento — CT-11 e CT-12 | Helena Bretas | Fechada | [#160](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/160) / [PR #308](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/308) |
+| Testes de detalhes de publicações — CT-13 | Arthur Vieira | Fechada | [#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161) / [PR #305](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/305) |
+| Testes de listagens — CT-14 | Helena Bretas | Fechada | [#162](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/162) / [PR #310](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/310) |
+| Integração de localização e mapa reais | Anna Flávia | Aberta | [#220](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/220) / [PR #303](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/303) |
+| Integração real de doações | Anna Flávia | Aberta | [#225](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/225) / [PR #299](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/299) |
+| Integração real de denúncias e avaliações | Anna Flávia | Aberta | [#226](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/226) / [PR #300](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/300) |
+| Atualização do quadro e contribuições da equipe | Vitor de Barros | Aberta — Doing | [#238](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/238) |
+
+A situação apresentada corresponde ao estado das issues na data de referência. O estado de uma issue ou pull request não substitui a classificação registrada no quadro do GitHub Projects.
+
+#### Status atual das contribuições dos membros da equipe
+
+As contribuições individuais foram identificadas por meio das issues, dos pull requests e dos commits registrados no repositório, distinguindo as responsabilidades atribuídas das entregas efetivamente realizadas.
+
+| Integrante | Principais contribuições identificadas | Evidências de integração na release |
+|---|---|---|
+| Anna Flávia | Integrações entre mobile, backend e Supabase, recuperação de senha, comunicação entre usuários, filtros de oportunidades e testes de autenticação. | [PR #279](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/279), [PR #298](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/298), [PR #301](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/301), [commit 4f04a0d](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/commit/4f04a0d) |
+| Arthur Vieira | Desenvolvimento dos detalhes de necessidades, ofertas e campanhas, além da execução e documentação dos testes correspondentes. | [PR #296](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/296), [PR #305](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/305), [commit 6a50826](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/commit/6a50826) |
+| Diego Alencar | Desenvolvimento da visualização do mapa e acompanhamento das situações e do histórico das publicações. | [PR #278](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/278), [PR #302](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/302), [commit c43b04e](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/commit/c43b04e) |
+| Helena Bretas | Execução dos testes funcionais, documentação dos resultados e produção de evidências de edição, cancelamento e listagem de publicações. | [PR #308](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/308), [PR #310](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/310), [commit 4ce5670](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/commit/4ce5670) |
+| Rodrigo Duarte | Registros históricos de planejamento e organização das atividades de testes. As contribuições específicas da Etapa 4 ainda precisam ser complementadas com evidências. | [Issue #155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155), [Issue #156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) — registros anteriores à Etapa 4. |
+| Vitor de Barros | Desenvolvimento do fluxo inicial de doação e acompanhamento simulado da negociação, além da responsabilidade pela atualização da documentação de acompanhamento do projeto. | [PR #294](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/294), [commit fdc1dad](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/commit/fdc1dad), [Issue #238](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/238) — em andamento. |
+
+Os commits apresentados correspondem a registros de integração das respectivas entregas na branch `release`. A identificação das contribuições considera também a autoria dos pull requests e as responsabilidades registradas nas issues.
+
+#### Comentários adicionais sobre as participações individuais
+
+**Anna Flávia**
+
+Participou da implementação e integração das funcionalidades da aplicação, da manutenção das regras de negócio, das correções identificadas durante o desenvolvimento e da documentação dos testes. Também possui atividades relacionadas às integrações reais de localização, doações, denúncias e avaliações ainda em andamento na data de referência.
+
+**Arthur Vieira**
+
+Contribuiu para o desenvolvimento das interfaces de detalhamento das publicações, incluindo necessidades, ofertas e campanhas, além do registro dos testes funcionais relacionados a essas funcionalidades.
+
+**Diego Alencar**
+
+Contribuiu para o desenvolvimento da visualização geográfica das oportunidades e para a implementação dos recursos de acompanhamento das publicações, contemplando suas situações e informações de histórico.
+
+**Helena Bretas**
+
+Contribuiu para a validação das funcionalidades da aplicação por meio da execução dos testes de software, documentação dos resultados e produção de evidências de funcionamento no ambiente Android.
+
+**Rodrigo Duarte**
+
+Possui registros históricos relacionados à organização e ao planejamento das atividades de testes do projeto. As evidências específicas de suas entregas durante a Etapa 4 devem ser complementadas antes da conclusão da avaliação individual.
+
+**Vitor de Barros**
+
+Contribuiu para a implementação das interfaces de início de doação e acompanhamento da negociação, contemplando as etapas do fluxo simulado. Também assumiu a responsabilidade pela atualização dos registros de acompanhamento das atividades e contribuições da equipe na Etapa 4.
+
+Os comentários apresentados constituem uma síntese das contribuições identificadas nos registros do repositório, não representando depoimentos ou autoavaliações individuais.
+
+#### Alinhamento com a Programação de Funcionalidades
+
+Os registros apresentados nesta seção constituem a referência de acompanhamento das atividades e contribuições individuais da Etapa 4.
+
+A documentação de [Programação de Funcionalidades](07-Programa%C3%A7%C3%A3o%20de%20Funcionalidades.md) deverá utilizar este registro como referência para o quadro visual de gestão do trabalho e para o status das contribuições dos integrantes, mantendo a mesma data de referência e evitando divergências entre os documentos.
+
+Esta atualização está relacionada às issues [#238](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/238) e [#232](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/232).
+
+As evidências complementares de execução das funcionalidades podem ser consultadas no documento [Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md).
+
+
 
 ### Etiquetas
 

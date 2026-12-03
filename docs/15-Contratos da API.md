@@ -17,6 +17,8 @@ A metodologia e a arquitetura atribuem a API e as regras de negócio ao Go, com 
 
 Se a confirmação de e-mail ainda não disponibilizar sessão, o mobile espera a confirmação/login antes de chamar POST /usuarios/perfil. Token ausente, inválido ou expirado resulta em 401; o mobile obtém sessão válida pelo fluxo Auth antes de repetir a requisição. **Não há POST /auth/login nem POST /auth/register na API Go.** O contrato com a API depende apenas da disponibilidade do access_token e seu envio como Bearer.
 
+Quando a validação do token não puder ser concluída por timeout, falha de comunicação, limite de requisições ou indisponibilidade temporária do Supabase Auth, a API retorna HTTP 503 com o código `SERVICE_UNAVAILABLE`. A operação protegida não é executada e a falha não significa que o token seja inválido. O usuário pode tentar novamente quando o serviço estiver disponível. Não devem ser realizadas novas tentativas automáticas indiscriminadas de operações que modificam dados.
+
 ### Retomada após interrupção
 
 Se a identidade for criada no Supabase Auth, mas o POST de perfil falhar ou for interrompido, o mobile, ao recuperar uma sessão válida, consulta **GET /usuarios/me**. `200` indica perfil concluído; `404 PROFILE_NOT_FOUND` indica que a identidade Auth existe, mas o perfil da aplicação ainda precisa ser criado. Nesse caso, o mobile pode reenviar os dados pendentes a POST /usuarios/perfil **sem criar uma segunda identidade Auth**. Se o servidor concluiu o POST mas a resposta se perdeu, GET /usuarios/me confirma o resultado antes de novas tentativas. `409 PROFILE_ALREADY_EXISTS` no POST exige consultar GET /usuarios/me: `200` confirma o cadastro existente; não se deve repetir o POST indefinidamente. Outros `409` exigem correção do conflito. Em `409 DOCUMENT_ALREADY_EXISTS`, o CPF/CNPJ pertence a outra conta: o mobile chama **DELETE /usuarios/me/identidade-pendente** para apagar a identidade Auth recém-criada (que não tem perfil), descarta o rascunho, encerra a sessão local e orienta a pessoa a refazer o cadastro (seção 6.4).
@@ -553,7 +555,7 @@ Representação de uma conversa (item da lista, vista pelo usuário do token):
 Sucesso de POST, GET e PATCH de perfil retorna diretamente o perfil canônico; as rotas de endereço retornam o endereço (ou `{ "enderecos": [...] }` na listagem), conforme a seção 6.6; POST /publicacoes retorna a publicação criada e GET /categorias retorna `{ "categorias": [...] }` (seção 6.7); as rotas de conversa retornam a conversa, a mensagem ou as listas `{ "conversas": [...] }` e `{ "mensagens": [...] }` (seção 6.8). Não há envelope de sucesso. Os dois endpoints DELETE e POST /conversas/{id}/leitura retornam 204 No Content, sem corpo.
 
 
-Erro sempre usa esta estrutura:
+As respostas de erro utilizam a estrutura abaixo, exceto nos cancelamentos classificados como HTTP 499, que não possuem corpo de resposta:
 
 ```json
 {
@@ -570,7 +572,7 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | HTTP | code | Cenário concreto |
 |---|---|---|
 | 400 Bad Request | BAD_REQUEST | JSON inválido em POST/PATCH ou corpo enviado em DELETE /usuarios/me. |
-| 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em qualquer endpoint. |
+| 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em endpoint autenticado. |
 | 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. Nas rotas de endereço e de conversa e em POST /publicacoes, qualquer status diferente de ATIVA (inclusive EXCLUSAO_SOLICITADA) também recebe 403 (seções 6.6, 6.7 e 6.8). |
 | 403 Forbidden | RECENT_AUTH_REQUIRED | DELETE /usuarios/me sem confirmação recente de senha. |
 | 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me, rota de endereço ou de conversa ou POST /publicacoes sem perfil da aplicação. |
@@ -584,9 +586,66 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | 409 Conflict | PUBLICATION_ID_CONFLICT | POST /publicacoes com `id` já usado por outra pessoa (seção 6.7). |
 | 409 Conflict | MESSAGE_ID_CONFLICT | POST /conversas/{id}/mensagens com `id` já usado por outra mensagem (seção 6.8). |
 | 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH, query string em DELETE /usuarios/me ou nas rotas de endereço, de publicação e de conversa, PATCH de endereço vazio ou mensagem inválida. |
-
+| 499 Client Closed Request | — | Cancelamento confirmado do contexto da requisição durante a autenticação ou nas consultas de oportunidades e perfil institucional. Status não padronizado, utilizado para diagnóstico, sem corpo de resposta. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
-| 503 Service Unavailable | SERVICE_UNAVAILABLE | Falha no health, descarte de identidade pendente sem chave administrativa ou operação administrativa de exclusão lógica indisponível. |
+| 503 Service Unavailable | SERVICE_UNAVAILABLE | Timeout, falha de comunicação, limite de requisições ou indisponibilidade do Supabase Auth durante a autenticação de rotas protegidas; falha no health ou na consulta de disponibilidade de documento; descarte de identidade pendente sem chave administrativa ou operação administrativa de exclusão lógica indisponível. |
+
+### Tratamento de indisponibilidade e cancelamento de requisições (#311)
+
+O verificador utiliza um transporte HTTP exclusivo para a comunicação com o Supabase Auth, preservando HTTPS e o bloqueio de redirecionamentos.
+
+Configurações do cliente HTTP padrão:
+
+- Timeout total por requisição: 5 segundos.
+- Tempo máximo de ociosidade das conexões: 30 segundos.
+- Tamanho máximo do corpo da resposta de validação: 1 MiB.
+
+O middleware diferencia tokens ausentes, inválidos ou expirados (HTTP 401), indisponibilidade temporária do Supabase Auth (HTTP 503), respostas inesperadas e erros internos (HTTP 500).
+
+Exemplo de resposta HTTP 503:
+
+```json
+{
+  "error": {
+    "code": "SERVICE_UNAVAILABLE",
+    "message": "Serviço de autenticação temporariamente indisponível. Tente novamente."
+  }
+}
+```
+
+A falha na autenticação impede a execução da rota protegida.
+
+#### Cancelamento durante a navegação
+
+O mobile utiliza `AbortController` para interromper requisições que deixam de ser necessárias durante a navegação.
+
+O backend identifica cancelamentos durante a autenticação e nas seguintes consultas:
+
+- `GET /oportunidades`
+- `GET /oportunidades/:tipo/:id`
+- `GET /instituicoes/:id`
+
+Quando o erro corresponde a `context.Canceled` e o contexto da requisição também está cancelado, o backend registra HTTP 499 (Client Closed Request), sem corpo de resposta.
+
+O HTTP 499 é um status não padronizado utilizado para diagnóstico. Como a conexão pode estar encerrada, não há garantia de recebimento desse status pelo cliente.
+
+Os demais erros continuam seguindo os códigos previstos no contrato da API.
+
+#### Logs de diagnóstico
+
+O backend utiliza registros específicos para distinguir falhas de autenticação, consultas e persistência:
+
+- `[AUTH]`: falhas durante a verificação da sessão no Supabase Auth.
+- `[OPORTUNIDADES]`: falhas durante a listagem de oportunidades.
+- `[PUBLICACOES]`: falhas internas durante a criação de publicações (`POST /publicacoes`), incluindo a etapa da operação, duração, categoria do erro e SQLSTATE, quando disponível.
+- `[CANCELAMENTO]`: interrupções confirmadas do contexto da requisição nas operações com tratamento específico de cancelamento.
+
+Os registros adicionados não expõem tokens, credenciais, corpos de requisição, consultas SQL ou mensagens brutas de erro do banco de dados.
+
+O diagnóstico da criação de publicações preserva a transação, as regras de negócio, o tratamento dos erros e o mecanismo existente de reenvio com o mesmo identificador. Não introduz novas tentativas automáticas de gravação.
+
+A redução do tempo de ociosidade das conexões é uma medida preventiva. A causa raiz dos timeouts originalmente relatados na issue #311 não foi confirmada. Os testes anteriores demonstraram que parte dos erros HTTP 500 observados durante a navegação correspondia a cancelamentos de requisições classificados incorretamente como erros internos.
+
 
 ### Diagnóstico público `GET /health`
 

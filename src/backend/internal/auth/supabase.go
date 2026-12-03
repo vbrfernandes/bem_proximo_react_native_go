@@ -36,7 +36,14 @@ func NewSupabaseVerifier(rawURL, publishableKey string, client *http.Client) (*S
 	}
 
 	if client == nil {
-		client = &http.Client{Timeout: 5 * time.Second}
+		transport := http.DefaultTransport.(*http.Transport).Clone()
+
+		transport.IdleConnTimeout = 30 * time.Second
+
+		client = &http.Client{
+			Timeout:   5 * time.Second,
+			Transport: transport,
+		}
 	}
 	clientCopy := *client
 	clientCopy.CheckRedirect = func(_ *http.Request, _ []*http.Request) error {
@@ -91,26 +98,82 @@ func (v *SupabaseVerifier) Verify(ctx context.Context, token string) (Identity, 
 
 	response, err := v.client.Do(request)
 	if err != nil {
-		return Identity{}, fmt.Errorf("consultar Supabase Auth: %w", err)
+		if errors.Is(err, context.Canceled) {
+			return Identity{}, err
+		}
+
+		return Identity{}, fmt.Errorf(
+			"%w: consultar Supabase Auth: %w",
+			ErrAuthUnavailable,
+			err,
+		)
 	}
 	defer response.Body.Close()
 
 	if response.StatusCode == http.StatusUnauthorized || response.StatusCode == http.StatusForbidden {
 		return Identity{}, ErrInvalidToken
 	}
+	if response.StatusCode == http.StatusTooManyRequests ||
+		response.StatusCode >= http.StatusInternalServerError {
+		return Identity{}, fmt.Errorf(
+			"%w: HTTP %d",
+			ErrAuthUnavailable,
+			response.StatusCode,
+		)
+	}
+
 	if response.StatusCode != http.StatusOK {
-		return Identity{}, fmt.Errorf("Supabase Auth respondeu com HTTP %d", response.StatusCode)
+		return Identity{}, fmt.Errorf(
+			"%w: HTTP %d",
+			ErrUnexpectedAuthResponse,
+			response.StatusCode,
+		)
+	}
+
+	const limiteResposta = 1 << 20
+
+	corpo, err := io.ReadAll(
+		io.LimitReader(response.Body, limiteResposta+1),
+	)
+
+	if err != nil {
+		if errors.Is(err, context.Canceled) {
+			return Identity{}, err
+		}
+
+		return Identity{}, fmt.Errorf(
+			"%w: ler resposta do Supabase Auth: %w",
+			ErrAuthUnavailable,
+			err,
+		)
+	}
+
+	if len(corpo) > limiteResposta {
+		return Identity{}, fmt.Errorf(
+			"%w: resposta do Supabase Auth excede o limite permitido",
+			ErrUnexpectedAuthResponse,
+		)
 	}
 
 	var user struct {
 		ID    string `json:"id"`
 		Email string `json:"email"`
 	}
-	if err := json.NewDecoder(io.LimitReader(response.Body, 1<<20)).Decode(&user); err != nil {
-		return Identity{}, fmt.Errorf("resposta inválida do Supabase Auth: %w", err)
+
+	if err := json.Unmarshal(corpo, &user); err != nil {
+		return Identity{}, fmt.Errorf(
+			"%w: JSON inválido do Supabase Auth: %w",
+			ErrUnexpectedAuthResponse,
+			err,
+		)
 	}
-	if !uuidPattern.MatchString(user.ID) || strings.TrimSpace(user.Email) == "" {
-		return Identity{}, errors.New("Supabase Auth retornou identidade incompleta")
+
+	if !uuidPattern.MatchString(user.ID) ||
+		strings.TrimSpace(user.Email) == "" {
+		return Identity{}, fmt.Errorf(
+			"%w: identidade incompleta",
+			ErrUnexpectedAuthResponse,
+		)
 	}
 
 	return Identity{UserID: user.ID, Email: user.Email}, nil

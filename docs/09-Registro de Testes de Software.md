@@ -154,6 +154,24 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 
 **Tratamento da evidência do CT-14.** As duas gravações foram unidas. As pausas sem ação foram encurtadas para no máximo 1,5 s, e o trecho em que um termo de busca inválido foi digitado por engano foi removido. Todos os passos do teste foram preservados.
 
+### CT-22 — Acompanhamento de situações
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-14; [#167](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/167) |
+| Ambiente | 03/12/2026, código do commit `1e6b0db`. App Expo na versão web (Microsoft Edge), backend Go em Docker e Supabase local descartável, com proxies locais de HTTPS e CORS usados só no teste. Não houve execução em Android ou iOS. |
+| Operação verificada | Quatro necessidades, seis ofertas e quatro campanhas de uma instituição fictícia, com seis doações feitas com uma segunda conta. Registros e mudanças de situação foram criados pela API; a oferta pausada, a campanha expirada e a campanha encerrada foram ajustadas direto no banco local, sem testar um fluxo do app que leve a elas. As telas foram consultadas pela interface. |
+| Esperado | O aplicativo deve apresentar corretamente a situação atual de cada registro. |
+| Obtido — Necessidades | Em “Minhas publicações” e no detalhe: aberta como “Aberto”, com doação em negociação como “Em andamento”, com doação concluída da quantidade total como “Atendido” e cancelada como “Cancelada”, com o motivo no histórico. Conforme o esperado. |
+| Obtido — Ofertas | Sem doação em andamento (sem doação ou com a doação cancelada) como “Disponível”; aguardando entrega e aguardando confirmação como “Em andamento”; doada por inteiro como “Concluída”; pausada como “Pausada”. Conforme o esperado. |
+| Obtido — Campanhas | “Aberta”, “Cancelada”, “Expirada” (prazo em 30/11/2026) e “Encerrada”. Conforme o esperado. |
+| Obtido — Abas | “Ativas” reuniu abertas, disponíveis, em andamento e a pausada; “Concluídas” reuniu atendida, concluída, encerrada e expirada; “Canceladas”, as duas canceladas. |
+| Obtido — Doações | “Em negociação”, “Aguardando entrega”, “Aguardando confirmação”, “Concluída” (duas) e “Cancelada” no detalhe. No histórico das duas contas, cada uma apareceu na aba correspondente, com “Realizadas” e “Recebidas” invertidas entre doadora e donatária. |
+| Divergência entre telas | Com doação em andamento, o proprietário vê “Em andamento”, mas as telas públicas não indicam isso: em “Explorar”, as ofertas aparecem como “Ativa” e a necessidade mostra só a urgência (“Alta”); o detalhe público mostra “Disponível” na oferta e “Aberto” na necessidade conferidas. Nesses registros só parte da quantidade está em doação, então pode ser intencional; fica registrado para avaliação do grupo. |
+| Registros indisponíveis e limitações | Publicações concluídas, canceladas, pausadas e expiradas não apareceram em “Explorar”; o detalhe público da oferta concluída informou “Publicação indisponível”. Na doação cancelada, o app informa que a etapa anterior ao cancelamento não está disponível. Não foram verificados o mapa, a tela inicial nem as mudanças de situação em tempo real. |
+| Situação | **Aprovado** na versão web, nas telas de acompanhamento (“Minhas publicações”, detalhes e histórico de doações), com a divergência acima nas telas públicas. |
+| Evidência | Minhas publicações: [ativas](evidencias-testes/ct22-01-minhas-publicacoes-ativas.png), [concluídas](evidencias-testes/ct22-02-minhas-publicacoes-concluidas.png), [canceladas](evidencias-testes/ct22-03-minhas-publicacoes-canceladas.png) e [detalhe de oferta em andamento](evidencias-testes/ct22-04-detalhe-oferta-em-andamento.png). Doações: histórico [em andamento](evidencias-testes/ct22-05-historico-em-andamento.png), [realizadas](evidencias-testes/ct22-06-historico-realizadas.png), [recebidas](evidencias-testes/ct22-07-historico-recebidas.png) e [canceladas](evidencias-testes/ct22-08-historico-canceladas.png); detalhe [aguardando confirmação](evidencias-testes/ct22-09-doacao-aguardando-confirmacao.png) e [cancelada](evidencias-testes/ct22-10-doacao-cancelada.png). Telas públicas: [Explorar](evidencias-testes/ct22-11-explorar.png), [oferta em andamento](evidencias-testes/ct22-12-publico-oferta-em-andamento.png), [necessidade em andamento](evidencias-testes/ct22-13-publico-necessidade-em-andamento.png) e [oferta concluída indisponível](evidencias-testes/ct22-14-publico-oferta-concluida-indisponivel.png). [Situações pela API e texto das telas de detalhe](evidencias-testes/ct22-situacoes-2026-12-03.txt). |
+
 ### CT-23 — Histórico de doações
 
 | **Campo** | **Registro** |
@@ -275,7 +293,6 @@ Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou
 | CT-06–07 | Não executados. O CT-07 tem impedimento registrado na issue #288 (a exclusão de conta permite confirmar a senha mesmo com o recurso desativado). | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
 | CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-21 | Não executado: execução pendente. | [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
-| CT-22 | Não executado: execução pendente. | [#167](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/167) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
 | CT-24 | Não executado: execução pendente. | [#169](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/169) |
 | CT-25 | Não executado: execução pendente. | [#170](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/170) |
@@ -310,7 +327,7 @@ Observações:
 
 ## Avaliação
 
-Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. Os demais casos aguardam execução ou o ambiente necessário.
+Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-22, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. Os demais casos aguardam execução ou o ambiente necessário.
 
 ## Validação da correção #249 — 22/11/2026
 

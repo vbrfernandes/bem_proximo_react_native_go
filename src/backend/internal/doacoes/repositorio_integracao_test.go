@@ -293,11 +293,11 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		if _, e = r.Alterar(ctx, terceiro, d.ID, Alteracao{Status: "CANCELADA", StatusEsperado: d.Status}); !errors.Is(e, ErrNaoEncontrada) {
 			t.Fatal("alteração alheia", e)
 		}
-		if _, e = r.Alterar(ctx, a, d.ID, Alteracao{Status: "CONCLUIDA", StatusEsperado: d.Status}); !errors.Is(e, ErrConflito) {
+		if _, e = r.Alterar(ctx, a, d.ID, Alteracao{VersaoEsperada: d.Versao, Status: "CONCLUIDA", StatusEsperado: d.Status}); !errors.Is(e, ErrConflito) {
 			t.Fatal("pulou etapas", e)
 		}
 		d = atualizar(a, d, "AGUARDANDO_ENTREGA")
-		if _, e = r.Alterar(ctx, a, d.ID, Alteracao{Status: "AGUARDANDO_CONFIRMACAO", StatusEsperado: d.Status, FormaEntrega: d.FormaEntrega, DataCombinada: d.DataCombinada}); !errors.Is(e, ErrConflito) {
+		if _, e = r.Alterar(ctx, a, d.ID, Alteracao{VersaoEsperada: d.Versao, Status: "AGUARDANDO_CONFIRMACAO", StatusEsperado: d.Status, FormaEntrega: d.FormaEntrega, DataCombinada: d.DataCombinada}); !errors.Is(e, ErrConflito) {
 			t.Fatal("recebedor informou entrega", e)
 		}
 		d = atualizar(dono, d, "AGUARDANDO_CONFIRMACAO")

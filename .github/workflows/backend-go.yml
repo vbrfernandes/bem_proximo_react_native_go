@@ -124,6 +124,12 @@ jobs:
           BEMPROXIMO_TEST_DB_CONFIRM: sim
         run: go test ./internal/publicacoes -run '^TestIntegracaoPublicacoesPostgres$' -count=1 -v
 
+      - name: Testar localização, privacidade e geocodificação no PostgreSQL efêmero
+        env:
+          BEMPROXIMO_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bemproximo_ci?sslmode=disable
+          BEMPROXIMO_TEST_DB_CONFIRM: sim
+        run: go test ./internal/httpapi ./internal/geocodificacao -run '^TestIntegracao(LocalizacaoPostgres|GeoapifyCotaPostgres)$' -count=1 -v
+
       - name: Testar doacoes no PostgreSQL efemero
         env:
           BEMPROXIMO_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bemproximo_ci?sslmode=disable

@@ -1,7 +1,8 @@
 /** Contratos de leitura da API Go — INT-03 (#221). */
-export type TipoOportunidade = 'pedido' | 'oferta' | 'campanha' | 'instituicao';
-export type OrdemOportunidades = 'recentes' | 'titulo' | 'prioridade';
-export type PrioridadeOportunidades = 'URGENTE' | 'ALTA' | 'MEDIA' | 'BAIXA';
+export type TipoOportunidade = "pedido" | "oferta" | "campanha" | "instituicao";
+export type OrdemOportunidades =
+  "recentes" | "titulo" | "prioridade" | "proximidade";
+export type PrioridadeOportunidades = "URGENTE" | "ALTA" | "MEDIA" | "BAIXA";
 
 export interface ItemOportunidade {
   item_publicacao_id?: string;
@@ -24,6 +25,9 @@ export interface DadosCampanha {
 }
 
 export interface Oportunidade {
+  latitude?: number;
+  longitude?: number;
+  distancia_metros?: number;
   id: string;
   tipo: TipoOportunidade;
   titulo: string;
@@ -49,6 +53,10 @@ export interface PaginaOportunidades {
 }
 
 export interface ConsultaOportunidades {
+  latitude?: number;
+  longitude?: number;
+  distancia_maxima?: number;
+  mapa?: boolean;
   tipo?: TipoOportunidade;
   busca?: string;
   categoria?: string;

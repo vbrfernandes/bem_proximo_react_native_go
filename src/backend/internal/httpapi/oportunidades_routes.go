@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"log"
+	"math"
 	"net"
 	"net/http"
 	"regexp"
@@ -29,15 +30,35 @@ func RegisterOportunidadesRoutes(router *gin.Engine, verificador auth.Verifier, 
 	if router == nil || verificador == nil || consulta == nil {
 		panic("dependências das oportunidades obrigatórias")
 	}
+
 	group := ProtectedRoutes(router, Authenticate(verificador))
+
 	group.GET("/oportunidades", func(c *gin.Context) {
 		f, ok := lerFiltros(c)
 		if !ok {
 			return
 		}
+
+		identidade, _ := auth.IdentityFromContext(c.Request.Context())
+		f.UsuarioID = identidade.UserID
+
+		c.Header("Cache-Control", "no-store")
+
 		inicio := time.Now()
 
 		dados, err := consulta.Listar(c.Request.Context(), f)
+
+		if errors.Is(err, oportunidades.ErrSemConsentimento) {
+			WriteError(
+				c,
+				http.StatusForbidden,
+				"LOCATION_CONSENT_REQUIRED",
+				"Autorize o uso da localização em Privacidade.",
+				nil,
+			)
+			return
+		}
+
 		if err != nil {
 			if tratarConsultaCancelada(c, err) {
 				return
@@ -54,32 +75,49 @@ func RegisterOportunidadesRoutes(router *gin.Engine, verificador auth.Verifier, 
 			)
 			return
 		}
+
 		c.JSON(http.StatusOK, dados)
 	})
+
 	group.GET("/oportunidades/:tipo/:id", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+
 		tipo := c.Param("tipo")
+
 		if !tipoValido(tipo) {
 			WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Tipo de oportunidade inválido.", nil)
 			return
 		}
+
 		id := c.Param("id")
+
 		if !uuidValido.MatchString(id) {
 			WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Identificador inválido.", nil)
 			return
 		}
+
 		dado, err := consulta.Detalhar(c.Request.Context(), id, tipo)
+
 		if errors.Is(err, oportunidades.ErrNaoEncontrada) {
 			WriteError(c, http.StatusNotFound, "NOT_FOUND", "Oportunidade não encontrada.", nil)
 			return
 		}
+
 		if err != nil {
 			if tratarConsultaCancelada(c, err) {
 				return
 			}
 
-			WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Não foi possível consultar a oportunidade.", nil)
+			WriteError(
+				c,
+				http.StatusInternalServerError,
+				"INTERNAL_ERROR",
+				"Não foi possível consultar a oportunidade.",
+				nil,
+			)
 			return
 		}
+
 		c.JSON(http.StatusOK, dado)
 	})
 }
@@ -89,6 +127,7 @@ func tipoValido(tipo string) bool {
 	case "pedido", "oferta", "campanha", "instituicao":
 		return true
 	}
+
 	return false
 }
 
@@ -103,48 +142,107 @@ func lerFiltros(c *gin.Context) (oportunidades.Filtros, bool) {
 		Pagina:      1,
 		Limite:      20,
 	}
+
 	if f.Tipo != "" && !tipoValido(f.Tipo) {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Tipo inválido.", nil)
 		return f, false
 	}
-	if f.Ordem != "recentes" && f.Ordem != "titulo" && f.Ordem != "prioridade" {
+
+	if f.Ordem != "recentes" && f.Ordem != "titulo" && f.Ordem != "prioridade" && f.Ordem != "proximidade" {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Ordenação inválida.", nil)
 		return f, false
 	}
+
 	if len([]rune(f.Busca)) > 120 {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Busca muito longa (máximo 120 caracteres).", nil)
 		return f, false
 	}
+
 	if f.Prioridade != "" && f.Prioridade != "URGENTE" && f.Prioridade != "ALTA" && f.Prioridade != "MEDIA" && f.Prioridade != "BAIXA" {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Prioridade inválida.", nil)
 		return f, false
 	}
+
 	if len([]rune(f.Categoria)) > 100 || len([]rune(f.Localizacao)) > 120 {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Filtro textual muito longo.", nil)
 		return f, false
 	}
-	if c.Query("distancia_maxima") != "" {
-		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Distância indisponível até a integração de geolocalização.", nil)
+
+	invalido := func() (oportunidades.Filtros, bool) {
+		WriteError(
+			c,
+			http.StatusUnprocessableEntity,
+			"VALIDATION_ERROR",
+			"Coordenadas ou raio inválidos. Informe latitude/longitude válidas e raio em metros (1 a 200000).",
+			nil,
+		)
 		return f, false
 	}
+
+	if c.Query("latitude") != "" || c.Query("longitude") != "" {
+		lat, err := strconv.ParseFloat(c.Query("latitude"), 64)
+
+		if err != nil || math.IsNaN(lat) || math.IsInf(lat, 0) || lat < -90 || lat > 90 {
+			return invalido()
+		}
+
+		lng, err := strconv.ParseFloat(c.Query("longitude"), 64)
+
+		if err != nil || math.IsNaN(lng) || math.IsInf(lng, 0) || lng < -180 || lng > 180 {
+			return invalido()
+		}
+
+		f.Latitude = &lat
+		f.Longitude = &lng
+	}
+
+	if c.Query("distancia_maxima") != "" {
+		raio, err := strconv.ParseFloat(c.Query("distancia_maxima"), 64)
+
+		if err != nil || math.IsNaN(raio) || math.IsInf(raio, 0) || raio < 1 || raio > 200000 || f.Latitude == nil {
+			return invalido()
+		}
+
+		f.DistanciaMaxima = &raio
+	}
+
+	if f.Ordem == "proximidade" && f.Latitude == nil {
+		return invalido()
+	}
+
+	if raw := c.Query("mapa"); raw != "" {
+		if raw != "true" && raw != "false" {
+			return invalido()
+		}
+
+		f.SomenteMapa = raw == "true"
+	}
+
 	if raw := c.Query("pagina"); raw != "" {
 		p, err := strconv.Atoi(raw)
+
 		if err != nil || p < 1 || p > 10000 {
 			WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Página inválida.", nil)
 			return f, false
 		}
+
 		f.Pagina = p
 	}
+
 	if raw := c.Query("limite"); raw != "" {
 		l, err := strconv.Atoi(raw)
+
 		if err != nil || l < 1 || l > 50 {
 			WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Limite deve estar entre 1 e 50.", nil)
 			return f, false
 		}
+
 		f.Limite = l
 	}
+
 	return f, true
 }
+
 func registrarFalhaOportunidades(
 	filtros oportunidades.Filtros,
 	err error,
@@ -208,6 +306,7 @@ func registrarFalhaOportunidades(
 		causa,
 	)
 }
+
 func tratarConsultaCancelada(c *gin.Context, err error) bool {
 	if !errors.Is(err, context.Canceled) ||
 		!errors.Is(c.Request.Context().Err(), context.Canceled) {

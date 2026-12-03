@@ -3,14 +3,19 @@ package httpapi
 import (
 	"context"
 	"errors"
+	"io"
+	"log"
+	"net"
 	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/auth"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/oportunidades"
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type ConsultorOportunidades interface {
@@ -30,9 +35,23 @@ func RegisterOportunidadesRoutes(router *gin.Engine, verificador auth.Verifier, 
 		if !ok {
 			return
 		}
+		inicio := time.Now()
+
 		dados, err := consulta.Listar(c.Request.Context(), f)
 		if err != nil {
-			WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Não foi possível consultar oportunidades.", nil)
+			if tratarConsultaCancelada(c, err) {
+				return
+			}
+
+			registrarFalhaOportunidades(f, err, time.Since(inicio))
+
+			WriteError(
+				c,
+				http.StatusInternalServerError,
+				"INTERNAL_ERROR",
+				"Não foi possível consultar oportunidades.",
+				nil,
+			)
 			return
 		}
 		c.JSON(http.StatusOK, dados)
@@ -54,6 +73,10 @@ func RegisterOportunidadesRoutes(router *gin.Engine, verificador auth.Verifier, 
 			return
 		}
 		if err != nil {
+			if tratarConsultaCancelada(c, err) {
+				return
+			}
+
 			WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Não foi possível consultar a oportunidade.", nil)
 			return
 		}
@@ -71,14 +94,14 @@ func tipoValido(tipo string) bool {
 
 func lerFiltros(c *gin.Context) (oportunidades.Filtros, bool) {
 	f := oportunidades.Filtros{
-		Tipo: strings.TrimSpace(c.DefaultQuery("tipo", "")),
-		Busca: strings.TrimSpace(c.DefaultQuery("busca", "")),
-		Categoria: strings.TrimSpace(c.Query("categoria")),
-		Prioridade: strings.TrimSpace(c.Query("prioridade")),
+		Tipo:        strings.TrimSpace(c.DefaultQuery("tipo", "")),
+		Busca:       strings.TrimSpace(c.DefaultQuery("busca", "")),
+		Categoria:   strings.TrimSpace(c.Query("categoria")),
+		Prioridade:  strings.TrimSpace(c.Query("prioridade")),
 		Localizacao: strings.TrimSpace(c.Query("localizacao")),
-		Ordem: c.DefaultQuery("ordem", "recentes"),
-		Pagina: 1,
-		Limite: 20,
+		Ordem:       c.DefaultQuery("ordem", "recentes"),
+		Pagina:      1,
+		Limite:      20,
 	}
 	if f.Tipo != "" && !tipoValido(f.Tipo) {
 		WriteError(c, http.StatusUnprocessableEntity, "VALIDATION_ERROR", "Tipo inválido.", nil)
@@ -121,4 +144,83 @@ func lerFiltros(c *gin.Context) (oportunidades.Filtros, bool) {
 		f.Limite = l
 	}
 	return f, true
+}
+func registrarFalhaOportunidades(
+	filtros oportunidades.Filtros,
+	err error,
+	duracao time.Duration,
+) {
+	motivo := "unexpected_error"
+	etapa := "desconhecida"
+	sqlstate := "-"
+
+	switch {
+	case strings.HasPrefix(err.Error(), "listar oportunidades:"):
+		etapa = "executar_consulta"
+
+	case strings.HasPrefix(err.Error(), "ler oportunidade:"):
+		etapa = "ler_registro"
+
+	case strings.HasPrefix(err.Error(), "percorrer oportunidades:"):
+		etapa = "percorrer_resultados"
+	}
+
+	var erroPostgres *pgconn.PgError
+	var erroRede net.Error
+
+	switch {
+	case errors.Is(err, context.Canceled):
+		motivo = "context_canceled"
+
+	case errors.Is(err, context.DeadlineExceeded):
+		motivo = "timeout"
+
+	case errors.As(err, &erroPostgres):
+		motivo = "postgres_error"
+		sqlstate = erroPostgres.Code
+
+	case errors.As(err, &erroRede) && erroRede.Timeout():
+		motivo = "network_timeout"
+
+	case errors.Is(err, io.EOF),
+		errors.Is(err, io.ErrUnexpectedEOF):
+		motivo = "unexpected_eof"
+
+	case errors.As(err, &erroRede):
+		motivo = "network_error"
+	}
+
+	causa := err
+
+	for errors.Unwrap(causa) != nil {
+		causa = errors.Unwrap(causa)
+	}
+
+	log.Printf(
+		"[OPORTUNIDADES] falha na listagem | tipo=%s | pagina=%d | limite=%d | duracao=%s | etapa=%s | motivo=%s | sqlstate=%s | erro_tipo=%T",
+		filtros.Tipo,
+		filtros.Pagina,
+		filtros.Limite,
+		duracao,
+		etapa,
+		motivo,
+		sqlstate,
+		causa,
+	)
+}
+func tratarConsultaCancelada(c *gin.Context, err error) bool {
+	if !errors.Is(err, context.Canceled) ||
+		!errors.Is(c.Request.Context().Err(), context.Canceled) {
+		return false
+	}
+
+	log.Printf(
+		"[CANCELAMENTO] consulta interrompida | metodo=%s | rota=%s | motivo=context_canceled",
+		c.Request.Method,
+		c.FullPath(),
+	)
+
+	c.AbortWithStatus(499)
+
+	return true
 }

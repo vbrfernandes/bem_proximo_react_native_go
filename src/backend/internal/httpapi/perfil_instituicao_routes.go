@@ -30,6 +30,10 @@ func RegisterPerfilInstitucionalRoute(router *gin.Engine, verificador auth.Verif
 			return
 		}
 		if err != nil {
+			if tratarConsultaCancelada(c, err) {
+				return
+			}
+
 			WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Não foi possível consultar a instituição.", nil)
 			return
 		}

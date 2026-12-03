@@ -83,6 +83,50 @@ export function PosicaoAtual({
   );
 }
 
+export function estadoFiltrosMapa(
+  filtros: OpcoesFiltros,
+  buscaAplicada: string,
+  posicao: Posicao | null,
+  autorizada: boolean,
+) {
+  const posicaoValida = autorizada ? posicao : null;
+  const raioSuspenso = Boolean(filtros.raioMetros && !posicaoValida);
+  const filtrosAtivos = [
+    filtros.tipo !== "todos",
+    filtros.categoria !== "Todas",
+    filtros.prioridade !== "Todas",
+    Boolean(filtros.local.trim()),
+    Boolean(filtros.raioMetros && posicaoValida),
+  ].filter(Boolean).length;
+  const consulta = {
+    ...(filtros.tipo !== "todos" ? { tipo: filtros.tipo } : {}),
+    ...(filtros.categoria !== "Todas"
+      ? { categoria: filtros.categoria }
+      : {}),
+    ...(filtros.prioridade !== "Todas"
+      ? { prioridade: filtros.prioridade }
+      : {}),
+    localizacao: filtros.local,
+    busca: buscaAplicada,
+    mapa: true,
+    limite: 50,
+    ordem:
+      filtros.ordem === "proximidade" && !posicaoValida
+        ? ("recentes" as const)
+        : filtros.ordem,
+    ...(posicaoValida
+      ? {
+          latitude: posicaoValida.latitude,
+          longitude: posicaoValida.longitude,
+          ...(filtros.raioMetros
+            ? { distancia_maxima: filtros.raioMetros }
+            : {}),
+        }
+      : {}),
+  };
+  return { consulta, filtrosAtivos, raioSuspenso };
+}
+
 export default function MapaScreen() {
   const {
     preferencias,
@@ -129,34 +173,10 @@ export default function MapaScreen() {
 
   // O mapa usa somente pontos públicos. A posição do aparelho nunca entra no HTML,
   // no centro, no enquadramento ou nas mensagens da WebView.
-  const consulta = useMemo(
-    () => ({
-      ...(filtros.tipo !== "todos" ? { tipo: filtros.tipo } : {}),
-      ...(filtros.categoria !== "Todas"
-        ? { categoria: filtros.categoria }
-        : {}),
-      ...(filtros.prioridade !== "Todas"
-        ? { prioridade: filtros.prioridade }
-        : {}),
-      localizacao: filtros.local,
-      busca: buscaAplicada,
-      mapa: true,
-      limite: 50,
-      ordem:
-        filtros.ordem === "proximidade" && !posicao
-          ? ("recentes" as const)
-          : filtros.ordem,
-      ...(posicao && preferencias.usar_localizacao
-        ? {
-            latitude: posicao.latitude,
-            longitude: posicao.longitude,
-            ...(filtros.raioMetros
-              ? { distancia_maxima: filtros.raioMetros }
-              : {}),
-          }
-        : {}),
-    }),
-    [filtros, buscaAplicada, posicao, preferencias.usar_localizacao],
+  const { consulta, filtrosAtivos, raioSuspenso } = useMemo(
+    () => estadoFiltrosMapa(filtros, buscaAplicada, posicao,
+      preferencias.usar_localizacao && !lendoPreferencias),
+    [filtros, buscaAplicada, posicao, preferencias.usar_localizacao, lendoPreferencias],
   );
 
   const grupo = JSON.stringify(consulta);
@@ -229,13 +249,6 @@ export default function MapaScreen() {
         params: { tipo: item.tipo, id: item.id },
       });
   }
-  const filtrosAtivos = [
-    filtros.tipo !== "todos",
-    filtros.categoria !== "Todas",
-    filtros.prioridade !== "Todas",
-    Boolean(filtros.local.trim()),
-    Boolean(filtros.raioMetros),
-  ].filter(Boolean).length;
   function limparBusca() {
     setBusca("");
     setBuscaAplicada("");
@@ -250,6 +263,7 @@ export default function MapaScreen() {
       router.push("/autenticacao/permissao-localizacao");
       return;
     }
+    setFiltros((antes) => ({ ...antes, ordem: "proximidade" }));
     setLocalizando(true);
     setPaginacao({ grupo: "", numero: 1 });
     try {
@@ -391,7 +405,14 @@ export default function MapaScreen() {
             posicao={posicao}
             autorizada={preferencias.usar_localizacao && !lendoPreferencias}
           />
-          {!!erroGPS && !posicao && !erro && (
+          {raioSuspenso && (
+            <View style={styles.avisoLocalizacao} accessibilityRole="alert">
+              <Text style={styles.textoAviso}>
+                Raio suspenso. Toque em Próximos para atualizar a localização.
+              </Text>
+            </View>
+          )}
+          {!!erroGPS && !posicao && !erro && !raioSuspenso && (
             <View style={styles.avisoLocalizacao} accessibilityRole="alert">
               <SymbolView
                 name={{

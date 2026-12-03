@@ -755,9 +755,9 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 
 - Publicações são exibidas somente quando a situação é `ATIVA` e a conta autora está `ATIVA`; os tipos são identificados pelas especializações `necessidade`, `oferta` e `campanha`.
 - Instituições são listadas apenas se a conta institucional está `ATIVA`. A consulta pública utiliza exclusivamente o nome fantasia, tipo de instituição e localidade aproximada do endereço principal. Se não houver principal, usa o primeiro endereço com CEP, por criação e ID. Publicações mantêm a localidade do endereço vinculado à publicação.
-- **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; nenhuma distância é inferida.
+- **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; distâncias usam somente os pontos públicos autorizados, conforme INT-02.
 - O perfil institucional retorna descrição vazia e consulta as avaliações institucionais persistidas, conforme as seções 11 e 13.
-- `ordem=proximidade` não é aceita nesta fase. Geolocalização/dados reais pertencem à #220.
+- `ordem=proximidade` é aceita com coordenadas e autorização de localização; ordena por distância ao ponto público. `distancia_maxima` filtra o raio em metros, conforme INT-02 (#220). Sem posição válida, o aplicativo suspende o raio, informa essa suspensão e preserva a busca manual.
 - Se a oportunidade foi concluída, cancelada, pausada ou removida, não aparece no catálogo público.
 
 ### Expiração de campanhas (#284)

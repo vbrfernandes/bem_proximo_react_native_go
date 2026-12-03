@@ -617,6 +617,30 @@ test("falha da primeira página descarta marcadores anteriores e paginação", (
     },
     "@/styles/tokens": { UI: {}, radius: {}, spacing: {} },
   });
+  const filtros = {
+    tipo: "todos", categoria: "Todas", prioridade: "Todas",
+    local: "Belo Horizonte", raioMetros: 5000, ordem: "proximidade",
+  };
+  const posicao = { latitude: -19.93, longitude: -43.93, timestamp: Date.now() };
+  const ativo = api.estadoFiltrosMapa(filtros, "alimentos", posicao, true);
+  assert.equal(ativo.filtrosAtivos, 2);
+  assert.equal(ativo.consulta.distancia_maxima, 5000);
+  assert.equal(ativo.consulta.ordem, "proximidade");
+  assert.equal(ativo.raioSuspenso, false);
+  for (const [gps, autorizada] of [[null, true], [posicao, false]]) {
+    const suspenso = api.estadoFiltrosMapa(filtros, "alimentos", gps, autorizada);
+    assert.equal(suspenso.filtrosAtivos, 1);
+    assert.equal(suspenso.raioSuspenso, true);
+    assert.equal(suspenso.consulta.distancia_maxima, undefined);
+    assert.equal(suspenso.consulta.latitude, undefined);
+    assert.equal(suspenso.consulta.ordem, "recentes");
+    assert.equal(suspenso.consulta.localizacao, "Belo Horizonte");
+    assert.equal(suspenso.consulta.busca, "alimentos");
+  }
+  const retomado = api.estadoFiltrosMapa(filtros, "alimentos", posicao, true);
+  assert.equal(retomado.consulta.distancia_maxima, 5000);
+  assert.equal(retomado.filtrosAtivos, 2);
+  assert.equal(filtros.raioMetros, 5000);
   const pontos = [{id:"publicacao",tipo:"oferta",latitude:1,longitude:2}];
   const anterior = {chave:"grupo:1:0",grupo:"grupo",dados:pontos,proxima:2,erro:null};
   const falha = api.respostaMapaComErro(anterior,1,"grupo:1:1","grupo",null);

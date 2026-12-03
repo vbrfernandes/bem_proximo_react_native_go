@@ -154,6 +154,16 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 
 **Tratamento da evidência do CT-14.** As duas gravações foram unidas. As pausas sem ação foram encurtadas para no máximo 1,5 s, e o trecho em que um termo de busca inválido foi digitado por engano foi removido. Todos os passos do teste foram preservados.
 
+### CT-23 — Histórico de doações
+
+| **Campo** | **Registro** |
+|---|---|
+| Requisito e issues | RF-15; registro dos testes [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168). |
+| Esperado | Permitir que o usuário consulte o histórico de doações realizadas e recebidas, apresentando os registros associados corretamente à conta autenticada e suas respectivas situações. |
+| Obtido |  O aplicativo permitiu consultar os históricos de doações realizadas e recebidas, apresentando os registros associados corretamente à conta autenticada e suas respectivas situações, conforme esperado no RF-15. |
+| Situação | **Aprovado.** |
+| Evidência | [Vídeo do CT-23](https://github.com/user-attachments/assets/322c3986-0ed1-4d2c-bf55-d6e1c1bd532d). |
+
 ### CT-24 — Registrar denúncia de publicação
 
 | Campo | Registro |
@@ -326,7 +336,7 @@ Observações:
 
 ## Avaliação
 
-Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. Os demais casos aguardam execução ou o ambiente necessário.
+Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-24, CT-25, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. Os demais casos aguardam execução ou o ambiente necessário.
 
 ## Validação da correção #249 — 22/11/2026
 

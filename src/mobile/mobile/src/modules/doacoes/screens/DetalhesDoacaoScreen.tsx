@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Image,
   KeyboardAvoidingView,
@@ -199,13 +200,28 @@ export default function DetalhesDoacaoScreen() {
       },
     ]);
   }
+  // Enquanto a primeira consulta não termina, mostra só o carregamento.
+  // A mensagem de erro e as ações só aparecem quando a consulta acaba sem a doação.
+  if (!doacao && carregando) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View
+          style={styles.estadoVazio}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Carregando doação"
+        >
+          <ActivityIndicator size="large" color="#05182C" />
+          <Text style={styles.tituloTela}>Carregando doação…</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   if (!doacao) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.estadoVazio}>
-          <Text style={styles.tituloTela}>
-            {carregando ? "Carregando doação…" : "Doação indisponível"}
-          </Text>
+          <Text style={styles.tituloTela}>Doação indisponível</Text>
 
           <Text style={styles.subtituloTela}>
             {erro || "Não foi possível consultar esta doação."}

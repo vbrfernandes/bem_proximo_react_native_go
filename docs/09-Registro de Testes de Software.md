@@ -154,6 +154,36 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 
 **Tratamento da evidência do CT-14.** As duas gravações foram unidas. As pausas sem ação foram encurtadas para no máximo 1,5 s, e o trecho em que um termo de busca inválido foi digitado por engano foi removido. Todos os passos do teste foram preservados.
 
+### CT-24 — Registrar denúncia de publicação
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-16 · [#169](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/169) |
+| Ambiente | 03/12/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64`, Android 17, Expo Go 57.0.9 e backend local integrado. Branch `task-TEST-RF16-17-registro-denuncia-avaliacao`, commit `830d09b`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia B. Publicação `TESTE CT08 Kit de higiene`, da conta fictícia A. Motivo **Outro** e relato `TESTE CT24 - Relato ficticio para validar o fluxo de denuncia`. |
+| Esperado | A denúncia deve ser registrada e o aplicativo deve apresentar uma confirmação. |
+| Obtido | No **Explorar**, B abriu a publicação e selecionou **Reportar publicação**. Após informar o motivo e o relato, enviou a denúncia. Na primeira tentativa, o app exibiu “Denúncia registrada com sucesso.” |
+| Situação | **Aprovado** para registro da denúncia e confirmação no aplicativo. |
+| Observação | A persistência foi confirmada pela resposta de sucesso da API, que só ocorre após a gravação e retorna o ID da denúncia persistida. |
+| Evidência | [Vídeo do CT-24](evidencias-testes/ct24-denuncia-publicacao-android-2026-12-03.mp4) · 18,53 s, 784 958 bytes. |
+
+### CT-25 — Avaliar instituição e doação
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-17 · [#170](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/170) |
+| Ambiente | 03/12/2026 · Execução automatizada via `adb`, acompanhada pela equipe, no emulador Android `sdk_gphone64_x86_64`, Android 17, Expo Go 57.0.9 e backend local integrado. Branch `task-TEST-RF16-17-registro-denuncia-avaliacao`, commit `830d09b`. Cobertura restrita ao emulador Android, sem execução em celular físico ou iOS. |
+| Dados de teste | Conta fictícia B como avaliadora e recebedora. **ONG Teste Principal 2211**, 5 estrelas, com o comentário `TESTE CT25 - Avaliacao ficticia para validar o registro institucional`. **Horizonte Testes**, 4 estrelas, sem comentário. Doação de 1 caderno da oferta `TESTE CT09 Material escolar`, da conta fictícia A, com retirada combinada para 03/12/2026. Avaliação da doação com 5 estrelas e o comentário `TESTE CT25 - Avaliacao ficticia da doacao de um caderno`. |
+| Esperado | A avaliação deve ser associada ao autor e ao destino corretos; tentativas inelegíveis ou duplicadas devem respeitar as regras de avaliação. |
+| Obtido — Instituições | B enviou as duas avaliações e o app confirmou cada registro. Após a avaliação, o perfil da **ONG Teste Principal 2211** passou a exibir média **5,0/5**, **1 avaliação** e o comentário em **Avaliações recentes**. Ao reabrir a avaliação da ONG com B, o app recuperou o comentário salvo, exibiu “Você já avaliou esta instituição” e deixou o envio indisponível. |
+| Obtido — Doação | B iniciou a doação de 1 caderno da oferta de A. Em **Aguardando entrega**, a ação de avaliar estava indisponível. A informou a entrega e B confirmou o recebimento. Com a doação **Concluída**, o app habilitou a avaliação e confirmou o envio. Ao reabrir pelo histórico com B, o app recuperou o comentário, exibiu o nome da oferta e da contraparte A e informou “Você já avaliou esta doação”. |
+| Situação | **Aprovado** para avaliações institucionais com e sem comentário, avaliação de doação concluída e verificação, pela interface, da indisponibilidade antes da conclusão e do bloqueio de um segundo envio. |
+| Observação | O campo de data aceitou a digitação apenas dos dígitos, sem inserir as barras automaticamente. Ao salvar nesse formato, o app exibiu **Data inválida**. A combinação foi salva após informar `03/12/2026`. |
+| Observação | Ao abrir os detalhes da doação, durante o carregamento a tela exibiu “Não foi possível consultar esta doação” com as opções **Tentar novamente** e **Voltar**, antes de carregar normalmente. O comportamento aparece em 0:11, 0:27, 0:36 e 0:50 do vídeo da doação. Segundo o log do backend, todos os `GET /doacoes/{id}` retornaram HTTP 200. Foi um problema de exibição durante o carregamento, sem impacto no resultado do caso. O comportamento foi reproduzido manualmente pela equipe em Perfil > Histórico > Recebidas. Registrado na [#321](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/321). |
+| Evidência | [Avaliações institucionais](evidencias-testes/ct25-avaliacao-instituicoes-android-2026-12-03.mp4) · 27,90 s, 781 059 bytes. [Doação e avaliação](evidencias-testes/ct25-avaliacao-doacao-android-2026-12-03.mp4) · 55,97 s, 2 781 411 bytes. |
+
+**Tratamento das evidências dos CT-24 e CT-25.** Os vídeos foram convertidos para MP4 vertical de 720 × 1600, com 30 fps constantes. As pausas sem ação foram encurtadas para no máximo 1,5 s, com os passos dos testes preservados. No CT-24, a confirmação final ficou visível por cerca de 2,5 s. No CT-25, os logins ficaram fora das gravações, e os trechos das contas A e B foram unidos no vídeo da doação. O aviso **Data inválida** foi preservado. Durante a execução, as pausas correspondiam ao tempo que o agente usava para ler a tela e decidir a próxima ação. As durações acima descrevem os arquivos editados e ficam fora das métricas de tempo de tarefa, desempenho do app e hesitação, inclusive no TU-08.
+
 ### CT-26 — Mensagens de erro nos formulários
 
 | Campo | Registro |
@@ -265,8 +295,6 @@ Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou
 | CT-21 | Não executado: execução pendente. | [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
 | CT-22 | Não executado: execução pendente. | [#167](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/167) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
-| CT-24 | Não executado: execução pendente. | [#169](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/169) |
-| CT-25 | Não executado: execução pendente. | [#170](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/170) |
 | CT-28–31 | Não executados: dependem de publicações, doações e localização; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-32 | Não executado: a condição sem conexão com os serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-33 | Não executado por completo: os registros usaram o simulador iOS e o emulador Android, mas faltam outros tamanhos de tela na mesma rodada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |

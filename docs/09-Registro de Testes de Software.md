@@ -154,6 +154,24 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 
 **Tratamento da evidência do CT-14.** As duas gravações foram unidas. As pausas sem ação foram encurtadas para no máximo 1,5 s, e o trecho em que um termo de busca inválido foi digitado por engano foi removido. Todos os passos do teste foram preservados.
 
+### CT-21 — Registro da entrega e confirmação do recebimento
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-13; [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
+| Ambiente | 03/12/2026, código do commit `830d09b`. App Expo na versão web (Microsoft Edge), backend Go em Docker e Supabase local descartável. Para o teste, sem alterar o código, foram usados um proxy HTTPS entre o backend e o Supabase local e um proxy de CORS entre o app web e o backend. Não houve execução em Android ou iOS. |
+| Operação utilizada | Oferta fictícia `TESTE CT21 Doacao de arroz`, com 10 kg de arroz, e doação de 3 kg entre uma conta doadora e uma recebedora, além de uma terceira conta sem participação. Contas, publicação e conversa foram criadas pela API; a doação foi iniciada e a retirada combinada pela interface. |
+| Esperado | A entrega deve aguardar confirmação; o recebimento confirmado deve concluir a doação, sem permitir antecipação ou confirmação por terceiros. |
+| Situação anterior e posterior | Em negociação (`EM_NEGOCIACAO`) → aguardando entrega (`AGUARDANDO_ENTREGA`, pela API) → aguardando confirmação (`AGUARDANDO_CONFIRMACAO`, entrega informada pelo doador, pela API) → concluída (`CONCLUIDA`, recebimento confirmado pelo recebedor, pela interface). |
+| Obtido — Confirmação | Em aguardando entrega, o botão “Atualizar situação” estava desabilitado para o recebedor. Em aguardando confirmação, a tela de confirmação do doador não oferecia a opção “Concluída”. O recebedor selecionou “Concluída”, registrou uma observação e confirmou; a tela passou a mostrar “Situação: Concluída”. |
+| Obtido — Registro | A API retornou a doação como `CONCLUIDA`, com data de conclusão. Ela apareceu como concluída no histórico do recebedor (“Recebidas”) e no do doador (“Realizadas”). |
+| Obtido — Antecipação | Tentativas pela API, com a versão e a situação atuais do registro: concluir pelo recebedor em negociação e em aguardando entrega, informar a entrega pelo recebedor e concluir pelo doador em aguardando confirmação. Todas retornaram 409 e não alteraram a doação. |
+| Obtido — Terceiros | Nas quatro situações, a terceira conta recebeu 404 ao consultar a doação e ao tentar defini-la como concluída; o registro não mudou. |
+| Obtido — Após a conclusão | Repetir a confirmação pelo recebedor retornou 200 sem alterar a versão nem a data de conclusão. A tentativa do doador de voltar para aguardando confirmação retornou 409. |
+| Limitação observada | Na versão web, o botão “Atualizar situação” não abre o diálogo antes de aguardando confirmação, porque `Alert.alert` não tem efeito no `react-native-web`. Por isso as duas primeiras mudanças de situação foram feitas pela API; esses diálogos não foram verificados. |
+| Situação | **Aprovado** na versão web, com a ressalva acima. |
+| Evidência | Capturas: [em negociação](evidencias-testes/ct21-01-em-negociacao-recebedor.png), [aguardando entrega](evidencias-testes/ct21-02-aguardando-entrega-recebedor.png), [aguardando confirmação](evidencias-testes/ct21-03-aguardando-confirmacao-recebedor.png), [tela de confirmação do doador](evidencias-testes/ct21-04-tela-confirmar-doador.png), [confirmação pelo recebedor](evidencias-testes/ct21-05-confirmacao-recebedor.png), [doação concluída](evidencias-testes/ct21-06-concluida-recebedor.png), [histórico do recebedor](evidencias-testes/ct21-07-historico-recebidas.png) e [histórico do doador](evidencias-testes/ct21-08-historico-realizadas.png). [Tentativas pela API](evidencias-testes/ct21-tentativas-api-2026-12-03.txt) e [testes automatizados do CI](evidencias-testes/ct21-confirmacao-doacao-ci-2026-12-03.txt) como apoio. |
+
 ### CT-26 — Mensagens de erro nos formulários
 
 | Campo | Registro |
@@ -254,24 +272,6 @@ Os casos abaixo foram executados em versões ainda em revisão; o reteste após 
 
 <!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
 
-## Casos com execução parcial
-
-### CT-21 — Registro da entrega e confirmação do recebimento
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-13; [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
-| Ambiente | Testes automatizados no GitHub Actions, com PostgreSQL/PostGIS 17 descartável. Backend Go: [execução 46343861110](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/46343861110), 30/11/2026 (UTC), commit `cb51312`. Mobile TypeScript: [execução 47156774486](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/47156774486), 03/12/2026, commit `e62877a`, com serviços simulados. |
-| Operação utilizada | Oferta fictícia `Doação de arroz`, com 10 kg, e doação de 3 kg entre duas contas geradas pelo teste (doador e recebedor), além de uma terceira conta sem participação. Cenário `persistência autorização confirmação e repetição` de `TestIntegracaoDoacoesPostgres`. |
-| Esperado | A entrega deve aguardar confirmação; o recebimento confirmado deve concluir a doação, sem permitir antecipação ou confirmação por terceiros. |
-| Situação anterior e posterior | Em negociação (`EM_NEGOCIACAO`) → aguardando entrega (`AGUARDANDO_ENTREGA`) → aguardando confirmação (`AGUARDANDO_CONFIRMACAO`, entrega informada pelo doador) → concluída (`CONCLUIDA`, recebimento confirmado pelo recebedor). |
-| Obtido — Antecipação | `TestTransicoes` aprovou a regra: a conclusão só é permitida ao recebedor, a partir de aguardando confirmação, e só o doador informa a entrega. Pela leitura de `repositorio.go`, a alteração de status aplica essa regra. No cenário de integração, as tentativas do recebedor de concluir antes da hora e de informar a entrega foram rejeitadas, mas não enviam a versão do registro e param na checagem de versão; por isso, não comprovam a regra de situação sobre o banco. |
-| Obtido — Terceiros | A terceira conta não conseguiu consultar nem cancelar a doação (“não encontrada”). A confirmação por essa conta não é tentada diretamente no teste; pela leitura de `repositorio.go`, a alteração só localiza doações em que o usuário é doador ou recebedor. |
-| Obtido — Conclusão e registro | A confirmação do recebedor concluiu a doação e gravou a data de conclusão. A doação apareceu como concluída na listagem do recebedor, lida do banco. Repetir a confirmação não gerou erro. Em outro cenário, duas confirmações simultâneas não duplicaram a quantidade concluída. |
-| Obtido — Aplicativo | Os 9 testes de `test-finalizacao-doacoes.cjs` passaram; eles cobrem o serviço e as telas de finalização e avaliação com dependências simuladas. |
-| Situação | **Parcial.** Conclusão, persistência e bloqueio de terceiros aprovados nos testes de integração do backend; a regra contra antecipação, no teste unitário de transições. A execução pela interface do aplicativo, com os participantes, está **bloqueada**: o ambiente usado para preparar este registro não tinha emulador nem backend local em funcionamento (Docker aguardando a ativação do WSL 2) e não houve execução com usuários de teste no aplicativo. |
-| Evidência | [Trechos dos logs das duas execuções](evidencias-testes/ct21-confirmacao-doacao-ci-2026-12-03.txt). Não há vídeo da interface. |
-
 ## Casos não cobertos
 
 Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
@@ -315,7 +315,7 @@ Observações:
 
 ## Avaliação
 
-Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 tem execução parcial: verificado por testes automatizados, com a execução pela interface bloqueada. Os demais casos aguardam execução ou o ambiente necessário.
+Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
 
 ## Validação da correção #249 — 22/11/2026
 

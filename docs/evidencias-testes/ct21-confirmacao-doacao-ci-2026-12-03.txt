@@ -1,0 +1,63 @@
+CT-21 - Trechos de logs do GitHub Actions (horarios em UTC)
+
+Backend Go - execucao 46343861110 - commit cb51312da089ead1daf18c77d4cae7e4a367708b
+https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/46343861110
+
+2026-11-30T02:56:50.7085315Z go test ./internal/doacoes -count=1 -v
+2026-11-30T02:56:51.2242591Z === RUN   TestTransicoes
+2026-11-30T02:56:51.2269253Z --- PASS: TestTransicoes (0.00s)
+2026-11-30T02:56:51.2274171Z === RUN   TestDecodificar
+2026-11-30T02:56:51.2275407Z --- PASS: TestDecodificar (0.00s)
+2026-11-30T02:56:51.2277173Z === RUN   TestIntegracaoDoacoesPostgres
+2026-11-30T02:56:51.2369968Z === RUN   TestIntegracaoDoacoesPostgres/histórico_de_situações_reais
+2026-11-30T02:56:51.4524830Z === RUN   TestIntegracaoDoacoesPostgres/falha_no_histórico_reverte_doação_e_reservas
+2026-11-30T02:56:51.4789834Z === RUN   TestIntegracaoDoacoesPostgres/início_e_cancelamento_concorrentes
+2026-11-30T02:56:51.4945419Z === RUN   TestIntegracaoDoacoesPostgres/persistência_autorização_confirmação_e_repetição
+2026-11-30T02:56:51.5400683Z === RUN   TestIntegracaoDoacoesPostgres/concorrência_por_quantidade_e_retomada
+2026-11-30T02:56:51.5667874Z === RUN   TestIntegracaoDoacoesPostgres/versão,_datas_históricas_e_confirmação_concorrente
+2026-11-30T02:56:51.6020822Z === RUN   TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo
+2026-11-30T02:56:51.6023254Z === RUN   TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/EM_NEGOCIACAO_CANCELADA
+2026-11-30T02:56:51.6345352Z === RUN   TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/AGUARDANDO_ENTREGA_AGUARDANDO_CONFIRMACAO
+2026-11-30T02:56:51.6695487Z === RUN   TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/AGUARDANDO_ENTREGA_CANCELADA
+2026-11-30T02:56:51.7034772Z === RUN   TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/AGUARDANDO_CONFIRMACAO_CONCLUIDA
+2026-11-30T02:56:51.7391358Z === RUN   TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/AGUARDANDO_CONFIRMACAO_CANCELADA
+2026-11-30T02:56:51.7744980Z === RUN   TestIntegracaoDoacoesPostgres/contadores_públicos_da_campanha_refletem_reserva_e_conclusão_sem_duplicar
+2026-11-30T02:56:51.8319606Z === RUN   TestIntegracaoDoacoesPostgres/campanha_expirada_preserva_operação_e_arrecadação
+2026-11-30T02:56:51.8647681Z --- PASS: TestIntegracaoDoacoesPostgres (0.64s)
+2026-11-30T02:56:51.8663696Z     --- PASS: TestIntegracaoDoacoesPostgres/histórico_de_situações_reais (0.21s)
+2026-11-30T02:56:51.8665493Z     --- PASS: TestIntegracaoDoacoesPostgres/falha_no_histórico_reverte_doação_e_reservas (0.03s)
+2026-11-30T02:56:51.8667748Z     --- PASS: TestIntegracaoDoacoesPostgres/início_e_cancelamento_concorrentes (0.02s)
+2026-11-30T02:56:51.8669712Z     --- PASS: TestIntegracaoDoacoesPostgres/persistência_autorização_confirmação_e_repetição (0.05s)
+2026-11-30T02:56:51.8671666Z     --- PASS: TestIntegracaoDoacoesPostgres/concorrência_por_quantidade_e_retomada (0.02s)
+2026-11-30T02:56:51.8673650Z     --- PASS: TestIntegracaoDoacoesPostgres/versão,_datas_históricas_e_confirmação_concorrente (0.04s)
+2026-11-30T02:56:51.8675925Z     --- PASS: TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo (0.17s)
+2026-11-30T02:56:51.8678965Z         --- PASS: TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/EM_NEGOCIACAO_CANCELADA (0.03s)
+2026-11-30T02:56:51.8683150Z         --- PASS: TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/AGUARDANDO_ENTREGA_AGUARDANDO_CONFIRMACAO (0.03s)
+2026-11-30T02:56:51.8688930Z         --- PASS: TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/AGUARDANDO_ENTREGA_CANCELADA (0.03s)
+2026-11-30T02:56:51.8692688Z         --- PASS: TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/AGUARDANDO_CONFIRMACAO_CONCLUIDA (0.04s)
+2026-11-30T02:56:51.8697010Z         --- PASS: TestIntegracaoDoacoesPostgres/entrega_confirmação_e_cancelamento_rejeitam_alteração_explícita_do_acordo/AGUARDANDO_CONFIRMACAO_CANCELADA (0.04s)
+2026-11-30T02:56:51.8700179Z     --- PASS: TestIntegracaoDoacoesPostgres/contadores_públicos_da_campanha_refletem_reserva_e_conclusão_sem_duplicar (0.06s)
+2026-11-30T02:56:51.8702733Z     --- PASS: TestIntegracaoDoacoesPostgres/campanha_expirada_preserva_operação_e_arrecadação (0.03s)
+2026-11-30T02:56:51.8703850Z PASS
+
+Mobile TypeScript - execucao 47156774486 - commit e62877aacb122c188f378740bd60ae44bb1ede7f
+https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/47156774486
+
+2026-12-03T16:58:18.6467484Z node --test scripts/test-finalizacao-doacoes.cjs
+2026-12-03T16:58:19.2300139Z ✔ entrega e cancelamento enviam acordo preservado e versão original (115.018759ms)
+2026-12-03T16:58:19.2339342Z ✔ conflito não é apresentado como sucesso (30.401735ms)
+2026-12-03T16:58:19.2359042Z ✔ etapas concluídas não permanecem em andamento (19.962377ms)
+2026-12-03T16:58:19.2399156Z ✔ pular avaliação concluída vai ao histórico sem enviar feedback (61.061422ms)
+2026-12-03T16:58:19.3776319Z ✔ conflito preserva rascunho e exige revisão explícita antes de salvar com nova versão (90.649379ms)
+2026-12-03T16:58:19.3788658Z ✔ nova atualização enquanto revisa não autoriza sobrescrita automática (83.528191ms)
+2026-12-03T16:58:19.4177103Z ✔ início pendente não navega depois de invalidar o contexto (60.98535ms)
+2026-12-03T16:58:19.4822096Z ✔ avaliação só confirma depois da persistência e bloqueia campos enquanto envia (38.362799ms)
+2026-12-03T16:58:19.4838041Z ✔ cancelamento sem acordo ou após combinação não inventa etapas nem entrega (63.637689ms)
+2026-12-03T16:58:19.5041724Z ℹ tests 9
+2026-12-03T16:58:19.5042830Z ℹ suites 0
+2026-12-03T16:58:19.5043581Z ℹ pass 9
+2026-12-03T16:58:19.5044301Z ℹ fail 0
+2026-12-03T16:58:19.5045039Z ℹ cancelled 0
+2026-12-03T16:58:19.5045776Z ℹ skipped 0
+2026-12-03T16:58:19.5046446Z ℹ todo 0
+2026-12-03T16:58:19.5047160Z ℹ duration_ms 814.446307

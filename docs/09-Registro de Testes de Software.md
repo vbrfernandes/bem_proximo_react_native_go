@@ -172,6 +172,17 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 | Situação | **Aprovado** na versão web, com a ressalva acima. |
 | Evidência | Capturas: [em negociação](evidencias-testes/ct21-01-em-negociacao-recebedor.png), [aguardando entrega](evidencias-testes/ct21-02-aguardando-entrega-recebedor.png), [aguardando confirmação](evidencias-testes/ct21-03-aguardando-confirmacao-recebedor.png), [tela de confirmação do doador](evidencias-testes/ct21-04-tela-confirmar-doador.png), [confirmação pelo recebedor](evidencias-testes/ct21-05-confirmacao-recebedor.png), [doação concluída](evidencias-testes/ct21-06-concluida-recebedor.png), [histórico do recebedor](evidencias-testes/ct21-07-historico-recebidas.png) e [histórico do doador](evidencias-testes/ct21-08-historico-realizadas.png). [Tentativas pela API](evidencias-testes/ct21-tentativas-api-2026-12-03.txt) e [testes automatizados do CI](evidencias-testes/ct21-confirmacao-doacao-ci-2026-12-03.txt) como apoio. |
 
+### CT-23 — Histórico de doações
+
+| **Campo** | **Registro** |
+|---|---|
+| Requisito e issues | RF-15; registro dos testes [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168). |
+| Esperado | Permitir que o usuário consulte o histórico de doações realizadas e recebidas, apresentando os registros associados corretamente à conta autenticada e suas respectivas situações. |
+| Obtido |  O aplicativo permitiu consultar os históricos de doações realizadas e recebidas, apresentando os registros associados corretamente à conta autenticada e suas respectivas situações, conforme esperado no RF-15. |
+| Situação | **Aprovado.** |
+| Evidência | [Vídeo do CT-23](https://github.com/user-attachments/assets/322c3986-0ed1-4d2c-bf55-d6e1c1bd532d). |
+
+
 ### CT-26 — Mensagens de erro nos formulários
 
 | Campo | Registro |

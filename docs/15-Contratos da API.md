@@ -759,7 +759,7 @@ Resposta 200:
 
 Os filtros são aplicados antes da paginação. A categoria considera a categoria de exibição e as categorias de todos os itens. A prioridade considera a mais alta entre os itens e exclui instituições quando aplicada. A localidade considera apenas bairro, cidade e UF e trata `%`, `_` e `!` como texto literal.
 
-`distancia_maxima` retorna 422. Filtros por raio e ordenação por proximidade dependem da #220. O aplicativo consulta o catálogo de GET /categorias ao abrir os filtros de Explorar (#283), enviando o nome da categoria. Ao selecionar Instituições, utiliza os valores de tipo institucional definidos no modelo físico. A mudança entre os domínios limpa somente a categoria incompatível; uma categoria anteriormente selecionada que não conste no catálogo é mantida com aviso até alteração explícita. Falha ou catálogo vazio permitem nova tentativa e não impedem a busca manual.
+`distancia_maxima` e `ordem=proximidade` exigem coordenadas e autorização de localização, conforme o contrato INT-02 (#220) abaixo. O aplicativo consulta o catálogo de GET /categorias ao abrir os filtros de Explorar (#283), enviando o nome da categoria. Ao selecionar Instituições, utiliza os valores de tipo institucional definidos no modelo físico. A mudança entre os domínios limpa somente a categoria incompatível; uma categoria anteriormente selecionada que não conste no catálogo é mantida com aviso até alteração explícita. Falha ou catálogo vazio permitem nova tentativa e não impedem a busca manual.
 
 #### `GET /oportunidades/:tipo/:id`
 
@@ -801,9 +801,9 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 
 - Publicações são exibidas somente quando a situação é `ATIVA` e a conta autora está `ATIVA`; os tipos são identificados pelas especializações `necessidade`, `oferta` e `campanha`.
 - Instituições são listadas apenas se a conta institucional está `ATIVA`. A consulta pública utiliza exclusivamente o nome fantasia, tipo de instituição e localidade aproximada do endereço principal. Se não houver principal, usa o primeiro endereço com CEP, por criação e ID. Publicações mantêm a localidade do endereço vinculado à publicação.
-- **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; nenhuma distância é inferida.
+- **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; distâncias usam somente os pontos públicos autorizados, conforme INT-02.
 - O perfil institucional retorna descrição vazia e consulta as avaliações institucionais persistidas, conforme as seções 11 e 13.
-- `ordem=proximidade` não é aceita nesta fase. Geolocalização/dados reais pertencem à #220.
+- `ordem=proximidade` é aceita com coordenadas e autorização de localização; ordena por distância ao ponto público. `distancia_maxima` filtra o raio em metros, conforme INT-02 (#220). Sem posição válida, o aplicativo suspende o raio, informa essa suspensão e preserva a busca manual.
 - Se a oportunidade foi concluída, cancelada, pausada ou removida, não aparece no catálogo público.
 
 ### Expiração de campanhas (#284)
@@ -865,6 +865,52 @@ O campo `localidade` do perfil institucional usa o endereço principal. Na ausê
 ### Validações de contato público (#282)
 
 O cliente valida e normaliza o UUID da publicação antes de `POST /conversas`, rejeita respostas com UUID de participante inválido ou igual ao usuário autenticado e trata falhas de obtenção da sessão antes de chamar a API. Respostas inválidas não entram no cache. A autorização permanece no backend.
+
+## Localização, mapa e proximidade — INT-02 (#220)
+
+### Preferências da conta
+
+`GET /usuarios/me/localizacao` e `PATCH /usuarios/me/localizacao`, autenticados, sem query string. O PATCH exige ao menos uma preferência booleana explícita (`usar_localizacao` ou `aparecer_mapa`); campos omitidos são preservados atomicamente, e null, corpo vazio, IDs e coordenadas são rejeitados. Cada controle do mobile envia somente a preferência alterada. Revogações offline reenviam somente os vetos false, sem restaurar autorizações antigas da outra preferência. O PUT não é registrado; atualizar a API antes do mobile. Ambos iniciam `false`, inclusive para contas existentes. Retornam `{ "usar_localizacao": false, "aparecer_mapa": false }`. As opções são independentes: autorizar GPS não autoriza exposição pública. Conta não ativa recebe 403; formato inválido, 422; falha de persistência não representa sucesso. Somente o backend acessa a tabela de preferências; sem privilégios para anon/authenticated e com RLS.
+
+### Consulta de oportunidades
+
+`GET /oportunidades` mantém os filtros textuais, tipos, categorias, prioridades e paginação existentes. Acrescenta:
+
+| Parâmetro | Contrato |
+| --- | --- |
+| `latitude`, `longitude` | Par obrigatório em conjunto, números finitos nos intervalos [-90,90] e [-180,180]. Exige preferência `usar_localizacao=true` na conta autenticada (403 caso contrário). A posição não é persistida. |
+| `ordem=proximidade` | Exige coordenadas; distância crescente, depois UUID e tipo para desempate estável. |
+| `distancia_maxima` | Raio em **metros**, de 1 a 200000; exige coordenadas. |
+| `mapa=true` | Somente oportunidades com ponto público autorizado. `false` ou ausente preserva a busca manual, incluindo registros sem coordenadas. |
+| `pagina`, `limite` | Mantidos: página 1–10000 e limite 1–50, com `proxima_pagina`. Mapa carrega páginas explícitas de 50 pontos. |
+
+Listagem e detalhe acrescentam `latitude` e `longitude` **públicas**, omitidas se não autorizadas ou indisponíveis. A listagem acrescenta `distancia_metros` quando recebe posição e há ponto público. A distância geodésica PostGIS é até o mesmo ponto público fornecido no payload, nunca até a posição residencial privada. Pessoas físicas usam o centro de uma célula estável de 0,02° (aproximadamente 2 km, variável com latitude); instituições CNPJ autorizadas usam coordenadas exatas dos endereços cadastrados. A autorização pública é informada explicitamente pela tela de privacidade. A grade é estável para impedir reconstrução do endereço por consultas repetidas de distância.
+
+Preferência pública desativada omite coordenadas **e distâncias**, mas preserva localidade e busca manual. Publicações continuam vinculadas ao endereço escolhido; instituição usa o principal e a mesma ordenação de fallback existente. Mapa e proximidade reutilizam contas ativas, status e expiração da consulta canônica. Respostas geográficas usam `Cache-Control: no-store`; o logger HTTP não registra query strings. Não há endereço residencial completo no payload público.
+
+### Geocodificação automática no backend
+
+`GEOCODIFICACAO_URL` permite manter um gateway HTTPS configurável. Se essa URL e `GEOAPIFY_API_KEY` estiverem vazias, qualquer envio fica desativado. URL de gateway e chave Geoapify simultâneas são recusadas na inicialização. `GEOCODIFICACAO_TOKEN`, opcional, segue apenas no header Bearer do backend. O gateway recebe POST JSON `{cep, logradouro, numero, bairro, cidade, estado, pais:"BR"}`, sem complemento, usuário, documento ou GPS, e retorna 200 com `{latitude:number, longitude:number}`. Não há redirecionamentos; timeout de 8 segundos e resposta limitada a 4096 bytes. Ausência de resultado ou falha mantém o endereço sem novo ponto e adia a tentativa por 6 horas, sem sucesso fictício ou log do endereço.
+
+O worker processa automaticamente endereços novos e antigos pendentes, uma linha a cada 2 segundos, com bloqueio e `SKIP LOCKED`. Alterações dos campos geográficos limpam as coordenadas e reenfileiram o endereço na mesma transação. O bloqueio impede resposta de geocodificação antiga após edição concorrente. Troca do principal não altera o endereço selecionado nas publicações. A migration não faz chamadas HTTP nem presume coordenadas de CEP.
+
+### Geoapify — provedor aprovado
+
+`GEOAPIFY_API_KEY`, exclusivamente no ambiente do backend, ativa a integração direta em `https://api.geoapify.com/v1/geocode/search`; `GEOCODIFICACAO_URL` deve ficar vazia. Não é necessário hospedar um gateway separado. O cliente usa GET HTTPS com a chave em `apiKey` conforme o contrato do provedor, `format=json`, `limit=1`, `lang=pt` e `filter=countrycode:br`. Somente logradouro/número, bairro, cidade, estado, CEP e país são enviados. Nenhum nome, documento, complemento, UUID ou GPS é transmitido ao Geoapify.
+
+O parser aceita somente uma resposta brasileira de prédio/estabelecimento (`building`/`amenity`), com número correspondente e confiança integral do provedor (`rank.confidence=1` e `rank.confidence_building_level=1`). Centro de rua, CEP ou cidade, número diferente, resultado ausente ou coordenadas inválidas não geram ponto. Isso é confirmação pelo provedor, não uma garantia de medição física do endereço. A aproximação residencial continua exclusivamente na projeção pública existente.
+
+Timeout de 8 segundos; sem redirecionamentos; corpo limitado a 32 KiB; erros não incluem URL, chave, corpo externo ou endereço. Falhas e resultados insuficientes mantêm o endereço pendente para nova tentativa após 6 horas. `GEOAPIFY_LIMITE_DIARIO` é um inteiro de 1 a 10000000, padrão **2500**, compartilhado por instâncias via tabela operacional `geocodificacao_cota`, com frequência máxima de uma tentativa por segundo e reinício da cota por dia UTC. A tabela tem RLS e nenhum privilégio para `PUBLIC`, `anon` ou `authenticated`; armazena somente dia, provedor, contador e instante. A reserva é confirmada em transação própria antes do HTTP. Falha ou rollback ao salvar o endereço não desfaz a contagem; cancelamento após a reserva também a mantém, mesmo se não for possível confirmar o envio externo. O lock do endereço continua ativo até persistir ou reverter o resultado, impedindo gravação para endereço antigo. Tentativas HTTP concluídas com erro também contam; consumo externo ao worker não entra nesse contador. Sem reserva disponível, o worker mantém a fila sem chamar o provedor.
+
+A chave fica no `.env`/secret do backend, fora do Git e do build Docker. `go run ./cmd/verificar-geocodificacao`, com `GEOAPIFY_API_KEY` no ambiente, consulta somente o endereço público da Prefeitura de Belo Horizonte, sem conectar ao banco; esse comando consome uma consulta fora da cota do worker. Não usar `source` em arquivos `.env` não revisados para executar o teste.
+
+A atribuição `Powered by Geoapify` e as fontes aparecem junto ao mapa e à listagem. A tela de privacidade informa o envio dos endereços e oferece link para a política do provedor. Segundo essa política, servidores ficam na União Europeia e registros de consultas bem-sucedidas geralmente são mantidos por até 24 horas. Documentação e condições: [API](https://apidocs.geoapify.com/docs/geocoding/), [preços e atribuição](https://www.geoapify.com/pricing/), [privacidade](https://www.geoapify.com/privacy-policy/).
+
+### Consumo mobile e privacidade do mapa
+
+A API é a fonte de verdade entre sessões. O mobile não consulta GPS antes de consentimento e permissão de primeiro plano; revogação local invalida respostas pendentes imediatamente. Um veto offline é guardado por conta e reenviado antes de restaurar as preferências; a UI informa que mudanças de visibilidade pública dependem de confirmação do servidor. A posição atual é exibida como latitude e longitude em um bloco nativo fora do mapa, somente enquanto há consentimento e posição válida; não entra na WebView nem no enquadramento dos tiles. Posição fica apenas em memória, expira em 60 segundos, é descartada ao sair do primeiro plano e tem timeout de 12 segundos; sem fallback para posição antiga. Negação, revogação, GPS desativado e falha mantêm a busca manual.
+
+Leaflet 1.9.4 é empacotado com sua licença; não há scripts/CSS de CDN em execução. A WebView recebe somente pontos públicos e enquadra esses pontos, sem incluir GPS do dispositivo no HTML, centro ou mensagens. O OpenStreetMap recebe IP e área pública exibida, como informado na tela. CSP limita recursos aos tiles HTTPS; geolocalização da WebView, arquivos, conteúdo misto, pop-ups e navegações externas são bloqueados. Mensagens de seleção são limitadas e validadas contra a página real; detalhe e perfil institucional usam UUIDs reais. Tiles usam cache normal da WebView, identificação do app e atribuição visível. Falhas de script/tiles/processo têm recuperação manual sem remover a busca por localidade.
 
 ## 12. Operação persistida de doações — issue 225
 

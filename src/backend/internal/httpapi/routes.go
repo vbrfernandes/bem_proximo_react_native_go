@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -34,7 +35,10 @@ func NewRouter(database, authService healthPinger) *gin.Engine {
 		panic("database and auth service are required for the health route")
 	}
 	router := gin.New()
-	router.Use(gin.Logger(), recoverErrors())
+	router.Use(gin.LoggerWithFormatter(func(p gin.LogFormatterParams) string {
+		path := p.Request.URL.Path
+		return fmt.Sprintf("%s %s %d %s\n", p.Method, path, p.StatusCode, p.Latency)
+	}), recoverErrors())
 	router.NoRoute(func(c *gin.Context) {
 		WriteError(c, http.StatusNotFound, "NOT_FOUND", "Recurso não encontrado.", nil)
 	})

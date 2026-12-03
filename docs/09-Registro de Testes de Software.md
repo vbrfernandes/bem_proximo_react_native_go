@@ -254,6 +254,24 @@ Os casos abaixo foram executados em versões ainda em revisão; o reteste após 
 
 <!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
 
+## Casos com execução parcial
+
+### CT-21 — Registro da entrega e confirmação do recebimento
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-13; [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
+| Ambiente | Testes automatizados no GitHub Actions, com PostgreSQL/PostGIS 17 descartável. Backend Go: [execução 46343861110](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/46343861110), 30/11/2026 (UTC), commit `cb51312`. Mobile TypeScript: [execução 47156774486](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/actions/runs/47156774486), 03/12/2026, commit `e62877a`, com serviços simulados. |
+| Operação utilizada | Oferta fictícia `Doação de arroz`, com 10 kg, e doação de 3 kg entre duas contas geradas pelo teste (doador e recebedor), além de uma terceira conta sem participação. Cenário `persistência autorização confirmação e repetição` de `TestIntegracaoDoacoesPostgres`. |
+| Esperado | A entrega deve aguardar confirmação; o recebimento confirmado deve concluir a doação, sem permitir antecipação ou confirmação por terceiros. |
+| Situação anterior e posterior | Em negociação (`EM_NEGOCIACAO`) → aguardando entrega (`AGUARDANDO_ENTREGA`) → aguardando confirmação (`AGUARDANDO_CONFIRMACAO`, entrega informada pelo doador) → concluída (`CONCLUIDA`, recebimento confirmado pelo recebedor). |
+| Obtido — Antecipação | `TestTransicoes` aprovou a regra: a conclusão só é permitida ao recebedor, a partir de aguardando confirmação, e só o doador informa a entrega. Pela leitura de `repositorio.go`, a alteração de status aplica essa regra. No cenário de integração, as tentativas do recebedor de concluir antes da hora e de informar a entrega foram rejeitadas, mas não enviam a versão do registro e param na checagem de versão; por isso, não comprovam a regra de situação sobre o banco. |
+| Obtido — Terceiros | A terceira conta não conseguiu consultar nem cancelar a doação (“não encontrada”). A confirmação por essa conta não é tentada diretamente no teste; pela leitura de `repositorio.go`, a alteração só localiza doações em que o usuário é doador ou recebedor. |
+| Obtido — Conclusão e registro | A confirmação do recebedor concluiu a doação e gravou a data de conclusão. A doação apareceu como concluída na listagem do recebedor, lida do banco. Repetir a confirmação não gerou erro. Em outro cenário, duas confirmações simultâneas não duplicaram a quantidade concluída. |
+| Obtido — Aplicativo | Os 9 testes de `test-finalizacao-doacoes.cjs` passaram; eles cobrem o serviço e as telas de finalização e avaliação com dependências simuladas. |
+| Situação | **Parcial.** Conclusão, persistência e bloqueio de terceiros aprovados nos testes de integração do backend; a regra contra antecipação, no teste unitário de transições. A execução pela interface do aplicativo, com os participantes, está **bloqueada**: o ambiente usado para preparar este registro não tinha emulador nem backend local em funcionamento (Docker aguardando a ativação do WSL 2) e não houve execução com usuários de teste no aplicativo. |
+| Evidência | [Trechos dos logs das duas execuções](evidencias-testes/ct21-confirmacao-doacao-ci-2026-12-03.txt). Não há vídeo da interface. |
+
 ## Casos não cobertos
 
 Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
@@ -262,7 +280,6 @@ Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou
 | --- | --- | --- |
 | CT-06–07 | Não executados. O CT-07 tem impedimento registrado na issue #288 (a exclusão de conta permite confirmar a senha mesmo com o recurso desativado). | [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
 | CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
-| CT-21 | Não executado: execução pendente. | [#166](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/166) |
 | CT-22 | Não executado: execução pendente. | [#167](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/167) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
 | CT-24 | Não executado: execução pendente. | [#169](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/169) |
@@ -298,7 +315,7 @@ Observações:
 
 ## Avaliação
 
-Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. Os demais casos aguardam execução ou o ambiente necessário.
+Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 tem execução parcial: verificado por testes automatizados, com a execução pela interface bloqueada. Os demais casos aguardam execução ou o ambiente necessário.
 
 ## Validação da correção #249 — 22/11/2026
 

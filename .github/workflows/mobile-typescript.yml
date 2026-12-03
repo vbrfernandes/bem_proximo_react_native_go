@@ -39,6 +39,9 @@ jobs:
       - name: Verificar TypeScript
         run: npx tsc --noEmit
 
+      - name: Verificar histórico privado de publicações
+        run: node --test scripts/test-historico-publicacao.cjs
+
       - name: Verificar regressões da revisão
         run: node --test scripts/test-edicao-campanha.cjs scripts/test-feedback.cjs scripts/test-catalogo-explorar.cjs
 

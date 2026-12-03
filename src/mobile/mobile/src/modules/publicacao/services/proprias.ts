@@ -25,7 +25,20 @@ type ResumoApi = {
   doacoes_vinculadas: boolean;
   doacoes_em_andamento: boolean;
 };
+export type SituacaoHistorico = StatusPublicacao | "EM_ANDAMENTO";
+export type EventoPublicacao = {
+  id: string;
+  tipo: "CRIACAO" | "CRIACAO_LEGADA" | "STATUS" | "SITUACAO";
+  status_anterior: StatusPublicacao | null;
+  status_novo: StatusPublicacao | null;
+  situacao_anterior: SituacaoHistorico | null;
+  situacao_nova: SituacaoHistorico | null;
+  registrado_em: string | null;
+  motivo: string | null;
+};
 type DetalheApi = PublicacaoApi & {
+  historico: EventoPublicacao[];
+  historico_parcial: boolean;
   local: string;
   atualizado_em: string;
   motivo_cancelamento: string | null;
@@ -36,6 +49,8 @@ type DetalheApi = PublicacaoApi & {
 };
 export type PublicacaoPropria = Omit<Oportunidade, "itens" | "status"> & {
   status: StatusPublicacao;
+  historico: EventoPublicacao[];
+  historicoParcial: boolean;
   resumo: string;
   quantidadeTexto: string;
   itens: ItemPublicacaoApi[];
@@ -95,6 +110,8 @@ function resumo(p: ResumoApi): PublicacaoPropria {
   const t = tipo(p.tipo);
   return {
     id: p.id,
+    historico: [],
+    historicoParcial: true,
     tipo: t,
     titulo: p.titulo,
     descricao: "",
@@ -156,6 +173,16 @@ export async function listarProprias(): Promise<PublicacaoPropria[]> {
 }
 export async function buscarPropria(id: string): Promise<PublicacaoPropria> {
   const p = await chamada<DetalheApi>(`${rota}/${encodeURIComponent(id)}`);
+  // Backend antigo/incompatível ou log malformado não é histórico vazio.
+  if (!Array.isArray(p.historico) || typeof p.historico_parcial !== "boolean" ||
+      p.historico.some((e) => !e || typeof e.id !== "string" ||
+        !["CRIACAO", "CRIACAO_LEGADA", "STATUS", "SITUACAO"].includes(e.tipo) ||
+        (e.situacao_nova !== null && !["ATIVA", "PAUSADA", "CONCLUIDA", "CANCELADA", "EXPIRADA", "EM_ANDAMENTO"].includes(e.situacao_nova)) ||
+        (e.registrado_em !== null && typeof e.registrado_em !== "string") ||
+        (e.motivo !== null && typeof e.motivo !== "string")) ||
+      new Set(p.historico.map((e) => e.id)).size !== p.historico.length) {
+    throw new Error("Não foi possível carregar o histórico. Tente novamente.");
+  }
   const prioridades = ["URGENTE", "ALTA", "MEDIA", "BAIXA"];
   const prioridade = prioridades.find((v) =>
     p.itens.some((i) => i.prioridade === v),
@@ -174,6 +201,8 @@ export async function buscarPropria(id: string): Promise<PublicacaoPropria> {
       doacoes_vinculadas: p.doacoes_vinculadas,
       doacoes_em_andamento: p.doacoes_em_andamento,
     }),
+    historico: p.historico,
+    historicoParcial: p.historico_parcial,
     descricao: p.descricao,
     itens: p.itens,
     prioridade,

@@ -3217,7 +3217,7 @@ Contador operacional diário, sem endereços ou coordenadas.
 | `registrado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT clock_timestamp()` |
 | `motivo` | `TEXT` | opcional, somente para cancelamento |
 
-O trigger registra criação e mudança de status; o registro pela API das mudanças de situação derivadas de doações depende da integração da PR #306. Registros legados preservam a data de criação sem inventar transições anteriores. Há no máximo um evento de criação por publicação.
+O trigger registra criação e mudança de status; a API registra as mudanças de situação derivadas de doações. Registros legados preservam a data de criação sem inventar transições anteriores. Há no máximo um evento de criação por publicação.
 
 ### Acesso às estruturas da Etapa 4
 
@@ -3507,3 +3507,16 @@ Para garantir que as subcaracterísticas selecionadas sejam atendidas, algumas m
 - Taxa de compatibilidade operacional: Percentual de execução estável do aplicativo nas versões suportadas do Android e iOS.
 
 Ao adotar essas práticas e acompanhar continuamente essas métricas, o Bem Próximo garantirá um alto padrão de qualidade, proporcionando aos usuários uma experiência confiável, segura e eficiente no apoio a causas sociais.
+
+O campo opcional `PUBLICACAO.motivo_cancelamento` registra o motivo informado pelo responsável ao cancelar, sem excluir a publicação ou alterar doações vinculadas.
+
+
+### Complemento físico — histórico privado de publicações (#223)
+
+A migration `20261129163236_historico_publicacao.sql` cria `public.publicacao_evento`: ID bigint identity, FK `publicacao_id` com exclusão em cascata, tipo de evento, status persistido anterior/novo, situação apresentada anterior/nova, `registrado_em` timestamptz e motivo opcional. Índice `(publicacao_id,id)` atende leitura ordenada numericamente; índice único parcial garante uma criação por publicação. Constraints distinguem criação, criação legada, transição persistida e situação derivada.
+
+O trigger AFTER INSERT/UPDATE OF status em `publicacao` registra criação e mudanças do enum, com SECURITY INVOKER, search_path vazio e referências qualificadas. O domínio de doações registra mudanças efetivas da situação derivada, após todas as escritas e antes do commit, sob o lock de publicação já obtido pelo início/alteração da #299. As responsabilidades são disjuntas: conclusão persistida é registrada somente pelo trigger; situação derivada somente quando o status continua ATIVA. Não há enum artificial de andamento, eventos intermediários de disponibilidade na conclusão, nem locks adicionais. Falha do log reverte a operação e suas reservas.
+
+RLS habilitada e privilégios revogados de PUBLIC/anon/authenticated, incluindo sequência e função. Somente a API Go autorizada consulta o histórico; o papel de conexão do backend precisa dos privilégios necessários (o ambiente atual usa o proprietário). Não conceder escrita de domínio direta aos clientes. Escritores de domínio apenas acrescentam eventos; manutenção pelo proprietário administrativo ainda é possível. Exclusão física da publicação remove eventos em cascata.
+
+Backfill registra apenas `criado_em`, sem inventar status inicial. Legados e divergência temporária entre expiração efetiva e persistida são sinalizados como histórico parcial. O detalhe privado mantém lock da publicação antes de consultar eventos; a interface final da #302 consome esse contrato. Esta entrega foi conciliada com a release após as integrações da #299, #300 e #309.

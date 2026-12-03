@@ -1,50 +1,36 @@
-// Histórico de acompanhamento das publicações próprias (UI-D04, #187).
-// Usa só dados reais do detalhe: a API não guarda a data de cada mudança de status.
+// Eventos comprovados pelo backend; não sintetizar datas a partir do estado atual.
+import { rotuloStatusPublicacao, type PublicacaoPropria } from "../services/proprias";
 
-import {
-  rotuloStatusPublicacao,
-  type PublicacaoPropria,
-} from "../services/proprias";
+export type EventoHistorico = { id: string; rotulo: string; data: string | null; motivo: string | null };
+type Dados = Pick<PublicacaoPropria, "tipo" | "historico">;
 
-export type EventoHistorico = {
-  rotulo: string;
-  data: string | null; // ISO; null quando a data não é conhecida
-};
-
-type Dados = Pick<
-  PublicacaoPropria,
-  "tipo" | "status" | "criado_em" | "doacoesEmAndamento" | "atualizadoEm" | "campanha"
->;
-
-/**
- * "Publicada" na data de criação e, se a situação já mudou, a situação atual.
- * Concluída/cancelada usam atualizado_em (a publicação não é mais editada depois disso);
- * expirada usa o fim da campanha; em andamento fica sem data.
- */
 export function historicoPublicacao(publicacao: Dados): EventoHistorico[] {
-  const eventos: EventoHistorico[] = [
-    { rotulo: "Publicada", data: publicacao.criado_em },
-  ];
-
-  if (publicacao.status === "ATIVA") {
-    if (publicacao.doacoesEmAndamento && publicacao.tipo !== "campanha") {
-      eventos.push({ rotulo: rotuloStatusPublicacao(publicacao), data: null });
-    }
-    return eventos;
-  }
-
-  const data =
-    publicacao.status === "EXPIRADA"
-      ? publicacao.campanha?.fim || null
-      : publicacao.atualizadoEm ?? null;
-
-  eventos.push({ rotulo: rotuloStatusPublicacao(publicacao), data });
-  return eventos;
+  return publicacao.historico.map((evento) => ({
+    id: evento.id,
+    rotulo: evento.tipo === "CRIACAO" || evento.tipo === "CRIACAO_LEGADA"
+      ? "Publicada"
+      : evento.situacao_nova === "EM_ANDAMENTO" ? "Em andamento"
+      : evento.situacao_nova ? rotuloStatusPublicacao({ tipo: publicacao.tipo, status: evento.situacao_nova })
+      : "Situação não informada",
+    data: evento.registrado_em,
+    motivo: evento.motivo,
+  }));
 }
 
-/** Converte data ISO (AAAA-MM-DD...) para DD/MM/AAAA. */
+/** Datas civis não mudam de dia; timestamps são apresentados no fuso de São Paulo. */
 export function formatarDataHistorico(data: string | null): string {
-  if (!data) return "Situação atual";
-  const [ano, mes, dia] = data.slice(0, 10).split("-");
-  return ano && mes && dia ? `${dia}/${mes}/${ano}` : data;
+  if (!data) return "Data não informada";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+    const d = new Date(`${data}T12:00:00Z`);
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== data) return "Data não informada";
+    return `${data.slice(8,10)}/${data.slice(5,7)}/${data.slice(0,4)}`;
+  }
+  // Exige ISO com fuso, sem interpretar um horário local ambíguo.
+  if (!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(data)) return "Data não informada";
+  const civil = data.slice(0, 10);
+  const dia = new Date(`${civil}T12:00:00Z`);
+  if (!Number.isFinite(dia.getTime()) || dia.toISOString().slice(0, 10) !== civil) return "Data não informada";
+  const d = new Date(data);
+  if (!Number.isFinite(d.getTime())) return "Data não informada";
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(d);
 }

@@ -396,20 +396,26 @@ export default function DetalhesPublicacaoScreen() {
           <View style={styles.secao}>
             <Text style={styles.secaoTitulo}>Histórico</Text>
 
+            {publicacao.historicoParcial && (
+              <Text style={styles.historicoMotivo}>Histórico parcial. Algumas mudanças anteriores não estão disponíveis.</Text>
+            )}
+            {historico.length === 0 && (
+              <Text style={styles.historicoMotivo}>Nenhum evento registrado.</Text>
+            )}
             <View style={styles.historicoLista}>
               {historico.map((evento, indice) => (
                 <View
-                  key={evento.rotulo}
+                  key={evento.id}
                   style={styles.historicoItem}
                   accessibilityLabel={`${evento.rotulo}, ${formatarDataHistorico(evento.data)}`}
                 >
                   <View
                     style={[
                       styles.historicoMarcador,
-                      indice === historico.length - 1 && styles.historicoMarcadorAtual,
+                      indice === historico.length - 1 && !publicacao.historicoParcial && styles.historicoMarcadorAtual,
                     ]}
                   />
-                  <Text style={styles.historicoTexto}>{evento.rotulo}</Text>
+                  <Text style={styles.historicoTexto}>{evento.rotulo}{evento.motivo ? ` — ${evento.motivo}` : ""}</Text>
                   <Text style={styles.historicoData}>
                     {formatarDataHistorico(evento.data)}
                   </Text>
@@ -417,7 +423,7 @@ export default function DetalhesPublicacaoScreen() {
               ))}
             </View>
 
-            {publicacao.motivoCancelamento ? (
+            {publicacao.motivoCancelamento && !historico.some((evento) => evento.motivo) ? (
               <Text style={styles.historicoMotivo}>
                 Motivo do cancelamento: {publicacao.motivoCancelamento}
               </Text>

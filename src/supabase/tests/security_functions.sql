@@ -115,3 +115,26 @@ $$;
 ROLLBACK;
 
 SELECT 'OK: grants, search_path, sincronizacao, timestamps e RLS automatica' AS resultado;
+
+-- Histórico #223: não pode ficar acessível via Data API.
+BEGIN;
+DO $$
+DECLARE papel TEXT;
+BEGIN
+    IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.publicacao_evento'::regclass) THEN
+        RAISE EXCEPTION 'Histórico privado sem RLS';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_proc WHERE oid='public.registrar_publicacao_evento()'::regprocedure
+        AND NOT prosecdef AND 'search_path=""'=ANY(proconfig)) THEN
+        RAISE EXCEPTION 'Trigger de histórico com contexto inseguro';
+    END IF;
+    FOREACH papel IN ARRAY ARRAY['anon','authenticated'] LOOP
+        IF has_table_privilege(papel,'public.publicacao_evento','SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
+            OR has_sequence_privilege(papel,'public.publicacao_evento_id_seq','USAGE,SELECT,UPDATE')
+            OR has_function_privilege(papel,'public.registrar_publicacao_evento()','EXECUTE') THEN
+            RAISE EXCEPTION 'Privilégio indevido no histórico: %',papel;
+        END IF;
+    END LOOP;
+END;
+$$;
+ROLLBACK;

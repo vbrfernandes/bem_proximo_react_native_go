@@ -35,6 +35,7 @@ export interface Oportunidade {
   categoria: string;
   local: string;
   status: string;
+  doacoes_em_andamento: boolean;
   /** Número de tipos de itens; quantidades físicas em itens[]. */
   quantidade: number;
   prioridade?: string | null;

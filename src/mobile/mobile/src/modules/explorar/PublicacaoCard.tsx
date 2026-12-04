@@ -2,10 +2,22 @@ import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { UI, spacing } from "@/styles/tokens";
-import type { Oportunidade } from "@/modules/oportunidades/types";
+import type { TipoOportunidade } from "@/modules/oportunidades/types";
+
+interface PublicacaoCardData {
+  tipo: TipoOportunidade;
+  quantidade: number;
+  status: string;
+  doacoes_em_andamento?: boolean;
+  categoria: string;
+  titulo: string;
+  descricao: string;
+  prioridade?: string | null;
+  local: string;
+}
 
 interface Props {
-  publicacao: Oportunidade;
+  publicacao: PublicacaoCardData;
   onPress?: () => void;
   compact?: boolean;
   resumo?: string;
@@ -169,6 +181,19 @@ export default function PublicacaoCard({
             )}
           </View>
 
+          {publicacao.doacoes_em_andamento && (
+            <View
+              style={[
+                styles.compactStatus,
+                { backgroundColor: UI.softBackground },
+              ]}
+            >
+              <Text style={[styles.compactStatusText, { color: UI.teal }]}>
+                Doação em andamento
+              </Text>
+            </View>
+          )}
+
           {mostrarSeta && (
             <SymbolView
               name={{
@@ -238,6 +263,10 @@ export default function PublicacaoCard({
 
       {publicacao.status ? (
         <Text style={styles.status}>{publicacao.status}</Text>
+      ) : null}
+
+      {publicacao.doacoes_em_andamento ? (
+        <Text style={styles.status}>Doação em andamento</Text>
       ) : null}
     </Pressable>
   );

@@ -555,7 +555,9 @@ export default function CadastroPessoaFisicaScreen() {
                                                 [campo.chave]: valor,
                                             }));
                                             if (campo.chave === 'cep') {
-                                                buscaCep.aoDigitarCep(valor);
+                                                buscaCep.aoDigitarCep(valor, rascunhoEndereco.cep);
+                                            } else {
+                                                buscaCep.aoEditarCampo(campo.chave);
                                             }
                                             setErroModal(null);
                                         }}

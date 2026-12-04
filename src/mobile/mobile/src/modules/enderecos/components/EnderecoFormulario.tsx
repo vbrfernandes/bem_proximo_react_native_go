@@ -45,24 +45,39 @@ const CAMPOS: ConfigCampo[] = [
  * Ao terminar de digitar o CEP, preenche rua, bairro, cidade e UF (#227).
  */
 export function EnderecoFormulario({ valores, erros, onAlterar }: EnderecoFormularioProps) {
+
   const buscaCep = useBuscaCep((dados) => {
     (Object.keys(dados) as (keyof typeof dados)[]).forEach((campo) => {
       const valor = dados[campo];
-      if (valor) onAlterar(campo, valor);
+
+      if (valor !== undefined) {
+        onAlterar(campo, valor);
+      }
     });
   });
 
   function aoDigitar(campo: keyof DadosEndereco, valor: string) {
     if (campo === 'cep') {
       const cep = formatarCEP(valor);
+
       onAlterar(campo, cep);
-      buscaCep.aoDigitarCep(cep);
-    } else if (campo === 'estado') {
-      onAlterar(campo, valor.replace(/[^a-zA-Z]/g, '').toUpperCase());
+      buscaCep.aoDigitarCep(cep, valores.cep);
+
+      return;
+    }
+
+    buscaCep.aoEditarCampo(campo);
+
+    if (campo === 'estado') {
+      onAlterar(
+        campo,
+        valor.replace(/[^a-zA-Z]/g, '').toUpperCase(),
+      );
     } else {
       onAlterar(campo, valor);
     }
   }
+
 
   return (
     <View style={{ gap: 12 }}>

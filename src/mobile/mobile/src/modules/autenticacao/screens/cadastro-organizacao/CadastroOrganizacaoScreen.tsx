@@ -648,7 +648,7 @@ export default function CadastroOrganizacaoScreen() {
                       style={({ pressed }) => [
                         styles.typeOption,
                         tipo === opcao.id &&
-                          styles.typeOptionSelected,
+                        styles.typeOptionSelected,
                         pressed && styles.pressed,
                       ]}
                     >
@@ -689,7 +689,9 @@ export default function CadastroOrganizacaoScreen() {
                             [campo.chave]: valor,
                           }));
                           if (campo.chave === 'cep') {
-                            buscaCep.aoDigitarCep(valor);
+                            buscaCep.aoDigitarCep(valor, rascunhoEndereco.cep);
+                          } else {
+                            buscaCep.aoEditarCampo(campo.chave);
                           }
                           setErroModal('');
                         }}

@@ -17,6 +17,8 @@ import (
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/database"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/doacoes"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/enderecos"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/geocodificacao"
+
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/feedback"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/httpapi"
 	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/oportunidades"
@@ -79,6 +81,7 @@ func run() error {
 	// #221: consultas reais de oportunidades para o fluxo Explorar.
 	repoOportunidades := oportunidades.NovoRepositorio(pool)
 	httpapi.RegisterOportunidadesRoutes(router, verifier, repoOportunidades)
+	httpapi.RegisterLocalizacaoRoutes(router, verifier, pool)
 	httpapi.RegisterPerfilInstitucionalRoute(router, verifier, repoOportunidades)
 
 	// GET e PATCH /usuarios/me.
@@ -194,6 +197,14 @@ func run() error {
 	)
 	defer stop()
 
+	geocoder, err := geocodificacao.NovoClienteConfigurado(os.Getenv("GEOCODIFICACAO_URL"), os.Getenv("GEOCODIFICACAO_TOKEN"), os.Getenv("GEOAPIFY_API_KEY"), os.Getenv("GEOAPIFY_LIMITE_DIARIO"))
+	if err != nil {
+		return err
+	}
+	geoCtx, cancelGeo := context.WithCancel(ctx)
+	geoFim := make(chan struct{})
+	go func() { defer close(geoFim); geocodificacao.Manter(geoCtx, pool, geocoder) }()
+	defer func() { cancelGeo(); <-geoFim }()
 	campanhasCtx, cancelarCampanhas := context.WithCancel(ctx)
 	campanhasFim := make(chan struct{})
 	go func() {

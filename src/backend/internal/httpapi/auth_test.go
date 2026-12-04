@@ -62,12 +62,19 @@ func TestAuthenticateReturnsContractErrors(t *testing.T) {
 		{name: "sem token", status: http.StatusUnauthorized, code: "UNAUTHENTICATED"},
 		{name: "header inválido", header: "Basic token", status: http.StatusUnauthorized, code: "UNAUTHENTICATED"},
 		{name: "token expirado", header: "Bearer expired", err: auth.ErrInvalidToken, status: http.StatusUnauthorized, code: "UNAUTHENTICATED"},
-		{name: "serviço indisponível", header: "Bearer token", err: errors.New("indisponível"), status: http.StatusInternalServerError, code: "INTERNAL_ERROR"},
+		{name: "serviço indisponível", header: "Bearer token", err: auth.ErrAuthUnavailable, status: http.StatusServiceUnavailable, code: "SERVICE_UNAVAILABLE"},
+		{name: "timeout do Auth", header: "Bearer token", err: context.DeadlineExceeded, status: http.StatusServiceUnavailable, code: "SERVICE_UNAVAILABLE"},
+		{name: "resposta inesperada", header: "Bearer token", err: auth.ErrUnexpectedAuthResponse, status: http.StatusInternalServerError, code: "INTERNAL_ERROR"},
+		{name: "erro interno inesperado", header: "Bearer token", err: errors.New("falha inesperada"), status: http.StatusInternalServerError, code: "INTERNAL_ERROR"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			verifier := &fakeVerifier{err: test.err}
 			router := NewRouter(testPinger{}, testPinger{})
+
+			rotaExecutada := false
+
 			ProtectedRoutes(router, Authenticate(verifier)).GET("/teste", func(c *gin.Context) {
+				rotaExecutada = true
 				c.Status(http.StatusNoContent)
 			})
 			request := httptest.NewRequest(http.MethodGet, "/teste", nil)
@@ -76,6 +83,11 @@ func TestAuthenticateReturnsContractErrors(t *testing.T) {
 			}
 			response := httptest.NewRecorder()
 			router.ServeHTTP(response, request)
+
+			if rotaExecutada {
+				t.Fatal("rota protegida executada apesar da falha de autenticação")
+			}
+
 			if response.Code != test.status || !containsErrorCode(response.Body.String(), test.code) {
 				t.Fatalf("resposta = %d %s", response.Code, response.Body.String())
 			}

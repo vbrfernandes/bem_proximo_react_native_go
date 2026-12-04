@@ -1,0 +1,34 @@
+CT-21 - execucao local de 03/12/2026 (horarios em UTC), codigo do commit 830d09b.
+Chamadas a API Go com a versao e a situacao atuais do registro; apos cada grupo, o estado lido da API.
+As alteracoes com HTTP 200 para AGUARDANDO_ENTREGA e AGUARDANDO_CONFIRMACAO foram feitas pela API.
+A combinacao (versao 1 -> 2) e a conclusao (versao 4 -> 5) foram feitas pela interface.
+
+2026-12-03T21:59:12.470Z PUT /doacoes/{id} por recebedor: EM_NEGOCIACAO -> CONCLUIDA (versao 1) => HTTP 409 DONATION_CONFLICT
+2026-12-03T21:59:12.640Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"EM_NEGOCIACAO","versao":1,"forma_entrega":"","data_combinada":"","concluida_em":null,"itens":["3 kg Arroz"]}
+2026-12-03T21:59:13.102Z PUT /doacoes/{id} por terceiro: EM_NEGOCIACAO -> CONCLUIDA (versao 1) => HTTP 404 DONATION_NOT_FOUND
+2026-12-03T21:59:13.163Z GET /doacoes/{id} por terceiro => HTTP 404
+2026-12-03T21:59:13.329Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"EM_NEGOCIACAO","versao":1,"forma_entrega":"","data_combinada":"","concluida_em":null,"itens":["3 kg Arroz"]}
+2026-12-03T22:00:47.200Z PUT /doacoes/{id} por recebedor: EM_NEGOCIACAO -> AGUARDANDO_ENTREGA (versao 2) => HTTP 200 
+2026-12-03T22:00:47.367Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"AGUARDANDO_ENTREGA","versao":3,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":null,"itens":["3 kg Arroz"]}
+2026-12-03T22:00:47.823Z PUT /doacoes/{id} por recebedor: AGUARDANDO_ENTREGA -> AGUARDANDO_CONFIRMACAO (versao 3) => HTTP 409 DONATION_CONFLICT
+2026-12-03T22:00:47.989Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"AGUARDANDO_ENTREGA","versao":3,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":null,"itens":["3 kg Arroz"]}
+2026-12-03T22:00:48.438Z PUT /doacoes/{id} por recebedor: AGUARDANDO_ENTREGA -> CONCLUIDA (versao 3) => HTTP 409 DONATION_CONFLICT
+2026-12-03T22:00:48.603Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"AGUARDANDO_ENTREGA","versao":3,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":null,"itens":["3 kg Arroz"]}
+2026-12-03T22:00:49.073Z PUT /doacoes/{id} por terceiro: AGUARDANDO_ENTREGA -> CONCLUIDA (versao 3) => HTTP 404 DONATION_NOT_FOUND
+2026-12-03T22:00:49.133Z GET /doacoes/{id} por terceiro => HTTP 404
+2026-12-03T22:00:49.308Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"AGUARDANDO_ENTREGA","versao":3,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":null,"itens":["3 kg Arroz"]}
+2026-12-03T22:01:28.841Z PUT /doacoes/{id} por doador: AGUARDANDO_ENTREGA -> AGUARDANDO_CONFIRMACAO (versao 3) => HTTP 200 
+2026-12-03T22:01:29.013Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"AGUARDANDO_CONFIRMACAO","versao":4,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":null,"itens":["3 kg Arroz"]}
+2026-12-03T22:01:29.463Z PUT /doacoes/{id} por doador: AGUARDANDO_CONFIRMACAO -> CONCLUIDA (versao 4) => HTTP 409 DONATION_CONFLICT
+2026-12-03T22:01:29.630Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"AGUARDANDO_CONFIRMACAO","versao":4,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":null,"itens":["3 kg Arroz"]}
+2026-12-03T22:01:30.090Z PUT /doacoes/{id} por terceiro: AGUARDANDO_CONFIRMACAO -> CONCLUIDA (versao 4) => HTTP 404 DONATION_NOT_FOUND
+2026-12-03T22:01:30.150Z GET /doacoes/{id} por terceiro => HTTP 404
+2026-12-03T22:01:30.313Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"AGUARDANDO_CONFIRMACAO","versao":4,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":null,"itens":["3 kg Arroz"]}
+2026-12-03T22:02:09.658Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"CONCLUIDA","versao":5,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":"2026-12-03T22:02:04.436359Z","itens":["3 kg Arroz"]}
+2026-12-03T22:02:34.728Z PUT /doacoes/{id} por recebedor: CONCLUIDA -> CONCLUIDA (versao 5) => HTTP 200 
+2026-12-03T22:02:34.994Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"CONCLUIDA","versao":5,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":"2026-12-03T22:02:04.436359Z","itens":["3 kg Arroz"]}
+2026-12-03T22:02:35.641Z PUT /doacoes/{id} por doador: CONCLUIDA -> AGUARDANDO_CONFIRMACAO (versao 5) => HTTP 409 DONATION_CONFLICT
+2026-12-03T22:02:35.882Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"CONCLUIDA","versao":5,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":"2026-12-03T22:02:04.436359Z","itens":["3 kg Arroz"]}
+2026-12-03T22:02:36.371Z PUT /doacoes/{id} por terceiro: CONCLUIDA -> CONCLUIDA (versao 5) => HTTP 404 DONATION_NOT_FOUND
+2026-12-03T22:02:36.429Z GET /doacoes/{id} por terceiro => HTTP 404
+2026-12-03T22:02:36.592Z {"id":"3e4c4430-3947-447d-bd58-ca0453985d68","status":"CONCLUIDA","versao":5,"forma_entrega":"Retirada combinada","data_combinada":"2026-12-04","concluida_em":"2026-12-03T22:02:04.436359Z","itens":["3 kg Arroz"]}

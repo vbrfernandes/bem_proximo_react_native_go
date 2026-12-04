@@ -1,7 +1,6 @@
+import { StyleSheet } from "react-native";
 
-import { StyleSheet } from 'react-native';
-
-import { radius, UI } from '@/styles/tokens';
+import { radius, UI } from "@/styles/tokens";
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -16,19 +15,19 @@ export const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    width: '100%',
+    width: "100%",
     maxWidth: 460,
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   navigationHeader: {
     height: 64,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 12,
   },
   backButton: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     width: 42,
     height: 42,
@@ -36,8 +35,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: UI.border,
     backgroundColor: UI.surface,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     zIndex: 1,
   },
   logo: {
@@ -48,16 +47,16 @@ export const styles = StyleSheet.create({
     color: UI.navy,
     fontSize: 27,
     lineHeight: 31,
-    fontWeight: '800',
-    textAlign: 'center',
+    fontWeight: "800",
+    textAlign: "center",
     marginBottom: 18,
   },
   cardsGroup: {
     gap: 10,
   },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 11,
     backgroundColor: UI.surface,
     borderWidth: 1,
@@ -77,7 +76,7 @@ export const styles = StyleSheet.create({
   cardTitle: {
     color: UI.navy,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: "800",
     marginBottom: 2,
   },
   cardDescription: {
@@ -85,12 +84,41 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
-  mockNotice: {
-    marginTop: 12,
-    color: UI.muted,
-    fontSize: 11,
-    lineHeight: 16,
-    textAlign: 'center',
+  feedback: {
+    marginTop: 14,
+    padding: 14,
+    borderRadius: radius.input,
+    backgroundColor: UI.softBackground,
+  },
+  feedbackText: { color: UI.teal, fontSize: 12, lineHeight: 18 },
+  retryButton: {
+    minHeight: 40,
+    justifyContent: "center",
+    alignSelf: "flex-start",
+  },
+  details: { marginTop: 14 },
+  detailsHeader: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    paddingHorizontal: 4,
+  },
+  detailsTitle: { flex: 1, fontSize: 12, fontWeight: "600", color: UI.muted },
+  detailsContent: {
+    padding: 14,
+    borderRadius: radius.input,
+    backgroundColor: UI.softBackground,
+    gap: 12,
+  },
+  detailText: { color: UI.muted, fontSize: 12, lineHeight: 18 },
+  detailLink: { color: UI.teal, fontSize: 12, fontWeight: "700" },
+  providerLink: {
+    minHeight: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    alignSelf: "flex-start",
   },
   pressed: {
     opacity: 0.72,

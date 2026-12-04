@@ -1,0 +1,903 @@
+CT-22 - execucao local de 03/12/2026, codigo do commit 1e6b0db, app na versao web.
+Registros ficticios criados pela API Go. Ajustes feitos direto no banco local:
+  UPDATE public.publicacao SET status='PAUSADA' WHERE id='f814680f-b5dd-4dea-b739-a431ee8ab5fd';
+  UPDATE public.campanha SET inicio='2026-11-01', fim='2026-11-30' WHERE publicacao_id='3372486c-698c-4c82-a3a3-2cf5e805d2a8';
+  UPDATE public.publicacao SET status='CONCLUIDA' WHERE id='6176d040-dfa9-4c01-ba5c-ef598c6ab500';
+
+== Situacoes devolvidas pela API ao proprietario (horario em UTC) ==
+2026-12-03T22:14:54.874Z
+N1 9bcb3db0-6e6e-408f-b6a4-8c3022fb3e58 publicacao=ATIVA doacao_em_andamento=false sem doacao
+N2 d16ccdc1-e374-446b-876f-6f26af24c78d publicacao=ATIVA doacao_em_andamento=true doacao=EM_NEGOCIACAO
+N3 877eb917-f25d-42ac-bfe8-35562d47926f publicacao=CONCLUIDA doacao_em_andamento=false doacao=CONCLUIDA
+N4 b0e88343-4f9e-462a-aaa2-c0a3221c1619 publicacao=CANCELADA doacao_em_andamento=false sem doacao
+O1 d7006158-0e2e-41ef-a71e-ec92a7bea986 publicacao=ATIVA doacao_em_andamento=false sem doacao
+O2 ce055294-4316-4922-813c-ba2a3b148638 publicacao=ATIVA doacao_em_andamento=true doacao=AGUARDANDO_ENTREGA
+O3 8710473b-73a1-4d83-9221-55527cf535d4 publicacao=ATIVA doacao_em_andamento=true doacao=AGUARDANDO_CONFIRMACAO
+O4 a2abfc60-1991-488d-bc11-b8fac096d1e5 publicacao=ATIVA doacao_em_andamento=false doacao=CANCELADA
+O5 5c3bb6d3-c93b-4e82-85e8-36e3489d4338 publicacao=CONCLUIDA doacao_em_andamento=false doacao=CONCLUIDA
+O6 f814680f-b5dd-4dea-b739-a431ee8ab5fd publicacao=PAUSADA doacao_em_andamento=false sem doacao
+C1 5ffb9403-b6f6-47ec-acaa-2e146aff3817 publicacao=ATIVA doacao_em_andamento=false sem doacao
+C2 c05a67bf-2a69-41a6-ac56-2e6888257296 publicacao=CANCELADA doacao_em_andamento=false sem doacao
+C3 3372486c-698c-4c82-a3a3-2cf5e805d2a8 publicacao=EXPIRADA doacao_em_andamento=false sem doacao
+C4 6176d040-dfa9-4c01-ba5c-ef598c6ab500 publicacao=CONCLUIDA doacao_em_andamento=false sem doacao
+
+== Texto das telas de detalhe das publicacoes (conta proprietaria) ==
+=================== pub N1
+URL /publicacao/detalhes/9bcb3db0-6e6e-408f-b6a4-8c3022fb3e58
+
+
+foto da pedido
+
+Alimentos
+CT22 N1 Necessidade aberta
+Aberto
+Seu pedido está visível para pessoas próximas.
+
+Quantidade
+10 kg de Arroz
+
+Urgência
+Arroz: Alta
+
+Recorrência
+Pontual
+
+Cidade / Bairro
+Sem localização
+
+Ofertas de ajuda
+0
+Situação
+Aberto
+Em andamento
+Atendido
+Histórico
+Publicada
+03/12/2026
+Ofertas de ajuda
+Nenhuma interação registrada nesta publicação.
+
+Editar publicação
+
+Cancelar publicação
+=================== pub N2
+URL /publicacao/detalhes/d16ccdc1-e374-446b-876f-6f26af24c78d
+
+
+foto da pedido
+
+Alimentos
+CT22 N2 Necessidade em negociacao
+Em andamento
+Seu pedido está visível para pessoas próximas.
+
+Quantidade
+10 kg de Arroz
+
+Urgência
+Arroz: Alta
+
+Recorrência
+Pontual
+
+Cidade / Bairro
+Sem localização
+
+Ofertas de ajuda
+1
+Situação
+Aberto
+Em andamento
+Atendido
+Histórico
+Publicada
+03/12/2026
+Em andamento
+03/12/2026
+Ofertas de ajuda
+
+Paula Parceira Teste
+Quer doar · há 3 min
+
+
+Editar publicação
+
+Cancelar publicação
+=================== pub N3
+URL /publicacao/detalhes/877eb917-f25d-42ac-bfe8-35562d47926f
+
+
+foto da pedido
+
+Alimentos
+CT22 N3 Necessidade atendida
+Atendido
+Esta publicação foi concluída.
+
+Quantidade
+10 kg de Arroz
+
+Urgência
+Arroz: Alta
+
+Recorrência
+Pontual
+
+Cidade / Bairro
+Sem localização
+
+Ofertas de ajuda
+1
+Situação
+Aberto
+Em andamento
+Atendido
+Histórico
+Publicada
+03/12/2026
+Em andamento
+03/12/2026
+Atendido
+03/12/2026
+Ofertas de ajuda
+
+Paula Parceira Teste
+Quer doar · há 3 min
+
+
+Editar publicação
+
+Cancelar publicação
+=================== pub N4
+URL /publicacao/detalhes/b0e88343-4f9e-462a-aaa2-c0a3221c1619
+
+
+foto da pedido
+
+Alimentos
+CT22 N4 Necessidade cancelada
+Cancelada
+Esta publicação foi cancelada.
+
+Quantidade
+10 kg de Arroz
+
+Urgência
+Arroz: Alta
+
+Recorrência
+Pontual
+
+Cidade / Bairro
+Sem localização
+
+Ofertas de ajuda
+0
+Situação
+Aberto
+Em andamento
+Atendido
+Cancelada
+Histórico
+Publicada
+03/12/2026
+Cancelada — Mudança de planejamento
+03/12/2026
+Ofertas de ajuda
+Nenhuma interação registrada nesta publicação.
+
+Editar publicação
+
+Cancelar publicação
+=================== pub O1
+URL /publicacao/detalhes/d7006158-0e2e-41ef-a71e-ec92a7bea986
+
+
+foto da oferta
+
+Alimentos
+CT22 O1 Oferta disponivel
+Disponível
+Sua oferta está visível para pessoas próximas.
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Interessados
+0
+Situação
+Disponível
+Em andamento
+Concluída
+Histórico
+Publicada
+03/12/2026
+Interessados
+Nenhuma interação registrada nesta publicação.
+
+Editar publicação
+
+Cancelar publicação
+=================== pub O2
+URL /publicacao/detalhes/ce055294-4316-4922-813c-ba2a3b148638
+
+
+foto da oferta
+
+Alimentos
+CT22 O2 Oferta aguardando entrega
+Em andamento
+Sua oferta está visível para pessoas próximas.
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Interessados
+1
+Situação
+Disponível
+Em andamento
+Concluída
+Histórico
+Publicada
+03/12/2026
+Em andamento
+03/12/2026
+Interessados
+
+Paula Parceira Teste
+Quer receber · há 3 min
+
+
+Editar publicação
+
+Cancelar publicação
+=================== pub O3
+URL /publicacao/detalhes/8710473b-73a1-4d83-9221-55527cf535d4
+
+
+foto da oferta
+
+Alimentos
+CT22 O3 Oferta aguardando confirmacao
+Em andamento
+Sua oferta está visível para pessoas próximas.
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Interessados
+1
+Situação
+Disponível
+Em andamento
+Concluída
+Histórico
+Publicada
+03/12/2026
+Em andamento
+03/12/2026
+Interessados
+
+Paula Parceira Teste
+Quer receber · há 3 min
+
+
+Editar publicação
+
+Cancelar publicação
+=================== pub O4
+URL /publicacao/detalhes/a2abfc60-1991-488d-bc11-b8fac096d1e5
+
+
+foto da oferta
+
+Alimentos
+CT22 O4 Oferta com doacao cancelada
+Disponível
+Sua oferta está visível para pessoas próximas.
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Interessados
+1
+Situação
+Disponível
+Em andamento
+Concluída
+Histórico
+Publicada
+03/12/2026
+Em andamento
+03/12/2026
+Disponível
+03/12/2026
+Interessados
+
+Paula Parceira Teste
+Quer receber · há 3 min
+
+
+Editar publicação
+
+Cancelar publicação
+=================== pub O5
+URL /publicacao/detalhes/5c3bb6d3-c93b-4e82-85e8-36e3489d4338
+
+
+foto da oferta
+
+Alimentos
+CT22 O5 Oferta concluida
+Concluída
+Esta publicação foi concluída.
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Interessados
+1
+Situação
+Disponível
+Em andamento
+Concluída
+Histórico
+Publicada
+03/12/2026
+Em andamento
+03/12/2026
+Concluída
+03/12/2026
+Interessados
+
+Paula Parceira Teste
+Quer receber · há 3 min
+
+
+Editar publicação
+
+Cancelar publicação
+=================== pub O6
+URL /publicacao/detalhes/f814680f-b5dd-4dea-b739-a431ee8ab5fd
+
+
+foto da oferta
+
+Alimentos
+CT22 O6 Oferta pausada
+Pausada
+Esta publicação está pausada.
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Interessados
+0
+Situação
+Disponível
+Em andamento
+Concluída
+Pausada
+Histórico
+Publicada
+03/12/2026
+Pausada
+03/12/2026
+Interessados
+Nenhuma interação registrada nesta publicação.
+
+Editar publicação
+
+Cancelar publicação
+=================== pub C1
+URL /publicacao/detalhes/5ffb9403-b6f6-47ec-acaa-2e146aff3817
+
+
+foto da campanha
+
+Alimentos
+CT22 C1 Campanha aberta
+Aberta
+Sua campanha está visível para pessoas próximas.
+
+Prazo
+até 20/12/2026
+
+Entrega
+Entrega no ponto de coleta
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Apoiadores
+0
+Arrecadado
+0 de 10 kg · Arroz
+Situação
+Aberta
+Encerrada
+Histórico
+Publicada
+03/12/2026
+Apoiadores
+Nenhuma interação registrada nesta publicação.
+
+Editar publicação
+
+Cancelar publicação
+=================== pub C2
+URL /publicacao/detalhes/c05a67bf-2a69-41a6-ac56-2e6888257296
+
+
+foto da campanha
+
+Alimentos
+CT22 C2 Campanha cancelada
+Cancelada
+Esta publicação foi cancelada.
+
+Prazo
+até 20/12/2026
+
+Entrega
+Entrega no ponto de coleta
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Apoiadores
+0
+Arrecadado
+0 de 10 kg · Arroz
+Situação
+Aberta
+Encerrada
+Cancelada
+Histórico
+Publicada
+03/12/2026
+Cancelada — Mudança de planejamento
+03/12/2026
+Apoiadores
+Nenhuma interação registrada nesta publicação.
+
+Editar publicação
+
+Cancelar publicação
+=================== pub C3
+URL /publicacao/detalhes/3372486c-698c-4c82-a3a3-2cf5e805d2a8
+
+
+foto da campanha
+
+Alimentos
+CT22 C3 Campanha expirada
+Expirada
+O prazo desta publicação expirou.
+
+Prazo
+até 30/11/2026
+
+Entrega
+Entrega no ponto de coleta
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Apoiadores
+0
+Arrecadado
+0 de 10 kg · Arroz
+Situação
+Aberta
+Encerrada
+Expirada
+Histórico
+Publicada
+03/12/2026
+Expirada
+03/12/2026
+Apoiadores
+Nenhuma interação registrada nesta publicação.
+
+Editar publicação
+
+Cancelar publicação
+=================== pub C4
+URL /publicacao/detalhes/6176d040-dfa9-4c01-ba5c-ef598c6ab500
+
+
+foto da campanha
+
+Alimentos
+CT22 C4 Campanha encerrada
+Encerrada
+Esta publicação foi concluída.
+
+Prazo
+até 20/12/2026
+
+Entrega
+Entrega no ponto de coleta
+
+Quantidade
+10 kg de Arroz
+
+Cidade / Bairro
+Sem localização
+
+Apoiadores
+0
+Arrecadado
+0 de 10 kg · Arroz
+Situação
+Aberta
+Encerrada
+Histórico
+Publicada
+03/12/2026
+Encerrada
+03/12/2026
+Apoiadores
+Nenhuma interação registrada nesta publicação.
+
+Editar publicação
+
+Cancelar publicação
+
+== Texto das telas de detalhe das doacoes (conta proprietaria) ==
+=================== doacao N2
+URL /doacao/b508c342-c50f-4347-b962-125fec5fe959
+
+Detalhes da doação
+Acompanhe o status, os participantes e as informações desta doação.
+
+Em negociação
+
+foto da doação
+
+Alimentos
+CT22 N2 Necessidade em negociacao
+Registro ficticio para acompanhar situacoes no teste CT-22.
+
+Quantidade
+3 kg de Arroz
+
+Situação
+Em negociação
+
+Cidade / Bairro
+
+Data combinada
+A combinar
+
+Forma de entrega
+A combinar
+Retirada ou entrega
+Combine a forma e a data de entrega dos itens com a outra pessoa.
+Combinar retirada ou entrega
+Participantes
+
+Paula Parceira Teste
+Doadora
+
+
+Lar CT22 Teste
+Donatária
+
+Andamento
+1. Contato iniciado
+Em andamento
+2. Doação combinada
+Pendente
+3. Entrega informada
+Pendente
+4. Concluída
+Pendente
+Contato
+Continue a conversa sobre os itens e a combinação da entrega.
+Continuar contato
+Atualizar situação
+Cancelar doação
+Ver histórico
+=================== doacao N3
+URL /doacao/c88b1c50-065c-488d-b2cb-fd7cdf71a764
+
+Detalhes da doação
+Acompanhe o status, os participantes e as informações desta doação.
+
+Concluída
+
+foto da doação
+
+Alimentos
+CT22 N3 Necessidade atendida
+Registro ficticio para acompanhar situacoes no teste CT-22.
+
+Quantidade
+10 kg de Arroz
+
+Situação
+Concluída
+
+Cidade / Bairro
+
+Data combinada
+04/12/2026
+
+Forma de entrega
+Retirada combinada
+Retirada ou entrega
+Combine a forma e a data de entrega dos itens com a outra pessoa.
+Entrega registrada. A combinação está preservada no histórico.
+Participantes
+
+Paula Parceira Teste
+Doadora
+
+
+Lar CT22 Teste
+Donatária
+
+Andamento
+
+1. Contato iniciado
+Concluído
+
+2. Doação combinada
+Concluído
+
+3. Entrega informada
+Concluído
+
+4. Concluída
+Concluído
+Contato
+Continue a conversa sobre os itens e a combinação da entrega.
+Continuar contato
+Doação finalizada
+Avaliar doação
+Ver histórico
+=================== doacao O2
+URL /doacao/c6e2d95f-8251-4edc-9968-0123c60b45ac
+
+Detalhes da doação
+Acompanhe o status, os participantes e as informações desta doação.
+
+Aguardando entrega
+
+foto da doação
+
+Alimentos
+CT22 O2 Oferta aguardando entrega
+Registro ficticio para acompanhar situacoes no teste CT-22.
+
+Quantidade
+3 kg de Arroz
+
+Situação
+Aguardando entrega
+
+Cidade / Bairro
+
+Data combinada
+04/12/2026
+
+Forma de entrega
+Retirada combinada
+Retirada ou entrega
+Combine a forma e a data de entrega dos itens com a outra pessoa.
+Alterar combinação
+Participantes
+
+Paula Parceira Teste
+Donatária
+
+
+Lar CT22 Teste
+Doadora
+
+Andamento
+
+1. Contato iniciado
+Concluído
+2. Doação combinada
+Em andamento
+3. Entrega informada
+Pendente
+4. Concluída
+Pendente
+Contato
+Continue a conversa sobre os itens e a combinação da entrega.
+Continuar contato
+Atualizar situação
+Cancelar doação
+Ver histórico
+=================== doacao O3
+URL /doacao/a9c9de76-80af-4338-847e-ee9e3ceb5b5b
+
+Detalhes da doação
+Acompanhe o status, os participantes e as informações desta doação.
+
+Aguardando confirmação
+
+foto da doação
+
+Alimentos
+CT22 O3 Oferta aguardando confirmacao
+Registro ficticio para acompanhar situacoes no teste CT-22.
+
+Quantidade
+3 kg de Arroz
+
+Situação
+Aguardando confirmação
+
+Cidade / Bairro
+
+Data combinada
+04/12/2026
+
+Forma de entrega
+Retirada combinada
+Retirada ou entrega
+Combine a forma e a data de entrega dos itens com a outra pessoa.
+Entrega registrada. A combinação está preservada no histórico.
+Participantes
+
+Paula Parceira Teste
+Donatária
+
+
+Lar CT22 Teste
+Doadora
+
+Andamento
+
+1. Contato iniciado
+Concluído
+
+2. Doação combinada
+Concluído
+3. Entrega informada
+Em andamento
+4. Concluída
+Pendente
+Contato
+Continue a conversa sobre os itens e a combinação da entrega.
+Continuar contato
+Atualizar situação
+Cancelar doação
+Ver histórico
+=================== doacao O4
+URL /doacao/59b33a46-4750-4e62-83cc-bea6d86ebe63
+
+Detalhes da doação
+Acompanhe o status, os participantes e as informações desta doação.
+
+Cancelada
+
+foto da doação
+
+Alimentos
+CT22 O4 Oferta com doacao cancelada
+Registro ficticio para acompanhar situacoes no teste CT-22.
+
+Quantidade
+3 kg de Arroz
+
+Situação
+Cancelada
+
+Cidade / Bairro
+
+Data combinada
+A combinar
+
+Forma de entrega
+A combinar
+Retirada ou entrega
+Combine a forma e a data de entrega dos itens com a outra pessoa.
+Doação cancelada. Não é possível alterar a combinação.
+Participantes
+
+Paula Parceira Teste
+Donatária
+
+
+Lar CT22 Teste
+Doadora
+
+Andamento
+Doação cancelada. A etapa anterior ao cancelamento não está disponível no histórico.
+Contato
+Continue a conversa sobre os itens e a combinação da entrega.
+Continuar contato
+Doação finalizada
+Ver histórico
+=================== doacao O5
+URL /doacao/c419630a-e10e-4c46-a018-80f62ea3f643
+
+Detalhes da doação
+Acompanhe o status, os participantes e as informações desta doação.
+
+Concluída
+
+foto da doação
+
+Alimentos
+CT22 O5 Oferta concluida
+Registro ficticio para acompanhar situacoes no teste CT-22.
+
+Quantidade
+10 kg de Arroz
+
+Situação
+Concluída
+
+Cidade / Bairro
+
+Data combinada
+04/12/2026
+
+Forma de entrega
+Retirada combinada
+Retirada ou entrega
+Combine a forma e a data de entrega dos itens com a outra pessoa.
+Entrega registrada. A combinação está preservada no histórico.
+Participantes
+
+Paula Parceira Teste
+Donatária
+
+
+Lar CT22 Teste
+Doadora
+
+Andamento
+
+1. Contato iniciado
+Concluído
+
+2. Doação combinada
+Concluído
+
+3. Entrega informada
+Concluído
+
+4. Concluída
+Concluído
+Contato
+Continue a conversa sobre os itens e a combinação da entrega.
+Continuar contato
+Doação finalizada
+Avaliar doação
+Ver histórico

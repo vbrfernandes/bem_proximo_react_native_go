@@ -17,6 +17,8 @@ A metodologia e a arquitetura atribuem a API e as regras de negócio ao Go, com 
 
 Se a confirmação de e-mail ainda não disponibilizar sessão, o mobile espera a confirmação/login antes de chamar POST /usuarios/perfil. Token ausente, inválido ou expirado resulta em 401; o mobile obtém sessão válida pelo fluxo Auth antes de repetir a requisição. **Não há POST /auth/login nem POST /auth/register na API Go.** O contrato com a API depende apenas da disponibilidade do access_token e seu envio como Bearer.
 
+Quando a validação do token não puder ser concluída por timeout, falha de comunicação, limite de requisições ou indisponibilidade temporária do Supabase Auth, a API retorna HTTP 503 com o código `SERVICE_UNAVAILABLE`. A operação protegida não é executada e a falha não significa que o token seja inválido. O usuário pode tentar novamente quando o serviço estiver disponível. Não devem ser realizadas novas tentativas automáticas indiscriminadas de operações que modificam dados.
+
 ### Retomada após interrupção
 
 Se a identidade for criada no Supabase Auth, mas o POST de perfil falhar ou for interrompido, o mobile, ao recuperar uma sessão válida, consulta **GET /usuarios/me**. `200` indica perfil concluído; `404 PROFILE_NOT_FOUND` indica que a identidade Auth existe, mas o perfil da aplicação ainda precisa ser criado. Nesse caso, o mobile pode reenviar os dados pendentes a POST /usuarios/perfil **sem criar uma segunda identidade Auth**. Se o servidor concluiu o POST mas a resposta se perdeu, GET /usuarios/me confirma o resultado antes de novas tentativas. `409 PROFILE_ALREADY_EXISTS` no POST exige consultar GET /usuarios/me: `200` confirma o cadastro existente; não se deve repetir o POST indefinidamente. Outros `409` exigem correção do conflito. Em `409 DOCUMENT_ALREADY_EXISTS`, o CPF/CNPJ pertence a outra conta: o mobile chama **DELETE /usuarios/me/identidade-pendente** para apagar a identidade Auth recém-criada (que não tem perfil), descarta o rascunho, encerra a sessão local e orienta a pessoa a refazer o cadastro (seção 6.4).
@@ -553,7 +555,7 @@ Representação de uma conversa (item da lista, vista pelo usuário do token):
 Sucesso de POST, GET e PATCH de perfil retorna diretamente o perfil canônico; as rotas de endereço retornam o endereço (ou `{ "enderecos": [...] }` na listagem), conforme a seção 6.6; POST /publicacoes retorna a publicação criada e GET /categorias retorna `{ "categorias": [...] }` (seção 6.7); as rotas de conversa retornam a conversa, a mensagem ou as listas `{ "conversas": [...] }` e `{ "mensagens": [...] }` (seção 6.8). Não há envelope de sucesso. Os dois endpoints DELETE e POST /conversas/{id}/leitura retornam 204 No Content, sem corpo.
 
 
-Erro sempre usa esta estrutura:
+As respostas de erro utilizam a estrutura abaixo, exceto nos cancelamentos classificados como HTTP 499, que não possuem corpo de resposta:
 
 ```json
 {
@@ -570,7 +572,7 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | HTTP | code | Cenário concreto |
 |---|---|---|
 | 400 Bad Request | BAD_REQUEST | JSON inválido em POST/PATCH ou corpo enviado em DELETE /usuarios/me. |
-| 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em qualquer endpoint. |
+| 401 Unauthorized | UNAUTHENTICATED | Bearer ausente, inválido ou expirado em endpoint autenticado. |
 | 403 Forbidden | FORBIDDEN | Conta excluída tenta operar. Nas rotas de endereço e de conversa e em POST /publicacoes, qualquer status diferente de ATIVA (inclusive EXCLUSAO_SOLICITADA) também recebe 403 (seções 6.6, 6.7 e 6.8). |
 | 403 Forbidden | RECENT_AUTH_REQUIRED | DELETE /usuarios/me sem confirmação recente de senha. |
 | 404 Not Found | PROFILE_NOT_FOUND | GET/PATCH/DELETE /usuarios/me, rota de endereço ou de conversa ou POST /publicacoes sem perfil da aplicação. |
@@ -584,9 +586,66 @@ error.code e error.message são strings obrigatórias. error.fields é opcional;
 | 409 Conflict | PUBLICATION_ID_CONFLICT | POST /publicacoes com `id` já usado por outra pessoa (seção 6.7). |
 | 409 Conflict | MESSAGE_ID_CONFLICT | POST /conversas/{id}/mensagens com `id` já usado por outra mensagem (seção 6.8). |
 | 422 Unprocessable Entity | VALIDATION_ERROR | Dados inválidos em POST/PATCH, query string em DELETE /usuarios/me ou nas rotas de endereço, de publicação e de conversa, PATCH de endereço vazio ou mensagem inválida. |
-
+| 499 Client Closed Request | — | Cancelamento confirmado do contexto da requisição durante a autenticação ou nas consultas de oportunidades e perfil institucional. Status não padronizado, utilizado para diagnóstico, sem corpo de resposta. |
 | 500 Internal Server Error | INTERNAL_ERROR | Falha inesperada do servidor. |
-| 503 Service Unavailable | SERVICE_UNAVAILABLE | Falha no health, descarte de identidade pendente sem chave administrativa ou operação administrativa de exclusão lógica indisponível. |
+| 503 Service Unavailable | SERVICE_UNAVAILABLE | Timeout, falha de comunicação, limite de requisições ou indisponibilidade do Supabase Auth durante a autenticação de rotas protegidas; falha no health ou na consulta de disponibilidade de documento; descarte de identidade pendente sem chave administrativa ou operação administrativa de exclusão lógica indisponível. |
+
+### Tratamento de indisponibilidade e cancelamento de requisições (#311)
+
+O verificador utiliza um transporte HTTP exclusivo para a comunicação com o Supabase Auth, preservando HTTPS e o bloqueio de redirecionamentos.
+
+Configurações do cliente HTTP padrão:
+
+- Timeout total por requisição: 5 segundos.
+- Tempo máximo de ociosidade das conexões: 30 segundos.
+- Tamanho máximo do corpo da resposta de validação: 1 MiB.
+
+O middleware diferencia tokens ausentes, inválidos ou expirados (HTTP 401), indisponibilidade temporária do Supabase Auth (HTTP 503), respostas inesperadas e erros internos (HTTP 500).
+
+Exemplo de resposta HTTP 503:
+
+```json
+{
+  "error": {
+    "code": "SERVICE_UNAVAILABLE",
+    "message": "Serviço de autenticação temporariamente indisponível. Tente novamente."
+  }
+}
+```
+
+A falha na autenticação impede a execução da rota protegida.
+
+#### Cancelamento durante a navegação
+
+O mobile utiliza `AbortController` para interromper requisições que deixam de ser necessárias durante a navegação.
+
+O backend identifica cancelamentos durante a autenticação e nas seguintes consultas:
+
+- `GET /oportunidades`
+- `GET /oportunidades/:tipo/:id`
+- `GET /instituicoes/:id`
+
+Quando o erro corresponde a `context.Canceled` e o contexto da requisição também está cancelado, o backend registra HTTP 499 (Client Closed Request), sem corpo de resposta.
+
+O HTTP 499 é um status não padronizado utilizado para diagnóstico. Como a conexão pode estar encerrada, não há garantia de recebimento desse status pelo cliente.
+
+Os demais erros continuam seguindo os códigos previstos no contrato da API.
+
+#### Logs de diagnóstico
+
+O backend utiliza registros específicos para distinguir falhas de autenticação, consultas e persistência:
+
+- `[AUTH]`: falhas durante a verificação da sessão no Supabase Auth.
+- `[OPORTUNIDADES]`: falhas durante a listagem de oportunidades.
+- `[PUBLICACOES]`: falhas internas durante a criação de publicações (`POST /publicacoes`), incluindo a etapa da operação, duração, categoria do erro e SQLSTATE, quando disponível.
+- `[CANCELAMENTO]`: interrupções confirmadas do contexto da requisição nas operações com tratamento específico de cancelamento.
+
+Os registros adicionados não expõem tokens, credenciais, corpos de requisição, consultas SQL ou mensagens brutas de erro do banco de dados.
+
+O diagnóstico da criação de publicações preserva a transação, as regras de negócio, o tratamento dos erros e o mecanismo existente de reenvio com o mesmo identificador. Não introduz novas tentativas automáticas de gravação.
+
+A redução do tempo de ociosidade das conexões é uma medida preventiva. A causa raiz dos timeouts originalmente relatados na issue #311 não foi confirmada. Os testes anteriores demonstraram que parte dos erros HTTP 500 observados durante a navegação correspondia a cancelamentos de requisições classificados incorretamente como erros internos.
+
 
 ### Diagnóstico público `GET /health`
 
@@ -759,7 +818,7 @@ Resposta 200:
 
 Os filtros são aplicados antes da paginação. A categoria considera a categoria de exibição e as categorias de todos os itens. A prioridade considera a mais alta entre os itens e exclui instituições quando aplicada. A localidade considera apenas bairro, cidade e UF e trata `%`, `_` e `!` como texto literal.
 
-`distancia_maxima` retorna 422. Filtros por raio e ordenação por proximidade dependem da #220. O aplicativo consulta o catálogo de GET /categorias ao abrir os filtros de Explorar (#283), enviando o nome da categoria. Ao selecionar Instituições, utiliza os valores de tipo institucional definidos no modelo físico. A mudança entre os domínios limpa somente a categoria incompatível; uma categoria anteriormente selecionada que não conste no catálogo é mantida com aviso até alteração explícita. Falha ou catálogo vazio permitem nova tentativa e não impedem a busca manual.
+`distancia_maxima` e `ordem=proximidade` exigem coordenadas e autorização de localização, conforme o contrato INT-02 (#220) abaixo. O aplicativo consulta o catálogo de GET /categorias ao abrir os filtros de Explorar (#283), enviando o nome da categoria. Ao selecionar Instituições, utiliza os valores de tipo institucional definidos no modelo físico. A mudança entre os domínios limpa somente a categoria incompatível; uma categoria anteriormente selecionada que não conste no catálogo é mantida com aviso até alteração explícita. Falha ou catálogo vazio permitem nova tentativa e não impedem a busca manual.
 
 #### `GET /oportunidades/:tipo/:id`
 
@@ -801,9 +860,9 @@ Erros seguem `{ "error": { "code": "...", "message": "..." } }`, com 401 para au
 
 - Publicações são exibidas somente quando a situação é `ATIVA` e a conta autora está `ATIVA`; os tipos são identificados pelas especializações `necessidade`, `oferta` e `campanha`.
 - Instituições são listadas apenas se a conta institucional está `ATIVA`. A consulta pública utiliza exclusivamente o nome fantasia, tipo de instituição e localidade aproximada do endereço principal. Se não houver principal, usa o primeiro endereço com CEP, por criação e ID. Publicações mantêm a localidade do endereço vinculado à publicação.
-- **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; nenhuma distância é inferida.
+- **Nunca** retornar CPF, CNPJ, nome do responsável, email, telefone, CEP completo, logradouro, número ou complemento; distâncias usam somente os pontos públicos autorizados, conforme INT-02.
 - O perfil institucional retorna descrição vazia e consulta as avaliações institucionais persistidas, conforme as seções 11 e 13.
-- `ordem=proximidade` não é aceita nesta fase. Geolocalização/dados reais pertencem à #220.
+- `ordem=proximidade` é aceita com coordenadas e autorização de localização; ordena por distância ao ponto público. `distancia_maxima` filtra o raio em metros, conforme INT-02 (#220). Sem posição válida, o aplicativo suspende o raio, informa essa suspensão e preserva a busca manual.
 - Se a oportunidade foi concluída, cancelada, pausada ou removida, não aparece no catálogo público.
 
 ### Expiração de campanhas (#284)
@@ -865,6 +924,52 @@ O campo `localidade` do perfil institucional usa o endereço principal. Na ausê
 ### Validações de contato público (#282)
 
 O cliente valida e normaliza o UUID da publicação antes de `POST /conversas`, rejeita respostas com UUID de participante inválido ou igual ao usuário autenticado e trata falhas de obtenção da sessão antes de chamar a API. Respostas inválidas não entram no cache. A autorização permanece no backend.
+
+## Localização, mapa e proximidade — INT-02 (#220)
+
+### Preferências da conta
+
+`GET /usuarios/me/localizacao` e `PATCH /usuarios/me/localizacao`, autenticados, sem query string. O PATCH exige ao menos uma preferência booleana explícita (`usar_localizacao` ou `aparecer_mapa`); campos omitidos são preservados atomicamente, e null, corpo vazio, IDs e coordenadas são rejeitados. Cada controle do mobile envia somente a preferência alterada. Revogações offline reenviam somente os vetos false, sem restaurar autorizações antigas da outra preferência. O PUT não é registrado; atualizar a API antes do mobile. Ambos iniciam `false`, inclusive para contas existentes. Retornam `{ "usar_localizacao": false, "aparecer_mapa": false }`. As opções são independentes: autorizar GPS não autoriza exposição pública. Conta não ativa recebe 403; formato inválido, 422; falha de persistência não representa sucesso. Somente o backend acessa a tabela de preferências; sem privilégios para anon/authenticated e com RLS.
+
+### Consulta de oportunidades
+
+`GET /oportunidades` mantém os filtros textuais, tipos, categorias, prioridades e paginação existentes. Acrescenta:
+
+| Parâmetro | Contrato |
+| --- | --- |
+| `latitude`, `longitude` | Par obrigatório em conjunto, números finitos nos intervalos [-90,90] e [-180,180]. Exige preferência `usar_localizacao=true` na conta autenticada (403 caso contrário). A posição não é persistida. |
+| `ordem=proximidade` | Exige coordenadas; distância crescente, depois UUID e tipo para desempate estável. |
+| `distancia_maxima` | Raio em **metros**, de 1 a 200000; exige coordenadas. |
+| `mapa=true` | Somente oportunidades com ponto público autorizado. `false` ou ausente preserva a busca manual, incluindo registros sem coordenadas. |
+| `pagina`, `limite` | Mantidos: página 1–10000 e limite 1–50, com `proxima_pagina`. Mapa carrega páginas explícitas de 50 pontos. |
+
+Listagem e detalhe acrescentam `latitude` e `longitude` **públicas**, omitidas se não autorizadas ou indisponíveis. A listagem acrescenta `distancia_metros` quando recebe posição e há ponto público. A distância geodésica PostGIS é até o mesmo ponto público fornecido no payload, nunca até a posição residencial privada. Pessoas físicas usam o centro de uma célula estável de 0,02° (aproximadamente 2 km, variável com latitude); instituições CNPJ autorizadas usam coordenadas exatas dos endereços cadastrados. A autorização pública é informada explicitamente pela tela de privacidade. A grade é estável para impedir reconstrução do endereço por consultas repetidas de distância.
+
+Preferência pública desativada omite coordenadas **e distâncias**, mas preserva localidade e busca manual. Publicações continuam vinculadas ao endereço escolhido; instituição usa o principal e a mesma ordenação de fallback existente. Mapa e proximidade reutilizam contas ativas, status e expiração da consulta canônica. Respostas geográficas usam `Cache-Control: no-store`; o logger HTTP não registra query strings. Não há endereço residencial completo no payload público.
+
+### Geocodificação automática no backend
+
+`GEOCODIFICACAO_URL` permite manter um gateway HTTPS configurável. Se essa URL e `GEOAPIFY_API_KEY` estiverem vazias, qualquer envio fica desativado. URL de gateway e chave Geoapify simultâneas são recusadas na inicialização. `GEOCODIFICACAO_TOKEN`, opcional, segue apenas no header Bearer do backend. O gateway recebe POST JSON `{cep, logradouro, numero, bairro, cidade, estado, pais:"BR"}`, sem complemento, usuário, documento ou GPS, e retorna 200 com `{latitude:number, longitude:number}`. Não há redirecionamentos; timeout de 8 segundos e resposta limitada a 4096 bytes. Ausência de resultado ou falha mantém o endereço sem novo ponto e adia a tentativa por 6 horas, sem sucesso fictício ou log do endereço.
+
+O worker processa automaticamente endereços novos e antigos pendentes, uma linha a cada 2 segundos, com bloqueio e `SKIP LOCKED`. Alterações dos campos geográficos limpam as coordenadas e reenfileiram o endereço na mesma transação. O bloqueio impede resposta de geocodificação antiga após edição concorrente. Troca do principal não altera o endereço selecionado nas publicações. A migration não faz chamadas HTTP nem presume coordenadas de CEP.
+
+### Geoapify — provedor aprovado
+
+`GEOAPIFY_API_KEY`, exclusivamente no ambiente do backend, ativa a integração direta em `https://api.geoapify.com/v1/geocode/search`; `GEOCODIFICACAO_URL` deve ficar vazia. Não é necessário hospedar um gateway separado. O cliente usa GET HTTPS com a chave em `apiKey` conforme o contrato do provedor, `format=json`, `limit=1`, `lang=pt` e `filter=countrycode:br`. Somente logradouro/número, bairro, cidade, estado, CEP e país são enviados. Nenhum nome, documento, complemento, UUID ou GPS é transmitido ao Geoapify.
+
+O parser aceita somente uma resposta brasileira de prédio/estabelecimento (`building`/`amenity`), com número correspondente e confiança integral do provedor (`rank.confidence=1` e `rank.confidence_building_level=1`). Centro de rua, CEP ou cidade, número diferente, resultado ausente ou coordenadas inválidas não geram ponto. Isso é confirmação pelo provedor, não uma garantia de medição física do endereço. A aproximação residencial continua exclusivamente na projeção pública existente.
+
+Timeout de 8 segundos; sem redirecionamentos; corpo limitado a 32 KiB; erros não incluem URL, chave, corpo externo ou endereço. Falhas e resultados insuficientes mantêm o endereço pendente para nova tentativa após 6 horas. `GEOAPIFY_LIMITE_DIARIO` é um inteiro de 1 a 10000000, padrão **2500**, compartilhado por instâncias via tabela operacional `geocodificacao_cota`, com frequência máxima de uma tentativa por segundo e reinício da cota por dia UTC. A tabela tem RLS e nenhum privilégio para `PUBLIC`, `anon` ou `authenticated`; armazena somente dia, provedor, contador e instante. A reserva é confirmada em transação própria antes do HTTP. Falha ou rollback ao salvar o endereço não desfaz a contagem; cancelamento após a reserva também a mantém, mesmo se não for possível confirmar o envio externo. O lock do endereço continua ativo até persistir ou reverter o resultado, impedindo gravação para endereço antigo. Tentativas HTTP concluídas com erro também contam; consumo externo ao worker não entra nesse contador. Sem reserva disponível, o worker mantém a fila sem chamar o provedor.
+
+A chave fica no `.env`/secret do backend, fora do Git e do build Docker. `go run ./cmd/verificar-geocodificacao`, com `GEOAPIFY_API_KEY` no ambiente, consulta somente o endereço público da Prefeitura de Belo Horizonte, sem conectar ao banco; esse comando consome uma consulta fora da cota do worker. Não usar `source` em arquivos `.env` não revisados para executar o teste.
+
+A atribuição `Powered by Geoapify` e as fontes aparecem junto ao mapa e à listagem. A tela de privacidade informa o envio dos endereços e oferece link para a política do provedor. Segundo essa política, servidores ficam na União Europeia e registros de consultas bem-sucedidas geralmente são mantidos por até 24 horas. Documentação e condições: [API](https://apidocs.geoapify.com/docs/geocoding/), [preços e atribuição](https://www.geoapify.com/pricing/), [privacidade](https://www.geoapify.com/privacy-policy/).
+
+### Consumo mobile e privacidade do mapa
+
+A API é a fonte de verdade entre sessões. O mobile não consulta GPS antes de consentimento e permissão de primeiro plano; revogação local invalida respostas pendentes imediatamente. Um veto offline é guardado por conta e reenviado antes de restaurar as preferências; a UI informa que mudanças de visibilidade pública dependem de confirmação do servidor. A posição atual é exibida como latitude e longitude em um bloco nativo fora do mapa, somente enquanto há consentimento e posição válida; não entra na WebView nem no enquadramento dos tiles. Posição fica apenas em memória, expira em 60 segundos, é descartada ao sair do primeiro plano e tem timeout de 12 segundos; sem fallback para posição antiga. Negação, revogação, GPS desativado e falha mantêm a busca manual.
+
+Leaflet 1.9.4 é empacotado com sua licença; não há scripts/CSS de CDN em execução. A WebView recebe somente pontos públicos e enquadra esses pontos, sem incluir GPS do dispositivo no HTML, centro ou mensagens. O OpenStreetMap recebe IP e área pública exibida, como informado na tela. CSP limita recursos aos tiles HTTPS; geolocalização da WebView, arquivos, conteúdo misto, pop-ups e navegações externas são bloqueados. Mensagens de seleção são limitadas e validadas contra a página real; detalhe e perfil institucional usam UUIDs reais. Tiles usam cache normal da WebView, identificação do app e atribuição visível. Falhas de script/tiles/processo têm recuperação manual sem remover a busca por localidade.
 
 ## 12. Operação persistida de doações — issue 225
 

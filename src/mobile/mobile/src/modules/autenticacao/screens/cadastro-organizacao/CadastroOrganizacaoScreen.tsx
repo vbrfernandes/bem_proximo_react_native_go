@@ -46,6 +46,7 @@ import {
   validarTexto,
 } from '@/modules/autenticacao/utils/validacoes';
 import { useBuscaCep } from '@/modules/enderecos/hooks/useBuscaCep';
+import { formatarCEP } from '@/modules/enderecos/utils/endereco';
 
 import { UI } from '@/styles/tokens';
 
@@ -648,7 +649,7 @@ export default function CadastroOrganizacaoScreen() {
                       style={({ pressed }) => [
                         styles.typeOption,
                         tipo === opcao.id &&
-                          styles.typeOptionSelected,
+                        styles.typeOptionSelected,
                         pressed && styles.pressed,
                       ]}
                     >
@@ -684,13 +685,20 @@ export default function CadastroOrganizacaoScreen() {
                         maxLength={campo.maximo}
                         value={rascunhoEndereco[campo.chave]}
                         onChangeText={(valor) => {
+                          const valorTratado =
+                            campo.chave === 'cep' ? formatarCEP(valor) : valor;
+
                           setRascunhoEndereco((anterior) => ({
                             ...anterior,
-                            [campo.chave]: valor,
+                            [campo.chave]: valorTratado,
                           }));
+
                           if (campo.chave === 'cep') {
-                            buscaCep.aoDigitarCep(valor);
+                            buscaCep.aoDigitarCep(valorTratado, rascunhoEndereco.cep);
+                          } else {
+                            buscaCep.aoEditarCampo(campo.chave);
                           }
+
                           setErroModal('');
                         }}
                       />

@@ -19,7 +19,7 @@ type ConfigCampo = {
   campo: keyof DadosEndereco;
   rotulo: string;
   icone: SymbolViewProps['name'];
-  maxLength: number;
+  maxLength?: number;
   teclado?: 'default' | 'number-pad';
   autoCapitalize?: 'none' | 'words';
 };
@@ -30,7 +30,7 @@ const ICONE_CIDADE = { ios: 'building.2', android: 'location_city', web: 'locati
 
 // Mesmos limites do cadastro (docs/15, seção 3). O CEP aceita a máscara 00000-000.
 const CAMPOS: ConfigCampo[] = [
-  { campo: 'cep', rotulo: 'CEP', icone: ICONE_LOCAL, maxLength: 9, teclado: 'number-pad' },
+  { campo: 'cep', rotulo: 'CEP', icone: ICONE_LOCAL, teclado: 'number-pad' },
   { campo: 'logradouro', rotulo: 'Logradouro', icone: ICONE_CASA, maxLength: 200, autoCapitalize: 'words' },
   { campo: 'numero', rotulo: 'Número', icone: ICONE_CASA, maxLength: 20 },
   { campo: 'complemento', rotulo: 'Complemento (opcional)', icone: ICONE_CASA, maxLength: 100, autoCapitalize: 'words' },

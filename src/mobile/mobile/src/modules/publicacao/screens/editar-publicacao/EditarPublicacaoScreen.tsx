@@ -42,6 +42,7 @@ import {
   substituirFoto,
   removerFoto,
   listarFotosProprias,
+  resultadoFotoIncerto,
 } from "../../services/fotos";
 
 import type { FotoPublicacaoApi } from "@/types/api";
@@ -50,7 +51,11 @@ import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamen
 
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 
-import { salvarEdicao, type DadosEdicao, type PublicacaoPropria } from "../../services/proprias";
+import {
+  salvarEdicao,
+  type DadosEdicao,
+  type PublicacaoPropria,
+} from "../../services/proprias";
 import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
 import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
 import type { DadosCamposPublicacao } from "../../components/CamposOferta";
@@ -112,9 +117,7 @@ function useErrosEdicao() {
 }
 
 // Converte a publicação escolhida no rascunho de oferta.
-function criarRascunhoOferta(
-  publicacao: PublicacaoPropria,
-): RascunhoOferta {
+function criarRascunhoOferta(publicacao: PublicacaoPropria): RascunhoOferta {
   return {
     titulo: publicacao.titulo,
     descricao: publicacao.descricao,
@@ -137,9 +140,20 @@ function criarRascunhoNecessidade(
   publicacao: PublicacaoPropria,
 ): FormularioNecessidade {
   return {
-    titulo: publicacao.titulo, descricao: publicacao.descricao,
-    itens: publicacao.itens.map(item => ({ chave: item.id, categoriaId: item.categoria_id, nome: item.nome, quantidade: String(item.quantidade), unidade: item.unidade, condicao: null, prioridade: item.prioridade ?? null, tamanho: item.tamanho })),
-    recorrencia: publicacao.recorrente ? "RECORRENTE" : "PONTUAL", enderecoId: publicacao.enderecoId,
+    titulo: publicacao.titulo,
+    descricao: publicacao.descricao,
+    itens: publicacao.itens.map((item) => ({
+      chave: item.id,
+      categoriaId: item.categoria_id,
+      nome: item.nome,
+      quantidade: String(item.quantidade),
+      unidade: item.unidade,
+      condicao: null,
+      prioridade: item.prioridade ?? null,
+      tamanho: item.tamanho,
+    })),
+    recorrencia: publicacao.recorrente ? "RECORRENTE" : "PONTUAL",
+    enderecoId: publicacao.enderecoId,
   };
 }
 
@@ -206,29 +220,25 @@ function PaginaEdicao({
 
   const enviandoRef = useRef(false);
 
+  const [fotosAtuais, setFotosAtuais] = useState<FotoPublicacaoApi[]>(
+    fotosIniciais ?? [],
+  );
 
-  const [fotosAtuais, setFotosAtuais] =
-    useState<FotoPublicacaoApi[]>(fotosIniciais ?? []);
+  const [alteracoesFotos, setAlteracoesFotos] = useState<AlteracoesFotos>(
+    alteracoesFotosVazias,
+  );
 
-  const [alteracoesFotos, setAlteracoesFotos] =
-    useState<AlteracoesFotos>(alteracoesFotosVazias);
+  const [selecionandoFotos, setSelecionandoFotos] = useState(false);
 
-  const [selecionandoFotos, setSelecionandoFotos] =
-    useState(false);
+  const [dadosConfirmados, setDadosConfirmados] = useState(false);
 
-  const [dadosConfirmados, setDadosConfirmados] =
-    useState(false);
+  const [reconciliacaoPendente, setReconciliacaoPendente] = useState(false);
 
-  const fotosDisponiveis =
-    Array.isArray(fotosIniciais);
+  const fotosDisponiveis = Array.isArray(fotosIniciais);
 
-  const fotosAlteradas =
-    temAlteracoesFotos(alteracoesFotos);
+  const fotosAlteradas = temAlteracoesFotos(alteracoesFotos);
 
-  const bloqueado =
-    salvando || selecionandoFotos;
-
-
+  const bloqueado = salvando || selecionandoFotos;
 
   const pedirSaida = useSaidaComConfirmacao(
     (alterado || fotosAlteradas || dadosConfirmados) && !salvo,
@@ -242,21 +252,13 @@ function PaginaEdicao({
     },
   );
 
-
-
   function abrirCancelamento() {
-    if (
-      enviandoRef.current ||
-      bloqueado ||
-      salvo ||
-      dadosConfirmados
-    ) {
+    if (enviandoRef.current || bloqueado || salvo || dadosConfirmados) {
       return;
     }
 
     setCancelamentoAberto(true);
   }
-
 
   async function salvar() {
     if (
@@ -271,12 +273,9 @@ function PaginaEdicao({
     setErroEnvio(null);
 
     const precisaSalvarDados =
-      !dadosConfirmados &&
-      (alterado || !fotosAlteradas);
+      !dadosConfirmados && (alterado || !fotosAlteradas);
 
-    const dados = precisaSalvarDados
-      ? preparar()
-      : null;
+    const dados = precisaSalvarDados ? preparar() : null;
 
     if (precisaSalvarDados && !dados) return;
 
@@ -284,6 +283,10 @@ function PaginaEdicao({
     setSalvando(true);
 
     let etapaFotosIniciada = dadosConfirmados;
+
+    let resultadoIncerto = reconciliacaoPendente;
+
+    let operacaoEmCurso: "adicionar" | "substituir" | "remover" | null = null;
 
     try {
       // Salva os campos existentes antes das fotos.
@@ -297,38 +300,37 @@ function PaginaEdicao({
         etapaFotosIniciada = true;
       }
 
-      if (fotosAlteradas) {
+      if (fotosAlteradas || (dadosConfirmados && fotosDisponiveis)) {
         // Recupera o estado real antes de aplicar
         // as operações pendentes.
-        let atuais = await listarFotosProprias(
-          publicacaoId,
-        );
+        let atuais = await listarFotosProprias(publicacaoId);
 
         setFotosAtuais(atuais);
 
         // 1. Remove as imagens marcadas.
         for (const fotoId of alteracoesFotos.removidas) {
-          const existe = atuais.some(
-            (foto) => foto.id === fotoId,
-          );
+          const existe = atuais.some((foto) => foto.id === fotoId);
 
           // Uma tentativa anterior pode ter concluído
           // a exclusão sem retornar resposta.
+          operacaoEmCurso = "remover";
+
           if (existe) {
             await removerFoto(publicacaoId, fotoId);
           }
 
-          atuais = atuais.filter(
-            (foto) => foto.id !== fotoId,
-          );
+          // A exclusão foi confirmada ou a foto já estava ausente.
+          operacaoEmCurso = null;
+          resultadoIncerto = false;
+          setReconciliacaoPendente(false);
+
+          atuais = atuais.filter((foto) => foto.id !== fotoId);
 
           setFotosAtuais(atuais);
 
           setAlteracoesFotos((anterior) => ({
             ...anterior,
-            removidas: anterior.removidas.filter(
-              (id) => id !== fotoId,
-            ),
+            removidas: anterior.removidas.filter((id) => id !== fotoId),
           }));
         }
 
@@ -336,11 +338,13 @@ function PaginaEdicao({
         for (const [fotoId, foto] of Object.entries(
           alteracoesFotos.substituicoes,
         )) {
-          const atualizada = await substituirFoto(
-            publicacaoId,
-            fotoId,
-            foto,
-          );
+          operacaoEmCurso = "substituir";
+
+          const atualizada = await substituirFoto(publicacaoId, fotoId, foto);
+
+          operacaoEmCurso = null;
+          resultadoIncerto = false;
+          setReconciliacaoPendente(false);
 
           atuais = atuais.map((atual) =>
             atual.id === fotoId ? atualizada : atual,
@@ -364,15 +368,16 @@ function PaginaEdicao({
 
         // 3. Inclui novas fotos.
         for (const foto of alteracoesFotos.novas) {
-          const adicionada = await adicionarFoto(
-            publicacaoId,
-            foto,
-          );
+          operacaoEmCurso = "adicionar";
+
+          const adicionada = await adicionarFoto(publicacaoId, foto);
+
+          operacaoEmCurso = null;
+          resultadoIncerto = false;
+          setReconciliacaoPendente(false);
 
           atuais = [
-            ...atuais.filter(
-              (atual) => atual.id !== adicionada.id,
-            ),
+            ...atuais.filter((atual) => atual.id !== adicionada.id),
             adicionada,
           ];
 
@@ -390,17 +395,39 @@ function PaginaEdicao({
       setAlteracoesFotos(alteracoesFotosVazias());
       setSalvo(true);
     } catch (e) {
+      if (operacaoEmCurso !== null) {
+        resultadoIncerto = resultadoFotoIncerto(
+          e,
+          resultadoIncerto,
+          operacaoEmCurso,
+        );
+      }
+
+      setReconciliacaoPendente(resultadoIncerto);
+
       const mensagem =
         e instanceof Error
           ? e.message
           : "Não foi possível salvar. Tente novamente.";
 
-      setErroEnvio(
-        etapaFotosIniciada
-          ? "A etapa de atualização dos dados foi concluída, mas existem alterações de fotos pendentes. " +
-          mensagem
-          : mensagem,
-      );
+      if (!etapaFotosIniciada) {
+        setErroEnvio(mensagem);
+      } else if (resultadoIncerto) {
+        setErroEnvio(
+          "Os dados da publicação já foram confirmados, " +
+            "mas não foi possível confirmar a última operação " +
+            "de foto. Tente concluir novamente com as mesmas " +
+            "imagens para reconciliar o envio. " +
+            mensagem,
+        );
+      } else {
+        setErroEnvio(
+          "Os dados da publicação já foram confirmados. " +
+            "Você pode corrigir ou remover as fotos pendentes " +
+            "e tentar concluir novamente. " +
+            mensagem,
+        );
+      }
     } finally {
       enviandoRef.current = false;
       setSalvando(false);
@@ -460,7 +487,6 @@ function PaginaEdicao({
                       visualEdicao && visualStyles.cartaoFormulario,
                     ]}
                   >
-
                     <View
                       pointerEvents={
                         dadosConfirmados || bloqueado ? "none" : "auto"
@@ -474,8 +500,14 @@ function PaginaEdicao({
                         publicacaoId={publicacaoId}
                         fotos={fotosAtuais}
                         alteracoes={alteracoesFotos}
-                        onChange={setAlteracoesFotos}
-                        desabilitado={salvando || dadosConfirmados}
+                        onChange={(alteracoes) => {
+                          if (enviandoRef.current || reconciliacaoPendente) {
+                            return;
+                          }
+
+                          setAlteracoesFotos(alteracoes);
+                        }}
+                        desabilitado={salvando || reconciliacaoPendente}
                         onSelecionandoChange={setSelecionandoFotos}
                       />
                     ) : (
@@ -485,7 +517,6 @@ function PaginaEdicao({
                         texto="Não foi possível obter as informações das fotos nesta versão da API."
                       />
                     )}
-
                   </View>
                 )}
 
@@ -502,7 +533,6 @@ function PaginaEdicao({
                 <View
                   style={[styles.acoes, visualEdicao && visualStyles.acoes]}
                 >
-
                   <AppButton
                     title={
                       salvando
@@ -514,7 +544,6 @@ function PaginaEdicao({
                     onPress={() => void salvar()}
                     disabled={bloqueado}
                   />
-
 
                   <Pressable
                     accessibilityRole="button"
@@ -590,7 +619,6 @@ function PaginaEdicao({
                 </View>
               </>
             )}
-
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -599,9 +627,7 @@ function PaginaEdicao({
         <ConfirmarCancelamentoModal
           key={publicacaoId}
           publicacaoId={publicacaoId}
-          alteracoesNaoSalvas={
-            (alterado || fotosAlteradas) && !salvo
-          }
+          alteracoesNaoSalvas={(alterado || fotosAlteradas) && !salvo}
           onFechar={() => {
             setCancelamentoAberto(false);
           }}
@@ -611,13 +637,11 @@ function PaginaEdicao({
           }}
         />
       ) : null}
-
     </SafeAreaView>
   );
 }
 
 type FormularioEdicaoProps = {
-
   publicacao: PublicacaoPropria;
   dados: DadosCamposPublicacao;
 };
@@ -646,8 +670,8 @@ function EditarOferta({ publicacao, dados }: FormularioEdicaoProps) {
   function preparar(): DadosEdicao | null {
     const novosErros = validarOferta(
       formulario,
-      new Set(dados.categorias.map(c => c.id)),
-      new Set(dados.enderecos.map(e => e.id)),
+      new Set(dados.categorias.map((c) => c.id)),
+      new Set(dados.enderecos.map((e) => e.id)),
     );
 
     setErros(novosErros);
@@ -725,8 +749,8 @@ function EditarNecessidade({ publicacao, dados }: FormularioEdicaoProps) {
   function preparar(): DadosEdicao | null {
     const novosErros = validarNecessidade(
       formulario,
-      new Set(dados.categorias.map(c => c.id)),
-      new Set(dados.enderecos.map(e => e.id)),
+      new Set(dados.categorias.map((c) => c.id)),
+      new Set(dados.enderecos.map((e) => e.id)),
     );
 
     setErros(novosErros);
@@ -785,8 +809,8 @@ function EditarCampanha({ publicacao, dados }: FormularioEdicaoProps) {
   function preparar(): DadosEdicao | null {
     const { erros: novosErros, periodo } = validarCampanha(
       formulario,
-      new Set(dados.categorias.map(c => c.id)),
-      new Set(dados.enderecos.map(e => e.id)),
+      new Set(dados.categorias.map((c) => c.id)),
+      new Set(dados.enderecos.map((e) => e.id)),
       inicial.formaEntrega,
     );
 
@@ -849,16 +873,67 @@ export default function EditarPublicacaoScreen() {
   const consulta = usePublicacaoPropria(typeof id === "string" ? id : "");
   const dados = useDadosPublicacao();
   const publicacao = consulta.publicacao;
-  if (consulta.carregando || dados.carregando) return <SafeAreaView style={styles.safeArea}><ActivityIndicator color={UI.teal} size="large" style={styles.carregando} /></SafeAreaView>;
-  if (consulta.erro || dados.erroCategorias || dados.erroEnderecos || !publicacao || publicacao.status !== "ATIVA" || publicacao.doacoesVinculadas) {
-    return <SafeAreaView style={styles.safeArea}><View style={edicaoStyles.indisponivel}>
-      <Text style={edicaoStyles.tituloIndisponivel}>Publicação não editável</Text>
-      <Text style={edicaoStyles.descricaoIndisponivel}>{consulta.erro ?? dados.erroCategorias ?? dados.erroEnderecos ?? "Esta publicação não está disponível para edição."}</Text>
-      {(consulta.erro || dados.erroCategorias || dados.erroEnderecos) && <AppButton title="Tentar novamente" onPress={() => { consulta.recarregar(); void dados.recarregar(); }} />}
-      <AppButton title="Voltar às publicações" onPress={voltar} />
-    </View></SafeAreaView>;
+  if (consulta.carregando || dados.carregando)
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ActivityIndicator
+          color={UI.teal}
+          size="large"
+          style={styles.carregando}
+        />
+      </SafeAreaView>
+    );
+  if (
+    consulta.erro ||
+    dados.erroCategorias ||
+    dados.erroEnderecos ||
+    !publicacao ||
+    publicacao.status !== "ATIVA" ||
+    publicacao.doacoesVinculadas
+  ) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={edicaoStyles.indisponivel}>
+          <Text style={edicaoStyles.tituloIndisponivel}>
+            Publicação não editável
+          </Text>
+          <Text style={edicaoStyles.descricaoIndisponivel}>
+            {consulta.erro ??
+              dados.erroCategorias ??
+              dados.erroEnderecos ??
+              "Esta publicação não está disponível para edição."}
+          </Text>
+          {(consulta.erro || dados.erroCategorias || dados.erroEnderecos) && (
+            <AppButton
+              title="Tentar novamente"
+              onPress={() => {
+                consulta.recarregar();
+                void dados.recarregar();
+              }}
+            />
+          )}
+          <AppButton title="Voltar às publicações" onPress={voltar} />
+        </View>
+      </SafeAreaView>
+    );
   }
-  if (publicacao.tipo === "campanha") return <EditarCampanha key={publicacao.id} publicacao={publicacao} dados={dados} />;
-  if (publicacao.tipo === "oferta") return <EditarOferta key={publicacao.id} publicacao={publicacao} dados={dados} />;
-  return <EditarNecessidade key={publicacao.id} publicacao={publicacao} dados={dados} />;
+  if (publicacao.tipo === "campanha")
+    return (
+      <EditarCampanha
+        key={publicacao.id}
+        publicacao={publicacao}
+        dados={dados}
+      />
+    );
+  if (publicacao.tipo === "oferta")
+    return (
+      <EditarOferta key={publicacao.id} publicacao={publicacao} dados={dados} />
+    );
+  return (
+    <EditarNecessidade
+      key={publicacao.id}
+      publicacao={publicacao}
+      dados={dados}
+    />
+  );
 }

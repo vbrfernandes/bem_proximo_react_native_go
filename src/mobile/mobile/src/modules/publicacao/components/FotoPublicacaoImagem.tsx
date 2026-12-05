@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 
@@ -49,6 +49,19 @@ function ImagemAutenticada({
 }: Props & { token?: string }) {
   const [falhou, setFalhou] = useState(false);
   const [tentativa, setTentativa] = useState(0);
+  const [repeticoes, setRepeticoes] = useState(0);
+
+  const tentativaRef = useRef(0);
+
+  const MAX_REPETICOES = 4;
+
+  function reiniciarCarregamento() {
+    tentativaRef.current += 1;
+
+    setTentativa(tentativaRef.current);
+    setRepeticoes(0);
+    setFalhou(false);
+  }
 
   let uri: string | undefined;
 
@@ -59,6 +72,58 @@ function ImagemAutenticada({
       // Configuração inválida: não realiza a requisição.
     }
   }
+
+
+
+  const origemAnterior = useRef({ uri, token });
+
+  // Reinicia somente quando a origem ou a sessão mudar.
+  useEffect(() => {
+    if (
+      origemAnterior.current.uri === uri &&
+      origemAnterior.current.token === token
+    ) {
+      return;
+    }
+
+    origemAnterior.current = { uri, token };
+
+    tentativaRef.current += 1;
+    setTentativa(tentativaRef.current);
+    setRepeticoes(0);
+    setFalhou(false);
+  }, [uri, token]);
+
+
+  const aguardandoNovaTentativa =
+    falhou &&
+    Boolean(uri && token) &&
+    repeticoes < MAX_REPETICOES;
+
+  useEffect(() => {
+    if (
+      !falhou ||
+      !uri ||
+      !token ||
+      repeticoes >= MAX_REPETICOES
+    ) {
+      return;
+    }
+
+    const atraso =
+      2000 * 2 ** repeticoes +
+      Math.floor(Math.random() * 500);
+
+    const timer = setTimeout(() => {
+      tentativaRef.current += 1;
+
+      setRepeticoes((atual) => atual + 1);
+      setTentativa(tentativaRef.current);
+      setFalhou(false);
+    }, atraso);
+
+    return () => clearTimeout(timer);
+  }, [falhou, repeticoes, uri, token]);
 
   const indisponivel =
     !metadadosDisponiveis ||
@@ -79,7 +144,11 @@ function ImagemAutenticada({
           contentFit="cover"
           cachePolicy="none"
           accessibilityLabel={rotulo}
-          onError={() => setFalhou(true)}
+          onError={() => {
+            if (tentativaRef.current === tentativa) {
+              setFalhou(true);
+            }
+          }}
         />
       ) : (
 
@@ -95,25 +164,33 @@ function ImagemAutenticada({
           />
 
           <Text style={styles.texto}>
-            {indisponivel
-              ? 'Foto indisponível'
-              : 'Sem foto'}
+            {aguardandoNovaTentativa
+              ? 'Carregando foto...'
+              : indisponivel
+                ? 'Foto indisponível'
+                : 'Sem foto'}
           </Text>
 
-          {permitirNovaTentativa && falhou && uri && token && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Tentar carregar foto novamente"
-              onPress={() => {
-                setFalhou(false);
-                setTentativa((atual) => atual + 1);
-              }}
-            >
-              <Text style={styles.texto}>
-                Tentar novamente
-              </Text>
-            </Pressable>
-          )}
+
+          {permitirNovaTentativa &&
+            falhou &&
+            !aguardandoNovaTentativa &&
+            uri &&
+            token && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Tentar carregar foto novamente"
+                onPress={(evento) => {
+                  evento.stopPropagation();
+                  reiniciarCarregamento();
+                }}
+              >
+                <Text style={styles.texto}>
+                  Tentar novamente
+                </Text>
+              </Pressable>
+            )}
+
         </View>
 
       )}

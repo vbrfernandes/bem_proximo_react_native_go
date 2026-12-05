@@ -237,7 +237,6 @@ export default function PublicacaoCard({
           metadadosDisponiveis={
             Array.isArray(publicacao.fotos)
           }
-          permitirNovaTentativa={false}
           style={styles.capa}
         />
       )}

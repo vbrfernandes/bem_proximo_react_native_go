@@ -55,8 +55,11 @@ type ServicoPublicacoesFotos interface {
 // Limita o arquivo e os cabeçalhos do multipart.
 const limiteCorpoFoto = publicacoes.MaxTamanhoFoto + 64*1024
 
-// Limita operações simultâneas que processam imagens.
-const maxOperacoesFotosSimultaneas = 2
+// Limites independentes para processamento de fotos.
+const (
+	maxUploadsFotosSimultaneos   = 2
+	maxDownloadsFotosSimultaneos = 4
+)
 
 // RegisterPublicacoesFotosRoutes registra as rotas
 // autenticadas de fotos de publicações (#297).
@@ -74,34 +77,39 @@ func RegisterPublicacoesFotosRoutes(
 		Authenticate(verificador),
 	)
 
-	limiteOperacoes := make(
+	limiteUploads := make(
 		chan struct{},
-		maxOperacoesFotosSimultaneas,
+		maxUploadsFotosSimultaneos,
+	)
+
+	limiteDownloads := make(
+		chan struct{},
+		maxDownloadsFotosSimultaneos,
 	)
 
 	protegidas.GET(
 		"/usuarios/me/publicacoes/:id/fotos",
-		operarFotoPublicacao(servico, "listar", limiteOperacoes),
+		operarFotoPublicacao(servico, "listar", nil),
 	)
 
 	protegidas.POST(
 		"/usuarios/me/publicacoes/:id/fotos",
-		operarFotoPublicacao(servico, "adicionar", limiteOperacoes),
+		operarFotoPublicacao(servico, "adicionar", limiteUploads),
 	)
 
 	protegidas.PUT(
 		"/usuarios/me/publicacoes/:id/fotos/:fotoId",
-		operarFotoPublicacao(servico, "substituir", limiteOperacoes),
+		operarFotoPublicacao(servico, "substituir", limiteUploads),
 	)
 
 	protegidas.DELETE(
 		"/usuarios/me/publicacoes/:id/fotos/:fotoId",
-		operarFotoPublicacao(servico, "remover", limiteOperacoes),
+		operarFotoPublicacao(servico, "remover", nil),
 	)
 
 	protegidas.GET(
 		"/publicacoes/:id/fotos/:fotoId/conteudo",
-		operarFotoPublicacao(servico, "baixar", limiteOperacoes),
+		operarFotoPublicacao(servico, "baixar", limiteDownloads),
 	)
 
 }
@@ -156,11 +164,9 @@ func operarFotoPublicacao(
 			}
 		}
 
-		// Controla o consumo de recursos antes da leitura
-		// do multipart e da decodificação das imagens.
-		if operacao == "adicionar" ||
-			operacao == "substituir" ||
-			operacao == "baixar" {
+		// Aplica o limite específico da operação.
+		// Listagem e remoção não ocupam vagas de processamento.
+		if limiteOperacoes != nil {
 
 			select {
 			case limiteOperacoes <- struct{}{}:

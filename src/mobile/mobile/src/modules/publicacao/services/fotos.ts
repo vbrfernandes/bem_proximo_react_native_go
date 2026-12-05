@@ -40,6 +40,48 @@ export class FotoPublicacaoError extends Error {
   }
 }
 
+
+/**
+ * Uma rejeição explícita permite corrigir a foto.
+ * Falhas de comunicação ou respostas inválidas
+ * não comprovam que a operação deixou de persistir.
+ */
+export function resultadoFotoIncerto(
+  erro: unknown,
+  jaIncerto: boolean,
+  operacao: 'adicionar' | 'substituir' | 'remover',
+): boolean {
+  if (jaIncerto) return true;
+
+  if (!(erro instanceof FotoPublicacaoError)) {
+    return true;
+  }
+
+  // Validação local antes do envio.
+  if (
+    operacao !== 'remover' &&
+    erro.codigo === undefined &&
+    erro.status === undefined
+  ) {
+    return false;
+  }
+
+  const rejeicaoConfirmada =
+    (erro.status === 400 &&
+      erro.codigo === 'BAD_REQUEST') ||
+    (erro.status === 413 &&
+      erro.codigo === 'PHOTO_TOO_LARGE') ||
+    (erro.status === 415 &&
+      erro.codigo === 'UNSUPPORTED_MEDIA_TYPE') ||
+    (erro.status === 422 &&
+      erro.codigo === 'VALIDATION_ERROR') ||
+    (erro.status === 409 &&
+      erro.codigo === 'PHOTO_LIMIT_REACHED');
+
+  return !rejeicaoConfirmada;
+}
+
+
 async function tokenAtual(): Promise<string> {
   const { data, error } = await supabase.auth.getSession();
 

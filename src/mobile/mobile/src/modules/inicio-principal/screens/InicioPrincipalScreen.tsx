@@ -326,7 +326,6 @@ export default function InicioPrincipalScreen() {
   metadadosDisponiveis={
     Array.isArray(item.fotos)
   }
-  permitirNovaTentativa={false}
   style={styles.campanhaImagem}
 />
 

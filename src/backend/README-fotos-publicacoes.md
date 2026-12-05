@@ -240,8 +240,9 @@ antes de descartar os metadados originais.
 As oito transformações de orientação foram verificadas
 por testes automatizados.
 
-A API limita a duas operações simultâneas de inclusão,
-substituição ou download de imagens por instância.
+A API possui limites independentes por instância:
+duas operações simultâneas de inclusão ou substituição
+e quatro operações simultâneas de download.
 
 Quando o limite é atingido, retorna HTTP 503 e
 Retry-After, permitindo uma nova tentativa.
@@ -367,6 +368,50 @@ Até 05/12/2026, as duas novas migrations foram
 aplicadas e testadas somente no PostgreSQL local.
 
 A homologação com Storage real permanece pendente.
+
+### Ordem obrigatória de implantação
+
+As consultas de publicações realizadas pelo novo backend dependem da existência da tabela `public.publicacao_foto`.
+
+As duas migrations devem ser aplicadas e verificadas antes da atualização do backend no ambiente correspondente.
+
+A implantação deverá respeitar a seguinte ordem:
+
+1. Validar a configuração do bucket privado.
+2. Conferir o histórico das migrations e realizar dry-run.
+3. Aplicar as migrations mediante autorização da equipe.
+4. Confirmar a existência das tabelas e suas restrições.
+5. Atualizar o backend.
+6. Validar os endpoints existentes e os endpoints de fotos.
+7. Homologar o aplicativo com o Storage real.
+
+### Recuperação de imagens
+
+O backend possui limites independentes de duas operações simultâneas de upload e quatro operações simultâneas de download por instância.
+
+O aplicativo realiza até quatro novas tentativas automáticas de carregamento, com intervalos progressivos e variação aleatória.
+
+### Recuperação de falhas na edição
+
+Quando os dados da publicação já foram confirmados, o aplicativo mantém os campos textuais protegidos.
+
+Fotografias definitivamente rejeitadas podem ser removidas ou substituídas.
+
+Operações de resultado incerto preservam as chaves e os dados de envio para permitir reconciliação sem duplicação.
+
+### Processamento operacional da fila de limpeza
+
+Propõe-se executar o comando administrativo de limpeza a cada 15 minutos, utilizando o mesmo ambiente de banco e Storage do backend.
+
+A configuração do agendamento, a identidade responsável pela execução e o monitoramento dos resultados deverão ser aprovados pela equipe responsável pela implantação.
+
+O agendamento não está habilitado automaticamente nesta entrega.
+
+### Evidências de homologação
+
+Registrar o ambiente utilizado, a plataforma, a versão do aplicativo, o commit testado e os resultados de criação, consulta, substituição, remoção, recuperação de falhas e persistência após nova sessão.
+
+Não considerar testes com Storage simulado como comprovação de integração com o Supabase remoto.
 
 ## 15. Escopo da entrega
 

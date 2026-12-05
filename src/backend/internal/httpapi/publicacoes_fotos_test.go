@@ -587,8 +587,9 @@ func (verificadorFotosConcorrente) Verify(
 
 type servicoFotosBloqueado struct {
 	servicoFotosTeste
-	iniciadas chan struct{}
-	liberar   chan struct{}
+	iniciadas        chan struct{}
+	uploadsIniciados chan struct{}
+	liberar          chan struct{}
 }
 
 func (s *servicoFotosBloqueado) BaixarFoto(
@@ -611,14 +612,53 @@ func (s *servicoFotosBloqueado) BaixarFoto(
 	}
 }
 
+func (s *servicoFotosBloqueado) aguardarUpload(
+	ctx context.Context,
+) (publicacoes.FotoPublicacao, error) {
+	select {
+	case s.uploadsIniciados <- struct{}{}:
+	case <-ctx.Done():
+		return publicacoes.FotoPublicacao{}, ctx.Err()
+	}
+
+	select {
+	case <-s.liberar:
+		return fotoRespostaTeste(), nil
+
+	case <-ctx.Done():
+		return publicacoes.FotoPublicacao{}, ctx.Err()
+	}
+}
+
+func (s *servicoFotosBloqueado) Adicionar(
+	ctx context.Context,
+	_ string,
+	_ string,
+	_ []byte,
+	_ string,
+) (publicacoes.FotoPublicacao, error) {
+	return s.aguardarUpload(ctx)
+}
+
+func (s *servicoFotosBloqueado) Substituir(
+	ctx context.Context,
+	_ string,
+	_ string,
+	_ string,
+	_ []byte,
+) (publicacoes.FotoPublicacao, error) {
+	return s.aguardarUpload(ctx)
+}
+
 func TestFotosPublicacoesLimitamProcessamentoSimultaneo(
 	t *testing.T,
 ) {
 	gin.SetMode(gin.TestMode)
 
 	servico := &servicoFotosBloqueado{
-		iniciadas: make(chan struct{}, 8),
-		liberar:   make(chan struct{}),
+		iniciadas:        make(chan struct{}, 8),
+		uploadsIniciados: make(chan struct{}, 8),
+		liberar:          make(chan struct{}),
 	}
 
 	liberado := false
@@ -646,9 +686,7 @@ func TestFotosPublicacoesLimitamProcessamentoSimultaneo(
 		publicacaoFotosTeste +
 		"/fotos/" + idFotoTeste + "/conteudo"
 
-	requisicaoGet := func(
-		caminho string,
-	) *http.Request {
+	requisicaoGet := func(caminho string) *http.Request {
 		req := httptest.NewRequest(
 			http.MethodGet,
 			caminho,
@@ -663,48 +701,63 @@ func TestFotosPublicacoesLimitamProcessamentoSimultaneo(
 		return req
 	}
 
-	resultados := make(chan int, 2)
+	requisicaoUpload := func(
+		metodo string,
+		caminho string,
+	) *http.Request {
+		return requisicaoFotoTeste(
+			t,
+			metodo,
+			caminho,
+			"foto",
+			[]byte("arquivo-teste"),
+		)
+	}
 
-	// Ocupa as duas vagas com downloads.
-	for i := 0; i < 2; i++ {
+	resultados := make(chan int, 6)
+
+	iniciar := func(req *http.Request) {
 		go func() {
 			resp := httptest.NewRecorder()
 
-			router.ServeHTTP(
-				resp,
-				requisicaoGet(rotaConteudo),
-			)
+			router.ServeHTTP(resp, req)
 
 			resultados <- resp.Code
 		}()
 	}
 
-	for i := 0; i < 2; i++ {
+	aguardar := func(canal chan struct{}) {
+		t.Helper()
+
 		select {
-		case <-servico.iniciadas:
+		case <-canal:
 		case <-time.After(5 * time.Second):
 			t.Fatal("operação não iniciou")
 		}
 	}
 
-	// Inclusão, substituição e download compartilham
-	// o mesmo limite.
+	// Ocupa todas as quatro vagas de download.
+	for i := 0; i < 4; i++ {
+		iniciar(requisicaoGet(rotaConteudo))
+	}
+
+	for i := 0; i < 4; i++ {
+		aguardar(servico.iniciadas)
+	}
+
+	// Mesmo com os downloads ocupados,
+	// inclusão e substituição devem iniciar.
+	iniciar(requisicaoUpload(http.MethodPost, rota))
+	iniciar(requisicaoUpload(http.MethodPut, rotaFoto))
+
+	aguardar(servico.uploadsIniciados)
+	aguardar(servico.uploadsIniciados)
+
+	// Os dois limites agora estão ocupados.
 	requisicoes := []*http.Request{
-		requisicaoFotoTeste(
-			t,
-			http.MethodPost,
-			rota,
-			"foto",
-			[]byte("arquivo-teste"),
-		),
-		requisicaoFotoTeste(
-			t,
-			http.MethodPut,
-			rotaFoto,
-			"foto",
-			[]byte("arquivo-teste"),
-		),
 		requisicaoGet(rotaConteudo),
+		requisicaoUpload(http.MethodPost, rota),
+		requisicaoUpload(http.MethodPut, rotaFoto),
 	}
 
 	for _, req := range requisicoes {
@@ -734,7 +787,7 @@ func TestFotosPublicacoesLimitamProcessamentoSimultaneo(
 		}
 	}
 
-	// A listagem de metadados continua disponível.
+	// A listagem de metadados permanece disponível.
 	listagem := httptest.NewRecorder()
 
 	router.ServeHTTP(
@@ -743,39 +796,61 @@ func TestFotosPublicacoesLimitamProcessamentoSimultaneo(
 	)
 
 	if listagem.Code != http.StatusOK {
-		t.Fatal("limite bloqueou a listagem de metadados")
+		t.Fatal("limite bloqueou a listagem")
 	}
 
-	// Finaliza os downloads e libera as vagas.
+	// Libera as seis operações.
 	close(servico.liberar)
 	liberado = true
 
-	for i := 0; i < 2; i++ {
+	sucessos := 0
+	criacoes := 0
+
+	for i := 0; i < 6; i++ {
 		select {
 		case status := <-resultados:
-			if status != http.StatusOK {
-				t.Fatalf("download retornou %d", status)
+			switch status {
+			case http.StatusOK:
+				sucessos++
+			case http.StatusCreated:
+				criacoes++
+			default:
+				t.Fatalf("status inesperado: %d", status)
 			}
+
 		case <-time.After(5 * time.Second):
-			t.Fatal("download não finalizou")
+			t.Fatal("operação não finalizou")
 		}
 	}
 
-	// Confirma que novas operações voltam a funcionar.
-	resp := httptest.NewRecorder()
+	if sucessos != 5 || criacoes != 1 {
+		t.Fatalf(
+			"respostas inesperadas: 200=%d, 201=%d",
+			sucessos,
+			criacoes,
+		)
+	}
+
+	// Confirma recuperação após saturação.
+	download := httptest.NewRecorder()
 
 	router.ServeHTTP(
-		resp,
-		requisicaoFotoTeste(
-			t,
-			http.MethodPost,
-			rota,
-			"foto",
-			[]byte("arquivo-teste"),
-		),
+		download,
+		requisicaoGet(rotaConteudo),
 	)
 
-	if resp.Code != http.StatusCreated {
-		t.Fatal("vaga não foi liberada")
+	if download.Code != http.StatusOK {
+		t.Fatal("vaga de download não foi liberada")
+	}
+
+	upload := httptest.NewRecorder()
+
+	router.ServeHTTP(
+		upload,
+		requisicaoUpload(http.MethodPost, rota),
+	)
+
+	if upload.Code != http.StatusCreated {
+		t.Fatal("vaga de upload não foi liberada")
 	}
 }

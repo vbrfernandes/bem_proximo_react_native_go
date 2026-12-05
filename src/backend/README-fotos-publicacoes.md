@@ -851,3 +851,33 @@ git push origin task/297-fotos-publicacoes
 ?? src/mobile/mobile/src/modules/publicacao/hooks/useSessaoFotos.ts
 ?? src/supabase/migrations/20261205210000_fotos_recuperacao.sql
 ```
+
+## 19. Dois novos apontamentos sobre o commit 26299de — 05/12/2026
+
+Esta rodada preserva o relatório histórico acima e limita-se aos dois comentários novos da PR #330.
+A branch permaneceu `task/297-fotos-publicacoes`, iniciada limpa e sincronizada com sua branch remota.
+
+- **Visibilidade institucional:** a consulta própria do perfil considerava somente ATIVA. Foi acrescentado `AND NOT p.fotos_pendentes`, mantendo subtipos, vigência, ordenação, limite, campos públicos e avaliações. O teste PostgreSQL cobre oferta, necessidade e campanha, com e sem pendência, finalização pelo serviço existente e exclusão por pausa/expiração.
+- **Substituição sem alvo:** a lista recuperada podia ocultar a foto original e seu controle, mantendo uma substituição impossível no estado local. O editor agora conserva a imagem em um cartão recuperável, com descarte explícito ou uso como nova foto. A capacidade considera fotos persistidas, remoções válidas e novas seleções; substituições válidas não ocupam vaga adicional. O reaproveitamento conserva o asset e gera outra chave via `novaChaveFoto`, sem upload antes de Salvar.
+- A recuperação utiliza `reconciliarFoto` e o diário já existentes. Resultado confirmado ou encerramento conclusivo liberam a decisão, mantendo a imagem disponível; a operação antiga não é reaplicada. Falha de consulta preserva chave/seleção e oferece Verificar pendência. Nenhuma ausência em consulta falha é inferida. Versão, sessão, cancelamento e revisão explícita após conflito permanecem protegidos, sem retomada automática de versão.
+- O salvamento utiliza um snapshot local consistente das operações, conservando as confirmações parciais e a ordem existente de remoções antes de substituições/inclusões. Uma substituição sem alvo interrompe a etapa de substituições até a decisão, sem executar o estado React anterior nem apagar outras pendências.
+
+**Evidências desta rodada:** a linha de base executada foi de 42 testes de fotos e integração institucional aprovada. O teste novo reproduziu a exposição dos três subtipos antes da correção (código 1) e passou após a única condição SQL (código 0). A integração utilizou PostgreSQL real no container descartável já identificado `bemproximo-pr330-tests`, banco `bemproximo_ci`, porta local 55434, com as tabelas das três migrations existentes verificadas. Nenhuma migration foi aplicada nesta rodada; a finalização não realizou chamadas ao Storage.
+
+Foram acrescentados 16 testes mobile aos 42 existentes, exercitando a tela e os controles reais do editor via VM: descarte, asset/chave, limite, demais operações, resultado incerto/confirmado, falhas de consulta, conflito, estado assíncrono, progresso parcial e resposta tardia cancelada.
+
+| Comando / verificação executada | Resultado final |
+|---|---|
+| `node --test scripts/test-fotos-publicacao.cjs` | 58/58, código 0 |
+| `node --test scripts/test-*.cjs` | 141/141, código 0 |
+| `npx --no-install tsc --noEmit` | Código 0 |
+| `go test -work ./internal/oportunidades -run '^TestIntegracaoPerfilInstitucionalPostgres$' -count=1 -v` | Código 0, incluindo os três subtipos |
+| `go test -work ./internal/oportunidades -run '^TestIntegracao' -count=1` | Código 0 |
+| `go test -work ./... -count=1` | Código 1: falha HTTPS local por x509 em Auth/Storage, também observada antes das correções; não houve desativação de TLS |
+| `go vet ./...` / `go mod verify` / build com saída temporária fora do repositório | Código 0 em cada comando |
+| gofmt somente nos dois arquivos Go alterados / `git diff --check` | Aprovados, código 0 |
+| Lint | ESLint/configuração local indisponíveis; nenhuma instalação realizada |
+
+A verificação Git confirmou dependências e `src/supabase` inalterados, nenhum arquivo excluído ou novo e nenhuma alteração em serviços de fotos, criação, autenticação ou outros recortes. Os seis arquivos desta rodada são o SQL institucional, seu teste existente, a tela compartilhada de edição, seu componente de fotos, o script existente de testes e esta nota. Não houve stage, commit, push ou publicação no GitHub.
+
+**Limitações preservadas:** a regressão Go global não está aprovada neste ambiente devido ao HTTPS local. Permanecem pendentes a aplicação autorizada das três migrations nos ambientes de implantação, Storage real, Android/iOS, fidelidade ao protótipo e definição operacional da fila de limpeza. Estas pendências não receberam implementações adicionais nesta rodada.

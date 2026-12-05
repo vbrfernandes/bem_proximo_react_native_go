@@ -739,6 +739,39 @@ test('nova rejeição não descarta uma operação anteriormente incerta', () =>
   );
 });
 
+let sequenciaChaveRecuperacao = 0;
+const chaveRecuperacao = () => `550e8400-e29b-41d4-a716-${String(++sequenciaChaveRecuperacao).padStart(12, '0')}`;
+const editorFotosReal = carregar('components/EditorFotosPublicacao.tsx', {
+  react: { useRef: (v) => ({ current: v }), useState: (v) => [v, () => {}] },
+  'react/jsx-runtime': {
+    jsx: (tipo, props) => ({ tipo, props }), jsxs: (tipo, props) => ({ tipo, props }), Fragment: 'Fragment',
+  },
+  'expo-image': { Image: 'Image' }, 'expo-image-picker': {},
+  'react-native': { Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: { create: (s) => s } },
+  '@/styles/tokens': { UI: {}, radius: {} },
+  '../services/fotos': { novaChaveFoto: chaveRecuperacao },
+  './FotoPublicacaoImagem': { FotoPublicacaoImagem: 'FotoPublicacaoImagem' },
+  './SeletorFotosPublicacao': { SeletorFotosPublicacao: 'SeletorFotosPublicacao' },
+});
+
+function controlesEditorFotos(props) {
+  const arvore = editorFotosReal.EditorFotosPublicacao(props);
+  const elementos = [];
+  const percorrer = (no) => {
+    if (Array.isArray(no)) return no.forEach(percorrer);
+    if (!no || typeof no !== 'object') return;
+    elementos.push(no);
+    percorrer(no.props?.children);
+  };
+  percorrer(arvore);
+  const texto = (no) => Array.isArray(no) ? no.map(texto).join('')
+    : typeof no === 'string' ? no : no && typeof no === 'object' ? texto(no.props?.children) : '';
+  return {
+    textos: texto(arvore),
+    botao: (rotulo) => elementos.find((no) => no.tipo === 'Pressable' && texto(no) === rotulo)?.props,
+  };
+}
+
 function ambienteEdicao(modo, opcoes = {}) {
   const estados = [];
   const refs = [];
@@ -747,6 +780,10 @@ function ambienteEdicao(modo, opcoes = {}) {
   let indiceRef = 0;
 
   const envios = [];
+  const substituicoes = [];
+  const remocoes = [];
+  const reconciliacoes = [];
+  let retomadas = 0;
   const persistidas = [...(opcoes.fotos ?? [])];
   let finalizacoes = 0;
 
@@ -804,11 +841,12 @@ function ambienteEdicao(modo, opcoes = {}) {
       );
     },
 
-    useSessaoFotos: () => () => new AbortController().signal,
+    useSessaoFotos: () => () => opcoes.signal ?? new AbortController().signal,
     useEffect: (fn) => { if (!efeitoIniciado) { efeitoIniciado = true; fn(); } },
     retomarFotos: async () => {
-      if (opcoes.retomar) await opcoes.retomar();
-      return { fotos: [...persistidas], fotos_versao: 1, fotos_pendentes: opcoes.pendente === true };
+      retomadas++;
+      const atual = opcoes.retomar ? await opcoes.retomar(retomadas) : undefined;
+      return atual ?? { fotos: [...persistidas], fotos_versao: 1, fotos_pendentes: opcoes.pendente === true };
     },
     finalizarFotosIniciais: async () => { finalizacoes++; },
     FotoPublicacaoError,
@@ -879,20 +917,30 @@ function ambienteEdicao(modo, opcoes = {}) {
       Object.keys(alteracoes.substituicoes).length > 0,
 
     resultadoFotoIncerto,
+    substituicoesSemAlvo: editorFotosReal.substituicoesSemAlvo,
+    novaChaveFoto: chaveRecuperacao,
+    reconciliarFoto: async (...args) => {
+      reconciliacoes.push(args);
+      if (opcoes.reconciliar) return opcoes.reconciliar(...args);
+      throw new FotoPublicacaoError('Encerrada', 'PHOTO_OPERATION_REJECTED', 409, true);
+    },
 
     salvarEdicao: async () => {
       salvamentos++;
     },
 
-    listarFotosProprias: async () =>
-      [...persistidas],
+    listarFotosProprias: async (...args) => opcoes.listar ? opcoes.listar(...args) : [...persistidas],
 
-    removerFoto: async () => {
-      throw new Error('Remoção inesperada');
+    removerFoto: async (...args) => {
+      remocoes.push(args);
+      if (!opcoes.remover) throw new Error('Remoção inesperada');
+      return opcoes.remover(...args);
     },
 
-    substituirFoto: async () => {
-      throw new Error('Substituição inesperada');
+    substituirFoto: async (...args) => {
+      substituicoes.push(args);
+      if (!opcoes.substituir) throw new Error('Substituição inesperada');
+      return opcoes.substituir(...args);
     },
 
     adicionarFoto: async (id, selecionada) => {
@@ -1066,6 +1114,9 @@ function ambienteEdicao(modo, opcoes = {}) {
 
   return {
     editor,
+    real: () => controlesEditorFotos(editor()),
+    substituicoes, remocoes, reconciliacoes,
+    retomadas: () => retomadas,
     salvar,
     camposProtegidos,
     concluido,
@@ -1200,6 +1251,267 @@ test('falha na retomada libera botão de nova consulta e exige revisão antes de
   await a.salvar();
   assert.equal(a.totalSalvamentos(), 1);
   assert.equal(a.concluido(), true);
+});
+
+const registroRecuperacao = (id) => ({ id, publicacao_id: 'publicacao-teste', ordem: 1 });
+async function editorComSubstituicao(opcoes = {}) {
+  const a = ambienteEdicao('normal', { fotos: [registroRecuperacao('alvo')], ...opcoes });
+  a.editor();
+  await drenar();
+  a.editor().onChange({ ...a.vazias(), substituicoes: { alvo: foto('chave-substituicao') } });
+  return a;
+}
+
+test('alvo ausente permanece visível e o descarte permite concluir sem remover foto inexistente', async () => {
+  const a = await editorComSubstituicao();
+  a.persistidas.length = 0; // Outra sessão removeu a foto.
+  await a.salvar();
+  assert.equal(a.concluido(), false);
+  assert.equal(a.substituicoes.length, 0, 'não executa a substituição baseada no estado anterior');
+  assert.match(a.real().textos, /foto original não está mais disponível/);
+  assert.equal(a.real().botao('Descartar substituição').disabled, false);
+  assert.equal(a.reconciliacoes[0][1], 'chave-substituicao');
+  assert.equal(a.editor().alteracoes.substituicoes.alvo.asset.uri, foto('chave-substituicao').asset.uri);
+  a.real().botao('Descartar substituição').onPress();
+  assert.equal(Object.keys(a.editor().alteracoes.substituicoes).length, 0);
+  await a.salvar();
+  assert.equal(a.concluido(), true);
+  assert.equal(a.totalSalvamentos(), 1, 'texto já confirmado não é reenviado');
+  assert.equal(a.remocoes.length, 0);
+  assert.equal(a.envios.length, 0);
+});
+
+test('reaproveitamento preserva asset, gera chave UUID nova e só inclui ao salvar', async () => {
+  const a = await editorComSubstituicao();
+  const asset = a.editor().alteracoes.substituicoes.alvo.asset;
+  a.persistidas.length = 0;
+  await a.salvar();
+  a.real().botao('Usar como nova foto').onPress();
+  const pendentes = a.editor().alteracoes;
+  assert.equal(Object.keys(pendentes.substituicoes).length, 0);
+  assert.equal(pendentes.novas[0].asset, asset);
+  assert.notEqual(pendentes.novas[0].chaveEnvio, 'chave-substituicao');
+  assert.match(pendentes.novas[0].chaveEnvio, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(a.envios.length, 0);
+  await a.salvar();
+  assert.equal(a.concluido(), true);
+  assert.equal(a.substituicoes.length, 0);
+  assert.equal(a.envios.length, 1);
+  assert.equal(a.persistidas.length, 1);
+});
+
+test('limite cheio impede conversão, mas mantém descarte e demais alterações', async () => {
+  const fotos = ['alvo', 'a', 'b', 'c', 'd'].map(registroRecuperacao);
+  const a = await editorComSubstituicao({ fotos });
+  a.editor().onChange({ removidas: ['id-que-nao-existe'],
+    substituicoes: { alvo: foto('orfã'), a: foto('valida') }, novas: [foto('nova-pendente')] });
+  a.persistidas.splice(0, 1); // 4 persistidas + 1 nova = 5, remoção inválida não libera vaga.
+  await a.salvar();
+  const anterior = a.editor().alteracoes;
+  assert.equal(a.real().botao('Usar como nova foto').disabled, true);
+  assert.match(a.real().textos, /Limite de cinco fotos/);
+  a.real().botao('Usar como nova foto').onPress(); // O handler também protege o limite.
+  assert.equal(a.editor().alteracoes, anterior);
+  a.real().botao('Descartar substituição').onPress();
+  const atual = a.editor().alteracoes;
+  assert.equal(atual.substituicoes.a, anterior.substituicoes.a);
+  assert.equal(atual.novas, anterior.novas);
+  assert.equal(atual.removidas, anterior.removidas);
+  assert.equal(a.envios.length, 0);
+});
+
+test('remoção válida libera vaga; substituição válida não ocupa vaga adicional', () => {
+  let atual;
+  const alteracoes = { removidas: ['e'], substituicoes: { alvo: foto('orfã'), a: foto('valida') }, novas: [] };
+  const controles = controlesEditorFotos({
+    fotos: ['a', 'b', 'c', 'd', 'e'].map(registroRecuperacao), alteracoes,
+    chavesRecuperaveis: ['orfã'], onChange: (v) => { atual = v; }, onSelecionandoChange() {},
+  });
+  assert.equal(controles.botao('Usar como nova foto').disabled, false);
+  controles.botao('Usar como nova foto').onPress();
+  assert.equal(atual.novas.length, 1);
+  assert.equal(atual.removidas[0], 'e');
+  assert.equal(atual.substituicoes.a, alteracoes.substituicoes.a);
+  assert.equal(atual.novas[0].asset, alteracoes.substituicoes.alvo.asset);
+});
+
+test('descarte preserva e depois executa somente outras operações válidas', async () => {
+  let a;
+  a = await editorComSubstituicao({ fotos: ['alvo', 'valida', 'remover'].map(registroRecuperacao),
+    remover: async (_, id) => { a.persistidas.splice(a.persistidas.findIndex((f) => f.id === id), 1); },
+    substituir: async (_, id) => registroRecuperacao(id) });
+  a.editor().onChange({ removidas: ['remover'], substituicoes: { alvo: foto('orfã'), valida: foto('troca-valida') }, novas: [foto('nova')] });
+  a.persistidas.splice(0, 1);
+  await a.salvar();
+  assert.equal(a.remocoes.length, 1, 'remoção solicitada foi confirmada antes das substituições');
+  assert.equal(a.editor().alteracoes.removidas.length, 0);
+  a.real().botao('Descartar substituição').onPress();
+  await a.salvar();
+  assert.equal(a.concluido(), true);
+  assert.equal(a.remocoes.length, 1);
+  assert.equal(a.substituicoes.length, 1);
+  assert.equal(a.substituicoes[0][1], 'valida');
+  assert.deepEqual(a.envios, ['nova']);
+});
+
+test('operação incerta exige reconciliação antes de liberar descarte ou nova chave', async () => {
+  let a;
+  let consultas = 0;
+  a = await editorComSubstituicao({ substituir: async () => {
+    a.persistidas.length = 0;
+    throw new FotoPublicacaoError('Resposta perdida', 'RECONCILIATION_PENDING');
+  }, reconciliar: async () => {
+    if (++consultas === 1) throw new Error('Consulta indisponível');
+    throw new FotoPublicacaoError('Encerrada', 'PHOTO_OPERATION_REJECTED', 409, true);
+  } });
+  await a.salvar();
+  assert.equal(a.editor().desabilitado, true);
+  assert.equal(a.real().botao('Descartar substituição').disabled, true);
+  assert.equal(a.real().botao('Usar como nova foto').disabled, true);
+  assert.equal(a.editor().alteracoes.substituicoes.alvo.chaveEnvio, 'chave-substituicao');
+  assert.equal(a.real().botao('Verificar pendência').disabled, false);
+  a.real().botao('Verificar pendência').onPress();
+  await drenar();
+  assert.equal(a.editor().desabilitado, false);
+  assert.equal(a.real().botao('Usar como nova foto').disabled, false);
+  assert.equal(a.editor().alteracoes.substituicoes.alvo.chaveEnvio, 'chave-substituicao');
+  assert.equal(a.reconciliacoes.length, 2);
+  assert.equal(a.reconciliacoes[0][1], a.reconciliacoes[1][1]);
+  a.real().botao('Usar como nova foto').onPress();
+  await a.salvar();
+  assert.equal(a.substituicoes.length, 1, 'não reaplica a substituição antiga');
+  assert.equal(a.envios.length, 1);
+  assert.equal(a.concluido(), true);
+});
+
+test('substituição confirmada no diário mantém imagem para decisão sem reaplicar ou converter', async () => {
+  const a = await editorComSubstituicao({ reconciliar: async () => registroRecuperacao('alvo') });
+  const asset = a.editor().alteracoes.substituicoes.alvo.asset;
+  a.persistidas.length = 0; // Removida após a confirmação da operação anterior.
+  await a.salvar();
+  assert.equal(a.concluido(), false);
+  assert.equal(a.substituicoes.length, 0);
+  assert.equal(a.envios.length, 0);
+  assert.equal(a.reconciliacoes.length, 1);
+  assert.equal(a.editor().alteracoes.substituicoes.alvo.asset, asset);
+  assert.equal(a.real().botao('Descartar substituição').disabled, false);
+  a.real().botao('Descartar substituição').onPress();
+  await a.salvar();
+  assert.equal(a.concluido(), true);
+  assert.equal(a.substituicoes.length, 0);
+});
+
+test('decisão sobre a confirmada preserva substituições válidas e não executa o alvo ausente', async () => {
+  const a = await editorComSubstituicao({ fotos: ['alvo', 'valida'].map(registroRecuperacao),
+    reconciliar: async () => registroRecuperacao('alvo'), substituir: async (_, id) => registroRecuperacao(id) });
+  a.editor().onChange({ ...a.vazias(), substituicoes: { alvo: foto('confirmada'), valida: foto('nova-troca') } });
+  a.persistidas.splice(0, 1);
+  await a.salvar();
+  assert.equal(a.substituicoes.length, 0);
+  assert.equal(a.editor().alteracoes.substituicoes.valida.chaveEnvio, 'nova-troca');
+  a.real().botao('Descartar substituição').onPress();
+  await a.salvar();
+  assert.equal(a.concluido(), true);
+  assert.equal(a.substituicoes.length, 1);
+  assert.equal(a.substituicoes[0][1], 'valida');
+});
+
+for (const codigo of ['PHOTO_TIMEOUT', 'CANCELLED', 'FORBIDDEN', 'UNAUTHENTICATED']) {
+  test(`falha ${codigo} na consulta não comprova ausência nem perde a seleção`, async () => {
+    const a = await editorComSubstituicao({ listar: async () => {
+      throw new FotoPublicacaoError('Falha na consulta', codigo);
+    } });
+    const antes = a.editor().alteracoes;
+    await a.salvar();
+    assert.equal(a.editor().alteracoes, antes);
+    assert.equal(a.editor().fotos[0].id, 'alvo');
+    assert.equal(a.reconciliacoes.length, 0);
+    assert.equal(a.substituicoes.length, 0);
+    assert.equal(a.concluido(), false);
+  });
+}
+
+test('conflito mantém revisão explícita; retomada reconcilia alvo removido sem salvar automaticamente', async () => {
+  let a;
+  a = await editorComSubstituicao({ substituir: async () => {
+    a.persistidas.length = 0;
+    throw new FotoPublicacaoError('Outra sessão', 'PHOTO_SESSION_CONFLICT', 409);
+  } });
+  await a.salvar();
+  assert.equal(a.retomadas(), 1, 'não renova versão automaticamente');
+  await a.salvar(); // Botão existente de recarregar, com revisão antes de nova gravação.
+  assert.equal(a.retomadas(), 2);
+  assert.match(a.real().textos, /foto original não está mais disponível/);
+  assert.equal(a.substituicoes.length, 1);
+  a.real().botao('Descartar substituição').onPress();
+  await a.salvar();
+  assert.equal(a.concluido(), true);
+  assert.equal(a.substituicoes.length, 1);
+});
+
+test('remoção incerta continua reconciliável quando outra substituição perde seu alvo', async () => {
+  let tentativas = 0;
+  let a;
+  a = await editorComSubstituicao({ fotos: ['remover', 'alvo'].map(registroRecuperacao),
+    remover: async () => {
+      if (++tentativas === 1) {
+        a.persistidas.splice(0, 1);
+        throw new FotoPublicacaoError('Resposta perdida', 'RECONCILIATION_PENDING');
+      }
+    } });
+  a.editor().onChange({ removidas: ['remover'], substituicoes: { alvo: foto('orfã') }, novas: [] });
+  await a.salvar();
+  assert.equal(a.editor().desabilitado, true);
+  a.persistidas.length = 0;
+  await a.salvar();
+  assert.equal(a.real().botao('Descartar substituição').disabled, false);
+  assert.equal(a.editor().alteracoes.removidas.length, 0);
+  assert.equal(a.remocoes[0][2], a.remocoes[1][2], 'chave da remoção original preservada');
+  a.real().botao('Descartar substituição').onPress();
+  await a.salvar();
+  assert.equal(a.concluido(), true);
+  assert.equal(a.remocoes.length, 2);
+});
+
+test('resposta tardia da reconciliação cancelada não descarta nem converte a seleção', async () => {
+  const controller = new AbortController();
+  let liberar;
+  const a = await editorComSubstituicao({ signal: controller.signal,
+    reconciliar: () => new Promise((resolve) => { liberar = resolve; }) });
+  a.persistidas.length = 0;
+  const trabalho = a.salvar();
+  await drenar();
+  controller.abort();
+  liberar(registroRecuperacao('alvo'));
+  await trabalho;
+  await drenar();
+  assert.equal(a.editor().alteracoes.substituicoes.alvo.chaveEnvio, 'chave-substituicao');
+  assert.equal(a.editor().alteracoes.novas.length, 0);
+  assert.equal(a.concluido(), false);
+  assert.equal(a.real().botao('Usar como nova foto').disabled, true);
+});
+
+test('PHOTO_NOT_FOUND após progresso parcial preserva somente operações ainda pendentes', async () => {
+  let a;
+  a = await editorComSubstituicao({ fotos: ['remover', 'valida', 'alvo'].map(registroRecuperacao),
+    remover: async () => { a.persistidas.splice(0, 1); },
+    substituir: async (_, id) => {
+      if (id !== 'alvo') return registroRecuperacao(id);
+      a.persistidas.splice(a.persistidas.findIndex((f) => f.id === id), 1);
+      throw new FotoPublicacaoError('Não encontrada', 'PHOTO_NOT_FOUND', 404);
+    } });
+  a.editor().onChange({ removidas: ['remover'], substituicoes: { valida: foto('valida'), alvo: foto('orfã') }, novas: [foto('nova')] });
+  await a.salvar();
+  const pendentes = a.editor().alteracoes;
+  assert.equal(pendentes.removidas.length, 0);
+  assert.deepEqual(Object.keys(pendentes.substituicoes), ['alvo']);
+  assert.equal(pendentes.novas[0].chaveEnvio, 'nova');
+  a.real().botao('Descartar substituição').onPress();
+  await a.salvar();
+  assert.equal(a.concluido(), true);
+  assert.equal(a.remocoes.length, 1);
+  assert.equal(a.substituicoes.length, 2);
+  assert.deepEqual(a.envios, ['nova']);
 });
 
 function ambienteCarregamentoFoto(opcoes = {}) {

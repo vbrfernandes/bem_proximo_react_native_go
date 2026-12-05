@@ -16,6 +16,7 @@ import type { FotoPublicacaoApi } from '@/types/api';
 
 import {
   prepararFoto,
+  novaChaveFoto,
   type FotoSelecionada,
 } from '../services/fotos';
 
@@ -46,6 +47,11 @@ export function temAlteracoesFotos(
   );
 }
 
+export function substituicoesSemAlvo(fotos: FotoPublicacaoApi[], alteracoes: AlteracoesFotos) {
+  const ids = new Set(fotos.map((foto) => foto.id));
+  return Object.entries(alteracoes.substituicoes).filter(([id]) => !ids.has(id));
+}
+
 type Props = {
   publicacaoId: string;
   fotos: FotoPublicacaoApi[];
@@ -53,6 +59,8 @@ type Props = {
   onChange: (alteracoes: AlteracoesFotos) => void;
   desabilitado?: boolean;
   onSelecionandoChange: (selecionando: boolean) => void;
+  chavesRecuperaveis?: string[];
+  onReconciliarSubstituicoes?: () => void;
 };
 
 export function EditorFotosPublicacao({
@@ -62,6 +70,8 @@ export function EditorFotosPublicacao({
   onChange,
   desabilitado = false,
   onSelecionandoChange,
+  chavesRecuperaveis = [],
+  onReconciliarSubstituicoes,
 }: Props) {
   const [selecionando, setSelecionando] =
     useState(false);
@@ -172,6 +182,21 @@ export function EditorFotosPublicacao({
     onChange({
       ...alteracoes,
       substituicoes,
+    });
+  }
+
+  function recuperarSubstituicao(fotoId: string, comoNova: boolean) {
+    const foto = alteracoes.substituicoes[fotoId];
+    if (bloqueado || !foto || !chavesRecuperaveis.includes(foto.chaveEnvio)) return;
+    if (comoNova && fotosRestantes.length + alteracoes.novas.length >= 5) return;
+    const substituicoes = { ...alteracoes.substituicoes };
+    delete substituicoes[fotoId];
+    onChange({
+      ...alteracoes,
+      substituicoes,
+      novas: comoNova
+        ? [...alteracoes.novas, { ...foto, chaveEnvio: novaChaveFoto() }]
+        : alteracoes.novas,
     });
   }
 
@@ -289,6 +314,37 @@ export function EditorFotosPublicacao({
             </View>
           );
         })}
+
+      {substituicoesSemAlvo(fotos, alteracoes).map(([id, foto]) => {
+        const segura = chavesRecuperaveis.includes(foto.chaveEnvio);
+        const semVaga = fotosRestantes.length + alteracoes.novas.length >= 5;
+        return (
+          <View key={id} style={styles.cartao}>
+            <Image source={{ uri: foto.asset.uri }} style={styles.imagem}
+              contentFit="cover" cachePolicy="none" accessibilityLabel="Substituição sem foto original" />
+            <Text accessibilityRole="alert" style={styles.aviso}>
+              A foto original não está mais disponível. Você pode descartar esta substituição ou usar a imagem como nova foto após confirmar a operação anterior.
+            </Text>
+            <View style={styles.acoes}>
+              <Pressable accessibilityRole="button" disabled={bloqueado || !segura}
+                style={styles.botao} onPress={() => recuperarSubstituicao(id, false)}>
+                <Text style={styles.remover}>Descartar substituição</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={bloqueado || !segura || semVaga}
+                style={styles.botao} onPress={() => recuperarSubstituicao(id, true)}>
+                <Text style={styles.acao}>Usar como nova foto</Text>
+              </Pressable>
+              {!segura && (
+                <Pressable accessibilityRole="button" disabled={selecionando || !onReconciliarSubstituicoes}
+                  style={styles.botao} onPress={onReconciliarSubstituicoes}>
+                  <Text style={styles.acao}>Verificar pendência</Text>
+                </Pressable>
+              )}
+            </View>
+            {semVaga && <Text style={styles.aviso}>Limite de cinco fotos atingido. Remova uma foto antes de reaproveitar esta imagem.</Text>}
+          </View>
+        );
+      })}
 
       <SeletorFotosPublicacao
         fotos={alteracoes.novas}

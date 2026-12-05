@@ -35,6 +35,7 @@ import {
   EditorFotosPublicacao,
   alteracoesFotosVazias,
   temAlteracoesFotos,
+  substituicoesSemAlvo,
   type AlteracoesFotos,
 } from "../../components/EditorFotosPublicacao";
 
@@ -47,6 +48,7 @@ import {
   removerFoto,
   listarFotosProprias,
   resultadoFotoIncerto,
+  reconciliarFoto,
   FotoPublicacaoError,
 } from "../../services/fotos";
 
@@ -243,12 +245,73 @@ function PaginaEdicao({
 
   const [reconciliacaoPendente, setReconciliacaoPendente] = useState(false);
 
+  const [chavesRecuperaveis, setChavesRecuperaveis] = useState<string[]>([]);
+  const substituicaoIncerta = useRef<string | null>(null);
   const fotosDisponiveis = Array.isArray(fotosIniciais);
   const versaoFotos = useRef<number | null>(null);
   const envioInicialPendente = useRef(fotosPendentes === true);
   const idAtual = useRef(publicacaoId);
   idAtual.current = publicacaoId;
   const [preparandoFotos, setPreparandoFotos] = useState(fotosDisponiveis);
+
+  // Uma ausência só libera a seleção depois que o diário confirma ou encerra
+  // a chave. Retorna a mesma representação que o salvamento deve utilizar.
+  async function reconciliarSubstituicoes(
+    atuais: FotoPublicacaoApi[], pendentes: AlteracoesFotos, signal: AbortSignal,
+  ) {
+    const proxima = pendentes; // A seleção permanece até uma decisão explícita.
+    const seguras: string[] = [];
+    let consultaFalhou = false;
+    for (const [id, foto] of substituicoesSemAlvo(atuais, pendentes)) {
+      if (chavesRecuperaveis.includes(foto.chaveEnvio)) {
+        seguras.push(foto.chaveEnvio);
+        continue;
+      }
+      try {
+        await reconciliarFoto(publicacaoId, foto.chaveEnvio, "substituir", id, signal);
+        signal.throwIfAborted();
+        seguras.push(foto.chaveEnvio); // Confirmada: não reaplicar; manter asset recuperável.
+      } catch (erro) {
+        signal.throwIfAborted();
+        if (!(erro instanceof FotoPublicacaoError) || !erro.conclusivo) {
+          consultaFalhou = true;
+          continue;
+        }
+        seguras.push(foto.chaveEnvio); // A chave foi encerrada contra escrita tardia.
+      }
+      if (substituicaoIncerta.current === foto.chaveEnvio) {
+        substituicaoIncerta.current = null;
+        setReconciliacaoPendente(false);
+      }
+    }
+    setChavesRecuperaveis(seguras);
+    setAlteracoesFotos(proxima);
+    const semAlvo = substituicoesSemAlvo(atuais, proxima).length > 0;
+    return { alteracoes: proxima, mensagem: semAlvo
+      ? consultaFalhou
+        ? "Não foi possível confirmar a operação anterior. Preserve a seleção e use Verificar pendência para consultar novamente."
+        : "A foto original não está mais disponível. Descarte a substituição ou use a imagem como nova foto antes de salvar."
+      : null };
+  }
+
+  async function consultarSubstituicoes() {
+    if (enviandoRef.current || bloqueado || versaoFotos.current === null) return;
+    const signal = obterSignal();
+    enviandoRef.current = true;
+    setSalvando(true);
+    try {
+      const atuais = await listarFotosProprias(publicacaoId, signal);
+      signal.throwIfAborted();
+      setFotosAtuais(atuais);
+      const resultado = await reconciliarSubstituicoes(atuais, alteracoesFotos, signal);
+      setErroEnvio(resultado.mensagem);
+    } catch (erro) {
+      if (!signal.aborted) setErroEnvio(erro instanceof Error ? erro.message : "Não foi possível consultar as fotos.");
+    } finally {
+      enviandoRef.current = false;
+      setSalvando(false);
+    }
+  }
 
   async function recuperarFotos() {
     const signal = obterSignal();
@@ -260,7 +323,8 @@ function PaginaEdicao({
       versaoFotos.current = atual.fotos_versao!;
       envioInicialPendente.current = atual.fotos_pendentes === true;
       setFotosAtuais(atual.fotos!);
-      setErroEnvio(null);
+      const resultado = await reconciliarSubstituicoes(atual.fotos!, alteracoesFotos, signal);
+      setErroEnvio(resultado.mensagem);
     } catch (erro) {
       if (!signal.aborted) setErroEnvio(erro instanceof Error ? erro.message : "Não foi possível recuperar as fotos.");
     } finally {
@@ -327,6 +391,8 @@ function PaginaEdicao({
     let etapaFotosIniciada = dadosConfirmados;
 
     let resultadoIncerto = reconciliacaoPendente;
+    let pendentes = alteracoesFotos;
+    let substituicaoEmCurso: string | null = null;
 
     let operacaoEmCurso: "adicionar" | "substituir" | "remover" | null = null;
 
@@ -352,7 +418,7 @@ function PaginaEdicao({
         setFotosAtuais(atuais);
 
         // 1. Remove as imagens marcadas.
-        for (const fotoId of alteracoesFotos.removidas) {
+        for (const fotoId of pendentes.removidas) {
           // Uma tentativa anterior pode ter concluído
           // a exclusão sem retornar resposta.
           operacaoEmCurso = "remover";
@@ -370,17 +436,25 @@ function PaginaEdicao({
 
           setFotosAtuais(atuais);
 
-          setAlteracoesFotos((anterior) => ({
-            ...anterior,
-            removidas: anterior.removidas.filter((id) => id !== fotoId),
-          }));
+          pendentes = { ...pendentes, removidas: pendentes.removidas.filter((id) => id !== fotoId) };
+          setAlteracoesFotos(pendentes);
+        }
+
+        const incertaAntes = substituicaoIncerta.current;
+        const resultado = await reconciliarSubstituicoes(atuais, pendentes, signal);
+        pendentes = resultado.alteracoes;
+        if (incertaAntes && !substituicaoIncerta.current) resultadoIncerto = false;
+        if (resultado.mensagem) {
+          setErroEnvio(resultado.mensagem);
+          return; // Aguarda decisão explícita, sem executar o estado antigo do React.
         }
 
         // 2. Substitui as fotos existentes.
         for (const [fotoId, foto] of Object.entries(
-          alteracoesFotos.substituicoes,
+          pendentes.substituicoes,
         )) {
           operacaoEmCurso = "substituir";
+          substituicaoEmCurso = fotoId;
 
           const atualizada = await substituirFoto(publicacaoId, fotoId, foto, { signal, versao: versaoFotos.current ?? undefined });
           signal.throwIfAborted();
@@ -395,22 +469,16 @@ function PaginaEdicao({
 
           setFotosAtuais(atuais);
 
-          setAlteracoesFotos((anterior) => {
-            const substituicoes = {
-              ...anterior.substituicoes,
-            };
-
-            delete substituicoes[fotoId];
-
-            return {
-              ...anterior,
-              substituicoes,
-            };
-          });
+          const substituicoes = { ...pendentes.substituicoes };
+          delete substituicoes[fotoId];
+          pendentes = { ...pendentes, substituicoes };
+          setAlteracoesFotos(pendentes);
+          substituicaoEmCurso = null;
+          substituicaoIncerta.current = null;
         }
 
         // 3. Inclui novas fotos.
-        for (const foto of alteracoesFotos.novas) {
+        for (const foto of pendentes.novas) {
           operacaoEmCurso = "adicionar";
 
           const adicionada = await adicionarFoto(publicacaoId, foto, { signal, inicial: envioInicialPendente.current, versao: versaoFotos.current ?? undefined });
@@ -427,12 +495,8 @@ function PaginaEdicao({
 
           setFotosAtuais(atuais);
 
-          setAlteracoesFotos((anterior) => ({
-            ...anterior,
-            novas: anterior.novas.filter(
-              (nova) => nova.chaveEnvio !== foto.chaveEnvio,
-            ),
-          }));
+          pendentes = { ...pendentes, novas: pendentes.novas.filter((nova) => nova.chaveEnvio !== foto.chaveEnvio) };
+          setAlteracoesFotos(pendentes);
         }
       }
 
@@ -456,12 +520,28 @@ function PaginaEdicao({
         );
       }
 
+      let mensagemRecuperacao: string | null = null;
+      if (substituicaoEmCurso) {
+        const foto = pendentes.substituicoes[substituicaoEmCurso];
+        substituicaoIncerta.current = resultadoIncerto ? foto.chaveEnvio : null;
+        if (resultadoIncerto || (e instanceof FotoPublicacaoError &&
+          ["PHOTO_NOT_FOUND", "PHOTO_OPERATION_REJECTED"].includes(e.codigo ?? ""))) {
+          try {
+            const atuais = await listarFotosProprias(publicacaoId, signal);
+            signal.throwIfAborted();
+            setFotosAtuais(atuais);
+            const resultado = await reconciliarSubstituicoes(atuais, pendentes, signal);
+            pendentes = resultado.alteracoes;
+            resultadoIncerto = substituicaoIncerta.current !== null;
+            mensagemRecuperacao = resultado.mensagem;
+          } catch { /* Consulta falhou: preserva seleção, chave e última lista comprovada. */ }
+        }
+      }
+      if (signal.aborted) return;
       setReconciliacaoPendente(resultadoIncerto);
 
-      const mensagem =
-        e instanceof Error
-          ? e.message
-          : "Não foi possível salvar. Tente novamente.";
+      const mensagem = mensagemRecuperacao ?? (e instanceof Error
+        ? e.message : "Não foi possível salvar. Tente novamente.");
 
       if (!etapaFotosIniciada) {
         setErroEnvio(mensagem);
@@ -553,6 +633,9 @@ function PaginaEdicao({
                         publicacaoId={publicacaoId}
                         fotos={fotosAtuais}
                         alteracoes={alteracoesFotos}
+                        chavesRecuperaveis={chavesRecuperaveis}
+                        onReconciliarSubstituicoes={bloqueado || versaoFotos.current === null
+                          ? undefined : () => void consultarSubstituicoes()}
                         onChange={(alteracoes) => {
                           if (bloqueado || enviandoRef.current || reconciliacaoPendente || versaoFotos.current === null) {
                             return;

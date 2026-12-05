@@ -31,7 +31,7 @@ var condicoes = map[string]bool{"NOVO": true, "SEMINOVO": true, "USADO_BOM_ESTAD
 var (
 	camposComuns = map[string]bool{
 		"id": true, "tipo": true, "titulo": true, "descricao": true,
-		"endereco_id": true, "itens": true,
+		"endereco_id": true, "itens": true, "fotos_pendentes": true,
 	}
 	camposPorTipo = map[Tipo]map[string]bool{
 		TipoNecessidade: {"recorrente": true},
@@ -234,6 +234,12 @@ func DecodificarCriacao(corpo []byte, agora time.Time) (NovaPublicacao, error) {
 		v.erro("id", "Informe um UUID.")
 	} else {
 		nova.ID = strings.ToLower(texto)
+	}
+
+	if raw, ok := campos["fotos_pendentes"]; ok {
+		if ehNull(raw) || json.Unmarshal(raw, &nova.FotosPendentes) != nil {
+			v.erro("fotos_pendentes", "Use true ou false.")
+		}
 	}
 
 	nova.Titulo = v.textoObrigatorio(campos, "", "titulo", TituloMin, TituloMax, true)

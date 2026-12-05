@@ -1,5 +1,6 @@
 
 import { useCallback, useRef, useState } from 'react';
+import { useSessaoFotos } from './useSessaoFotos';
 
 import type {
   NovaPublicacaoApi,
@@ -14,6 +15,8 @@ import {
 
 import {
   adicionarFoto,
+  finalizarFotosIniciais,
+  resultadoFotoIncerto,
   listarFotosProprias,
   type FotoSelecionada,
 } from '../services/fotos';
@@ -22,6 +25,9 @@ type CorpoSemId<T> =
   T extends unknown ? Omit<T, 'id'> : never;
 
 export function useEnvioPublicacao() {
+  const obterSignal = useSessaoFotos();
+  const [fotoIncerta, setFotoIncerta] = useState(false);
+  const fotoIncertaRef = useRef(false);
   const id = useRef(novoIdPublicacao());
 
   const semResposta =
@@ -66,6 +72,7 @@ export function useEnvioPublicacao() {
       tentativa: NovaPublicacaoApi | null,
     ): Promise<PublicacaoApi | null> => {
       if (emCurso.current) return null;
+      const signal = obterSignal();
 
       emCurso.current = true;
 
@@ -74,6 +81,7 @@ export function useEnvioPublicacao() {
       setCamposApi({});
 
       try {
+        signal.throwIfAborted();
         let publicacao = publicacaoGravada.current;
 
         // Etapa 1: grava ou recupera a publicação.
@@ -82,6 +90,7 @@ export function useEnvioPublicacao() {
 
           publicacao =
             await criarPublicacao(tentativa);
+          signal.throwIfAborted();
 
           publicacaoGravada.current = publicacao;
 
@@ -102,10 +111,16 @@ export function useEnvioPublicacao() {
             continue;
           }
 
-          await adicionarFoto(
-            publicacao.id,
-            foto,
-          );
+          try {
+            await adicionarFoto(publicacao.id, foto, { signal, inicial: true, versao: publicacao.fotos_versao ?? 0 });
+            signal.throwIfAborted();
+            fotoIncertaRef.current = false;
+            setFotoIncerta(false);
+          } catch (erro) {
+            fotoIncertaRef.current = resultadoFotoIncerto(erro, fotoIncertaRef.current, 'adicionar');
+            setFotoIncerta(fotoIncertaRef.current);
+            throw erro;
+          }
 
           chavesConfirmadas.current.add(
             foto.chaveEnvio,
@@ -120,7 +135,8 @@ export function useEnvioPublicacao() {
         // persistidos antes da confirmação.
         if (fotosDaTentativa.current.length > 0) {
           const fotosPersistidas =
-            await listarFotosProprias(publicacao.id);
+            await listarFotosProprias(publicacao.id, signal);
+          signal.throwIfAborted();
 
           publicacao = {
             ...publicacao,
@@ -130,8 +146,14 @@ export function useEnvioPublicacao() {
           publicacaoGravada.current = publicacao;
         }
 
+        if (publicacao.fotos_pendentes) {
+          publicacao = await finalizarFotosIniciais(publicacao.id, signal, publicacao.fotos_versao ?? 0);
+          signal.throwIfAborted();
+          publicacaoGravada.current = publicacao;
+        }
         return publicacao;
       } catch (e) {
+        if (signal.aborted) return null;
         // Uma falha de foto não significa que a
         // criação da publicação tenha falhado.
         if (publicacaoGravada.current) {
@@ -180,7 +202,7 @@ export function useEnvioPublicacao() {
         setEnviando(false);
       }
     },
-    [],
+    [obterSignal],
   );
 
   const enviar = useCallback(
@@ -192,6 +214,7 @@ export function useEnvioPublicacao() {
       }
 
       if (publicacaoGravada.current) {
+        if (!fotoIncertaRef.current) fotosDaTentativa.current = [...fotos];
         return executar(null);
       }
 
@@ -206,6 +229,7 @@ export function useEnvioPublicacao() {
           ({
             ...corpo,
             id: id.current,
+            fotos_pendentes: fotos.length > 0,
           } as NovaPublicacaoApi),
       );
     },
@@ -215,6 +239,7 @@ export function useEnvioPublicacao() {
   const repetirEnvioIncerto = useCallback(
     async (): Promise<PublicacaoApi | null> => {
       if (publicacaoGravada.current) {
+        if (!fotoIncertaRef.current) fotosDaTentativa.current = [...fotos];
         return executar(null);
       }
 
@@ -222,7 +247,7 @@ export function useEnvioPublicacao() {
 
       return executar(semResposta.current);
     },
-    [executar],
+    [executar, fotos],
   );
 
   // Permite concluir uma publicação já criada,
@@ -232,8 +257,9 @@ export function useEnvioPublicacao() {
   const concluirSemPendentes = useCallback(
     async (): Promise<PublicacaoApi | null> => {
       const publicacao = publicacaoGravada.current;
+      const signal = obterSignal();
 
-      if (!publicacao || emCurso.current) {
+      if (!publicacao || emCurso.current || fotoIncertaRef.current) {
         return null;
       }
 
@@ -244,16 +270,19 @@ export function useEnvioPublicacao() {
 
       try {
         const fotosPersistidas =
-          await listarFotosProprias(publicacao.id);
+          await listarFotosProprias(publicacao.id, signal);
+        signal.throwIfAborted();
 
         const confirmada = {
           ...publicacao,
           fotos: fotosPersistidas,
         };
 
-        publicacaoGravada.current = confirmada;
-
-        return confirmada;
+        const finalizada = publicacao.fotos_pendentes
+          ? await finalizarFotosIniciais(publicacao.id, signal, publicacao.fotos_versao ?? 0) : confirmada;
+        signal.throwIfAborted();
+        publicacaoGravada.current = finalizada;
+        return finalizada;
       } catch {
         setErro(
           'Sua publicação está criada, mas não foi possível ' +
@@ -266,7 +295,7 @@ export function useEnvioPublicacao() {
         setEnviando(false);
       }
     },
-    [],
+    [obterSignal],
   );
 
   const limparCampoApi = useCallback(
@@ -302,8 +331,12 @@ export function useEnvioPublicacao() {
     camposApi,
     limparCampoApi,
 
-    fotos,
-    setFotos,
+    fotos: publicacaoCriada ? fotos.filter((f) => !chavesConfirmadas.current.has(f.chaveEnvio)) : fotos,
+    setFotos: (novas: FotoSelecionada[]) => {
+      if (emCurso.current || fotoIncertaRef.current || semResposta.current) return;
+      if (novas.length + chavesConfirmadas.current.size > 5) return;
+      setFotos(novas);
+    },
     fotosEnviadas,
 
     selecionando,
@@ -311,5 +344,7 @@ export function useEnvioPublicacao() {
 
     bloqueado,
     formularioBloqueado,
+    fotosBloqueadas: bloqueado || envioIncerto || fotoIncerta,
+    fotoIncerta,
   };
 }

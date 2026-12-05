@@ -8,7 +8,7 @@ import { requisitar, type ErroApi } from '@/modules/autenticacao/services/apiPer
 import { tratarNaoAutorizado } from '@/modules/autenticacao/services/controleAcesso';
 import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 
-import type { FotoPublicacaoApi } from '@/types/api';
+import type { PublicacaoApi, FotoPublicacaoApi } from '@/types/api';
 import type { ImagePickerAsset } from 'expo-image-picker';
 
 export const MAX_FOTOS_PUBLICACAO = 5;
@@ -34,6 +34,7 @@ export class FotoPublicacaoError extends Error {
     message: string,
     readonly codigo?: string,
     readonly status?: number,
+    readonly conclusivo = false,
   ) {
     super(message);
     this.name = 'FotoPublicacaoError';
@@ -51,7 +52,8 @@ export function resultadoFotoIncerto(
   jaIncerto: boolean,
   operacao: 'adicionar' | 'substituir' | 'remover',
 ): boolean {
-  if (jaIncerto) return true;
+  if (erro instanceof FotoPublicacaoError && erro.conclusivo) return false;
+  if (jaIncerto) return true; // Só evidência do diário pode encerrar uma tentativa anterior.
 
   if (!(erro instanceof FotoPublicacaoError)) {
     return true;
@@ -67,6 +69,11 @@ export function resultadoFotoIncerto(
   }
 
   const rejeicaoConfirmada =
+    (erro.status === 401 && erro.codigo === 'UNAUTHENTICATED') ||
+    (erro.status === 403 && erro.codigo === 'FORBIDDEN') ||
+    (erro.status === 404 && ['PHOTO_NOT_FOUND', 'PUBLICATION_NOT_FOUND'].includes(erro.codigo ?? '')) ||
+    (erro.status === 409 && ['PHOTO_IDEMPOTENCY_CONFLICT', 'PUBLICATION_STATUS_CONFLICT',
+      'PUBLICATION_DONATION_CONFLICT', 'PHOTO_OPERATION_REJECTED', 'PHOTO_SESSION_CONFLICT'].includes(erro.codigo ?? '')) ||
     (erro.status === 400 &&
       erro.codigo === 'BAD_REQUEST') ||
     (erro.status === 413 &&
@@ -126,6 +133,14 @@ function erroFoto(
       mensagem = 'A foto ultrapassa o limite de 5 MiB.';
       break;
 
+    case 'PHOTO_OPERATION_REJECTED':
+      mensagem = 'Esta seleção foi encerrada. Remova-a ou selecione a foto novamente.';
+      break;
+
+    case 'PHOTO_SESSION_CONFLICT':
+      mensagem = 'Outra sessão retomou as fotos. Recarregue a edição e revise as alterações antes de salvar.';
+      break;
+
     case 'PHOTO_IDEMPOTENCY_CONFLICT':
       mensagem = 'O envio está em conflito. Atualize a publicação antes de tentar novamente.';
       break;
@@ -174,6 +189,7 @@ function erroFoto(
     mensagem,
     codigo,
     status,
+    codigo === 'PHOTO_OPERATION_REJECTED',
   );
 }
 
@@ -239,6 +255,8 @@ function validarAsset(asset: ImagePickerAsset): void {
   }
 }
 
+export const novaChaveFoto = () => Crypto.randomUUID();
+
 /** Cria a chave uma única vez por imagem selecionada. */
 export function prepararFoto(
   asset: ImagePickerAsset,
@@ -255,168 +273,269 @@ async function enviarArquivo(
   publicacaoId: string,
   foto: FotoSelecionada,
   fotoId?: string,
+  opcoes: OpcoesFoto = {},
 ): Promise<FotoPublicacaoApi> {
   validarAsset(foto.asset);
 
-  const token = await tokenAtual();
+  return comPrazo(opcoes.signal, TIMEOUT_UPLOAD, async (signal) => {
+    const token = await tokenAtual();
+    signal.throwIfAborted();
 
-  const arquivo = foto.asset.file ??
-    new File(foto.asset.uri);
+    const arquivo = foto.asset.file ??
+      new File(foto.asset.uri);
 
-  if (arquivo.size <= 0) {
-    throw new FotoPublicacaoError(
-      'Não foi possível ler o arquivo selecionado.',
-    );
-  }
-
-  if (arquivo.size > MAX_TAMANHO_FOTO) {
-    throw new FotoPublicacaoError(
-      'A foto ultrapassa o limite de 5 MiB.',
-    );
-  }
-
-  const corpo = new FormData();
-
-  corpo.append('foto', arquivo);
-
-  const caminho = fotoId
-    ? `${rotaFotos(publicacaoId)}/${encodeURIComponent(fotoId)}`
-    : rotaFotos(publicacaoId);
-
-  const url = montarUrlApi(caminho);
-
-  const controller = new AbortController();
-
-  const timeout = setTimeout(
-    () => controller.abort(),
-    TIMEOUT_UPLOAD,
-  );
-
-  try {
-    const resposta = await fetch(url, {
-      method: fotoId ? 'PUT' : 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-
-        ...(fotoId
-          ? {}
-          : { 'Idempotency-Key': foto.chaveEnvio }),
-      },
-      body: corpo,
-      signal: controller.signal,
-    });
-
-    if (resposta.status === 401) {
-      await tratarNaoAutorizado(token);
+    if (arquivo.size <= 0) {
+      throw new FotoPublicacaoError(
+        'Não foi possível ler o arquivo selecionado.',
+      );
     }
 
-    if (!resposta.ok) {
-      let codigo: string | undefined;
+    if (arquivo.size > MAX_TAMANHO_FOTO) {
+      throw new FotoPublicacaoError(
+        'A foto ultrapassa o limite de 5 MiB.',
+      );
+    }
 
-      try {
-        const resultado = await resposta.json() as {
-          error?: { code?: string };
-        };
+    const corpo = new FormData();
 
-        codigo = resultado.error?.code;
-      } catch {
-        // Algumas falhas podem não retornar JSON.
+    corpo.append('foto', arquivo);
+
+    const caminho = fotoId
+      ? `${rotaFotos(publicacaoId)}/${encodeURIComponent(fotoId)}`
+      : rotaFotos(publicacaoId);
+
+    const url = montarUrlApi(caminho);
+
+    try {
+      const resposta = await fetch(url, {
+        method: fotoId ? 'PUT' : 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+
+          'Idempotency-Key': foto.chaveEnvio,
+          ...(opcoes.versao === undefined ? {} : { 'X-Fotos-Versao': String(opcoes.versao) }),
+          ...(opcoes.inicial ? { 'X-Envio-Inicial': 'true' } : {}),
+        },
+        body: corpo,
+        signal,
+      });
+
+      signal.throwIfAborted();
+      if (resposta.status === 401) {
+        await tratarNaoAutorizado(token);
       }
 
-      throw erroFoto(codigo, resposta.status);
-    }
+      if (!resposta.ok) {
+        let codigo: string | undefined;
 
-    const resultado =
-      await resposta.json() as FotoPublicacaoApi;
+        try {
+          const resultado = await resposta.json() as {
+            error?: { code?: string };
+          };
 
-    if (
-      !resultado?.id ||
-      resultado.publicacao_id !== publicacaoId ||
-      !FORMATOS_PERMITIDOS.includes(resultado.tipo_mime) ||
-      !Number.isInteger(resultado.ordem) ||
-      resultado.ordem < 1 ||
-      resultado.ordem > MAX_FOTOS_PUBLICACAO
-    ) {
+          codigo = resultado.error?.code;
+        } catch {
+          // Algumas falhas podem não retornar JSON.
+        }
+
+        throw erroFoto(codigo, resposta.status);
+      }
+
+      const resultado =
+        await resposta.json() as FotoPublicacaoApi;
+
+      signal.throwIfAborted();
+      if (
+        !resultado?.id ||
+        resultado.publicacao_id !== publicacaoId ||
+        !FORMATOS_PERMITIDOS.includes(resultado.tipo_mime) ||
+        !Number.isInteger(resultado.ordem) ||
+        resultado.ordem < 1 ||
+        resultado.ordem > MAX_FOTOS_PUBLICACAO
+      ) {
+        throw new FotoPublicacaoError(
+          'O servidor retornou uma resposta inválida. Atualize a publicação antes de continuar.',
+          'INVALID_RESPONSE',
+        );
+      }
+
+      return resultado;
+    } catch (erro) {
+      if (erro instanceof FotoPublicacaoError) {
+        throw erro;
+      }
+
+      if (signal.aborted) {
+        throw new FotoPublicacaoError(
+          'O envio demorou demais. Tente novamente com a mesma foto.',
+          'UPLOAD_TIMEOUT',
+        );
+      }
+
       throw new FotoPublicacaoError(
-        'O servidor retornou uma resposta inválida. Atualize a publicação antes de continuar.',
-        'INVALID_RESPONSE',
+        'Não foi possível confirmar o envio da foto. Tente novamente.',
+        'CONNECTION_ERROR',
       );
     }
-
-    return resultado;
-  } catch (erro) {
-    if (erro instanceof FotoPublicacaoError) {
-      throw erro;
-    }
-
-    if (controller.signal.aborted) {
-      throw new FotoPublicacaoError(
-        'O envio demorou demais. Tente novamente com a mesma foto.',
-        'UPLOAD_TIMEOUT',
-      );
-    }
-
-    throw new FotoPublicacaoError(
-      'Não foi possível confirmar o envio da foto. Tente novamente.',
-      'CONNECTION_ERROR',
-    );
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-export async function adicionarFoto(
-  publicacaoId: string,
-  foto: FotoSelecionada,
-): Promise<FotoPublicacaoApi> {
-  return enviarArquivo(publicacaoId, foto);
-}
-
-export async function substituirFoto(
-  publicacaoId: string,
-  fotoId: string,
-  foto: FotoSelecionada,
-): Promise<FotoPublicacaoApi> {
-  return enviarArquivo(publicacaoId, foto, fotoId);
-}
-
-export async function listarFotosProprias(
-  publicacaoId: string,
-): Promise<FotoPublicacaoApi[]> {
-  const resultado = await requisitar<{
-    fotos: FotoPublicacaoApi[];
-  }>(rotaFotos(publicacaoId), {
-    token: await tokenAtual(),
-    method: 'GET',
   });
-
-  if (!resultado.ok) {
-    throw erroRequisicao(resultado.erro);
-  }
-
-  if (!Array.isArray(resultado.dados?.fotos)) {
-    throw new FotoPublicacaoError(
-      'Não foi possível carregar as fotos da publicação.',
-      'INVALID_RESPONSE',
-    );
-  }
-
-  return resultado.dados.fotos;
 }
 
-export async function removerFoto(
-  publicacaoId: string,
-  fotoId: string,
-): Promise<void> {
-  const resultado = await requisitar<void>(
-    `${rotaFotos(publicacaoId)}/${encodeURIComponent(fotoId)}`,
-    {
-      token: await tokenAtual(),
-      method: 'DELETE',
-    },
-  );
+export type OpcoesFoto = { signal?: AbortSignal; inicial?: boolean; versao?: number };
+export const TIMEOUT_CONSULTA_FOTO = 20000;
+export const TIMEOUT_REMOCAO_FOTO = 30000;
 
-  if (!resultado.ok) {
-    throw erroRequisicao(resultado.erro);
+// O abort alcança o fetch. A espera limitada também cobre getSession e ignora
+// conclusões tardias de bibliotecas que não aceitam AbortSignal.
+async function comPrazo<T>(externo: AbortSignal | undefined, prazo: number,
+  executar: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  const cancelar = () => controller.abort();
+  const timer = setTimeout(cancelar, prazo);
+  externo?.addEventListener('abort', cancelar, { once: true });
+  let rejeitar: () => void = () => {};
+  const abortada = new Promise<never>((_, reject) => {
+    rejeitar = () => reject(new FotoPublicacaoError(
+      externo?.aborted ? 'Operação cancelada. Consulte o resultado antes de continuar.'
+        : 'A operação demorou demais. Tente consultar novamente.',
+      externo?.aborted ? 'CANCELLED' : 'PHOTO_TIMEOUT'));
+    controller.signal.addEventListener('abort', rejeitar, { once: true });
+  });
+  if (externo?.aborted) cancelar();
+  try {
+    return await Promise.race([
+      Promise.resolve().then(() => {
+        controller.signal.throwIfAborted();
+        return executar(controller.signal);
+      }), abortada,
+    ]);
+  } finally {
+    clearTimeout(timer);
+    externo?.removeEventListener('abort', cancelar);
+    controller.signal.removeEventListener('abort', rejeitar);
   }
+}
+
+async function chamadaFoto<T>(publicacaoId: string, sufixo: string, method: string,
+  signal?: AbortSignal, prazo = TIMEOUT_CONSULTA_FOTO, body?: object, versao?: number): Promise<T> {
+  return comPrazo(signal, prazo, async (sinal) => {
+    const token = await tokenAtual();
+    sinal.throwIfAborted();
+    const resultado = await requisitar<T>(rotaFotos(publicacaoId) + sufixo, {
+      token, method, signal: sinal,
+      ...(versao === undefined ? {} : { headers: { 'X-Fotos-Versao': String(versao) } }),
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    sinal.throwIfAborted();
+    if (!resultado.ok) throw erroRequisicao(resultado.erro);
+    return resultado.dados;
+  });
+}
+
+type Operacao = 'adicionar' | 'substituir' | 'remover';
+const incertas = new Set<string>();
+
+export async function reconciliarFoto(publicacaoId: string, chave: string,
+  operacao: Operacao, alvo = '', signal?: AbortSignal): Promise<FotoPublicacaoApi | null> {
+  const r = await chamadaFoto<{ estado: string; foto: FotoPublicacaoApi | null }>(
+    publicacaoId, `/reconciliar/${encodeURIComponent(chave)}`, 'POST', signal,
+    TIMEOUT_CONSULTA_FOTO, { operacao, alvo });
+  if (!r || !('foto' in r) || (r.estado !== 'CONFIRMADA' && r.estado !== 'REJEITADA')) {
+    throw new FotoPublicacaoError('Não foi possível reconciliar a operação.', 'INVALID_RESPONSE');
+  }
+  if (r.estado === 'REJEITADA' || (operacao !== 'remover' && !r.foto)) {
+    throw new FotoPublicacaoError(
+      'A operação foi encerrada. Remova ou selecione novamente a foto pendente.',
+      'PHOTO_OPERATION_REJECTED', 409, true);
+  }
+  if ((operacao === 'remover' && r.foto !== null) ||
+    (operacao !== 'remover' && (!r.foto?.id || r.foto.publicacao_id !== publicacaoId ||
+    (operacao === 'substituir' && r.foto.id !== alvo)))) {
+    throw new FotoPublicacaoError('Resposta de reconciliação inválida.', 'INVALID_RESPONSE');
+  }
+  return r.foto;
+}
+
+async function escritaFoto(publicacaoId: string, chave: string, operacao: Operacao,
+  alvo: string, executar: () => Promise<FotoPublicacaoApi | null>, signal?: AbortSignal) {
+  const identidade = `${publicacaoId}/${chave}`;
+  const consultar = async () => {
+    try {
+      const foto = await reconciliarFoto(publicacaoId, chave, operacao, alvo, signal);
+      incertas.delete(identidade);
+      return foto;
+    } catch (erro) {
+      if (erro instanceof FotoPublicacaoError && erro.conclusivo) {
+        incertas.delete(identidade);
+        throw erro;
+      }
+      throw new FotoPublicacaoError(
+        'O resultado continua incerto. Tente consultar novamente com a mesma seleção.',
+        'RECONCILIATION_PENDING');
+    }
+  };
+  if (incertas.has(identidade)) return consultar();
+  try { return await executar(); } catch (erro) {
+    if (!resultadoFotoIncerto(erro, false, operacao) &&
+      !(erro instanceof FotoPublicacaoError && erro.codigo === 'PHOTO_NOT_FOUND')) throw erro;
+    incertas.add(identidade);
+    if (signal?.aborted) throw erro;
+    return consultar();
+  }
+}
+
+export async function adicionarFoto(publicacaoId: string, foto: FotoSelecionada,
+  opcoes: OpcoesFoto = {}): Promise<FotoPublicacaoApi> {
+  return (await escritaFoto(publicacaoId, foto.chaveEnvio, 'adicionar', '',
+    () => enviarArquivo(publicacaoId, foto, undefined, opcoes), opcoes.signal))!;
+}
+
+export async function substituirFoto(publicacaoId: string, fotoId: string,
+  foto: FotoSelecionada, opcoes: OpcoesFoto = {}): Promise<FotoPublicacaoApi> {
+  return (await escritaFoto(publicacaoId, foto.chaveEnvio, 'substituir', fotoId,
+    () => enviarArquivo(publicacaoId, foto, fotoId, opcoes), opcoes.signal))!;
+}
+
+export async function listarFotosProprias(publicacaoId: string,
+  signal?: AbortSignal): Promise<FotoPublicacaoApi[]> {
+  const r = await chamadaFoto<{ fotos: FotoPublicacaoApi[] }>(publicacaoId, '', 'GET', signal);
+  if (!Array.isArray(r?.fotos)) throw new FotoPublicacaoError(
+    'Não foi possível carregar as fotos da publicação.', 'INVALID_RESPONSE');
+  return r.fotos;
+}
+
+export async function removerFoto(publicacaoId: string, fotoId: string,
+  chave: string, signal?: AbortSignal, versao?: number): Promise<void> {
+  await escritaFoto(publicacaoId, chave, 'remover', fotoId, async () => {
+    // O serviço compartilhado já suporta signal e preserva a autenticação.
+    await comPrazo(signal, TIMEOUT_REMOCAO_FOTO, async (sinal) => {
+      const token = await tokenAtual();
+      sinal.throwIfAborted();
+      const resultado = await requisitar<void>(
+        `${rotaFotos(publicacaoId)}/${encodeURIComponent(fotoId)}`, {
+          token, method: 'DELETE', signal: sinal,
+          headers: { 'Idempotency-Key': chave,
+            ...(versao === undefined ? {} : { 'X-Fotos-Versao': String(versao) }) },
+        });
+      sinal.throwIfAborted();
+      if (!resultado.ok) throw erroRequisicao(resultado.erro);
+    });
+    return null;
+  }, signal);
+}
+
+export async function finalizarFotosIniciais(publicacaoId: string, signal?: AbortSignal, versao?: number) {
+  const r = await chamadaFoto<PublicacaoApi>(publicacaoId, '/finalizar', 'POST', signal, TIMEOUT_CONSULTA_FOTO, undefined, versao);
+  if (r?.id !== publicacaoId || r.fotos_pendentes !== false || !Array.isArray(r.fotos)) {
+    throw new FotoPublicacaoError('Não foi possível confirmar a finalização. Tente novamente.', 'INVALID_RESPONSE');
+  }
+  return r;
+}
+
+/** Abre uma edição sob versão persistida; invalida escritas tardias de outra tela. */
+export async function retomarFotos(publicacaoId: string, signal?: AbortSignal) {
+  const r = await chamadaFoto<PublicacaoApi>(publicacaoId, '/retomar', 'POST', signal);
+  if (r?.id !== publicacaoId || !Number.isSafeInteger(r.fotos_versao) || r.fotos_versao! < 0 || !Array.isArray(r.fotos)) {
+    throw new FotoPublicacaoError('Não foi possível recuperar as fotos. Tente novamente.', 'INVALID_RESPONSE');
+  }
+  return r;
 }

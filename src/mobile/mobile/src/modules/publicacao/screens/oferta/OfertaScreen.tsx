@@ -207,7 +207,8 @@ export default function OfertaScreen() {
                   <SeletorFotosPublicacao
                     fotos={envio.fotos}
                     onChange={envio.setFotos}
-                    desabilitado={envio.formularioBloqueado}
+                    desabilitado={envio.fotosBloqueadas}
+                    quantidadeExistentes={envio.fotosEnviadas}
                     onSelecionandoChange={envio.setSelecionando}
                   />
                 </View>
@@ -233,7 +234,7 @@ export default function OfertaScreen() {
                     title={
                       envio.enviando
                         ? envio.publicacaoCriada
-                          ? `Enviando fotos (${envio.fotosEnviadas}/${envio.fotos.length})...`
+                          ? `Enviando fotos (${envio.fotosEnviadas}/${envio.fotosEnviadas + envio.fotos.length})...`
                           : 'Publicando...'
                         : envio.publicacaoCriada
                           ? 'Tentar concluir envio das fotos'
@@ -247,7 +248,7 @@ export default function OfertaScreen() {
                     <AppButton
                       title="Concluir com as fotos já salvas"
                       variant="outline"
-                      disabled={envio.bloqueado}
+                      disabled={envio.bloqueado || envio.fotoIncerta}
                       onPress={async () => {
                         const publicacao =
                           await envio.concluirSemPendentes();

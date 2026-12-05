@@ -1,6 +1,7 @@
+import { useSessaoFotos } from '../../hooks/useSessaoFotos';
 import { router, useLocalSearchParams } from "expo-router";
 
-import { useContext, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { SymbolView } from "expo-symbols";
 
@@ -39,10 +40,14 @@ import {
 
 import {
   adicionarFoto,
+  novaChaveFoto,
+  finalizarFotosIniciais,
+  retomarFotos,
   substituirFoto,
   removerFoto,
   listarFotosProprias,
   resultadoFotoIncerto,
+  FotoPublicacaoError,
 } from "../../services/fotos";
 
 import type { FotoPublicacaoApi } from "@/types/api";
@@ -188,6 +193,7 @@ function criarRascunhoCampanha(
 type PaginaEdicaoProps = {
   publicacaoId: string;
   fotosIniciais?: FotoPublicacaoApi[];
+  fotosPendentes?: boolean;
   titulo: string;
   subtitulo: string;
   alterado: boolean;
@@ -203,6 +209,7 @@ type PaginaEdicaoProps = {
 function PaginaEdicao({
   publicacaoId,
   fotosIniciais,
+  fotosPendentes,
   titulo,
   subtitulo,
   alterado,
@@ -210,6 +217,8 @@ function PaginaEdicao({
   preparar,
   children,
 }: PaginaEdicaoProps) {
+  const obterSignal = useSessaoFotos();
+  const chavesRemocao = useRef<Record<string, string>>({});
   const visualEdicao = useContext(VisualEdicaoOfertaContext);
 
   const [salvando, setSalvando] = useState(false);
@@ -235,10 +244,38 @@ function PaginaEdicao({
   const [reconciliacaoPendente, setReconciliacaoPendente] = useState(false);
 
   const fotosDisponiveis = Array.isArray(fotosIniciais);
+  const versaoFotos = useRef<number | null>(null);
+  const envioInicialPendente = useRef(fotosPendentes === true);
+  const idAtual = useRef(publicacaoId);
+  idAtual.current = publicacaoId;
+  const [preparandoFotos, setPreparandoFotos] = useState(fotosDisponiveis);
+
+  async function recuperarFotos() {
+    const signal = obterSignal();
+    setPreparandoFotos(true);
+    try {
+      const atual = await retomarFotos(publicacaoId, signal);
+      signal.throwIfAborted();
+      if (idAtual.current !== publicacaoId) return;
+      versaoFotos.current = atual.fotos_versao!;
+      envioInicialPendente.current = atual.fotos_pendentes === true;
+      setFotosAtuais(atual.fotos!);
+      setErroEnvio(null);
+    } catch (erro) {
+      if (!signal.aborted) setErroEnvio(erro instanceof Error ? erro.message : "Não foi possível recuperar as fotos.");
+    } finally {
+      setPreparandoFotos(false);
+    }
+  }
+
+  useEffect(() => {
+    versaoFotos.current = null;
+    if (fotosDisponiveis) void recuperarFotos();
+  }, [publicacaoId]);
 
   const fotosAlteradas = temAlteracoesFotos(alteracoesFotos);
 
-  const bloqueado = salvando || selecionandoFotos;
+  const bloqueado = salvando || selecionandoFotos || preparandoFotos;
 
   const pedirSaida = useSaidaComConfirmacao(
     (alterado || fotosAlteradas || dadosConfirmados) && !salvo,
@@ -261,15 +298,20 @@ function PaginaEdicao({
   }
 
   async function salvar() {
+    const signal = obterSignal();
     if (
       enviandoRef.current ||
       salvo ||
       cancelamentoAberto ||
-      selecionandoFotos
+      selecionandoFotos || preparandoFotos
     ) {
       return;
     }
 
+    if (fotosDisponiveis && versaoFotos.current === null) {
+      await recuperarFotos();
+      return; // Revise a lista recuperada antes de aplicar novas alterações.
+    }
     setErroEnvio(null);
 
     const precisaSalvarDados =
@@ -293,6 +335,7 @@ function PaginaEdicao({
       if (!dadosConfirmados) {
         if (dados) {
           await salvarEdicao(publicacaoId, dados);
+          signal.throwIfAborted();
         }
 
         setDadosConfirmados(true);
@@ -303,21 +346,20 @@ function PaginaEdicao({
       if (fotosAlteradas || (dadosConfirmados && fotosDisponiveis)) {
         // Recupera o estado real antes de aplicar
         // as operações pendentes.
-        let atuais = await listarFotosProprias(publicacaoId);
+        let atuais = await listarFotosProprias(publicacaoId, signal);
+        signal.throwIfAborted();
 
         setFotosAtuais(atuais);
 
         // 1. Remove as imagens marcadas.
         for (const fotoId of alteracoesFotos.removidas) {
-          const existe = atuais.some((foto) => foto.id === fotoId);
-
           // Uma tentativa anterior pode ter concluído
           // a exclusão sem retornar resposta.
           operacaoEmCurso = "remover";
 
-          if (existe) {
-            await removerFoto(publicacaoId, fotoId);
-          }
+          chavesRemocao.current[fotoId] ??= novaChaveFoto();
+          await removerFoto(publicacaoId, fotoId, chavesRemocao.current[fotoId], signal, versaoFotos.current ?? undefined);
+          signal.throwIfAborted();
 
           // A exclusão foi confirmada ou a foto já estava ausente.
           operacaoEmCurso = null;
@@ -340,7 +382,8 @@ function PaginaEdicao({
         )) {
           operacaoEmCurso = "substituir";
 
-          const atualizada = await substituirFoto(publicacaoId, fotoId, foto);
+          const atualizada = await substituirFoto(publicacaoId, fotoId, foto, { signal, versao: versaoFotos.current ?? undefined });
+          signal.throwIfAborted();
 
           operacaoEmCurso = null;
           resultadoIncerto = false;
@@ -370,7 +413,8 @@ function PaginaEdicao({
         for (const foto of alteracoesFotos.novas) {
           operacaoEmCurso = "adicionar";
 
-          const adicionada = await adicionarFoto(publicacaoId, foto);
+          const adicionada = await adicionarFoto(publicacaoId, foto, { signal, inicial: envioInicialPendente.current, versao: versaoFotos.current ?? undefined });
+          signal.throwIfAborted();
 
           operacaoEmCurso = null;
           resultadoIncerto = false;
@@ -392,9 +436,18 @@ function PaginaEdicao({
         }
       }
 
+      if (fotosAlteradas || envioInicialPendente.current) {
+        const finais = await listarFotosProprias(publicacaoId, signal);
+        signal.throwIfAborted();
+        setFotosAtuais(finais);
+      }
+      if (envioInicialPendente.current) await finalizarFotosIniciais(publicacaoId, signal, versaoFotos.current ?? undefined);
+      signal.throwIfAborted();
       setAlteracoesFotos(alteracoesFotosVazias());
       setSalvo(true);
     } catch (e) {
+      if (signal.aborted) return;
+      if (e instanceof FotoPublicacaoError && e.codigo === 'PHOTO_SESSION_CONFLICT') versaoFotos.current = null;
       if (operacaoEmCurso !== null) {
         resultadoIncerto = resultadoFotoIncerto(
           e,
@@ -501,13 +554,16 @@ function PaginaEdicao({
                         fotos={fotosAtuais}
                         alteracoes={alteracoesFotos}
                         onChange={(alteracoes) => {
-                          if (enviandoRef.current || reconciliacaoPendente) {
+                          if (bloqueado || enviandoRef.current || reconciliacaoPendente || versaoFotos.current === null) {
                             return;
                           }
 
+                          for (const id of Object.keys(chavesRemocao.current)) {
+                            if (!alteracoes.removidas.includes(id)) delete chavesRemocao.current[id];
+                          }
                           setAlteracoesFotos(alteracoes);
                         }}
-                        desabilitado={salvando || reconciliacaoPendente}
+                        desabilitado={bloqueado || reconciliacaoPendente || versaoFotos.current === null}
                         onSelecionandoChange={setSelecionandoFotos}
                       />
                     ) : (
@@ -539,7 +595,8 @@ function PaginaEdicao({
                         ? "Salvando..."
                         : dadosConfirmados
                           ? "Tentar concluir alterações"
-                          : "Salvar alterações"
+                          : fotosDisponiveis && versaoFotos.current === null
+                            ? "Tentar carregar fotos" : "Salvar alterações"
                     }
                     onPress={() => void salvar()}
                     disabled={bloqueado}
@@ -699,6 +756,7 @@ function EditarOferta({ publicacao, dados }: FormularioEdicaoProps) {
       <PaginaEdicao
         publicacaoId={publicacao.id}
         fotosIniciais={publicacao.fotos}
+        fotosPendentes={publicacao.fotosPendentes}
         titulo="Editar oferta"
         subtitulo="Atualize as informações para manter sua oferta correta."
         alterado={alterado}
@@ -767,6 +825,7 @@ function EditarNecessidade({ publicacao, dados }: FormularioEdicaoProps) {
       <PaginaEdicao
         publicacaoId={publicacao.id}
         fotosIniciais={publicacao.fotos}
+        fotosPendentes={publicacao.fotosPendentes}
         titulo="Editar necessidade"
         subtitulo="Atualize as informações do que você precisa receber."
         alterado={formularioAlterado(formulario, inicial)}
@@ -845,6 +904,7 @@ function EditarCampanha({ publicacao, dados }: FormularioEdicaoProps) {
       <PaginaEdicao
         publicacaoId={publicacao.id}
         fotosIniciais={publicacao.fotos}
+        fotosPendentes={publicacao.fotosPendentes}
         titulo="Editar campanha"
         subtitulo="Atualize o que a sua organização precisa e o prazo da arrecadação."
         alterado={alterado}

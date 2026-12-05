@@ -13,6 +13,7 @@ import (
 
 // ResumoProprio representa uma publicação privada, independentemente da situação.
 type ResumoProprio struct {
+	FotosPendentes     bool             `json:"fotos_pendentes"`
 	ID                 string           `json:"id"`
 	Tipo               Tipo             `json:"tipo"`
 	Titulo             string           `json:"titulo"`
@@ -141,7 +142,7 @@ func (r *RepositorioPostgres) ListarProprias(
 				)
 				FROM public.publicacao_foto f
 				WHERE f.publicacao_id = p.id
-			), '[]'::jsonb)
+			), '[]'::jsonb), p.fotos_pendentes
 
 		FROM public.publicacao p
 
@@ -191,6 +192,7 @@ func (r *RepositorioPostgres) ListarProprias(
 			&p.DoacoesVinculadas,
 			&p.DoacoesEmAndamento,
 			&rawFotos,
+			&p.FotosPendentes,
 		); err != nil {
 			return nil, fmt.Errorf(
 				"ler publicação própria: %w", err,

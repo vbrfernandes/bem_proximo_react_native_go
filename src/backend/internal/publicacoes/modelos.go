@@ -57,12 +57,13 @@ type ItemNovo struct {
 
 // NovaPublicacao é o corpo do POST já validado e normalizado.
 type NovaPublicacao struct {
-	ID         string
-	Tipo       Tipo
-	Titulo     string
-	Descricao  string
-	EnderecoID *string
-	Itens      []ItemNovo
+	FotosPendentes bool
+	ID             string
+	Tipo           Tipo
+	Titulo         string
+	Descricao      string
+	EnderecoID     *string
+	Itens          []ItemNovo
 
 	// NECESSIDADE
 	Recorrente bool
@@ -90,15 +91,17 @@ type ItemPublicacao struct {
 
 // Publicacao é a representação devolvida pelo POST.
 type Publicacao struct {
-	ID         string           `json:"id"`
-	Tipo       Tipo             `json:"tipo"`
-	Titulo     string           `json:"titulo"`
-	Descricao  string           `json:"descricao"`
-	EnderecoID *string          `json:"endereco_id"`
-	Status     string           `json:"status"`
-	CriadoEm   time.Time        `json:"criado_em"`
-	Itens      []ItemPublicacao `json:"itens"`
-	Fotos      []FotoPublicacao `json:"fotos"`
+	FotosVersao    int64            `json:"fotos_versao"`
+	FotosPendentes bool             `json:"fotos_pendentes"`
+	ID             string           `json:"id"`
+	Tipo           Tipo             `json:"tipo"`
+	Titulo         string           `json:"titulo"`
+	Descricao      string           `json:"descricao"`
+	EnderecoID     *string          `json:"endereco_id"`
+	Status         string           `json:"status"`
+	CriadoEm       time.Time        `json:"criado_em"`
+	Itens          []ItemPublicacao `json:"itens"`
+	Fotos          []FotoPublicacao `json:"fotos"`
 
 	Recorrente   *bool      `json:"recorrente,omitempty"`
 	Validade     *time.Time `json:"validade,omitempty"`

@@ -321,6 +321,9 @@ func TestFotosPublicacoesExigemAutenticacao(t *testing.T) {
 	}{
 		{"GET", rota},
 		{"POST", rota},
+		{"POST", rota + "/finalizar"},
+		{"POST", rota + "/retomar"},
+		{"POST", rota + "/reconciliar/" + idFotoTeste},
 		{"PUT", rotaFoto},
 		{"DELETE", rotaFoto},
 		{"GET", rotaConteudo},
@@ -564,7 +567,7 @@ func TestFotosPublicacoesCoexistemComRotasAtuais(t *testing.T) {
 		&servicoFotosTeste{},
 	)
 
-	if len(router.Routes()) != 11 {
+	if len(router.Routes()) != 14 {
 		t.Fatalf(
 			"quantidade inesperada de rotas: %d",
 			len(router.Routes()),

@@ -150,6 +150,11 @@ func (s *ServicoFotos) Adicionar(
 		return FotoPublicacao{}, err
 	}
 
+	_, err = iniciarOperacaoFoto(ctx, tx, publicacaoID, solicitacaoID, "adicionar", "")
+	if err != nil {
+		return FotoPublicacao{}, err
+	}
+
 	// Segunda verificação para requisições concorrentes.
 	existente, err = buscarEnvioFoto(
 		ctx,
@@ -210,6 +215,10 @@ func (s *ServicoFotos) Adicionar(
 	foto, err = inserirFoto(ctx, tx, foto)
 
 	if err != nil {
+		return FotoPublicacao{}, err
+	}
+
+	if err := confirmarOperacaoFoto(ctx, tx, publicacaoID, solicitacaoID, "adicionar", "", &foto); err != nil {
 		return FotoPublicacao{}, err
 	}
 
@@ -282,6 +291,18 @@ func (s *ServicoFotos) Remover(
 		_ = tx.Rollback(ctxRollback)
 	}()
 
+	parametros, _ := ctx.Value(chaveContextoFoto{}).(contextoFoto)
+	if err := bloquearPropria(ctx, tx, usuarioID, publicacaoID); err != nil {
+		return err
+	}
+	r, err := iniciarOperacaoFoto(ctx, tx, publicacaoID, parametros.chave, "remover", fotoID)
+	if err != nil {
+		return err
+	}
+	if r != nil {
+		return nil
+	}
+
 	if err := bloquearEdicaoFotos(
 		ctx,
 		tx,
@@ -316,6 +337,10 @@ func (s *ServicoFotos) Remover(
 
 	if comando.RowsAffected() != 1 {
 		return ErrFotoNaoEncontrada
+	}
+
+	if err := confirmarOperacaoFoto(ctx, tx, publicacaoID, parametros.chave, "remover", fotoID, nil); err != nil {
+		return err
 	}
 
 	if err := tx.Commit(ctx); err != nil {
@@ -356,6 +381,10 @@ func (s *ServicoFotos) Substituir(
 		return FotoPublicacao{}, ErrFotoNaoEncontrada
 	}
 
+	parametrosHash := parametrosOperacaoFoto(ctx)
+	parametrosHash.hash = hashFoto(dados)
+	ctx = context.WithValue(ctx, chaveContextoFoto{}, parametrosHash)
+
 	processada, tipoMime, extensao, err :=
 		NormalizarFoto(dados)
 
@@ -391,6 +420,21 @@ func (s *ServicoFotos) Substituir(
 		ctx, tx, novoCaminho,
 	); err != nil {
 		return FotoPublicacao{}, err
+	}
+
+	parametros, _ := ctx.Value(chaveContextoFoto{}).(contextoFoto)
+	if err := bloquearPropria(ctx, tx, usuarioID, publicacaoID); err != nil {
+		return FotoPublicacao{}, err
+	}
+	r, err := iniciarOperacaoFoto(ctx, tx, publicacaoID, parametros.chave, "substituir", fotoID)
+	if err != nil {
+		return FotoPublicacao{}, err
+	}
+	if r != nil {
+		if r.Foto == nil {
+			return FotoPublicacao{}, ErrChaveFotoConflito
+		}
+		return *r.Foto, nil
 	}
 
 	if err := bloquearEdicaoFotos(
@@ -445,6 +489,10 @@ func (s *ServicoFotos) Substituir(
 	if err := concluirReservaUpload(
 		ctx, tx, novoCaminho,
 	); err != nil {
+		return FotoPublicacao{}, err
+	}
+
+	if err := confirmarOperacaoFoto(ctx, tx, publicacaoID, parametros.chave, "substituir", fotoID, &foto); err != nil {
 		return FotoPublicacao{}, err
 	}
 

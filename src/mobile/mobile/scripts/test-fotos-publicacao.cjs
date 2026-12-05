@@ -8,7 +8,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function carregar(arquivo, dependencias) {
+function carregar(arquivo, dependencias, contextoExtra = {}) {
   const exports = {};
 
   const codigo = ts.transpileModule(
@@ -32,6 +32,10 @@ function carregar(arquivo, dependencias) {
   vm.runInNewContext(codigo, {
     exports,
     Error,
+    AbortController,
+    setTimeout, clearTimeout,
+    FormData: class { append() {} },
+    ...contextoExtra,
     require: (nome) => {
       if (!(nome in dependencias)) {
         throw new Error(
@@ -102,6 +106,7 @@ function ambiente(opcoes = {}) {
         },
       },
 
+      './useSessaoFotos': { useSessaoFotos: () => () => opcoes.signal ?? new AbortController().signal },
       '../services/publicacoes': {
         novoIdPublicacao: () =>
           '550e8400-e29b-41d4-a716-446655440001',
@@ -119,11 +124,14 @@ function ambiente(opcoes = {}) {
             id: corpo.id,
             titulo: corpo.titulo,
             fotos: [],
+            fotos_pendentes: corpo.fotos_pendentes,
           };
         },
       },
 
       '../services/fotos': {
+        resultadoFotoIncerto: (...args) => resultadoFotoIncerto(...args),
+        finalizarFotosIniciais: async (id) => { if (opcoes.finalizar) await opcoes.finalizar(id); return { id, fotos: [...persistidas], fotos_pendentes: false }; },
         adicionarFoto: async (id, foto) => {
           envios.push({
             id,
@@ -242,7 +250,8 @@ test('falha parcial preserva fotos e repete somente o envio pendente', async () 
   const estado = a.render();
 
   assert.equal(estado.publicacaoCriada, true);
-  assert.equal(estado.fotos.length, 2);
+  assert.equal(estado.fotos.length, 1); // somente pendentes; a confirmada permanece no banco
+  assert.equal(a.persistidas.length, 1);
   assert.equal(estado.fotosEnviadas, 1);
 
   assert.match(
@@ -377,6 +386,273 @@ const {
   resultadoFotoIncerto,
 } = servicoFotosEdicao;
 
+for (const tipo of ['OFERTA', 'NECESSIDADE', 'CAMPANHA']) {
+  test(`${tipo}: criação corrige rejeição, preserva ID, texto e fotos confirmadas`, async () => {
+    const a = ambiente({ enviar: async (_, f) => {
+      if (f.chaveEnvio === 'rejeitada') throw new FotoPublicacaoError('Inválida', 'VALIDATION_ERROR', 422);
+    } });
+    a.render().setFotos([foto('confirmada'), foto('rejeitada')]);
+    assert.equal(await a.render().enviar({ ...corpo, tipo }), null);
+    const parcial = a.render();
+    assert.equal(parcial.formularioBloqueado, true);
+    assert.equal(parcial.fotosBloqueadas, false);
+    assert.equal(parcial.fotosEnviadas, 1);
+    assert.equal(parcial.fotos.length, 1);
+    parcial.setFotos(Array.from({ length: 5 }, (_, i) => foto(`excesso-${i}`)));
+    assert.equal(a.render().fotos.length, 1, 'limite inclui a confirmada');
+    parcial.setFotos([foto('substituta')]);
+    const final = await a.render().enviar({ ...corpo, tipo, titulo: 'Texto não deve ser reenviado' });
+    assert.ok(final);
+    assert.equal(a.criacoes.length, 1);
+    assert.equal(a.criacoes[0].titulo, corpo.titulo);
+    assert.equal(a.criacoes[0].fotos_pendentes, true);
+    assert.equal(final.id, a.criacoes[0].id);
+    assert.deepEqual(a.envios.map((e) => e.chave), ['confirmada', 'rejeitada', 'substituta']);
+    assert.deepEqual(a.persistidas.map((f) => f.id), ['confirmada', 'substituta']);
+    assert.equal(final.fotos_pendentes, false);
+  });
+}
+
+test('criação incerta preserva seleção e impede finalização sem reconciliar', async () => {
+  const a = ambiente({ enviar: async () => { throw new Error('Resposta perdida'); } });
+  a.render().setFotos([foto('incerta')]);
+  assert.equal(await a.render().enviar(corpo), null);
+  assert.equal(a.render().fotosBloqueadas, true);
+  a.render().setFotos([foto('outra')]);
+  assert.equal(a.render().fotos[0].chaveEnvio, 'incerta');
+  assert.equal(await a.render().concluirSemPendentes(), null);
+});
+
+test('falha na finalização repete só a finalização com publicação e fotos preservadas', async () => {
+  let finais = 0;
+  const a = ambiente({ finalizar: async () => { if (++finais === 1) throw new Error('Falha'); } });
+  a.render().setFotos([foto('salva')]);
+  assert.equal(await a.render().enviar(corpo), null);
+  assert.ok(await a.render().repetirEnvioIncerto());
+  assert.equal(a.criacoes.length, 1);
+  assert.equal(a.envios.length, 1);
+  assert.equal(finais, 2);
+});
+
+test('criação ignora resposta tardia após cancelamento ou troca de sessão e libera controles', async () => {
+  const controller = new AbortController();
+  let liberar;
+  const a = ambiente({ signal: controller.signal,
+    criar: () => new Promise((resolve) => { liberar = resolve; }) });
+  const trabalho = a.render().enviar(corpo);
+  controller.abort();
+  liberar();
+  assert.equal(await trabalho, null);
+  assert.equal(a.render().publicacaoCriada, false);
+  assert.equal(a.render().enviando, false);
+});
+
+function ambienteApiFotos(opcoes = {}) {
+  const timers = new Map();
+  const chamadas = [];
+  const uploads = [];
+  let proximoTimer = 0;
+  const registro = { id: 'foto-persistida', publicacao_id: 'publicacao', tipo_mime: 'image/png',
+    tamanho_bytes: 20, ordem: 1, criado_em: '2026-12-05T12:00:00Z' };
+  const api = carregar('services/fotos.ts', {
+    'expo-crypto': { randomUUID: () => 'chave-nova' },
+    'expo-file-system': { File: class { size = 20; } },
+    'expo/fetch': { fetch: async (url, init) => {
+      uploads.push({ url, ...init });
+      if (opcoes.upload) return opcoes.upload(url, init, registro);
+      return { ok: true, status: 201, json: async () => registro };
+    } },
+    '@/config/api': { montarUrlApi: (p) => p },
+    '@/modules/autenticacao/services/apiPerfil': { requisitar: async (url, init) => {
+      chamadas.push({ url, ...init });
+      if (opcoes.requisitar) return opcoes.requisitar(url, init, registro);
+      if (url.includes('/reconciliar/')) return { ok: true, dados: { estado: 'CONFIRMADA', foto: registro } };
+      return { ok: true, dados: { fotos: [registro] } };
+    } },
+    '@/modules/autenticacao/services/controleAcesso': { tratarNaoAutorizado: async () => {
+      throw new Error('Não deve encerrar sessão por falha de rede');
+    } },
+    '@/modules/autenticacao/services/supabaseClient': { supabase: { auth: {
+      getSession: opcoes.sessao ?? (async () => ({ data: { session: { access_token: 'token-teste' } } })),
+    } } },
+  }, {
+    setTimeout: (fn, prazo) => { const id = ++proximoTimer; timers.set(id, { fn, prazo }); return id; },
+    clearTimeout: (id) => timers.delete(id),
+  });
+  return { api, timers, chamadas, uploads, registro,
+    expirar: () => { for (const { fn } of [...timers.values()]) fn(); } };
+}
+
+const drenar = () => new Promise((resolve) => setImmediate(resolve));
+
+test('serviço real reconcilia upload persistido com resposta perdida sem reenviar arquivo', async () => {
+  const a = ambienteApiFotos({ upload: async () => { throw new Error('Resposta perdida'); } });
+  assert.equal((await a.api.adicionarFoto('publicacao', foto('original'))).id, a.registro.id);
+  assert.equal(a.uploads.length, 1);
+  assert.equal(a.chamadas.length, 1);
+  assert.equal(JSON.parse(a.chamadas[0].body).operacao, 'adicionar');
+  assert.equal(a.uploads[0].headers['Idempotency-Key'], 'original');
+  assert.equal(a.timers.size, 0);
+});
+
+test('serviço real preserva chave quando consulta falha e depois reconcilia resposta definitiva', async () => {
+  let consultas = 0;
+  const a = ambienteApiFotos({ upload: async () => { throw new Error('Perdida'); },
+    requisitar: async () => ++consultas === 1
+      ? { ok: false, erro: { tipo: 'api', status: 401, codigo: 'UNAUTHENTICATED' } }
+      : { ok: true, dados: { estado: 'REJEITADA', foto: null } } });
+  await assert.rejects(a.api.adicionarFoto('publicacao', foto('mesma')), (e) =>
+    a.api.resultadoFotoIncerto(e, false, 'adicionar') && e.codigo === 'RECONCILIATION_PENDING');
+  await assert.rejects(a.api.adicionarFoto('publicacao', foto('mesma')), (e) =>
+    !a.api.resultadoFotoIncerto(e, true, 'adicionar') && e.conclusivo);
+  assert.equal(a.uploads.length, 1, 'segunda tentativa consulta o diário antes de qualquer reenvio');
+});
+
+test('serviço real reconcilia substituição pela chave sem inferir sucesso por ID existente', async () => {
+  const a = ambienteApiFotos({ upload: async () => { throw new Error('Perdida'); } });
+  assert.equal((await a.api.substituirFoto('publicacao', a.registro.id, foto('troca'))).id, a.registro.id);
+  assert.equal(JSON.parse(a.chamadas[0].body).operacao, 'substituir');
+  assert.equal(JSON.parse(a.chamadas[0].body).alvo, a.registro.id);
+  assert.equal(a.uploads[0].method, 'PUT');
+});
+
+test('PHOTO_NOT_FOUND na remoção exige confirmação autorizada e encerra exclusão já concluída', async () => {
+  const a = ambienteApiFotos({ requisitar: async (_, init) => init.method === 'DELETE'
+    ? { ok: false, erro: { tipo: 'api', status: 404, codigo: 'PHOTO_NOT_FOUND' } }
+    : { ok: true, dados: { estado: 'CONFIRMADA', foto: null } } });
+  await a.api.removerFoto('publicacao', 'foto-ausente', 'chave-remocao');
+  assert.equal(a.chamadas.length, 2);
+  assert.equal(a.chamadas[0].headers['Idempotency-Key'], 'chave-remocao');
+  assert.equal(a.chamadas[0].token, 'token-teste');
+});
+
+test('conflito de idempotência e rejeições HTTP não equivalem a resultado de consulta incerto', async () => {
+  for (const [codigo, status] of [['PHOTO_IDEMPOTENCY_CONFLICT',409], ['PHOTO_NOT_FOUND',404],
+    ['PUBLICATION_NOT_FOUND',404], ['FORBIDDEN',403], ['UNAUTHENTICATED',401]]) {
+    const erro = new FotoPublicacaoError('Rejeitada', codigo, status);
+    assert.equal(resultadoFotoIncerto(erro, false, 'substituir'), false);
+    assert.equal(resultadoFotoIncerto(erro, true, 'substituir'), true);
+  }
+});
+
+for (const operacao of ['consulta', 'remoção']) {
+  test(`${operacao}: timeout aborta HTTP, limpa temporizadores e não aceita resposta tardia`, async () => {
+    let liberar;
+    let sinal;
+    const a = ambienteApiFotos({ requisitar: async (url, init) => {
+      if (url.includes('/reconciliar/')) throw new Error('Consulta indisponível');
+      sinal = init.signal;
+      return new Promise((resolve) => { liberar = resolve; });
+    } });
+    const trabalho = operacao === 'consulta' ? a.api.listarFotosProprias('publicacao')
+      : a.api.removerFoto('publicacao', 'foto', 'remover');
+    const rejeicao = assert.rejects(trabalho, (e) => ['PHOTO_TIMEOUT','RECONCILIATION_PENDING'].includes(e.codigo));
+    await drenar();
+    assert.equal([...a.timers.values()][0].prazo, operacao === 'consulta' ? 20000 : 30000);
+    a.expirar();
+    await rejeicao;
+    assert.equal(sinal.aborted, true);
+    liberar({ ok: true, dados: { fotos: [a.registro] } });
+    await drenar();
+    assert.equal(a.timers.size, 0);
+  });
+
+  test(`${operacao}: cancelamento durante sessão impede iniciar HTTP`, async () => {
+    let liberar;
+    const a = ambienteApiFotos({ sessao: () => new Promise((resolve) => { liberar = resolve; }) });
+    const controller = new AbortController();
+    const trabalho = operacao === 'consulta' ? a.api.listarFotosProprias('publicacao', controller.signal)
+      : a.api.removerFoto('publicacao', 'foto', 'remover', controller.signal);
+    const rejeicao = assert.rejects(trabalho);
+    await drenar();
+    controller.abort();
+    await rejeicao;
+    liberar({ data: { session: { access_token: 'tardio' } } });
+    await drenar();
+    assert.equal(a.chamadas.length, 0);
+    assert.equal(a.timers.size, 0);
+  });
+
+  test(`${operacao}: cancelamento durante HTTP aborta requisição e não confirma gravação`, async () => {
+    let sinal;
+    const a = ambienteApiFotos({ requisitar: async (_, init) => {
+      sinal = init.signal;
+      return new Promise(() => {});
+    } });
+    const controller = new AbortController();
+    const trabalho = operacao === 'consulta' ? a.api.listarFotosProprias('publicacao', controller.signal)
+      : a.api.removerFoto('publicacao', 'foto', 'remover', controller.signal);
+    const rejeicao = assert.rejects(trabalho, (e) => e.codigo === 'CANCELLED');
+    await drenar();
+    controller.abort();
+    await rejeicao;
+    assert.equal(sinal.aborted, true);
+    assert.equal(a.chamadas.length, 1);
+    assert.equal(a.timers.size, 0);
+  });
+}
+
+test('mudança de conta e desmontagem abortam o sinal usado pelas operações reais', () => {
+  let evento;
+  let desmontar;
+  let desinscrita = false;
+  const ref = { current: new AbortController() };
+  const api = carregar('hooks/useSessaoFotos.ts', {
+    react: { useRef: () => ref, useEffect: (fn) => { desmontar = fn(); } },
+    '@/modules/autenticacao/services/supabaseClient': { supabase: { auth: {
+      onAuthStateChange: (fn) => { evento = fn; return { data: { subscription: { unsubscribe: () => { desinscrita = true; } } } }; },
+    } } },
+  });
+  const signal = api.useSessaoFotos()();
+  evento('INITIAL_SESSION', { user: { id: 'conta-a' } });
+  evento('TOKEN_REFRESHED', { user: { id: 'conta-a' } });
+  assert.equal(signal.aborted, false);
+  evento('SIGNED_IN', { user: { id: 'conta-b' } });
+  assert.equal(signal.aborted, true);
+  desmontar();
+  assert.equal(desinscrita, true);
+});
+
+test('retomada e finalização validam respostas reais e transportam a versão persistida', async () => {
+  const a = ambienteApiFotos({ requisitar: async (url) => ({ ok: true, dados: {
+    id: 'publicacao', fotos_versao: 3, fotos_pendentes: url.endsWith('/retomar'), fotos: [],
+  } }) });
+  assert.equal((await a.api.retomarFotos('publicacao')).fotos_versao, 3);
+  assert.equal((await a.api.finalizarFotosIniciais('publicacao', undefined, 3)).fotos_pendentes, false);
+  assert.equal(a.chamadas[1].headers['X-Fotos-Versao'], '3');
+  await a.api.adicionarFoto('publicacao', foto('nova'), { inicial: true, versao: 3 });
+  assert.equal(a.uploads[0].headers['X-Fotos-Versao'], '3');
+  assert.equal(a.uploads[0].headers['X-Envio-Inicial'], 'true');
+});
+
+test('retomada ou finalização inválida não confirma sucesso nem libera publicação fictícia', async () => {
+  for (const dados of [{}, { id: 'outra', fotos_versao: 1, fotos: [], fotos_pendentes: false },
+    { id: 'publicacao', fotos_pendentes: true }]) {
+    const a = ambienteApiFotos({ requisitar: async () => ({ ok: true, dados }) });
+    await assert.rejects(a.api.retomarFotos('publicacao'), (e) => e.codigo === 'INVALID_RESPONSE');
+    await assert.rejects(a.api.finalizarFotosIniciais('publicacao'), (e) => e.codigo === 'INVALID_RESPONSE');
+  }
+});
+
+test('remontagem de efeitos em StrictMode cria um sinal utilizável sem reviver operações antigas', () => {
+  let efeito;
+  const ref = { current: new AbortController() };
+  const api = carregar('hooks/useSessaoFotos.ts', {
+    react: { useRef: () => ref, useEffect: (fn) => { efeito = fn; } },
+    '@/modules/autenticacao/services/supabaseClient': { supabase: { auth: {
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+    } } },
+  });
+  const obter = api.useSessaoFotos();
+  const limpar = efeito();
+  const antigo = obter();
+  limpar();
+  const limparNovo = efeito();
+  assert.equal(antigo.aborted, true);
+  assert.equal(obter().aborted, false);
+  limparNovo();
+});
+
 test('foto inválida pode ser corrigida após rejeição', () => {
   const erro = new FotoPublicacaoError(
     'Foto inválida',
@@ -463,7 +739,7 @@ test('nova rejeição não descarta uma operação anteriormente incerta', () =>
   );
 });
 
-function ambienteEdicao(modo) {
+function ambienteEdicao(modo, opcoes = {}) {
   const estados = [];
   const refs = [];
 
@@ -471,10 +747,12 @@ function ambienteEdicao(modo) {
   let indiceRef = 0;
 
   const envios = [];
-  const persistidas = [];
+  const persistidas = [...(opcoes.fotos ?? [])];
+  let finalizacoes = 0;
 
   let salvamentos = 0;
   let falhouUmaVez = false;
+  let efeitoIniciado = false;
 
   const vazias = () => ({
     removidas: [],
@@ -526,6 +804,14 @@ function ambienteEdicao(modo) {
       );
     },
 
+    useSessaoFotos: () => () => new AbortController().signal,
+    useEffect: (fn) => { if (!efeitoIniciado) { efeitoIniciado = true; fn(); } },
+    retomarFotos: async () => {
+      if (opcoes.retomar) await opcoes.retomar();
+      return { fotos: [...persistidas], fotos_versao: 1, fotos_pendentes: opcoes.pendente === true };
+    },
+    finalizarFotosIniciais: async () => { finalizacoes++; },
+    FotoPublicacaoError,
     useContext: () => false,
     VisualEdicaoOfertaContext: {},
 
@@ -678,7 +964,8 @@ function ambienteEdicao(modo) {
 
     return contexto.exports.alvo({
       publicacaoId: 'publicacao-teste',
-      fotosIniciais: [],
+      fotosIniciais: opcoes.fotos ?? [],
+      fotosPendentes: opcoes.pendente,
       titulo: 'Editar publicação',
       subtitulo: '',
       alterado: true,
@@ -736,6 +1023,7 @@ function ambienteEdicao(modo) {
         no.tipo === 'AppButton' &&
         [
           'Salvar alterações',
+          'Tentar carregar fotos',
           'Tentar concluir alterações',
         ].includes(no.props.title),
     );
@@ -785,11 +1073,14 @@ function ambienteEdicao(modo) {
     envios,
     persistidas,
     totalSalvamentos: () => salvamentos,
+    totalFinalizacoes: () => finalizacoes,
   };
 }
 
 test('edição permite corrigir foto rejeitada sem reenviar dados ou fotos confirmadas', async () => {
   const ambiente = ambienteEdicao('rejeitada');
+  ambiente.editor();
+  await drenar();
 
   ambiente.editor().onChange({
     ...ambiente.vazias(),
@@ -842,6 +1133,8 @@ test('edição permite corrigir foto rejeitada sem reenviar dados ou fotos confi
 
 test('edição reconcilia upload persistido sem resposta usando a mesma chave', async () => {
   const ambiente = ambienteEdicao('incerta');
+  ambiente.editor();
+  await drenar();
 
   ambiente.editor().onChange({
     ...ambiente.vazias(),
@@ -878,6 +1171,35 @@ test('edição reconcilia upload persistido sem resposta usando a mesma chave', 
     ambiente.envios,
     ['foto-incerta', 'foto-incerta'],
   );
+});
+
+test('editor recupera publicação interrompida e finaliza com as fotos salvas sem novo upload', async () => {
+  const a = ambienteEdicao('normal', { pendente: true,
+    fotos: [{ id: 'foto-salva', publicacao_id: 'publicacao-teste', ordem: 1 }] });
+  assert.equal(a.editor().desabilitado, true);
+  await drenar();
+  assert.equal(a.editor().desabilitado, false);
+  await a.salvar();
+  assert.equal(a.concluido(), true);
+  assert.equal(a.totalFinalizacoes(), 1);
+  assert.equal(a.envios.length, 0);
+  assert.equal(a.persistidas.length, 1);
+});
+
+test('falha na retomada libera botão de nova consulta e exige revisão antes de salvar', async () => {
+  let consultas = 0;
+  const a = ambienteEdicao('normal', { retomar: async () => {
+    if (++consultas === 1) throw new Error('Timeout');
+  } });
+  a.editor();
+  await drenar();
+  assert.equal(a.editor().desabilitado, true);
+  await a.salvar(); // nova consulta; ainda não salva dados
+  assert.equal(a.totalSalvamentos(), 0);
+  assert.equal(a.editor().desabilitado, false);
+  await a.salvar();
+  assert.equal(a.totalSalvamentos(), 1);
+  assert.equal(a.concluido(), true);
 });
 
 function ambienteCarregamentoFoto(opcoes = {}) {

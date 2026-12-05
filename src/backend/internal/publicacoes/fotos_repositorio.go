@@ -390,7 +390,7 @@ func (r *RepositorioPostgres) buscarFotoVisivel(
 				p.usuario_id = solicitante.id
 
 				OR (
-					p.status = 'ATIVA'
+					p.status = 'ATIVA' AND NOT p.fotos_pendentes
 
 					AND (
 						ca.publicacao_id IS NULL

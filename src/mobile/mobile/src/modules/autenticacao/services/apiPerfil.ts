@@ -49,6 +49,7 @@ export async function requisitar<T>(
       ...opcoes,
       headers: {
         'Content-Type': 'application/json',
+        ...opcoes.headers,
         Authorization: `Bearer ${token}`,
       },
     });
@@ -56,6 +57,8 @@ export async function requisitar<T>(
     // Falha de rede: nenhuma resposta do servidor. Não expõe o endereço da API.
     return { ok: false, erro: { tipo: 'conexao' } };
   }
+
+  if (opcoes.signal?.aborted) return { ok: false, erro: { tipo: 'conexao' } };
 
   if (resposta.status === 401) {
     // Backend rejeitou o token: encerra a sessão para bloquear rotas privadas.

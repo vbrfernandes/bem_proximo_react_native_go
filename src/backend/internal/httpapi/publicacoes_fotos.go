@@ -77,6 +77,8 @@ func RegisterPublicacoesFotosRoutes(
 		Authenticate(verificador),
 	)
 
+	registrarRecuperacaoFotos(protegidas, servico)
+
 	limiteUploads := make(
 		chan struct{},
 		maxUploadsFotosSimultaneos,
@@ -137,7 +139,10 @@ func operarFotoPublicacao(
 			return
 		}
 
-		ctx := c.Request.Context()
+		ctx, ok := contextoFotoHTTP(c)
+		if !ok {
+			return
+		}
 
 		publicacaoID := c.Param("id")
 		fotoID := c.Param("fotoId")
@@ -457,6 +462,10 @@ func respostaErroFoto(
 	err error,
 ) {
 	switch {
+	case errors.Is(err, publicacoes.ErrSessaoFotoConflito):
+		WriteError(c, http.StatusConflict, "PHOTO_SESSION_CONFLICT", err.Error(), nil)
+	case errors.Is(err, publicacoes.ErrOperacaoFotoRejeitada):
+		WriteError(c, http.StatusConflict, "PHOTO_OPERATION_REJECTED", err.Error(), nil)
 
 	case errors.Is(err, publicacoes.ErrChaveFotoConflito):
 		WriteError(

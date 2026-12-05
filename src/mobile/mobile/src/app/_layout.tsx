@@ -1,17 +1,21 @@
-import { router, Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { router, Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
 
-import { SessaoProvider, useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
-import { UI } from '@/styles/tokens';
+import {
+  SessaoProvider,
+  useSessao,
+} from "@/modules/autenticacao/contexts/SessaoContext";
+import { LocalizacaoProvider } from "@/modules/localizacao/LocalizacaoContext";
+import { UI } from "@/styles/tokens";
 
 function Navegacao() {
   const { sessao, carregando, sessaoEncerrada } = useSessao();
 
   useEffect(() => {
-    if (!carregando && sessaoEncerrada) router.replace('/autenticacao/login');
+    if (!carregando && sessaoEncerrada) router.replace("/autenticacao/login");
   }, [carregando, sessaoEncerrada]);
   useEffect(() => {
     if (!carregando) void SplashScreen.hideAsync();
@@ -19,18 +23,27 @@ function Navegacao() {
 
   if (carregando) {
     return (
-      <View style={{ flex: 1, backgroundColor: UI.background, justifyContent: 'center' }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: UI.background,
+          justifyContent: "center",
+        }}
+      >
         <ActivityIndicator size="large" color={UI.teal} />
       </View>
     );
   }
 
   return (
-    <Stack screenOptions={{
-      headerShown: false,
-      contentStyle: { backgroundColor: UI.background },
-    }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: UI.background },
+      }}
+    >
       <Stack.Screen name="index" />
+      <Stack.Screen name="documentos/[tipo]" />
       <Stack.Screen name="autenticacao/recuperar-senha" />
       <Stack.Protected guard={!sessao}>
         <Stack.Screen name="boas-vindas" />
@@ -42,6 +55,7 @@ function Navegacao() {
       </Stack.Protected>
       <Stack.Protected guard={!!sessao}>
         <Stack.Screen name="principal" />
+        <Stack.Screen name="autenticacao/permissao-localizacao" />
         <Stack.Screen name="perfil" />
         <Stack.Screen name="conversa/[id]" />
         <Stack.Screen name="publicacao" />
@@ -53,7 +67,6 @@ function Navegacao() {
         <Stack.Screen name="doacoes/[id]/confirmar" />
         <Stack.Screen name="doacao" />
       </Stack.Protected>
-
     </Stack>
   );
 }
@@ -61,8 +74,10 @@ function Navegacao() {
 export default function RootLayout() {
   return (
     <SessaoProvider>
-      <StatusBar style="dark" />
-      <Navegacao />
+      <LocalizacaoProvider>
+        <StatusBar style="dark" />
+        <Navegacao />
+      </LocalizacaoProvider>
     </SessaoProvider>
   );
 }

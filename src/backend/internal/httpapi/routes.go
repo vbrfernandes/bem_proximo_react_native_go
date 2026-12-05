@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -34,7 +35,10 @@ func NewRouter(database, authService healthPinger) *gin.Engine {
 		panic("database and auth service are required for the health route")
 	}
 	router := gin.New()
-	router.Use(gin.Logger(), recoverErrors())
+	router.Use(gin.LoggerWithFormatter(func(p gin.LogFormatterParams) string {
+		path := p.Request.URL.Path
+		return fmt.Sprintf("%s %s %d %s\n", p.Method, path, p.StatusCode, p.Latency)
+	}), recoverErrors())
 	router.NoRoute(func(c *gin.Context) {
 		WriteError(c, http.StatusNotFound, "NOT_FOUND", "Recurso não encontrado.", nil)
 	})
@@ -105,22 +109,27 @@ func health(database, authService healthPinger) gin.HandlerFunc {
 }
 
 func authFailure(err error) (reason, message string) {
-	if errors.Is(err, auth.ErrInvalidAPIKey) {
-		return "invalid_api_key", "Chave publicável do Supabase Auth rejeitada."
-	}
-	if errors.Is(err, auth.ErrAuthUnavailable) {
-		return "service_unavailable", "Supabase Auth indisponível."
-	}
-	if errors.Is(err, auth.ErrUnexpectedAuthResponse) {
-		return "unexpected_response", "Supabase Auth retornou uma resposta inesperada."
-	}
 	if errors.Is(err, context.DeadlineExceeded) {
 		return "timeout", "Tempo esgotado ao consultar o Supabase Auth."
 	}
+
 	var networkError net.Error
 	if errors.As(err, &networkError) && networkError.Timeout() {
 		return "timeout", "Tempo esgotado ao consultar o Supabase Auth."
 	}
+
+	if errors.Is(err, auth.ErrInvalidAPIKey) {
+		return "invalid_api_key", "Chave publicável do Supabase Auth rejeitada."
+	}
+
+	if errors.Is(err, auth.ErrAuthUnavailable) {
+		return "service_unavailable", "Supabase Auth indisponível."
+	}
+
+	if errors.Is(err, auth.ErrUnexpectedAuthResponse) {
+		return "unexpected_response", "Supabase Auth retornou uma resposta inesperada."
+	}
+
 	return "connection_failed", "Não foi possível consultar o Supabase Auth."
 }
 

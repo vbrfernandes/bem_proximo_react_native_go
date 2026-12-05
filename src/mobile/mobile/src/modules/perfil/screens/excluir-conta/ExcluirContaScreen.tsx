@@ -45,6 +45,7 @@ export default function ExcluirContaScreen() {
 
 
   const podeConfirmar =
+    EXCLUSAO_REAL_HABILITADA &&
     senha.trim().length > 0 &&
     confirmado &&
     !verificando &&
@@ -98,8 +99,9 @@ export default function ExcluirContaScreen() {
   }
 
   async function solicitarExclusao() {
-    if (!podeConfirmar) return;
-
+    if (!EXCLUSAO_REAL_HABILITADA || !podeConfirmar) {
+      return;
+    }
     setVerificando(true);
     setErroSenha(undefined);
     setAviso(null);
@@ -137,15 +139,7 @@ export default function ExcluirContaScreen() {
         return;
       }
 
-      // Bloqueio para desenvolvimento.
-      // Nenhuma requisição DELETE é enviada neste modo.
-      if (!EXCLUSAO_REAL_HABILITADA) {
-        setAviso(
-          'Senha confirmada com sucesso. ' +
-          'A exclusão da conta permanece desativada nesta etapa.',
-        );
-        return;
-      }
+
 
       // Confirmação final antes de uma ação destrutiva.
       Alert.alert(
@@ -240,61 +234,69 @@ export default function ExcluirContaScreen() {
               </Text>
 
               <Text style={styles.subtitle}>
-                Esta ação não pode ser desfeita. Suas publicações
-                ativas deixarão de aparecer e você perderá o
-                acesso ao histórico.
+                {EXCLUSAO_REAL_HABILITADA
+                  ? 'Esta ação não pode ser desfeita. Suas publicações ativas deixarão de aparecer e você perderá o acesso ao histórico.'
+                  : 'A exclusão de conta não está habilitada neste ambiente.'}
               </Text>
             </View>
 
             {/* Confirmação de identidade */}
-            <View style={styles.form}>
+            {EXCLUSAO_REAL_HABILITADA && (
+              <View style={styles.form}>
+                <AuthField
+                  kind="password"
+                  placeholder="Digite sua senha para confirmar"
+                  passwordAutoComplete="current-password"
+                  value={senha}
+                  error={erroSenha}
+                  editable={!verificando && !excluindo}
+                  onChangeText={(valor) => {
+                    setSenha(valor);
+                    setErroSenha(undefined);
+                    setAviso(null);
+                  }}
+                />
 
-              <AuthField
-                kind="password"
-                placeholder="Digite sua senha para confirmar"
-                passwordAutoComplete="current-password"
-                value={senha}
-                error={erroSenha}
-                onChangeText={(valor) => {
-                  setSenha(valor);
-                  setErroSenha(undefined);
-                  setAviso(null);
-                }}
-              />
-
-
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityLabel="Entendo que esta ação é permanente"
-                accessibilityState={{ checked: confirmado }}
-                onPress={() => {
-                  setConfirmado((atual) => !atual);
-                  setAviso(null);
-                }}
-                style={styles.checkboxRow}
-              >
-                <View
-                  style={[
-                    styles.checkbox,
-                    confirmado && styles.checkboxChecked,
-                  ]}
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityLabel="Entendo que esta ação é permanente"
+                  accessibilityState={{
+                    checked: confirmado,
+                    disabled: verificando || excluindo,
+                  }}
+                  disabled={verificando || excluindo}
+                  onPress={() => {
+                    setConfirmado((atual) => !atual);
+                    setAviso(null);
+                  }}
+                  style={styles.checkboxRow}
                 >
-                  {confirmado && (
-                    <Text style={styles.checkboxMark}>✓</Text>
-                  )}
-                </View>
+                  <View
+                    style={[
+                      styles.checkbox,
+                      confirmado && styles.checkboxChecked,
+                    ]}
+                  >
+                    {confirmado && (
+                      <Text style={styles.checkboxMark}>✓</Text>
+                    )}
+                  </View>
 
-                <Text style={styles.checkboxLabel}>
-                  Entendo que esta ação é permanente
-                </Text>
-              </Pressable>
+                  <Text style={styles.checkboxLabel}>
+                    Entendo que esta ação é permanente
+                  </Text>
+                </Pressable>
 
-              {aviso && (
-                <Text style={styles.infoText} accessibilityRole="alert">
-                  {aviso}
-                </Text>
-              )}
-            </View>
+                {aviso && (
+                  <Text
+                    style={styles.infoText}
+                    accessibilityRole="alert"
+                  >
+                    {aviso}
+                  </Text>
+                )}
+              </View>
+            )}
 
             {/* Ações */}
             <View style={styles.actions}>

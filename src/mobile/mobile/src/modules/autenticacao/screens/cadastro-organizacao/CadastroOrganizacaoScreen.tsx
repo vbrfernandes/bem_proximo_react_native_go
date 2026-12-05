@@ -46,6 +46,7 @@ import {
   validarTexto,
 } from '@/modules/autenticacao/utils/validacoes';
 import { useBuscaCep } from '@/modules/enderecos/hooks/useBuscaCep';
+import { formatarCEP } from '@/modules/enderecos/utils/endereco';
 
 import { UI } from '@/styles/tokens';
 
@@ -547,45 +548,55 @@ export default function CadastroOrganizacaoScreen() {
 
               {/* Termos */}
               <View>
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityLabel="Aceitar os termos de uso e política de privacidade"
-                  accessibilityState={{
-                    checked: aceitouTermos,
-                  }}
-                  onPress={() => {
-                    setAceitouTermos((anterior) => !anterior);
-                    setErros((anterior) => ({
-                      ...anterior,
-                      termos: undefined,
-                    }));
-                  }}
-                  style={styles.termsRow}
-                >
-                  <View
-                    style={[
-                      styles.checkbox,
-                      aceitouTermos && styles.checkboxChecked,
-                    ]}
+                <View style={styles.termsRow}>
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityLabel="Aceitar os termos de uso e política de privacidade"
+                    accessibilityState={{
+                      checked: aceitouTermos,
+                    }}
+                    onPress={() => {
+                      setAceitouTermos((anterior) => !anterior);
+                      setErros((anterior) => ({
+                        ...anterior,
+                        termos: undefined,
+                      }));
+                    }}
+                    hitSlop={12}
                   >
-                    {aceitouTermos && (
-                      <Text style={styles.checkmark}>
-                        ✓
-                      </Text>
-                    )}
-                  </View>
+                    <View
+                      style={[
+                        styles.checkbox,
+                        aceitouTermos && styles.checkboxChecked,
+                      ]}
+                    >
+                      {aceitouTermos && (
+                        <Text style={styles.checkmark}>
+                          ✓
+                        </Text>
+                      )}
+                    </View>
+                  </Pressable>
 
                   <Text style={styles.termsText}>
                     Aceito os{' '}
-                    <Text style={styles.termsBold}>
+                    <Text
+                      style={styles.termsBold}
+                      accessibilityRole="link"
+                      onPress={() => router.push('/documentos/termos')}
+                    >
                       termos de uso
                     </Text>{' '}
                     e a{' '}
-                    <Text style={styles.termsBold}>
+                    <Text
+                      style={styles.termsBold}
+                      accessibilityRole="link"
+                      onPress={() => router.push('/documentos/privacidade')}
+                    >
                       política de privacidade
                     </Text>
                   </Text>
-                </Pressable>
+                </View>
 
                 {erros.termos && (
                   <Text style={styles.errorText}>
@@ -648,7 +659,7 @@ export default function CadastroOrganizacaoScreen() {
                       style={({ pressed }) => [
                         styles.typeOption,
                         tipo === opcao.id &&
-                          styles.typeOptionSelected,
+                        styles.typeOptionSelected,
                         pressed && styles.pressed,
                       ]}
                     >
@@ -684,13 +695,20 @@ export default function CadastroOrganizacaoScreen() {
                         maxLength={campo.maximo}
                         value={rascunhoEndereco[campo.chave]}
                         onChangeText={(valor) => {
+                          const valorTratado =
+                            campo.chave === 'cep' ? formatarCEP(valor) : valor;
+
                           setRascunhoEndereco((anterior) => ({
                             ...anterior,
-                            [campo.chave]: valor,
+                            [campo.chave]: valorTratado,
                           }));
+
                           if (campo.chave === 'cep') {
-                            buscaCep.aoDigitarCep(valor);
+                            buscaCep.aoDigitarCep(valorTratado, rascunhoEndereco.cep);
+                          } else {
+                            buscaCep.aoEditarCampo(campo.chave);
                           }
+
                           setErroModal('');
                         }}
                       />

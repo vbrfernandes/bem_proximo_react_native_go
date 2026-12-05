@@ -1,60 +1,31 @@
+import { SymbolView } from "expo-symbols";
+import { router } from "expo-router";
+import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
 
-import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { ScrollView, Text, View } from "react-native";
 
-import {
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppButton } from "@/components/ui/AppButton";
+import { UI } from "@/styles/tokens";
 
-import { AppButton } from '@/components/ui/AppButton';
-import { UI } from '@/styles/tokens';
-
-import { styles } from './permissao-localizacao.styles';
-
-type EstadoLocalizacao =
-  | 'inicial'
-  | 'pendente-integracao'
-  | 'ignorada';
+import { styles } from "./permissao-localizacao.styles";
 
 export default function PermissaoLocalizacaoScreen() {
-  const [estado, setEstado] =
-    useState<EstadoLocalizacao>('inicial');
-
-  function permitirLocalizacao() {
-    // TODO: integrar a solicitação de permissão
-    // usando o serviço de localização do aplicativo.
-    //
-    // Nenhuma permissão é solicitada nesta versão.
-    // Nenhuma coordenada é coletada.
-
-    setEstado('pendente-integracao');
+  const { alterarUso, erro, salvando, carregando } = useLocalizacao();
+  async function permitirLocalizacao() {
+    if (await alterarUso(true)) router.replace("/principal");
   }
-
-  function continuarSemLocalizacao() {
-    // A localização é opcional.
-    // TODO: conectar ao fluxo principal quando
-    // a rota de destino estiver disponível.
-    //
-    // A escolha é apenas local nesta etapa.
-
-    setEstado('ignorada');
+  async function continuarSemLocalizacao() {
+    await alterarUso(false);
+    router.replace("/principal");
   }
-
-  const mensagemFeedback =
-    estado === 'pendente-integracao'
-      ? 'A solicitação de localização ainda não está integrada. Nenhuma permissão foi solicitada.'
-      : estado === 'ignorada'
-        ? 'Você escolheu continuar sem compartilhar sua localização. A navegação para a próxima etapa será integrada posteriormente.'
-        : null;
+  const mensagemFeedback = erro;
 
   return (
     <SafeAreaView
       style={styles.safeArea}
-      edges={['top', 'bottom', 'left', 'right']}
+      edges={["top", "bottom", "left", "right"]}
     >
       <ScrollView
         style={styles.scroll}
@@ -64,14 +35,13 @@ export default function PermissaoLocalizacaoScreen() {
         <View style={styles.content}>
           {/* Conteúdo principal */}
           <View style={styles.main}>
-
             {/* Ícone de localização */}
             <View style={styles.iconCircle}>
               <SymbolView
                 name={{
-                  ios: 'mappin',
-                  android: 'location_on',
-                  web: 'location_on',
+                  ios: "mappin",
+                  android: "location_on",
+                  web: "location_on",
                 }}
                 size={55}
                 tintColor={UI.teal}
@@ -80,37 +50,34 @@ export default function PermissaoLocalizacaoScreen() {
 
             {/* Título */}
             <Text style={styles.title}>
-              Encontre doações{'\n'}perto de você
+              Encontre doações{"\n"}perto de você
             </Text>
 
             {/* Explicação */}
             <Text style={styles.description}>
-              Usamos sua localização apenas para
-              mostrar necessidades, ofertas e
-              campanhas próximas. O uso é opcional
-              e depende da sua autorização.
+              Usamos sua localização apenas para mostrar necessidades, ofertas e
+              campanhas próximas. O uso é opcional e depende da sua autorização.
+              A posição é enviada à API do Bem Próximo para calcular distâncias;
+              não é incluída no mapa externo.
             </Text>
 
             {/* Informação de privacidade */}
             <View style={styles.informationCard}>
               <SymbolView
                 name={{
-                  ios: 'shield',
-                  android: 'shield',
-                  web: 'shield',
+                  ios: "shield",
+                  android: "shield",
+                  web: "shield",
                 }}
                 size={30}
                 tintColor={UI.teal}
               />
 
               <View style={styles.informationContent}>
-                <Text style={styles.informationTitle}>
-                  Você no controle
-                </Text>
+                <Text style={styles.informationTitle}>Você no controle</Text>
 
                 <Text style={styles.informationDescription}>
-                  Dá para desativar a localização
-                  quando quiser, em Privacidade.
+                  Dá para desativar a localização quando quiser, em Privacidade.
                 </Text>
               </View>
             </View>
@@ -121,9 +88,7 @@ export default function PermissaoLocalizacaoScreen() {
                 style={styles.feedbackCard}
                 accessibilityLiveRegion="polite"
               >
-                <Text style={styles.feedbackText}>
-                  {mensagemFeedback}
-                </Text>
+                <Text style={styles.feedbackText}>{mensagemFeedback}</Text>
               </View>
             ) : null}
           </View>
@@ -132,13 +97,15 @@ export default function PermissaoLocalizacaoScreen() {
           <View style={styles.footer}>
             <AppButton
               title="Permitir localização"
-              onPress={permitirLocalizacao}
+              onPress={() => void permitirLocalizacao()}
+              disabled={salvando || carregando}
             />
 
             <AppButton
               title="Agora não"
               variant="outline"
-              onPress={continuarSemLocalizacao}
+              onPress={() => void continuarSemLocalizacao()}
+              disabled={salvando || carregando}
             />
           </View>
         </View>

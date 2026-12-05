@@ -23,6 +23,7 @@ export interface OpcoesFiltros {
   prioridade: "Todas" | PrioridadeOportunidades;
   local: string;
   ordem: OrdemExplorar;
+  raioMetros?: number;
 }
 
 interface Props {
@@ -72,6 +73,7 @@ const opcoesPrioridade = [
 
 const opcoesOrdem: { id: OrdemExplorar; label: string }[] = [
   { id: "recentes", label: "Mais recentes" },
+  { id: "proximidade", label: "Mais próximos" },
   { id: "prioridade", label: "Maior prioridade" },
   { id: "titulo", label: "Nome A–Z" },
 ];
@@ -249,10 +251,22 @@ function PainelFiltros({ filtros, onFechar, onAplicar, onLimpar }: Props) {
             />
 
             <Text style={styles.ajuda}>
-              Filtro por raio e proximidade exigem localização real (#220);
-              distâncias simuladas não são utilizadas.
+              Raio e proximidade usam a localização autorizada e pontos
+              públicos. Sem GPS, a busca por bairro ou cidade continua
+              disponível.
             </Text>
 
+            <Text style={styles.label}>RAIO</Text>
+            <View style={styles.opcoes}>
+              {[5000, 10000, 20000, 50000, 100000, 200000].map((raio) =>
+                opcao(`${raio / 1000} km`, rascunho.raioMetros === raio, () =>
+                  atualizar("raioMetros", raio),
+                ),
+              )}
+              {opcao("Sem limite", !rascunho.raioMetros, () =>
+                atualizar("raioMetros", undefined),
+              )}
+            </View>
             <Text style={styles.label}>ORDENAR POR</Text>
             <View style={styles.opcoes}>
               {opcoesOrdem.map((item) =>

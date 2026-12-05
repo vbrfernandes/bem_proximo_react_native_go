@@ -12,6 +12,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+var ErrSemConsentimento = errors.New("localização não autorizada")
+
 var ErrNaoEncontrada = errors.New("oportunidade não encontrada")
 
 type Item struct {
@@ -29,20 +31,23 @@ type Item struct {
 }
 
 type Oportunidade struct {
-	ID            string         `json:"id"`
-	Tipo          string         `json:"tipo"`
-	Titulo        string         `json:"titulo"`
-	Descricao     string         `json:"descricao"`
-	Categoria     string         `json:"categoria"`
-	Local         string         `json:"local"`
-	Status        string         `json:"status"`
-	Quantidade    int            `json:"quantidade"`
-	Prioridade    *string        `json:"prioridade,omitempty"`
-	InstituicaoID *string        `json:"instituicao_id,omitempty"`
-	CriadoEm      time.Time      `json:"criado_em"`
-	Itens         []Item         `json:"itens"`
-	AutorPublico  string         `json:"autor_publico,omitempty"`
-	Campanha      *DadosCampanha `json:"campanha,omitempty"`
+	Latitude        *float64       `json:"latitude,omitempty"`
+	Longitude       *float64       `json:"longitude,omitempty"`
+	DistanciaMetros *float64       `json:"distancia_metros,omitempty"`
+	ID              string         `json:"id"`
+	Tipo            string         `json:"tipo"`
+	Titulo          string         `json:"titulo"`
+	Descricao       string         `json:"descricao"`
+	Categoria       string         `json:"categoria"`
+	Local           string         `json:"local"`
+	Status          string         `json:"status"`
+	Quantidade      int            `json:"quantidade"`
+	Prioridade      *string        `json:"prioridade,omitempty"`
+	InstituicaoID   *string        `json:"instituicao_id,omitempty"`
+	CriadoEm        time.Time      `json:"criado_em"`
+	Itens           []Item         `json:"itens"`
+	AutorPublico    string         `json:"autor_publico,omitempty"`
+	Campanha        *DadosCampanha `json:"campanha,omitempty"`
 }
 
 type DadosCampanha struct {
@@ -59,14 +64,19 @@ type Pagina struct {
 }
 
 type Filtros struct {
-	Tipo        string
-	Busca       string
-	Categoria   string
-	Prioridade  string
-	Localizacao string
-	Ordem       string
-	Pagina      int
-	Limite      int
+	Latitude        *float64
+	Longitude       *float64
+	DistanciaMaxima *float64
+	SomenteMapa     bool
+	UsuarioID       string
+	Tipo            string
+	Busca           string
+	Categoria       string
+	Prioridade      string
+	Localizacao     string
+	Ordem           string
+	Pagina          int
+	Limite          int
 }
 
 type Repositorio struct{ pool *pgxpool.Pool }
@@ -80,9 +90,22 @@ func NovoRepositorio(pool *pgxpool.Pool) *Repositorio {
 
 // Exibe somente publicações ATIVAS de contas ATIVAS e instituições ATIVAS.
 // Endereço completo, documentos, telefones e dados de responsáveis não entram na consulta.
-// A API não expõe distâncias fictícias; proximidade será tratada na #220.
+// Distâncias são calculadas exclusivamente até coordenadas publicáveis.
 const consultaBase = `
-WITH oportunidades AS (
+WITH pontos AS (
+ SELECT e.id,
+ -- Grade estável de 0,02° (aprox. 2 km); todas as consultas usam o mesmo ponto
+ -- público, impedindo recuperação da posição privada por triangulação de distâncias.
+ CASE WHEN pref.aparecer_mapa AND e.latitude IS NOT NULL AND e.longitude IS NOT NULL THEN
+  CASE WHEN cj.usuario_id IS NOT NULL THEN e.latitude::double precision
+   ELSE LEAST(89.99,GREATEST(-89.99,(floor(e.latitude::double precision/0.02)+0.5)*0.02)) END END AS latitude,
+ CASE WHEN pref.aparecer_mapa AND e.latitude IS NOT NULL AND e.longitude IS NOT NULL THEN
+  CASE WHEN cj.usuario_id IS NOT NULL THEN e.longitude::double precision
+   ELSE LEAST(179.99,GREATEST(-179.99,(floor(e.longitude::double precision/0.02)+0.5)*0.02)) END END AS longitude
+ FROM public.endereco e
+ LEFT JOIN public.preferencia_localizacao pref ON pref.usuario_id=e.usuario_id
+ LEFT JOIN public.usuario_cnpj cj ON cj.usuario_id=e.usuario_id
+), oportunidades AS (
  SELECT
   p.id::text AS id,
   CASE WHEN n.publicacao_id IS NOT NULL THEN 'pedido'
@@ -119,10 +142,11 @@ WITH oportunidades AS (
     JOIN public.item it ON it.id = ip.item_id
     JOIN public.categoria cat ON cat.id = it.categoria_id
     WHERE ip.publicacao_id=p.id
-  ), '[]'::jsonb) AS itens
+  ), '[]'::jsonb) AS itens, ponto.latitude, ponto.longitude
  FROM public.publicacao p
  JOIN public.usuario u ON u.id=p.usuario_id AND u.status='ATIVA'
  LEFT JOIN public.endereco e ON e.id=p.endereco_id AND e.usuario_id=p.usuario_id
+ LEFT JOIN pontos ponto ON ponto.id=e.id
  LEFT JOIN public.necessidade n ON n.publicacao_id=p.id
  LEFT JOIN public.oferta o ON o.publicacao_id=p.id
  LEFT JOIN public.campanha ca ON ca.publicacao_id=p.id
@@ -138,24 +162,31 @@ WITH oportunidades AS (
   i.tipo_instituicao::text,
   COALESCE(TRIM(CONCAT_WS(', ', NULLIF(e.bairro,''), NULLIF(e.cidade,''), NULLIF(e.estado,''))), '')::text,
   'ATIVA'::text, 0::int, NULL::text, i.usuario_cnpj_id::text, u.criado_em,
-  '[]'::jsonb
+  '[]'::jsonb, ponto.latitude, ponto.longitude
  FROM public.instituicao i
  JOIN public.usuario u ON u.id=i.usuario_cnpj_id AND u.status='ATIVA'
  JOIN public.usuario_cnpj cj ON cj.usuario_id=i.usuario_cnpj_id
  LEFT JOIN LATERAL (
-  SELECT bairro,cidade,estado FROM public.endereco
+  SELECT id,bairro,cidade,estado FROM public.endereco
   WHERE usuario_id=i.usuario_cnpj_id
   ORDER BY principal DESC, (cep IS NULL) ASC, criado_em ASC, id ASC LIMIT 1
  ) e ON TRUE
+ LEFT JOIN pontos ponto ON ponto.id=e.id
 )
 `
 
-const campos = "id,tipo,titulo,descricao,categoria,local,status,quantidade,prioridade,instituicao_id,criado_em,itens"
+const campos = "id,tipo,titulo,descricao,categoria,local,status,quantidade,prioridade,instituicao_id,criado_em,itens,latitude,longitude"
 
-func lerOportunidade(rows pgx.Rows) (Oportunidade, error) {
+func lerOportunidade(rows pgx.Rows) (Oportunidade, error) { return lerComDistancia(rows, false) }
+
+func lerComDistancia(rows pgx.Rows, distancia bool) (Oportunidade, error) {
 	var o Oportunidade
 	var raw []byte
-	err := rows.Scan(&o.ID, &o.Tipo, &o.Titulo, &o.Descricao, &o.Categoria, &o.Local, &o.Status, &o.Quantidade, &o.Prioridade, &o.InstituicaoID, &o.CriadoEm, &raw)
+	destinos := []any{&o.ID, &o.Tipo, &o.Titulo, &o.Descricao, &o.Categoria, &o.Local, &o.Status, &o.Quantidade, &o.Prioridade, &o.InstituicaoID, &o.CriadoEm, &raw, &o.Latitude, &o.Longitude}
+	if distancia {
+		destinos = append(destinos, &o.DistanciaMetros)
+	}
+	err := rows.Scan(destinos...)
 	if err != nil {
 		return o, err
 	}
@@ -169,14 +200,31 @@ func lerOportunidade(rows pgx.Rows) (Oportunidade, error) {
 }
 
 func (r *Repositorio) Listar(ctx context.Context, f Filtros) (Pagina, error) {
-	order := "criado_em DESC,id DESC"
+	if f.Latitude != nil {
+		var permitido bool
+		if err := r.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM public.preferencia_localizacao pref JOIN public.usuario u ON u.id=pref.usuario_id AND u.status='ATIVA' WHERE pref.usuario_id=$1::uuid AND pref.usar_localizacao)`, f.UsuarioID).Scan(&permitido); err != nil {
+			return Pagina{}, err
+		}
+		if !permitido {
+			return Pagina{}, ErrSemConsentimento
+		}
+	}
+	order := "criado_em DESC,id DESC,tipo ASC"
 	if f.Ordem == "titulo" {
-		order = "titulo ASC,id ASC"
+		order = "titulo ASC,id ASC,tipo ASC"
 	}
 	if f.Ordem == "prioridade" {
-		order = "CASE prioridade WHEN 'URGENTE' THEN 0 WHEN 'ALTA' THEN 1 WHEN 'MEDIA' THEN 2 WHEN 'BAIXA' THEN 3 ELSE 4 END ASC,criado_em DESC,id DESC"
+		order = "CASE prioridade WHEN 'URGENTE' THEN 0 WHEN 'ALTA' THEN 1 WHEN 'MEDIA' THEN 2 WHEN 'BAIXA' THEN 3 ELSE 4 END ASC,criado_em DESC,id DESC,tipo ASC"
 	}
-	query := consultaBase + " SELECT " + campos + ` FROM oportunidades
+	if f.Ordem == "proximidade" {
+		order = "distancia_metros ASC NULLS LAST,id ASC,tipo ASC"
+	}
+	query := consultaBase + `, medidas AS (SELECT *,
+ CASE WHEN $8::double precision IS NOT NULL AND latitude IS NOT NULL AND longitude IS NOT NULL THEN
+ extensions.ST_Distance(extensions.ST_SetSRID(extensions.ST_MakePoint(longitude,latitude),4326)::extensions.geography,
+ extensions.ST_SetSRID(extensions.ST_MakePoint($9::double precision,$8::double precision),4326)::extensions.geography)
+ END AS distancia_metros FROM oportunidades)
+ SELECT ` + campos + `,distancia_metros FROM medidas
  WHERE ($1='' OR tipo=$1)
   AND ($2='' OR titulo ILIKE '%'||$2||'%' ESCAPE '!' OR descricao ILIKE '%'||$2||'%' ESCAPE '!'
    OR categoria ILIKE '%'||$2||'%' ESCAPE '!' OR local ILIKE '%'||$2||'%' ESCAPE '!'
@@ -191,15 +239,17 @@ func (r *Repositorio) Listar(ctx context.Context, f Filtros) (Pagina, error) {
     ))
   AND ($4='' OR prioridade=$4)
   AND ($5='' OR local ILIKE '%'||$5||'%' ESCAPE '!')
+ AND (NOT $10::boolean OR (latitude IS NOT NULL AND longitude IS NOT NULL))
+ AND ($11::double precision IS NULL OR distancia_metros <= $11)
  ORDER BY ` + order + " LIMIT $6 OFFSET $7"
-	rows, err := r.pool.Query(ctx, query, f.Tipo, escaparBusca(strings.TrimSpace(f.Busca)), strings.TrimSpace(f.Categoria), f.Prioridade, escaparBusca(strings.TrimSpace(f.Localizacao)), f.Limite+1, (f.Pagina-1)*f.Limite)
+	rows, err := r.pool.Query(ctx, query, f.Tipo, escaparBusca(strings.TrimSpace(f.Busca)), strings.TrimSpace(f.Categoria), f.Prioridade, escaparBusca(strings.TrimSpace(f.Localizacao)), f.Limite+1, (f.Pagina-1)*f.Limite, f.Latitude, f.Longitude, f.SomenteMapa, f.DistanciaMaxima)
 	if err != nil {
 		return Pagina{}, fmt.Errorf("listar oportunidades: %w", err)
 	}
 	defer rows.Close()
 	out := Pagina{Dados: []Oportunidade{}, Pagina: f.Pagina, Limite: f.Limite}
 	for rows.Next() {
-		item, err := lerOportunidade(rows)
+		item, err := lerComDistancia(rows, true)
 		if err != nil {
 			return Pagina{}, fmt.Errorf("ler oportunidade: %w", err)
 		}

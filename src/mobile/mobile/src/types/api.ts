@@ -266,6 +266,18 @@ export interface ItemPublicacaoApi {
   tamanho?: string;
 }
 
+
+/** Metadados de uma foto persistida na API Go (#297). */
+export interface FotoPublicacaoApi {
+  id: string;
+  publicacao_id: string;
+  tipo_mime: 'image/jpeg' | 'image/png' | 'image/webp';
+  tamanho_bytes: number;
+  ordem: number;
+  criado_em: string;
+}
+
+
 /** Resposta do POST /publicacoes (201, ou 200 quando o mesmo id é reenviado). */
 export interface PublicacaoApi {
   id: string;
@@ -276,6 +288,7 @@ export interface PublicacaoApi {
   status: string;
   criado_em: string;
   itens: ItemPublicacaoApi[];
+  fotos?: FotoPublicacaoApi[];
   recorrente?: boolean;
   validade?: string;
   inicio?: string;

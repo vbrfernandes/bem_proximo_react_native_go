@@ -364,8 +364,22 @@ func buscar(ctx context.Context, db consultor, id string) (Publicacao, error) {
 		}
 		pub.Itens = append(pub.Itens, item)
 	}
+
 	if err := rows.Err(); err != nil {
 		return Publicacao{}, fmt.Errorf("percorrer itens: %w", err)
 	}
+
+	rows.Close()
+
+	pub.Fotos, err = listarFotos(ctx, db, id)
+
+	if err != nil {
+		return Publicacao{}, fmt.Errorf(
+			"consultar fotos da publicação: %w",
+			err,
+		)
+	}
+
 	return pub, nil
+
 }

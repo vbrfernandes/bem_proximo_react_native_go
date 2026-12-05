@@ -98,6 +98,7 @@ type Publicacao struct {
 	Status     string           `json:"status"`
 	CriadoEm   time.Time        `json:"criado_em"`
 	Itens      []ItemPublicacao `json:"itens"`
+	Fotos      []FotoPublicacao `json:"fotos"`
 
 	Recorrente   *bool      `json:"recorrente,omitempty"`
 	Validade     *time.Time `json:"validade,omitempty"`

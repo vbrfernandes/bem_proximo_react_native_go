@@ -150,6 +150,39 @@ func run() error {
 	httpapi.RegisterPublicacoesRoutes(router, verifier, servicoPublicacoes)
 	httpapi.RegisterPublicacoesPropriasRoutes(router, verifier, repoPublicacoes)
 
+	// Fotos de necessidades, ofertas e campanhas (#297).
+	var servicoFotos httpapi.ServicoPublicacoesFotos
+
+	if cfg.SupabaseSecretKey == "" {
+		log.Print(
+			"aviso: SUPABASE_SECRET_KEY ausente; " +
+				"fotos de publicações indisponíveis",
+		)
+	} else {
+		storageFotos, err := publicacoes.NovoStorageFotos(
+			cfg.SupabaseURL,
+			cfg.SupabaseSecretKey,
+		)
+
+		if err != nil {
+			return fmt.Errorf(
+				"configurar armazenamento de fotos: %w",
+				err,
+			)
+		}
+
+		servicoFotos = publicacoes.NovoServicoFotos(
+			repoPublicacoes,
+			storageFotos,
+		)
+	}
+
+	httpapi.RegisterPublicacoesFotosRoutes(
+		router,
+		verifier,
+		servicoFotos,
+	)
+
 	// Conversas e mensagens entre quem publicou e quem se interessou (#224).
 	servicoConversas := conversas.NovoServico(conversas.NovoRepositorioPostgres(pool))
 	httpapi.RegisterConversasRoutes(router, verifier, servicoConversas)

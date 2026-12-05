@@ -53,6 +53,10 @@ func TestIntegracaoPublicacoesPostgres(t *testing.T) {
 
 	t.Run("histórico privado fase A", func(t *testing.T) { testarHistorico(t, ctx, pool) })
 
+	t.Run("fotos de publicações", func(t *testing.T) {
+		testarFotosIntegracao(t, ctx, pool)
+	})
+
 	servico := NovoServico(NovoRepositorioPostgres(pool))
 
 	t.Run("consulta privada inclui situações e isola proprietários", func(t *testing.T) {

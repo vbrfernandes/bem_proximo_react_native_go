@@ -4,6 +4,7 @@ import type {
   NovaPublicacaoApi,
   PublicacaoApi,
   ItemPublicacaoApi,
+  FotoPublicacaoApi,
 } from "@/types/api";
 import type { Oportunidade } from "@/modules/oportunidades/types";
 export type StatusPublicacao =
@@ -24,6 +25,7 @@ type ResumoApi = {
   total_interessados: number;
   doacoes_vinculadas: boolean;
   doacoes_em_andamento: boolean;
+  fotos?: FotoPublicacaoApi[];
 };
 export type SituacaoHistorico = StatusPublicacao | "EM_ANDAMENTO";
 export type EventoPublicacao = {
@@ -121,6 +123,7 @@ function resumo(p: ResumoApi): PublicacaoPropria {
     quantidade: p.quantidade,
     criado_em: p.criado_em,
     itens: [],
+    fotos: p.fotos,
     resumo: `${t === "pedido" ? "Pedido" : t === "oferta" ? "Oferta" : "Campanha"} · ${p.quantidade} tipo(s) de item`,
     quantidadeTexto: "",
     enderecoId: null,
@@ -205,6 +208,7 @@ export async function buscarPropria(id: string): Promise<PublicacaoPropria> {
     historicoParcial: p.historico_parcial,
     descricao: p.descricao,
     itens: p.itens,
+    fotos: p.fotos,
     prioridade,
     enderecoId: p.endereco_id,
     recorrente: p.recorrente,

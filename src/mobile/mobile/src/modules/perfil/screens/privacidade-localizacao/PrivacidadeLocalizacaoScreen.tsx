@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
 import {
-  Alert,
   Image,
   Linking,
   Pressable,
@@ -116,13 +115,6 @@ export default function PrivacidadeLocalizacaoScreen() {
     else router.replace("/principal/perfil");
   }
 
-  function documentoIndisponivel(nome: string) {
-    Alert.alert(
-      nome,
-      "O documento ainda não está disponível no aplicativo. Nenhum link externo foi aberto.",
-    );
-  }
-
   return (
     <SafeAreaView
       style={styles.safeArea}
@@ -179,13 +171,13 @@ export default function PrivacidadeLocalizacaoScreen() {
               titulo="Termos de uso"
               descricao="Leia as regras da plataforma."
               icone={ICONES.termos}
-              aoAbrir={() => documentoIndisponivel("Termos de uso")}
+              aoAbrir={() => router.push('/documentos/termos')}
             />
             <Documento
               titulo="Política de privacidade"
               descricao="Veja como tratamos seus dados."
               icone={ICONES.privacidade}
-              aoAbrir={() => documentoIndisponivel("Política de privacidade")}
+              aoAbrir={() => router.push('/documentos/privacidade')}
             />
           </View>
 

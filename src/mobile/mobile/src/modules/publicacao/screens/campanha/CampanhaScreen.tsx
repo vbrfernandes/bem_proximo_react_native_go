@@ -15,6 +15,7 @@ import { UI } from "@/styles/tokens";
 import { AvisoPublicacao } from "../../components/AvisoPublicacao";
 import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
 import { CamposCampanha } from "../../components/CamposCampanha";
+import { SeletorFotosPublicacao } from "../../components/SeletorFotosPublicacao";
 
 import { validarCampanha, type RascunhoCampanha } from "../../utils/campanha";
 import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
@@ -55,7 +56,11 @@ export default function CampanhaScreen() {
 
   // Categoria vinda da tela 19 que não existe no catálogo é descartada.
   useEffect(() => {
-    if (dados.carregando) return;
+    if (
+      dados.carregando ||
+      dados.erroCategorias ||
+      envio.formularioBloqueado
+    ) return;
     const validas = new Set(dados.categorias.map((c) => c.id));
     setItens((atual) =>
       atual.some((item) => item.categoriaId && !validas.has(item.categoriaId))
@@ -66,7 +71,12 @@ export default function CampanhaScreen() {
         )
         : atual,
     );
-  }, [dados.carregando, dados.categorias]);
+  }, [
+    dados.carregando,
+    dados.categorias,
+    dados.erroCategorias,
+    envio.formularioBloqueado,
+  ]);
 
   const alterado = useMemo(
     () =>
@@ -88,7 +98,28 @@ export default function CampanhaScreen() {
       itensIniciais,
     ],
   );
-  const pedirSaida = useSaidaComConfirmacao(alterado, envio.enviando);
+
+  const pedirSaida = useSaidaComConfirmacao(
+    alterado ||
+    envio.fotos.length > 0 ||
+    envio.envioIncerto ||
+    envio.publicacaoCriada,
+    envio.bloqueado,
+    envio.publicacaoCriada
+      ? {
+        titulo: "Sair da campanha?",
+        mensagem:
+          "A campanha já foi criada. As fotos ainda não confirmadas poderão ficar pendentes. Você poderá consultar a campanha em Minhas publicações.",
+      }
+      : envio.envioIncerto
+        ? {
+          titulo: "Sair da campanha?",
+          mensagem:
+            "Não foi possível confirmar se a campanha foi criada. Consulte Minhas publicações antes de tentar criar outra.",
+        }
+        : undefined,
+  );
+
   const erros: Erros = { ...errosLocais, ...envio.camposApi };
 
   const formulario: RascunhoCampanha = {
@@ -101,11 +132,15 @@ export default function CampanhaScreen() {
     enderecoId,
   };
 
+
   function alterar<C extends keyof RascunhoCampanha>(
     campo: C,
     valor: RascunhoCampanha[C],
   ) {
+    if (envio.formularioBloqueado) return;
+
     const setters: {
+
       [K in keyof RascunhoCampanha]:
       (valor: RascunhoCampanha[K]) => void;
     } = {
@@ -122,6 +157,8 @@ export default function CampanhaScreen() {
   }
 
   function limparErro(campo: string) {
+    if (envio.formularioBloqueado) return;
+
     setErrosLocais((atual) => {
       if (!atual[campo]) return atual;
       const proximo = { ...atual };
@@ -133,15 +170,24 @@ export default function CampanhaScreen() {
 
 
 
+
   async function publicar() {
-    if (envio.enviando) return;
-    // Envio anterior sem resposta: recupera ele antes de validar o formulário.
-    if (envio.envioIncerto) {
+    if (envio.bloqueado) return;
+
+    // Recupera uma campanha com resposta incerta
+    // ou conclui o envio das fotos pendentes.
+    if (envio.envioIncerto || envio.publicacaoCriada) {
       setErrosLocais({});
+
       const recuperada = await envio.repetirEnvioIncerto();
-      if (recuperada) irParaConfirmacao(recuperada, dados.enderecos);
+
+      if (recuperada) {
+        irParaConfirmacao(recuperada, dados.enderecos);
+      }
+
       return;
     }
+
     const {
       erros: novosErros,
       periodo,
@@ -150,8 +196,12 @@ export default function CampanhaScreen() {
       new Set(dados.categorias.map((c) => c.id)),
       new Set(dados.enderecos.map((e) => e.id)),
     );
+
     setErrosLocais(novosErros);
-    if (temErros(novosErros) || !periodo || !formaEntrega) return;
+
+    if (temErros(novosErros) || !periodo || !formaEntrega) {
+      return;
+    }
 
     const publicacao = await envio.enviar({
       tipo: "CAMPANHA",
@@ -163,7 +213,10 @@ export default function CampanhaScreen() {
       forma_entrega: formaEntrega,
       itens: itensParaApi(itens),
     });
-    if (publicacao) irParaConfirmacao(publicacao, dados.enderecos);
+
+    if (publicacao) {
+      irParaConfirmacao(publicacao, dados.enderecos);
+    }
   }
 
   const mensagemErro =
@@ -211,39 +264,94 @@ export default function CampanhaScreen() {
               </View>
             ) : (
               <>
-                <CamposCampanha
-                  dados={dados}
-                  formulario={formulario}
-                  erros={erros}
-                  alterar={alterar}
-                  limparErro={limparErro}
-                />
+
+                <View
+                  style={styles.campos}
+                  pointerEvents={
+                    envio.formularioBloqueado ? "none" : "auto"
+                  }
+                >
+                  <CamposCampanha
+                    dados={dados}
+                    formulario={formulario}
+                    erros={erros}
+                    alterar={alterar}
+                    limparErro={limparErro}
+                  />
+                </View>
+
+                <View style={styles.aviso}>
+                  <SeletorFotosPublicacao
+                    fotos={envio.fotos}
+                    onChange={envio.setFotos}
+                    desabilitado={envio.fotosBloqueadas}
+                    quantidadeExistentes={envio.fotosEnviadas}
+                    onSelecionandoChange={envio.setSelecionando}
+                  />
+                </View>
+
+
 
                 {mensagemErro ? (
                   <View style={styles.aviso}>
                     <AvisoPublicacao
                       tipo="alerta"
-                      titulo="Não foi possível publicar"
+                      titulo={
+                        envio.publicacaoCriada
+                          ? "Envio de fotos pendente"
+                          : "Não foi possível publicar"
+                      }
                       texto={mensagemErro}
                     />
                   </View>
                 ) : null}
 
+
+
                 <View style={styles.acoes}>
                   <AppButton
                     title={
-                      envio.enviando ? "Publicando..." : "Publicar campanha"
+                      envio.enviando
+                        ? envio.publicacaoCriada
+                          ? `Enviando fotos (${envio.fotosEnviadas}/${envio.fotosEnviadas + envio.fotos.length})...`
+                          : "Publicando..."
+                        : envio.publicacaoCriada
+                          ? "Tentar concluir envio das fotos"
+                          : envio.envioIncerto
+                            ? "Verificar publicação"
+                            : "Publicar campanha"
                     }
                     onPress={() => void publicar()}
-                    disabled={envio.enviando}
+                    disabled={envio.bloqueado}
                   />
+
+                  {envio.publicacaoCriada && envio.erro ? (
+                    <AppButton
+                      title="Concluir com as fotos já salvas"
+                      variant="outline"
+                      disabled={envio.bloqueado || envio.fotoIncerta}
+                      onPress={async () => {
+                        const publicacao =
+                          await envio.concluirSemPendentes();
+
+                        if (publicacao) {
+                          irParaConfirmacao(
+                            publicacao,
+                            dados.enderecos,
+                          );
+                        }
+                      }}
+                    />
+                  ) : null}
+
                   <AppButton
                     title="Cancelar"
                     variant="outline"
                     onPress={pedirSaida}
-                    disabled={envio.enviando}
+                    disabled={envio.bloqueado}
                   />
                 </View>
+
               </>
             )}
           </View>

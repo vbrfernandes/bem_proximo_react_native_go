@@ -4,6 +4,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { UI, spacing } from "@/styles/tokens";
 import type { Oportunidade } from "@/modules/oportunidades/types";
 
+import { FotoPublicacaoImagem } from "@/modules/publicacao/components/FotoPublicacaoImagem";
+import { ordenarFotosPublicacao } from "@/modules/publicacao/components/GaleriaFotosPublicacao";
+
 interface Props {
   publicacao: Oportunidade;
   onPress?: () => void;
@@ -95,6 +98,7 @@ export default function PublicacaoCard({
   mostrarSeta = false,
 }: Props) {
   const cor = coresTipo[publicacao.tipo];
+  const capa = ordenarFotosPublicacao(publicacao.fotos)[0];
 
   const tiposDeItem =
     typeof publicacao.quantidade === "number" ? publicacao.quantidade : 0;
@@ -116,15 +120,15 @@ export default function PublicacaoCard({
 
     const icone: SymbolViewProps["name"] = roupas
       ? {
-          ios: "tshirt",
-          android: "checkroom",
-          web: "checkroom",
-        }
+        ios: "tshirt",
+        android: "checkroom",
+        web: "checkroom",
+      }
       : {
-          ios: "basket",
-          android: "shopping_basket",
-          web: "shopping_basket",
-        };
+        ios: "basket",
+        android: "shopping_basket",
+        web: "shopping_basket",
+      };
 
     return (
       <View style={styles.compactCard}>
@@ -137,9 +141,24 @@ export default function PublicacaoCard({
             pressed && styles.pressed,
           ]}
         >
-          <View style={styles.compactIconBox}>
-            <SymbolView name={icone} size={25} tintColor={UI.muted} />
-          </View>
+
+          {capa && publicacao.tipo !== "instituicao" ? (
+            <FotoPublicacaoImagem
+              publicacaoId={publicacao.id}
+              fotoId={capa.id}
+              style={styles.compactIconBox}
+              permitirNovaTentativa={false}
+            />
+          ) : (
+            <View style={styles.compactIconBox}>
+              <SymbolView
+                name={icone}
+                size={25}
+                tintColor={UI.muted}
+              />
+            </View>
+          )}
+
 
           <View style={styles.compactTexts}>
             <Text style={styles.compactTitle} numberOfLines={2}>
@@ -210,6 +229,18 @@ export default function PublicacaoCard({
   // Apresentação original, preservada para o fluxo Explorar.
   return (
     <Pressable style={styles.card} onPress={onPress}>
+
+      {publicacao.tipo !== "instituicao" && (
+        <FotoPublicacaoImagem
+          publicacaoId={publicacao.id}
+          fotoId={capa?.id}
+          metadadosDisponiveis={
+            Array.isArray(publicacao.fotos)
+          }
+          style={styles.capa}
+        />
+      )}
+
       <View style={styles.topo}>
         <View style={[styles.etiqueta, { backgroundColor: `${cor}18` }]}>
           <Text style={[styles.etiquetaTexto, { color: cor }]}>
@@ -244,6 +275,12 @@ export default function PublicacaoCard({
 }
 
 const styles = StyleSheet.create({
+  capa: {
+    width: "100%",
+    height: 140,
+    borderRadius: 13,
+    marginBottom: spacing.md,
+  },
   // Card original do fluxo Explorar.
   card: {
     backgroundColor: UI.surface,

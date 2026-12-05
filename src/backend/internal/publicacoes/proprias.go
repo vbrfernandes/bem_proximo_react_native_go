@@ -13,64 +13,215 @@ import (
 
 // ResumoProprio representa uma publicação privada, independentemente da situação.
 type ResumoProprio struct {
-	ID                 string    `json:"id"`
-	Tipo               Tipo      `json:"tipo"`
-	Titulo             string    `json:"titulo"`
-	Status             string    `json:"status"`
-	CriadoEm           time.Time `json:"criado_em"`
-	AtualizadoEm       time.Time `json:"atualizado_em"`
-	Categoria          string    `json:"categoria"`
-	Quantidade         int       `json:"quantidade"`
-	Local              string    `json:"local"`
-	TotalInteressados  int       `json:"total_interessados"`
-	DoacoesVinculadas  bool      `json:"doacoes_vinculadas"`
-	DoacoesEmAndamento bool      `json:"doacoes_em_andamento"`
+	FotosPendentes     bool             `json:"fotos_pendentes"`
+	ID                 string           `json:"id"`
+	Tipo               Tipo             `json:"tipo"`
+	Titulo             string           `json:"titulo"`
+	Status             string           `json:"status"`
+	CriadoEm           time.Time        `json:"criado_em"`
+	AtualizadoEm       time.Time        `json:"atualizado_em"`
+	Categoria          string           `json:"categoria"`
+	Quantidade         int              `json:"quantidade"`
+	Local              string           `json:"local"`
+	TotalInteressados  int              `json:"total_interessados"`
+	DoacoesVinculadas  bool             `json:"doacoes_vinculadas"`
+	DoacoesEmAndamento bool             `json:"doacoes_em_andamento"`
+	Fotos              []FotoPublicacao `json:"fotos"`
 }
 
 // ListarProprias usa exclusivamente a identidade autenticada.
-func (r *RepositorioPostgres) ListarProprias(ctx context.Context, usuarioID string) ([]ResumoProprio, error) {
+func (r *RepositorioPostgres) ListarProprias(
+	ctx context.Context,
+	usuarioID string,
+) ([]ResumoProprio, error) {
 	tx, err := r.db.Begin(ctx)
+
 	if err != nil {
-		return nil, fmt.Errorf("iniciar consulta privada: %w", err)
+		return nil, fmt.Errorf(
+			"iniciar consulta privada: %w", err,
+		)
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
+
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
 	if err := verificarConta(ctx, tx, usuarioID); err != nil {
 		return nil, err
 	}
+
 	rows, err := tx.Query(ctx, `
-		SELECT p.id::text, CASE
-			WHEN n.publicacao_id IS NOT NULL THEN 'NECESSIDADE'
-			WHEN o.publicacao_id IS NOT NULL THEN 'OFERTA'
-			WHEN c.publicacao_id IS NOT NULL THEN 'CAMPANHA'
-		END, p.titulo, CASE WHEN p.status IN ('ATIVA','PAUSADA') AND c.fim < (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date THEN 'EXPIRADA' ELSE p.status::text END, p.criado_em, p.atualizado_em,
-		COALESCE((SELECT string_agg(DISTINCT cat.nome, ', ' ORDER BY cat.nome) FROM public.item_publicacao ip JOIN public.item it ON it.id=ip.item_id JOIN public.categoria cat ON cat.id=it.categoria_id WHERE ip.publicacao_id=p.id), ''),
-		(SELECT count(*)::int FROM public.item_publicacao ip WHERE ip.publicacao_id=p.id),
-		COALESCE(CONCAT_WS(', ', NULLIF(e.bairro,''), NULLIF(e.cidade,'')), ''),
-		(SELECT count(*)::int FROM public.conversa co JOIN public.conversa_participante cp ON cp.conversa_id=co.id AND cp.usuario_id=p.usuario_id WHERE co.publicacao_id=p.id),
-		EXISTS (SELECT 1 FROM public.doacao d WHERE d.publicacao_id=p.id),
-		EXISTS (SELECT 1 FROM public.doacao d WHERE d.publicacao_id=p.id AND d.status IN ('EM_NEGOCIACAO','AGUARDANDO_ENTREGA','AGUARDANDO_CONFIRMACAO'))
+		SELECT
+			p.id::text,
+
+			CASE
+				WHEN n.publicacao_id IS NOT NULL THEN 'NECESSIDADE'
+				WHEN o.publicacao_id IS NOT NULL THEN 'OFERTA'
+				WHEN c.publicacao_id IS NOT NULL THEN 'CAMPANHA'
+			END,
+
+			p.titulo,
+
+			CASE
+				WHEN p.status IN ('ATIVA', 'PAUSADA')
+					AND c.fim < (
+						statement_timestamp()
+						AT TIME ZONE 'America/Sao_Paulo'
+					)::date
+				THEN 'EXPIRADA'
+				ELSE p.status::text
+			END,
+
+			p.criado_em,
+			p.atualizado_em,
+
+			COALESCE((
+				SELECT string_agg(
+					DISTINCT cat.nome,
+					', ' ORDER BY cat.nome
+				)
+				FROM public.item_publicacao ip
+				JOIN public.item it
+					ON it.id = ip.item_id
+				JOIN public.categoria cat
+					ON cat.id = it.categoria_id
+				WHERE ip.publicacao_id = p.id
+			), ''),
+
+			(
+				SELECT count(*)::int
+				FROM public.item_publicacao ip
+				WHERE ip.publicacao_id = p.id
+			),
+
+			COALESCE(
+				CONCAT_WS(
+					', ',
+					NULLIF(e.bairro, ''),
+					NULLIF(e.cidade, '')
+				),
+				''
+			),
+
+			(
+				SELECT count(*)::int
+				FROM public.conversa co
+				JOIN public.conversa_participante cp
+					ON cp.conversa_id = co.id
+					AND cp.usuario_id = p.usuario_id
+				WHERE co.publicacao_id = p.id
+			),
+
+			EXISTS (
+				SELECT 1
+				FROM public.doacao d
+				WHERE d.publicacao_id = p.id
+			),
+
+			EXISTS (
+				SELECT 1
+				FROM public.doacao d
+				WHERE d.publicacao_id = p.id
+					AND d.status IN (
+						'EM_NEGOCIACAO',
+						'AGUARDANDO_ENTREGA',
+						'AGUARDANDO_CONFIRMACAO'
+					)
+			),
+
+			COALESCE((
+				SELECT jsonb_agg(
+					jsonb_build_object(
+						'id', f.id::text,
+						'publicacao_id', f.publicacao_id::text,
+						'tipo_mime', f.tipo_mime,
+						'tamanho_bytes', f.tamanho_bytes,
+						'ordem', f.ordem,
+						'criado_em', f.criado_em
+					) ORDER BY f.ordem
+				)
+				FROM public.publicacao_foto f
+				WHERE f.publicacao_id = p.id
+			), '[]'::jsonb), p.fotos_pendentes
+
 		FROM public.publicacao p
-		LEFT JOIN public.necessidade n ON n.publicacao_id = p.id
-		LEFT JOIN public.oferta o ON o.publicacao_id = p.id
-		LEFT JOIN public.campanha c ON c.publicacao_id = p.id
-		LEFT JOIN public.endereco e ON e.id=p.endereco_id AND e.usuario_id=p.usuario_id
+
+		LEFT JOIN public.necessidade n
+			ON n.publicacao_id = p.id
+
+		LEFT JOIN public.oferta o
+			ON o.publicacao_id = p.id
+
+		LEFT JOIN public.campanha c
+			ON c.publicacao_id = p.id
+
+		LEFT JOIN public.endereco e
+			ON e.id = p.endereco_id
+			AND e.usuario_id = p.usuario_id
+
 		WHERE p.usuario_id = $1::uuid
-		ORDER BY p.criado_em DESC, p.id DESC`, usuarioID)
+
+		ORDER BY p.criado_em DESC, p.id DESC
+	`, usuarioID)
+
 	if err != nil {
-		return nil, fmt.Errorf("listar publicações próprias: %w", err)
+		return nil, fmt.Errorf(
+			"listar publicações próprias: %w", err,
+		)
 	}
+
 	defer rows.Close()
+
 	lista := make([]ResumoProprio, 0)
+
 	for rows.Next() {
 		var p ResumoProprio
-		if err := rows.Scan(&p.ID, &p.Tipo, &p.Titulo, &p.Status, &p.CriadoEm, &p.AtualizadoEm, &p.Categoria, &p.Quantidade, &p.Local, &p.TotalInteressados, &p.DoacoesVinculadas, &p.DoacoesEmAndamento); err != nil {
-			return nil, fmt.Errorf("ler publicação própria: %w", err)
+		var rawFotos []byte
+
+		if err := rows.Scan(
+			&p.ID,
+			&p.Tipo,
+			&p.Titulo,
+			&p.Status,
+			&p.CriadoEm,
+			&p.AtualizadoEm,
+			&p.Categoria,
+			&p.Quantidade,
+			&p.Local,
+			&p.TotalInteressados,
+			&p.DoacoesVinculadas,
+			&p.DoacoesEmAndamento,
+			&rawFotos,
+			&p.FotosPendentes,
+		); err != nil {
+			return nil, fmt.Errorf(
+				"ler publicação própria: %w", err,
+			)
 		}
+
+		if err := json.Unmarshal(
+			rawFotos,
+			&p.Fotos,
+		); err != nil {
+			return nil, fmt.Errorf(
+				"ler fotos da publicação própria: %w",
+				err,
+			)
+		}
+
+		if p.Fotos == nil {
+			p.Fotos = []FotoPublicacao{}
+		}
+
 		lista = append(lista, p)
 	}
+
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("percorrer publicações próprias: %w", err)
+		return nil, fmt.Errorf(
+			"percorrer publicações próprias: %w", err,
+		)
 	}
+
 	return lista, nil
 }
 

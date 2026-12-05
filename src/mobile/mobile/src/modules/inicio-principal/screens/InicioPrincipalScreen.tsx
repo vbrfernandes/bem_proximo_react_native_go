@@ -26,6 +26,9 @@ import { UI } from "@/styles/tokens";
 
 import { styles } from "./inicio-principal.styles";
 
+import { FotoPublicacaoImagem } from "@/modules/publicacao/components/FotoPublicacaoImagem";
+import { ordenarFotosPublicacao } from "@/modules/publicacao/components/GaleriaFotosPublicacao";
+
 function abrirOportunidade(item: Oportunidade) {
   if (item.tipo === "instituicao") {
     router.push({ pathname: "/instituicoes/[id]", params: { id: item.id } });
@@ -315,17 +318,17 @@ export default function InicioPrincipalScreen() {
                           onPress={() => abrirOportunidade(item)}
                           accessibilityRole="button"
                         >
-                          <View style={styles.campanhaImagem}>
-                            <SymbolView
-                              name={{
-                                ios: "megaphone",
-                                android: "campaign",
-                                web: "campaign",
-                              }}
-                              tintColor={UI.muted}
-                              size={32}
-                            />
-                          </View>
+<FotoPublicacaoImagem
+  publicacaoId={item.id}
+  fotoId={
+    ordenarFotosPublicacao(item.fotos)[0]?.id
+  }
+  metadadosDisponiveis={
+    Array.isArray(item.fotos)
+  }
+  style={styles.campanhaImagem}
+/>
+
 
                           <View style={styles.campanhaTopo}>
                             <Text style={styles.campanhaTitulo}>

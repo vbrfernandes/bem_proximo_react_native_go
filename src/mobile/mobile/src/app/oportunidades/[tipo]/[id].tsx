@@ -32,6 +32,8 @@ import {
 } from '@/modules/oportunidades/apresentacao';
 import { radius, spacing, UI } from '@/styles/tokens';
 
+import { GaleriaFotosPublicacao } from '@/modules/publicacao/components/GaleriaFotosPublicacao';
+
 type Icone = SymbolViewProps['name'];
 const icones = {
   voltar: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
@@ -269,16 +271,13 @@ export default function DetalheOportunidadeScreen() {
           </View>
         ) : (
           <>
-            <View style={[styles.foto, campanha && styles.fotoCampanha]}>
-              <SymbolView name={icones.foto} size={20} tintColor={UI.muted} />
-              <Text style={styles.fotoTexto}>
-                {campanha
-                  ? 'imagem da campanha'
-                  : pedido
-                    ? 'foto do pedido'
-                    : 'foto da oferta'}
-              </Text>
-            </View>
+
+            <GaleriaFotosPublicacao
+              publicacaoId={detalhe.id}
+              fotos={detalhe.fotos}
+              altura={campanha ? 170 : 190}
+            />
+
             <View style={styles.categoria}>
               <SymbolView
                 name={

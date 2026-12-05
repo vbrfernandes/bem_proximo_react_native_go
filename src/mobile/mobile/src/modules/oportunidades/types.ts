@@ -1,4 +1,6 @@
 /** Contratos de leitura da API Go — INT-03 (#221). */
+import type { FotoPublicacaoApi } from '@/types/api';
+
 export type TipoOportunidade = "pedido" | "oferta" | "campanha" | "instituicao";
 export type OrdemOportunidades =
   "recentes" | "titulo" | "prioridade" | "proximidade";
@@ -43,6 +45,7 @@ export interface Oportunidade {
   autor_publico?: string;
   campanha?: DadosCampanha;
   itens: ItemOportunidade[];
+  fotos?: FotoPublicacaoApi[];
 }
 
 export interface PaginaOportunidades {

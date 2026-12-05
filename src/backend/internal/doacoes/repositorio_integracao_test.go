@@ -86,7 +86,7 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 	}
 	pubRepo := publicacoes.NovoRepositorioPostgres(db)
 	pubSvc := publicacoes.NovoServico(pubRepo)
-	criar := func(tipo string, qtd int) publicacoes.Publicacao {
+	criar := func(tipo string, qtd int, fotos ...bool) publicacoes.Publicacao {
 		t.Helper()
 		extra := ""
 		if tipo == "CAMPANHA" {
@@ -95,6 +95,9 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		body := fmt.Sprintf(`{"id":%q,"tipo":%q,"titulo":"Doação de arroz","descricao":"Itens para apoiar famílias próximas.","itens":[{"categoria_id":%q,"nome":"Arroz","quantidade":%d,"unidade":"kg"}]%s}`, novoID(), tipo, categoria, qtd, extra)
 		if tipo == "NECESSIDADE" {
 			body = strings.Replace(body, `"unidade":"kg"`, `"unidade":"kg","prioridade":"ALTA"`, 1)
+		}
+		if len(fotos) > 0 && fotos[0] {
+			body = strings.Replace(body, `"titulo":`, `"fotos_pendentes":true,"titulo":`, 1)
 		}
 		p, _, e := pubSvc.Criar(ctx, dono, []byte(body))
 		if e != nil {
@@ -136,6 +139,9 @@ func TestIntegracaoDoacoesPostgres(t *testing.T) {
 		}
 		return n
 	}
+	t.Run("envio inicial de fotos", func(t *testing.T) {
+		testarFotosIniciaisDoacao(t, ctx, db, dono, a, criar, abrir, inicio)
+	})
 	t.Run("histórico de situações reais", func(t *testing.T) {
 		anteriores := []string{dono, a, b}
 		dono, a, b = usuario(), usuario(), usuario()

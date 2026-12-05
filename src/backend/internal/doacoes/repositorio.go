@@ -234,7 +234,7 @@ func (r *Repositorio) Iniciar(ctx context.Context, u string, n Inicio) (Doacao, 
 	var pub, dono, outro, tipo, status string
 	var elegivel bool
 	e = tx.QueryRow(ctx, `SELECT p.id::text,p.usuario_id::text,cp.usuario_id::text,CASE WHEN o.publicacao_id IS NOT NULL THEN 'oferta' ELSE 'pedido' END,p.status::text,
- du.status='ATIVA' AND ou.status='ATIVA' AND NOT EXISTS(SELECT 1 FROM public.campanha ca WHERE ca.publicacao_id=p.id AND ca.fim < (clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date) AND (o.validade IS NULL OR o.validade>=clock_timestamp())
+ NOT p.fotos_pendentes AND du.status='ATIVA' AND ou.status='ATIVA' AND NOT EXISTS(SELECT 1 FROM public.campanha ca WHERE ca.publicacao_id=p.id AND ca.fim < (clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date) AND (o.validade IS NULL OR o.validade>=clock_timestamp())
  FROM public.conversa c JOIN public.conversa_participante eu ON eu.conversa_id=c.id AND eu.usuario_id=$2::uuid JOIN public.conversa_participante cp ON cp.conversa_id=c.id AND cp.usuario_id<>$2::uuid
  JOIN public.publicacao p ON p.id=c.publicacao_id JOIN public.usuario du ON du.id=p.usuario_id JOIN public.usuario ou ON ou.id=cp.usuario_id LEFT JOIN public.oferta o ON o.publicacao_id=p.id
  WHERE c.id=$1::uuid FOR UPDATE OF p`, n.ConversaID, u).Scan(&pub, &dono, &outro, &tipo, &status, &elegivel)

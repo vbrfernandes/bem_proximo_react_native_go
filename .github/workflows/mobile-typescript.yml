@@ -53,3 +53,6 @@ jobs:
 
       - name: Verificar consentimento, revogação e privacidade do mapa
         run: node --test scripts/test-localizacao.cjs
+
+      - name: Verificar envio e recuperação de fotos
+        run: node --test scripts/test-fotos-publicacao.cjs

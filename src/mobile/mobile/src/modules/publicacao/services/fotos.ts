@@ -279,7 +279,7 @@ async function enviarArquivo(
 
   return comPrazo(opcoes.signal, TIMEOUT_UPLOAD, async (signal) => {
     const token = await tokenAtual();
-    signal.throwIfAborted();
+    if (signal.aborted) throw new Error('Operação cancelada.');
 
     const arquivo = foto.asset.file ??
       new File(foto.asset.uri);
@@ -320,7 +320,7 @@ async function enviarArquivo(
         signal,
       });
 
-      signal.throwIfAborted();
+      if (signal.aborted) throw new Error('Operação cancelada.');
       if (resposta.status === 401) {
         await tratarNaoAutorizado(token);
       }
@@ -344,7 +344,7 @@ async function enviarArquivo(
       const resultado =
         await resposta.json() as FotoPublicacaoApi;
 
-      signal.throwIfAborted();
+      if (signal.aborted) throw new Error('Operação cancelada.');
       if (
         !resultado?.id ||
         resultado.publicacao_id !== publicacaoId ||
@@ -404,7 +404,7 @@ async function comPrazo<T>(externo: AbortSignal | undefined, prazo: number,
   try {
     return await Promise.race([
       Promise.resolve().then(() => {
-        controller.signal.throwIfAborted();
+        if (controller.signal.aborted) throw new Error('Operação cancelada.');
         return executar(controller.signal);
       }), abortada,
     ]);
@@ -419,13 +419,13 @@ async function chamadaFoto<T>(publicacaoId: string, sufixo: string, method: stri
   signal?: AbortSignal, prazo = TIMEOUT_CONSULTA_FOTO, body?: object, versao?: number): Promise<T> {
   return comPrazo(signal, prazo, async (sinal) => {
     const token = await tokenAtual();
-    sinal.throwIfAborted();
+    if (sinal.aborted) throw new Error('Operação cancelada.');
     const resultado = await requisitar<T>(rotaFotos(publicacaoId) + sufixo, {
       token, method, signal: sinal,
       ...(versao === undefined ? {} : { headers: { 'X-Fotos-Versao': String(versao) } }),
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-    sinal.throwIfAborted();
+    if (sinal.aborted) throw new Error('Operação cancelada.');
     if (!resultado.ok) throw erroRequisicao(resultado.erro);
     return resultado.dados;
   });
@@ -509,14 +509,14 @@ export async function removerFoto(publicacaoId: string, fotoId: string,
     // O serviço compartilhado já suporta signal e preserva a autenticação.
     await comPrazo(signal, TIMEOUT_REMOCAO_FOTO, async (sinal) => {
       const token = await tokenAtual();
-      sinal.throwIfAborted();
+      if (sinal.aborted) throw new Error('Operação cancelada.');
       const resultado = await requisitar<void>(
         `${rotaFotos(publicacaoId)}/${encodeURIComponent(fotoId)}`, {
           token, method: 'DELETE', signal: sinal,
           headers: { 'Idempotency-Key': chave,
             ...(versao === undefined ? {} : { 'X-Fotos-Versao': String(versao) }) },
         });
-      sinal.throwIfAborted();
+      if (sinal.aborted) throw new Error('Operação cancelada.');
       if (!resultado.ok) throw erroRequisicao(resultado.erro);
     });
     return null;

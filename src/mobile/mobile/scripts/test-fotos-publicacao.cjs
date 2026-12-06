@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
+// Mesma implementação usada pelo React Native; não possui throwIfAborted.
+const { AbortController } = require('abort-controller');
 
 function carregar(arquivo, dependencias, contextoExtra = {}) {
   const exports = {};

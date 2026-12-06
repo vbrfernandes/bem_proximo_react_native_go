@@ -254,7 +254,7 @@ export default function RecuperarSenhaScreen() {
           <View style={styles.content}>
             {/* Cabeçalho */}
 
-            {sessao && etapa !== 'codigo' && (
+            {etapa !== 'codigo' && (
               <View style={styles.header}>
                 <Text accessibilityRole="header" style={styles.title}>{titulo}</Text>
                 <Text style={styles.subtitle}>{descricao}</Text>
@@ -361,7 +361,7 @@ export default function RecuperarSenhaScreen() {
               {etapa === 'senha' && (
                 <AppButton title={enviando ? 'Salvando…' : 'Salvar nova senha'} onPress={salvarSenha} disabled={enviando} />
               )}
-              {etapa !== 'codigo' && (
+              {sessao && etapa !== 'codigo' && (
                 <Pressable
                   accessibilityRole="button"
                   onPress={cancelar}

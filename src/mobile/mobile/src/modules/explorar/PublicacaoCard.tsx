@@ -304,10 +304,6 @@ export default function PublicacaoCard({
       {publicacao.status ? (
         <Text style={styles.status}>{publicacao.status}</Text>
       ) : null}
-
-      {publicacao.status ? (
-        <Text style={styles.status}>{publicacao.status}</Text>
-      ) : null}
     </Pressable>
   );
 }

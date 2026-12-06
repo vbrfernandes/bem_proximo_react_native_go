@@ -27,3 +27,11 @@ Encontrar uma publicação relacionada a um item que deseja doar.
 | Evidência (gravação ou captura) | a preencher |
 
 Problemas encontrados: severidade, recomendação e issue corretiva, a preencher.
+
+## Verificação técnica (não é sessão de usuário)
+Executada pelo assistente no ambiente local, na versão `656ec66`, em web (Edge), para confirmar que a tarefa é possível:
+- Busca por "camiseta" em Explorar: retornou "TU03 Roupas: Camiseta TU03".
+- Aba Pedidos em Explorar: listou as publicações TU03 de Higiene, Alimentos (Feijão), Brinquedos, Móveis, Outros e Roupas (primeiras 40 linhas da captura).
+- Início: exibiu "TU03 Higiene: Sabonete" e "TU03 Alimentos: Feijão" entre as necessidades.
+
+Essa verificação não mede usabilidade, tempo, cliques, dificuldades nem satisfação. Esses campos continuam pendentes até uma sessão com uma pessoa diferente da que preparou o teste.

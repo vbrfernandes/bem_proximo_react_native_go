@@ -61,6 +61,7 @@ type Instituicao struct {
 }
 
 type Perfil struct {
+	FotoPerfil   *string              `json:"foto_perfil"`
 	ID           string               `json:"id"`
 	Email        string               `json:"email"`
 	Telefone     *string              `json:"telefone"`

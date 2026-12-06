@@ -151,6 +151,7 @@ func run() error {
 	httpapi.RegisterPublicacoesPropriasRoutes(router, verifier, repoPublicacoes)
 
 	// Fotos de necessidades, ofertas e campanhas (#297).
+	var fotosPerfil httpapi.FotosPerfil
 	var servicoFotos httpapi.ServicoPublicacoesFotos
 
 	if cfg.SupabaseSecretKey == "" {
@@ -171,12 +172,22 @@ func run() error {
 			)
 		}
 
+		storagePerfil, err := publicacoes.NovoStoragePerfil(cfg.SupabaseURL, cfg.SupabaseSecretKey)
+		if err != nil {
+			return err
+		}
+		fotos := perfil.Fotos{Repo: repositorioPerfil, Storage: storagePerfil}
+		ctxFotos, cancelarFotos := context.WithCancel(context.Background())
+		defer cancelarFotos()
+		go fotos.ExecutarLimpeza(ctxFotos)
+		fotosPerfil = fotos
 		servicoFotos = publicacoes.NovoServicoFotos(
 			repoPublicacoes,
 			storageFotos,
 		)
 	}
 
+	httpapi.RegisterPerfilFotoRoutes(router, verifier, fotosPerfil)
 	httpapi.RegisterPublicacoesFotosRoutes(
 		router,
 		verifier,

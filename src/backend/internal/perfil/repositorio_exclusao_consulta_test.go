@@ -1,4 +1,3 @@
-
 package perfil
 
 import (
@@ -16,10 +15,10 @@ type linhaPerfilBloqueadoFake struct {
 }
 
 func (l linhaPerfilBloqueadoFake) Scan(dest ...any) error {
-	// A consulta atual retorna 17 colunas.
-	if len(dest) != 17 {
+	// A consulta atual retorna 18 colunas.
+	if len(dest) != 18 {
 		return fmt.Errorf(
-			"esperadas 17 colunas; recebidas %d",
+			"esperadas 18 colunas; recebidas %d",
 			len(dest),
 		)
 	}
@@ -27,8 +26,8 @@ func (l linhaPerfilBloqueadoFake) Scan(dest ...any) error {
 	// Preenche apenas os valores necessarios
 	// para testar a verificacao de status.
 	*dest[0].(*string) = "550e8400-e29b-41d4-a716-446655440001"
-	*dest[1].(*string) = "ana@example.org"
-	*dest[3].(*string) = l.status
+	*dest[2].(*string) = "ana@example.org"
+	*dest[4].(*string) = l.status
 
 	return nil
 }

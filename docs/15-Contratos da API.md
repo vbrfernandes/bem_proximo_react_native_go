@@ -1163,3 +1163,31 @@ Formulários preservam navegação, Pular e retorno. Envio é protegido contra t
 Migration versionada `20261128220855_integrar_denuncias_avaliacoes.sql`. Não remove duplicatas históricas: caso existam, a criação de índices únicos falha e exige conciliação explícita antes da aplicação. Não aplicar migrations ou fixtures no Supabase compartilhado durante os testes.
 
 A entrega da #226 é a implementação dos três recortes, contratos e verificações técnicas relevantes. CT-25, roteiro institucional e homologação Android/iOS ficam na issue de CT e não são requisitos para concluir esta implementação, conforme alinhamento de 28/11/2026. Não interpretar implementação concluída como implantação ou homologação executada.
+
+## Foto privada do próprio perfil (#343)
+
+O cartão de identificação da tela Meu perfil aceita uma foto opcional para CPF e CNPJ. `GET /usuarios/me` retorna `foto_perfil` como identificador de versão (por exemplo, `8acf5416-e44a-4aa4-a891-e36446985035.png`) ou `null`. O cliente usa esse identificador para atualizar a imagem. O caminho de download é fixo.
+
+| Método | Rota | Entrada | Sucesso |
+| --- | --- | --- | --- |
+| GET | `/usuarios/me/foto` | Bearer da sessão | 200 com os bytes JPEG/PNG e `Cache-Control: private, no-store` |
+| PUT | `/usuarios/me/foto` | Bearer da sessão e multipart com um único arquivo no campo `foto` | 200 com `{"foto_perfil":"<versão>"}` |
+| DELETE | `/usuarios/me/foto` | Bearer da sessão | 204, inclusive após remoção anterior |
+
+Somente o titular ativo pode consultar ou modificar a imagem. A API obtém o proprietário do token. A foto é privada e ausente dos contratos públicos. A imagem tem até 5 MiB, 4096 pixels por lado e 12.582.912 pixels no total. JPEG e PNG são decodificados, orientados e reencodados para descartar os metadados. Exporte HEIC como JPEG antes da seleção.
+
+A API utiliza o envelope de erros comum. Multipart inválido retorna 400, sessão inválida 401, conta inativa 403, perfil ou foto ausente na consulta 404, arquivo grande 413, formato ou MIME incompatível 415, imagem inválida ou parâmetros de consulta 422 e falha no armazenamento ou na persistência 503. Após perda da resposta, recarregue o perfil para consultar o resultado confirmado.
+
+### Configuração e recuperação
+
+Aplique as migrations versionadas em ordem no ambiente local, incluindo `20261206120000_foto_perfil.sql`, antes de iniciar a API Go. Em Supabase, a migration cria o bucket privado `fotos-perfil`. Mantenha as políticas de Storage sem concessões para `anon` e `authenticated` nesse bucket. O backend usa as variáveis existentes `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. O cliente de Storage exige HTTPS. Configure `EXPO_PUBLIC_API_URL` para a API acessível ao aparelho.
+
+O banco associa um único objeto ao usuário em `public.perfil_foto`. O servidor reserva um caminho exclusivo antes do upload. Uma transação bloqueia a linha do usuário, publica a referência e cancela a reserva. Em falha a referência anterior continua ativa. Objetos substituídos, removidos ou desvinculados pela exclusão da conta entram na fila privada `public.perfil_foto_limpeza`. Com o backend ativo, a cada minuto um trabalhador processa até 100 entradas. Reservas interrompidas e novas tentativas ficam elegíveis após cinco minutos.
+
+### Roteiro de validação em dispositivo
+
+1. Em um ambiente descartável, entre com uma conta CPF sem foto. Abra Meu perfil, confira o avatar padrão, selecione um PNG e cancele. Confira o avatar novamente.
+2. Confirme o envio de uma imagem não sensível. Navegue para outra tela e volte, encerre e reabra o app, saia e autentique-se novamente. Confira a mesma foto nas três situações.
+3. Substitua a imagem. Interrompa a rede durante outra substituição e recarregue o perfil após reconectar. Confira o resultado da operação no servidor. Repita com um arquivo acima do limite e com HEIC.
+4. Entre em uma organização de teste. Confira o isolamento e repita inclusão, substituição e remoção. Volte à primeira conta e confira sua foto.
+5. Cancele uma remoção e depois confirme outra. Confira o avatar padrão após nova sessão. Edite um dado cadastral e confira a persistência. Repita em Android e iOS e registre plataforma, versão e resultados.

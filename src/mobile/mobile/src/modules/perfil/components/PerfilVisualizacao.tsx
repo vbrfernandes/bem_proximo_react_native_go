@@ -13,11 +13,13 @@ import {
   telefoneParaExibicao,
 } from "../utils/perfil";
 
+import { FotoPerfil } from "./FotoPerfil";
 import { AcessoRapido } from "./AcessoRapido";
 import { styles } from "./PerfilVisualizacao.styles";
 
 type PerfilVisualizacaoProps = {
   perfil: PerfilUsuario;
+  onFotoAlterada: (versao: string | null) => void;
   onEditar: () => void;
   onMinhasPublicacoes: () => void;
   onAlterarSenha: () => void;
@@ -112,6 +114,7 @@ function mostrarIndisponivel(titulo: string) {
 
 export function PerfilVisualizacao({
   perfil,
+  onFotoAlterada,
   onEditar,
   onMinhasPublicacoes,
   onAlterarSenha,
@@ -133,9 +136,7 @@ export function PerfilVisualizacao({
     <View style={styles.container}>
       {/* Identificação do usuário */}
       <View style={styles.identityCard}>
-        <View style={styles.avatar}>
-          <SymbolView name={ICONES.pessoa} size={42} tintColor={UI.teal} />
-        </View>
+        <FotoPerfil key={perfil.id + (perfil.foto_perfil ?? "")} id={perfil.id} versao={perfil.foto_perfil} onAlterada={onFotoAlterada} />
 
         <View style={styles.identityText}>
           <Text style={styles.name} accessibilityRole="header">

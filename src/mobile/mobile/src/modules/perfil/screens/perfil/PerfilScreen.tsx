@@ -27,6 +27,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import { AppButton } from "@/components/ui/AppButton";
 import { UI } from "@/styles/tokens";
 import type { PerfilUsuario } from "@/types/api";
@@ -58,7 +59,12 @@ type PerfilScreenProps = {
   saindo?: boolean;
 };
 
-export default function PerfilScreen({
+export default function PerfilScreen(props: PerfilScreenProps) {
+  const { sessao } = useSessao();
+  return sessao ? <ConteudoPerfil key={sessao.user.id} {...props} /> : null;
+}
+
+function ConteudoPerfil({
   onSair,
   saindo = false,
 }: PerfilScreenProps) {
@@ -306,6 +312,7 @@ export default function PerfilScreen({
               ) : perfil ? (
                 <PerfilVisualizacao
                   perfil={perfil}
+                  onFotoAlterada={versao => setPerfil(atual => atual?.id === perfil.id ? { ...atual, foto_perfil: versao } : atual)}
                   onEditar={iniciarEdicao}
                   onMinhasPublicacoes={() => router.push("/publicacao/minhas")}
                   onAlterarSenha={() => router.push("/conta/alterar-senha")}

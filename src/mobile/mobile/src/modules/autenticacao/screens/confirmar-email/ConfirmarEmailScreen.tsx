@@ -1,34 +1,34 @@
-import { SymbolView } from 'expo-symbols';
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useLocalSearchParams } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
 
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Text,
   TextInput,
-  View,
+  View
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
-import { concluirCadastroPendente } from '@/modules/autenticacao/services/cadastro';
 import { consultarMeuPerfil } from '@/modules/autenticacao/services/apiPerfil';
-import { autorizarSessaoAtual } from '@/modules/autenticacao/services/controleAcesso';
-import { supabase } from '@/modules/autenticacao/services/supabaseClient';
+import { concluirCadastroPendente } from '@/modules/autenticacao/services/cadastro';
 import {
   ConfirmacaoEmailError,
   confirmarCodigo,
   reenviarCodigo,
 } from '@/modules/autenticacao/services/confirmacaoEmail';
+import { autorizarSessaoAtual } from '@/modules/autenticacao/services/controleAcesso';
 import {
   apagarRascunho,
   lerRascunho,
 } from '@/modules/autenticacao/services/rascunhoCadastro';
+import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 import {
   codigoCompleto,
   ESPERA_REENVIO_SEGUNDOS,
@@ -288,6 +288,7 @@ export default function ConfirmarEmailScreen() {
       style={styles.safeArea}
       edges={['top', 'bottom', 'left', 'right']}
     >
+      <AppHeader onBack={() => router.replace('/autenticacao/cadastro')} backDisabled={status==='verificando'||status==='reenviando'||status==='concluindo'} />
       <KeyboardAvoidingView
         style={styles.scroll}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -300,16 +301,6 @@ export default function ConfirmarEmailScreen() {
         >
           <View style={styles.content}>
             {/* Identidade visual */}
-            <View style={styles.logoContainer}>
-              <Image
-                source={require(
-                  '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png'
-                )}
-                style={styles.logo}
-                resizeMode="contain"
-                accessibilityLabel="Bem Próximo"
-              />
-            </View>
 
             {/* Conteúdo central */}
             <View style={styles.main}>
@@ -407,10 +398,7 @@ export default function ConfirmarEmailScreen() {
             {/* Botões inferiores */}
             <View style={styles.footer}>
               {status === 'cancelado' ? (
-                <AppButton
-                  title="Voltar ao cadastro"
-                  onPress={() => router.replace('/autenticacao/cadastro')}
-                />
+                null
               ) : (
                 <>
                   <AppButton

@@ -95,7 +95,7 @@ function FormularioDenuncia() {
       rodape={
         <>
           {podeDenunciar ? <AppButton title={envio.enviando ? "Enviando…" : "Enviar denúncia"} variant="danger" onPress={enviar} disabled={envio.enviando} /> : null}
-          <AppButton title={podeDenunciar ? 'Cancelar' : 'Voltar'} variant="outline" onPress={voltar} />
+          {podeDenunciar ? <AppButton title="Cancelar" variant="outline" onPress={voltar} /> : null}
         </>
       }
     >

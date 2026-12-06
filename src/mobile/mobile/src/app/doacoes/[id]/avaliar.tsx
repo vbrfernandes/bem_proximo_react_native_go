@@ -113,15 +113,17 @@ function FormularioAvaliacaoDoacao() {
               disabled={envio.enviando}
             />
           ) : null}
-          <Pressable
-            accessibilityRole="button"
-            onPress={doacao ? finalizar : voltar}
-            style={estilosFeedback.acaoSecundaria}
-          >
-            <Text style={estilosFeedback.acaoTexto}>
-              {envio.enviado ? "Concluir" : podeAvaliar ? "Pular" : "Voltar"}
-            </Text>
-          </Pressable>
+          {envio.enviado||podeAvaliar? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={doacao? finalizar:voltar}
+              style={estilosFeedback.acaoSecundaria}
+            >
+              <Text style={estilosFeedback.acaoTexto}>
+                {envio.enviado? "Concluir":"Pular"}
+              </Text>
+            </Pressable>
+          ):null}
         </>
       }
     >

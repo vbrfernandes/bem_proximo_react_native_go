@@ -78,9 +78,11 @@ function FormularioAvaliacaoInstituicao() {
               {elegibilidade.erro ? <AppButton title="Tentar novamente" variant="outline" onPress={elegibilidade.recarregar} /> : null}
             </>
           ) : null}
-          <Pressable accessibilityRole="button" onPress={voltar} style={estilosFeedback.acaoSecundaria}>
-            <Text style={estilosFeedback.acaoTexto}>{envio.enviado ? 'Voltar ao perfil' : perfil ? 'Pular' : 'Voltar'}</Text>
-          </Pressable>
+          {!envio.enviado && perfil ? (
+            <Pressable accessibilityRole="button" onPress={voltar} style={estilosFeedback.acaoSecundaria}>
+              <Text style={estilosFeedback.acaoTexto}>Pular</Text>
+            </Pressable>
+          ) : null}
         </>
       }
     >

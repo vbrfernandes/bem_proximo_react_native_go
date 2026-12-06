@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 /**
  * RF03-T03 — Integração da tela de perfil com a API Go (#85).
  *
@@ -11,19 +12,18 @@
  * as mensagens de erro e a confirmação de descarte.
  */
 
-import { SymbolView } from "expo-symbols";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -213,6 +213,7 @@ export default function PerfilScreen({
   return (
     <>
       <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+        <AppHeader onBack={mostrarVoltar? voltar:undefined} backLabel="Voltar" />
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -225,36 +226,6 @@ export default function PerfilScreen({
           >
             <View style={styles.content}>
               {/* Cabeçalho */}
-              <View style={styles.navigationHeader}>
-                {mostrarVoltar && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Voltar"
-                    onPress={voltar}
-                    style={({ pressed }) => [
-                      styles.backButton,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <SymbolView
-                      name={{
-                        ios: "chevron.left",
-                        android: "arrow_back",
-                        web: "arrow_back",
-                      }}
-                      size={24}
-                      tintColor={UI.navy}
-                    />
-                  </Pressable>
-                )}
-
-                <Image
-                  source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-                  style={styles.logo}
-                  resizeMode="contain"
-                  accessibilityLabel="Bem Próximo"
-                />
-              </View>
 
               <View style={styles.header}>
                 <Text style={styles.title} accessibilityRole="header">

@@ -1,15 +1,15 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { abrirConversaDaPublicacao, ConversasServiceError } from '@/modules/mensagens/services/conversas';
 import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
-import { obterPerfilPublicoInstituicao, type PerfilPublicoInstituicao } from '@/modules/instituicoes/service';
-import { UI } from '@/styles/tokens';
 import { rotuloTipoInstituicao } from '@/modules/instituicoes/rotulos';
-
+import { obterPerfilPublicoInstituicao, type PerfilPublicoInstituicao } from '@/modules/instituicoes/service';
+import { abrirConversaDaPublicacao, ConversasServiceError } from '@/modules/mensagens/services/conversas';
+import { UI } from '@/styles/tokens';
 
 const tipoPublicacao = { pedido: 'Pedido', oferta: 'Oferta', campanha: 'Campanha' } as const;
 const cores = { avatar: '#E8E3D3', etiqueta: '#DCEBF2', amarelo: '#FFF0C7', verde: '#176B38', estrelaVazia: '#C9C4B4', azul: '#003750' };
@@ -88,13 +88,8 @@ export default function PerfilPublicoInstituicaoScreen() {
 
   return (
     <SafeAreaView style={styles.tela}>
-      <View style={styles.navegacao}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={voltar} style={styles.voltar}>
-          <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} size={22} tintColor={UI.navy} />
-        </Pressable>
-        <Image source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
-          resizeMode="contain" style={styles.logo} accessibilityLabel="Bem Próximo" />
-      </View>
+      <AppHeader onBack={voltar} backLabel="Voltar" />
+
       <ScrollView style={styles.scroll} contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
         {carregando ? (
           <View style={styles.estado}>
@@ -215,9 +210,7 @@ export default function PerfilPublicoInstituicaoScreen() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: UI.background },
-  navegacao: { marginHorizontal: 20, height: 70, alignItems: 'center', justifyContent: 'center' },
-  voltar: { position: 'absolute', left: 0, width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: UI.border, backgroundColor: UI.surface, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 130, height: 48 },
+
   scroll: { flex: 1 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 16, gap: 12 },
   identidade: { backgroundColor: UI.surface, borderWidth: 1, borderColor: UI.border, borderRadius: 16, alignItems: 'center', padding: 16, gap: 8 },

@@ -1,19 +1,19 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 
-import { SymbolView } from 'expo-symbols';
 import { router, Stack, useFocusEffect } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   Alert,
   BackHandler,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Text,
   TextInput,
-  View,
+  View
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -239,6 +239,7 @@ export default function RecuperarSenhaScreen() {
       style={styles.safeArea}
       edges={['top', 'bottom', 'left', 'right']}
     >
+      <AppHeader onBack={cancelar} backDisabled={enviando} backLabel="Voltar" />
       <Stack.Screen options={{ gestureEnabled: etapa !== 'senha' || !enviando }} />
       <KeyboardAvoidingView
         style={styles.flex}
@@ -252,40 +253,8 @@ export default function RecuperarSenhaScreen() {
         >
           <View style={styles.content}>
             {/* Cabeçalho */}
-            <View style={[styles.navigationHeader, etapa === 'codigo' && styles.navigationHeaderCodigo]}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Voltar"
-                onPress={cancelar}
-                disabled={enviando}
-                hitSlop={8}
-                style={({ pressed }) => [
-                  styles.backButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <SymbolView
-                  name={{
-                    ios: 'chevron.left',
-                    android: 'arrow_back',
-                    web: 'arrow_back',
-                  }}
-                  size={24}
-                  tintColor={UI.navy}
-                />
-              </Pressable>
 
-              <Image
-                source={require(
-                  '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png'
-                )}
-                style={styles.logo}
-                resizeMode="contain"
-                accessibilityLabel="Bem Próximo"
-              />
-            </View>
-
-            {etapa !== 'codigo' && (
+            {sessao && etapa !== 'codigo' && (
               <View style={styles.header}>
                 <Text accessibilityRole="header" style={styles.title}>{titulo}</Text>
                 <Text style={styles.subtitle}>{descricao}</Text>
@@ -399,7 +368,7 @@ export default function RecuperarSenhaScreen() {
                   disabled={enviando}
                   style={({ pressed }) => [styles.returnButton, pressed && styles.pressed]}
                 >
-                  <Text style={styles.returnButtonText}>{sessao ? 'Cancelar' : 'Voltar ao login'}</Text>
+                  <Text style={styles.returnButtonText}>Cancelar</Text>
                 </Pressable>
               )}
             </View>

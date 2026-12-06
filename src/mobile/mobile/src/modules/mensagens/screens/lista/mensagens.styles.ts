@@ -7,16 +7,10 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: UI.background,
   },
-  cabecalho: {
+
+  titulo: {
     paddingHorizontal: 22,
     paddingTop: spacing.md,
-    gap: spacing.sm,
-  },
-  logo: {
-    width: 140,
-    height: 52,
-  },
-  titulo: {
     fontSize: 29,
     fontWeight: '800',
     color: UI.navy,

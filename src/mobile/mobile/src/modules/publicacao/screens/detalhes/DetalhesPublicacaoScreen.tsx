@@ -1,15 +1,15 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useLocalSearchParams } from "expo-router";
 
-import { useState } from "react";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import { useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -18,6 +18,7 @@ import {
   rotuloStatusPublicacao, tempoDesde,
   type PublicacaoPropria,
 } from "@/modules/publicacao/services/proprias";
+import { UI } from "@/styles/tokens";
 import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
 import {
   formatarDataHistorico,
@@ -25,26 +26,11 @@ import {
 } from "../../utils/acompanhamento";
 import { dataIsoParaFormulario } from "../../utils/campanha";
 import { OPCOES_PRIORIDADE } from "../../utils/publicacao";
-import { UI } from "@/styles/tokens";
 
 import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamentoModal";
 import { GaleriaFotosPublicacao } from "../../components/GaleriaFotosPublicacao";
 
 type Acao = "editar" | "cancelar";
-
-const TITULOS = {
-  oferta: "Minha oferta",
-  pedido: "Minha necessidade",
-  campanha: "Minha campanha",
-  instituicao: "Minha publicação",
-} as const;
-
-const TIPOS = {
-  oferta: "Oferta",
-  pedido: "Pedido",
-  campanha: "Campanha",
-  instituicao: "Instituição",
-} as const;
 
 const SITUACOES = {
   oferta: ["Disponível", "Em andamento", "Concluída"],
@@ -129,11 +115,19 @@ export default function DetalhesPublicacaoScreen() {
   ] = useState(false);
 
   const publicacao = consulta.publicacao;
-  if (consulta.carregando) return <SafeAreaView style={styles.safeArea}><ActivityIndicator size="large" color={UI.orange} /></SafeAreaView>;
+  if (consulta.carregando) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
+        <ActivityIndicator size="large" color={UI.orange} />
+      </SafeAreaView>
+    );
+  }
 
   if (!publicacao) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <View style={styles.naoEncontrada}>
           <Text style={styles.titulo}>Publicação não encontrada</Text>
 
@@ -142,10 +136,7 @@ export default function DetalhesPublicacaoScreen() {
           </Text>
 
           {consulta.erro && <AppButton title="Tentar novamente" onPress={consulta.recarregar} />}
-          <AppButton
-            title="Voltar às publicações"
-            onPress={() => router.replace("/publicacao/minhas")}
-          />
+
         </View>
       </SafeAreaView>
     );
@@ -168,7 +159,6 @@ export default function DetalhesPublicacaoScreen() {
       : publicacao.tipo === "pedido"
         ? "Ofertas de ajuda"
         : "Interessados";
-
 
   function irParaAcao(acao: Acao) {
     if (!publicacao) return;
@@ -215,42 +205,14 @@ export default function DetalhesPublicacaoScreen() {
     });
   }
 
-
   return (
     <SafeAreaView
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={voltar} backLabel="Voltar às minhas publicações" />
       <View style={styles.container}>
         {/* Cabeçalho fixo */}
-        <View
-          style={styles.cabecalho}
-          accessibilityLabel={TITULOS[publicacao.tipo]}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar às minhas publicações"
-            onPress={voltar}
-            style={styles.voltar}
-          >
-            <SymbolView
-              name={{
-                ios: "chevron.left",
-                android: "arrow_back",
-                web: "arrow_back",
-              }}
-              size={22}
-              tintColor={UI.navy}
-            />
-          </Pressable>
-
-          <Image
-            source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-            resizeMode="contain"
-            style={styles.logo}
-            accessibilityLabel="Bem Próximo"
-          />
-        </View>
 
         <ScrollView
           style={styles.scroll}
@@ -263,7 +225,6 @@ export default function DetalhesPublicacaoScreen() {
             fotos={publicacao.fotos}
             altura={165}
           />
-
 
           {/* Categoria */}
           <View style={styles.categoria}>
@@ -530,14 +491,12 @@ export default function DetalhesPublicacaoScreen() {
               tintColor={UI.error}
             />
 
-
             <Text style={styles.textoCancelar}>
               Cancelar publicação
             </Text>
           </Pressable>
         </View>
       </View>
-
 
       {cancelamentoAberto ? (
         <ConfirmarCancelamentoModal
@@ -553,11 +512,9 @@ export default function DetalhesPublicacaoScreen() {
         />
       ) : null}
 
-
     </SafeAreaView>
   );
 }
-
 
 function LinhaInformacao({
   icone,
@@ -597,28 +554,6 @@ const styles = StyleSheet.create({
   },
 
   // Cabeçalho
-  cabecalho: {
-    height: 76,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  voltar: {
-    position: "absolute",
-    left: 0,
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    borderWidth: 1,
-    borderColor: UI.border,
-    backgroundColor: UI.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 1,
-  },
-  logo: {
-    width: 170,
-    height: 62,
-  },
 
   scroll: {
     flex: 1,

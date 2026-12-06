@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
@@ -8,8 +9,8 @@ import type { EnderecoFormulario as DadosEndereco } from '@/modules/autenticacao
 import { AvisoPerfil } from '@/modules/perfil/components/AvisoPerfil';
 import { ConfirmarDescarteModal } from '@/modules/perfil/components/ConfirmarDescarteModal';
 
-import { CabecalhoTela } from '../../components/CabecalhoTela';
 import { EnderecoFormulario } from '../../components/EnderecoFormulario';
+import { TituloTela } from '../../components/TituloTela';
 import {
   buscarEndereco,
   definirAviso,
@@ -126,6 +127,7 @@ export default function EnderecoFormularioScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={cancelar} backLabel="Voltar para meus endereços" />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -137,22 +139,20 @@ export default function EnderecoFormularioScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <CabecalhoTela
-              titulo={editando ? 'Editar endereço' : 'Novo endereço'}
+            <TituloTela
+              titulo={editando? 'Editar endereço':'Novo endereço'}
               subtitulo={
                 editando
                   ? 'Atualize os dados do endereço.'
-                  : 'Informe o endereço que você quer usar nas publicações.'
+                  :'Informe o endereço que você quer usar nas publicações.'
               }
-              rotuloVoltar="Voltar para meus endereços"
-              onVoltar={cancelar}
             />
 
-            {naoEncontrado ? (
+            {naoEncontrado? (
               <AvisoPerfil tipo="erro" mensagem="Endereço não encontrado." />
-            ) : (
+            ):(
               <>
-                {erroGeral && (
+                {erroGeral&&(
                   <View style={styles.avisos}>
                     <AvisoPerfil tipo="erro" mensagem={erroGeral} />
                   </View>
@@ -177,12 +177,14 @@ export default function EnderecoFormularioScreen() {
                   disabled={salvando}
                 />
               )}
-              <AppButton
-                title={naoEncontrado ? 'Voltar' : 'Cancelar'}
-                variant="outline"
-                onPress={cancelar}
-                disabled={salvando}
-              />
+              {!naoEncontrado? (
+                <AppButton
+                  title="Cancelar"
+                  variant="outline"
+                  onPress={cancelar}
+                  disabled={salvando}
+                />
+              ):null}
             </View>
           </View>
         </ScrollView>

@@ -1,8 +1,8 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import {
   router,
   useFocusEffect,
 } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import {
   useCallback,
   useState,
@@ -10,10 +10,9 @@ import {
 import {
   ActivityIndicator,
   FlatList,
-  Image,
   Pressable,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -21,7 +20,8 @@ import { AppButton } from "@/components/ui/AppButton";
 import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
   listarProprias, pertenceAba, rotuloStatusPublicacao,
-  type SituacaoPublicacao, type PublicacaoPropria,
+  type PublicacaoPropria,
+  type SituacaoPublicacao,
 } from "@/modules/publicacao/services/proprias";
 import { UI } from "@/styles/tokens";
 
@@ -105,36 +105,9 @@ export default function MinhasPublicacoesScreen() {
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={voltar} backLabel="Voltar ao perfil" />
       <View style={styles.container}>
         {/* Cabeçalho */}
-        <View style={styles.navigationHeader}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar ao perfil"
-            onPress={voltar}
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <SymbolView
-              name={{
-                ios: "chevron.left",
-                android: "arrow_back",
-                web: "arrow_back",
-              }}
-              size={23}
-              tintColor={UI.navy}
-            />
-          </Pressable>
-
-          <Image
-            source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-            style={styles.logo}
-            resizeMode="contain"
-            accessibilityLabel="Bem Próximo"
-          />
-        </View>
 
         <Text style={styles.titulo} accessibilityRole="header">
           Minhas publicações

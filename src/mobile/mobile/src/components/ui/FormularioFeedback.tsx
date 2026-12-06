@@ -1,9 +1,10 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { SymbolView } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CabecalhoPublicacao } from '@/modules/publicacao/components/CabecalhoPublicacao';
+import { TituloPublicacao } from '@/modules/publicacao/components/TituloPublicacao';
 import { radius, spacing, UI } from '@/styles/tokens';
 
 type Props = {
@@ -21,9 +22,10 @@ export function FormularioFeedback({
 }: Props) {
   return (
     <SafeAreaView style={estilos.tela}>
+      <AppHeader onBack={voltar} />
       <KeyboardAvoidingView style={estilos.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
-          <CabecalhoPublicacao titulo={titulo} subtitulo={subtitulo} onVoltar={voltar} compacto />
+          <TituloPublicacao titulo={titulo} subtitulo={subtitulo} compacto />
           {children}
           {erro ? <Text style={estilos.erro} accessibilityRole="alert">{erro}</Text> : null}
           {sucesso ? <Text style={estilosFeedback.rotulo} accessibilityRole="alert">{sucesso}</Text> : null}

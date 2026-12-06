@@ -1,5 +1,6 @@
-import { useSessaoFotos } from '../../hooks/useSessaoFotos';
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useLocalSearchParams } from "expo-router";
+import { useSessaoFotos } from '../../hooks/useSessaoFotos';
 
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -26,30 +27,30 @@ import { AppButton } from "@/components/ui/AppButton";
 import { UI } from "@/styles/tokens";
 
 import { AvisoPublicacao } from "../../components/AvisoPublicacao";
-import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
-import { CamposOferta } from "../../components/CamposOferta";
-import { CamposNecessidade } from "../../components/CamposNecessidade";
 import { CamposCampanha } from "../../components/CamposCampanha";
+import { CamposNecessidade } from "../../components/CamposNecessidade";
+import { CamposOferta } from "../../components/CamposOferta";
+import { TituloPublicacao } from "../../components/TituloPublicacao";
 
 import {
   EditorFotosPublicacao,
   alteracoesFotosVazias,
-  temAlteracoesFotos,
   substituicoesSemAlvo,
+  temAlteracoesFotos,
   type AlteracoesFotos,
 } from "../../components/EditorFotosPublicacao";
 
 import {
+  FotoPublicacaoError,
   adicionarFoto,
-  novaChaveFoto,
   finalizarFotosIniciais,
+  listarFotosProprias,
+  novaChaveFoto,
+  reconciliarFoto,
+  removerFoto,
+  resultadoFotoIncerto,
   retomarFotos,
   substituirFoto,
-  removerFoto,
-  listarFotosProprias,
-  resultadoFotoIncerto,
-  reconciliarFoto,
-  FotoPublicacaoError,
 } from "../../services/fotos";
 
 import type { FotoPublicacaoApi } from "@/types/api";
@@ -58,14 +59,14 @@ import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamen
 
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 
+import type { DadosCamposPublicacao } from "../../components/CamposOferta";
+import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
+import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
 import {
   salvarEdicao,
   type DadosEdicao,
   type PublicacaoPropria,
 } from "../../services/proprias";
-import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
-import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
-import type { DadosCamposPublicacao } from "../../components/CamposOferta";
 
 import {
   CAMPO_API,
@@ -75,12 +76,12 @@ import {
   type FormularioNecessidade,
 } from "../../utils/necessidade";
 
-import { validarOferta, type RascunhoOferta } from "../../utils/oferta";
 import {
   dataIsoParaFormulario,
   validarCampanha,
   type RascunhoCampanha,
 } from "../../utils/campanha";
+import { validarOferta, type RascunhoOferta } from "../../utils/oferta";
 
 import {
   itensParaApi,
@@ -572,6 +573,7 @@ function PaginaEdicao({
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={pedirSaida} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -586,10 +588,9 @@ function PaginaEdicao({
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <CabecalhoPublicacao
+            <TituloPublicacao
               titulo={titulo}
               subtitulo={subtitulo}
-              onVoltar={pedirSaida}
             />
 
             {salvo ? (
@@ -602,7 +603,7 @@ function PaginaEdicao({
                 <View
                   style={[styles.acoes, visualEdicao && visualStyles.acoes]}
                 >
-                  <AppButton title="Voltar" onPress={voltar} />
+
                 </View>
               </>
             ) : (
@@ -1019,6 +1020,7 @@ export default function EditarPublicacaoScreen() {
   if (consulta.carregando || dados.carregando)
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <ActivityIndicator
           color={UI.teal}
           size="large"
@@ -1036,6 +1038,7 @@ export default function EditarPublicacaoScreen() {
   ) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <View style={edicaoStyles.indisponivel}>
           <Text style={edicaoStyles.tituloIndisponivel}>
             Publicação não editável
@@ -1055,7 +1058,7 @@ export default function EditarPublicacaoScreen() {
               }}
             />
           )}
-          <AppButton title="Voltar às publicações" onPress={voltar} />
+
         </View>
       </SafeAreaView>
     );

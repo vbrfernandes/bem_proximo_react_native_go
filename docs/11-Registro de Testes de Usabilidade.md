@@ -30,6 +30,20 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Situação | **Login aferido.** A recuperação de senha e os demais aspectos do TU-02 ainda estão em implementação e não foram avaliados por completo. |
 | Evidência | [CT-04 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md). |
 
+## TU-04 — Pesquisa e filtros
+
+| Campo | Registro |
+| --- | --- |
+| Tarefa | Pesquisar no Explorar a publicação de uma ONG e a publicação de uma cesta, e limpar os filtros aplicados. |
+| Conclusão observada | **3/3 tarefas concluídas sem erro:** localizar a publicação da ONG, localizar a publicação da cesta e limpar os filtros, com a lista retornando ao estado original. |
+| Facilidade e clareza | A participante, de 26 anos, achou a navegação didática e fluida. |
+| Dificuldade observada | Nenhuma dificuldade observada nesta sessão. |
+| Tempo e cliques | Tempo: **[56 segundos]**. Cliques: **[5]**, sendo 3 para login, 1 para abrir o Explorar e 1 para acessar a barra de pesquisa, além dos toques de pesquisa, filtros e limpeza. |
+| Ajuda | Sessão assistida. sem intervenção durante a execução" |
+| Satisfação | **5/5.**  |
+| Situação | **Executado sem falhas.** A avaliação não representa uma amostra de múltiplos usuários. |
+| Evidência | Vídeo da sessão no emulador Android do app Bem Próximo: [tu04-pesquisa-filtros-android-2026-12-06.mp4](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/commit/be5ff705add470ef0a3cdf3a84f222ff4d9d655f). |
+
 ## Cenários ainda em implementação
 
 | Cenários | Situação |

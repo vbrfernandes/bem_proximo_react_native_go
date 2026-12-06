@@ -28,7 +28,7 @@ export default function PermissaoLocalizacaoScreen() {
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
-      <AppHeader onBack={() => { if(router.canGoBack()) router.back(); else router.replace('/principal'); }} />
+      <AppHeader />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}

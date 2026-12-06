@@ -905,7 +905,8 @@ function ambienteEdicao(modo, opcoes = {}) {
     ActivityIndicator: 'ActivityIndicator',
     AppButton: 'AppButton',
     AvisoPublicacao: 'AvisoPublicacao',
-    CabecalhoPublicacao: 'CabecalhoPublicacao',
+    AppHeader: 'AppHeader',
+    TituloPublicacao: 'TituloPublicacao',
     EditorFotosPublicacao: 'EditorFotosPublicacao',
     ConfirmarCancelamentoModal: 'ConfirmarCancelamentoModal',
 

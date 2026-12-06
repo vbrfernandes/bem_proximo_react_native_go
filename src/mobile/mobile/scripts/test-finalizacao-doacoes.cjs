@@ -66,6 +66,7 @@ function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,envi
   'expo-crypto':{randomUUID:()=>registro.id}, 'expo-symbols':{SymbolView:'SymbolView'},
   'react-native':{Alert:{alert:(...a)=>alertas.push(a)},StyleSheet:{create:x=>x},Platform:{OS:'ios'},Image:'Image',ScrollView:'ScrollView',KeyboardAvoidingView:'KeyboardAvoidingView',Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View'},
   'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
+  '@/components/navigation/AppHeader':{AppHeader:'AppHeader'},
   '@/components/ui/AppButton':{AppButton:'AppButton'},
   '@/components/ui/FormularioFeedback':{CampoFeedback:'CampoFeedback',FormularioFeedback:'FormularioFeedback',estilosFeedback:{}},
   '@/modules/autenticacao/contexts/SessaoContext':{useSessao:()=>({sessao:{user:{id:'conta'}}})},

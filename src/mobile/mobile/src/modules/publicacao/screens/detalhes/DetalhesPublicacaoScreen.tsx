@@ -127,7 +127,7 @@ export default function DetalhesPublicacaoScreen() {
   if (!publicacao) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <AppHeader onBack={voltar} />
+        <AppHeader onBack={() => router.replace("/publicacao/minhas")} backLabel="Voltar às publicações" />
         <View style={styles.naoEncontrada}>
           <Text style={styles.titulo}>Publicação não encontrada</Text>
 

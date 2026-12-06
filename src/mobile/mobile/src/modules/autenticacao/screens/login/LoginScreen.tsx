@@ -92,7 +92,7 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader onBack={() => router.replace('/boas-vindas')} />
+      <AppHeader onBack={() => router.replace('/boas-vindas')} backDisabled={entrando} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

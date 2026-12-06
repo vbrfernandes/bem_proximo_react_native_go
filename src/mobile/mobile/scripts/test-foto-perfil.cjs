@@ -64,3 +64,62 @@ test('reconsulta recusa perfil de outra conta', async () => {
   const api = ambiente(async () => ({ ok: true, json: async () => ({ id: 'conta-b', foto_perfil: 'outra.png' }) }));
   await assert.rejects(api.consultarVersaoFoto('conta-a'), /inválida/);
 });
+
+const { runtime, todos, tick } = require('./helpers/hook-runtime.cjs');
+function componenteFoto(selecionar, salvar = async () => 'versao.png') {
+  const alertas = [], alteradas = [];
+  let ajustes = 0;
+  const h = runtime('modules/perfil/components/FotoPerfil.tsx', 'FotoPerfil', {
+    Picker: { launchImageLibraryAsync: selecionar },
+    Alert: { alert: (...args) => alertas.push(args) },
+    Linking: { openSettings: async () => { ajustes++; } },
+    SymbolView: 'SymbolView', Modal: 'Modal',
+    validarFoto: ambiente().validarFoto,
+    fonteFoto: async () => ({ uri: 'https://api.test/foto' }),
+    salvarFoto: salvar, consultarVersaoFoto: async () => 'reconciliada.png',
+  });
+  h.render({ id: 'conta-a', institucional: true, onAlterada: v => alteradas.push(v) });
+  return { h, alertas, alteradas, get ajustes() { return ajustes; },
+    botao: title => todos(h.render(), n => n.props?.title === title)[0],
+    editar: () => todos(h.render(), n => n.props?.accessibilityLabel === 'Editar foto da instituição')[0].props.onPress(),
+    modal: () => todos(h.render(), n => n.type === 'Modal')[0].props,
+  };
+}
+test('foto institucional pré-visualiza, cancela e só envia após confirmação', async () => {
+  const envios = [];
+  const a = componenteFoto(async () => ({ canceled: false, assets: [asset] }), async (id, imagem) => {
+    envios.push([id, imagem]); return 'nova.png';
+  });
+  a.editar(); await a.alertas.at(-1)[2][0].onPress();
+  assert.equal(a.modal().visible, true);
+  a.botao('Cancelar').props.onPress();
+  assert.equal(a.modal().visible, false);
+  assert.equal(envios.length, 0);
+  a.editar(); await a.alertas.at(-1)[2][0].onPress();
+  await a.botao('Confirmar').props.onPress();
+  assert.equal(envios.length, 1);
+  assert.equal(envios[0][0], 'conta-a');
+  assert.equal(a.alteradas[0], 'nova.png');
+  assert.equal(a.modal().visible, false);
+});
+test('permissão negada oferece ajustes e cancelamento da galeria não abre prévia', async () => {
+  const negada = componenteFoto(async () => { throw { code: 'E_MISSING_PERMISSION' }; });
+  negada.editar(); await negada.alertas.at(-1)[2][0].onPress();
+  assert.equal(negada.alertas.at(-1)[0], 'Acesso às fotos');
+  negada.alertas.at(-1)[2][1].onPress(); await tick();
+  assert.equal(negada.ajustes, 1);
+  const cancelada = componenteFoto(async () => ({ canceled: true }));
+  cancelada.editar(); await cancelada.alertas.at(-1)[2][0].onPress();
+  assert.equal(cancelada.modal().visible, false);
+});
+test('resposta de upload perdida reconcilia a versão sem reenviar o arquivo', async () => {
+  let envios = 0;
+  const a = componenteFoto(async () => ({ canceled: false, assets: [asset] }), async () => {
+    envios++; throw new Error('Conexão interrompida');
+  });
+  a.editar(); await a.alertas.at(-1)[2][0].onPress();
+  await a.botao('Confirmar').props.onPress();
+  assert.equal(envios, 1);
+  assert.deepEqual(a.alteradas, ['reconciliada.png']);
+  assert.equal(a.modal().visible, false);
+});

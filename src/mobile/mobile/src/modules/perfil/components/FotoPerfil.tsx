@@ -60,6 +60,7 @@ export function FotoPerfil({ id, versao, onAlterada, institucional = false }: Pr
         if (ativo.current && atual !== (versao ?? null)) {
           setFoto(null);
           onAlterada(atual);
+          return;
         }
       } catch { /* O erro original orienta a reconsulta posterior. */ }
       if (ativo.current) erro(e);

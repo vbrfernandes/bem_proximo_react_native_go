@@ -36,8 +36,14 @@ jobs:
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
 
+      - name: Verificar lint completo
+        run: npm run lint -- --no-cache
+
       - name: Verificar TypeScript
         run: npx tsc --noEmit
+
+      - name: Verificar regressões de hooks e rascunhos
+        run: node --test scripts/test-lint-fluxos.cjs
 
       - name: Verificar histórico privado de publicações
         run: node --test scripts/test-historico-publicacao.cjs

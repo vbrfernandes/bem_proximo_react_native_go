@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Image as Foto } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -46,6 +46,7 @@ export default function PerfilPublicoInstituicaoScreen() {
   const foco = useRef<AbortSignal | null>(null);
   const abrindoConversa = useRef(false);
 
+  const consulta = useMemo(() => ({ id, revisao, usuarioId: sessao?.user.id, token: sessao?.access_token }), [id, revisao, sessao?.user.id, sessao?.access_token]);
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
     foco.current = controller.signal;
@@ -53,7 +54,7 @@ export default function PerfilPublicoInstituicaoScreen() {
     setCarregando(true);
     setErro(null);
     setEscolherPublicacao(false);
-    void obterPerfilPublicoInstituicao(id, controller.signal)
+    void obterPerfilPublicoInstituicao(consulta.id, controller.signal)
       .then((resultado) => { if (!controller.signal.aborted) setPerfil(resultado); })
       .catch((e: unknown) => {
         if (!controller.signal.aborted) setErro(e instanceof Error ? e.message : 'Não foi possível carregar o perfil.');
@@ -61,8 +62,7 @@ export default function PerfilPublicoInstituicaoScreen() {
       .finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
     // Reconsulta após falha ou troca de sessão, sem reaproveitar o perfil anterior.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, revisao, sessao?.user.id, sessao?.access_token]));
+  }, [consulta]));
 
   function voltar() {
     if (router.canGoBack()) router.back();

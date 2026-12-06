@@ -109,12 +109,12 @@ function ConteudoPerfil({
 
   // E-mail alterado: recarrega o perfil (o banco já recebeu o e-mail novo pelo
   // trigger de auth.users) e avisa uma vez.
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     if (emailAlterado !== "1") return;
     setMensagem({ tipo: "sucesso", texto: "E-mail alterado com sucesso." });
     void carregar();
     router.setParams({ emailAlterado: undefined });
-  }, [emailAlterado, carregar]);
+  }, [emailAlterado, carregar]));
 
   // A mensagem de sucesso some sozinha.
   useEffect(() => {
@@ -123,9 +123,9 @@ function ConteudoPerfil({
     return () => clearTimeout(timer);
   }, [mensagem]);
 
-  function rolarParaTopo() {
+  const rolarParaTopo = useCallback(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
-  }
+  }, []);
 
   function iniciarEdicao() {
     if (!perfil) return;
@@ -136,19 +136,19 @@ function ConteudoPerfil({
     rolarParaTopo();
   }
 
-  function sairDaEdicao() {
+  const sairDaEdicao = useCallback(() => {
     setModo("visualizacao");
     setFormulario(null);
     setErros({});
     setConfirmarDescarte(false);
     rolarParaTopo();
-  }
+  }, [rolarParaTopo]);
 
   const pedirCancelamento = useCallback(() => {
     if (salvando) return;
     if (alterado) setConfirmarDescarte(true);
     else sairDaEdicao();
-  }, [alterado, salvando]);
+  }, [alterado, salvando, sairDaEdicao]);
 
   // Botão "voltar" do Android durante a edição funciona como Cancelar.
   useEffect(() => {

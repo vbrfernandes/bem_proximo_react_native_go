@@ -2,7 +2,6 @@
 import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
 import {
-    Alert,
     Image,
     Pressable,
     ScrollView,

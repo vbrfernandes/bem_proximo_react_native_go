@@ -51,7 +51,7 @@ function encontrar(no, predicado) {
  if(predicado(no)) return no;
  for(const filho of [no.props?.children].flat(Infinity)) { const achado=encontrar(filho,predicado); if(achado)return achado; }
 }
-function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,enviar:async()=>{}}) {
+function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,enviar:async()=>{}}, podeAvaliar=true) {
  const estados=[],refs=[],navegacoes=[],alertas=[]; let indice=0,ref=0,limpar;
  const jsx=(type,props,key)=>({type,props,key});
  let atual={...registro};
@@ -72,7 +72,7 @@ function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,envi
   '@/modules/mensagens/components/Avatar':{Avatar:'Avatar'},
   '@/modules/mensagens/services/conversas':{},
   '@/modules/doacoes/service':{...servico(),useDoacoes:()=>({doacoes:[atual],recarregar:()=>{}}),...overrides},
-  '@/modules/feedback/service':{useContextoAvaliacao:()=>({contexto:{pode_avaliar:true}}),useEnvioFeedback:()=>feedback,avaliar:async()=>({id:'avaliacao'})},
+  '@/modules/feedback/service':{useContextoAvaliacao:()=>({contexto:{pode_avaliar:podeAvaliar}}),useEnvioFeedback:()=>feedback,avaliar:async()=>({id:'avaliacao'})},
   '@/modules/feedback/AvaliacaoEnviada':{AvaliacaoEnviada:'AvaliacaoEnviada'},
   '@/styles/tokens':{UI:{},spacing:{}},'./doacoes.styles':{styles:{}},
   '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png':0,
@@ -148,5 +148,22 @@ test('cancelamento sem acordo ou após combinação não inventa etapas nem entr
  for(const status of ['AGUARDANDO_CONFIRMACAO','CONCLUIDA']){
   t.atualizar({...registro,status});
   assert.ok(encontrar(t.render(),n=>n.props?.children==='Entrega registrada. A combinação está preservada no histórico.'));
+ }
+});
+
+for (const enviado of [false, true]) {
+ test(`cabeçalho da avaliação indisponível vai ao histórico (enviado=${enviado})`, () => {
+  const t = tela('app/doacoes/[id]/avaliar.tsx', {}, {enviando:false,enviado,enviar:async()=>{}}, false);
+  t.atualizar({...registro,status:'CONCLUIDA'});
+  t.renderFilho().props.voltar();
+  assert.deepEqual(t.navegacoes, ['/principal/perfil/historico']);
+ });
+}
+test('cabeçalho da avaliação disponível e doação ausente preserva retorno pela pilha', () => {
+ for (const status of ['CONCLUIDA', 'AGUARDANDO_ENTREGA']) {
+  const t = tela('app/doacoes/[id]/avaliar.tsx');
+  t.atualizar({...registro,status});
+  t.renderFilho().props.voltar();
+  assert.deepEqual(t.navegacoes, ['back']);
  }
 });

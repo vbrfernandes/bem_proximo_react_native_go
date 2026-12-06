@@ -297,3 +297,34 @@ test('doações: retorno ao foco, retry e revisão compartilhada recarregam a co
   usuario = 'b';
   assert.equal(h.render('doacao').doacoes.length, 0);
 });
+
+for (const status of ['parado', 'verificando', 'reenviando', 'concluindo', 'perfil_pendente', 'confirmado', 'cancelado']) {
+  test(`confirmação de e-mail preserva retorno do cabeçalho no estado ${status}`, async () => {
+    const eventos = [];
+    const h = runtime('modules/autenticacao/screens/confirmar-email/ConfirmarEmailScreen.tsx', 'ConfirmarEmailScreen', {
+      useLocalSearchParams: () => ({ email: 'teste@example.com' }),
+      useState: (inicial) => [inicial === 'parado' ? status : inicial, () => {}],
+      useEffect: () => {},
+      SymbolView: 'SymbolView',
+      ESPERA_REENVIO_SEGUNDOS: 60,
+      TAMANHO_CODIGO: 6,
+      codigoCompleto: (v) => v.length === 6,
+      apagarRascunho: async () => { eventos.push('rascunho apagado'); },
+      router: { replace: (rota) => eventos.push(rota) },
+    });
+    const tela = h.render();
+    const header = todos(tela, (n) => n.type === 'AppHeader')[0];
+    if (status === 'cancelado') {
+      header.props.onBack();
+      assert.deepEqual(eventos, ['/autenticacao/cadastro']);
+    } else {
+      assert.equal(header.props.onBack, undefined);
+      assert.deepEqual(eventos, []);
+    }
+    if (status === 'perfil_pendente') {
+      todos(tela, (n) => n.props?.title === 'Corrigir dados do cadastro')[0].props.onPress();
+      await tick();
+      assert.deepEqual(eventos, ['rascunho apagado', '/autenticacao/cadastro']);
+    }
+  });
+}

@@ -127,7 +127,7 @@ export default function EnderecoFormularioScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
-      <AppHeader onBack={cancelar} backLabel="Voltar para meus endereços" />
+      <AppHeader onBack={cancelar} backDisabled={salvando} backLabel="Voltar para meus endereços" />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

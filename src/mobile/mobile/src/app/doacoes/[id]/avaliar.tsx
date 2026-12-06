@@ -103,7 +103,7 @@ function FormularioAvaliacaoDoacao() {
             ? "Você já avaliou esta doação."
             : undefined
       }
-      voltar={voltar}
+      voltar={doacao && !podeAvaliar ? finalizar : voltar}
       rodape={
         <>
           {podeAvaliar ? (

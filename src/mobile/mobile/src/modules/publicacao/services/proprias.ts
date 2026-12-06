@@ -4,6 +4,7 @@ import type {
   NovaPublicacaoApi,
   PublicacaoApi,
   ItemPublicacaoApi,
+  FotoPublicacaoApi,
 } from "@/types/api";
 import type { Oportunidade } from "@/modules/oportunidades/types";
 export type StatusPublicacao =
@@ -17,6 +18,7 @@ type SemId<T> = T extends unknown ? Omit<T, "id"> : never;
 export type DadosEdicao = SemId<NovaPublicacaoApi>;
 type Interessado = { conversa_id: string; nome: string; criada_em: string };
 type ResumoApi = {
+  fotos_pendentes?: boolean;
   id: string;
   tipo: PublicacaoApi["tipo"];
   titulo: string;
@@ -28,6 +30,7 @@ type ResumoApi = {
   total_interessados: number;
   doacoes_vinculadas: boolean;
   doacoes_em_andamento: boolean;
+  fotos?: FotoPublicacaoApi[];
 };
 export type SituacaoHistorico = StatusPublicacao | "EM_ANDAMENTO";
 export type EventoPublicacao = {
@@ -55,6 +58,7 @@ export type PublicacaoPropria = Omit<
   Oportunidade,
   "itens" | "status" | "doacoes_em_andamento"
 > & {
+  fotosPendentes?: boolean;
   status: StatusPublicacao;
   historico: EventoPublicacao[];
   historicoParcial: boolean;
@@ -128,6 +132,8 @@ function resumo(p: ResumoApi): PublicacaoPropria {
     quantidade: p.quantidade,
     criado_em: p.criado_em,
     itens: [],
+    fotos: p.fotos,
+    fotosPendentes: p.fotos_pendentes,
     resumo: `${t === "pedido" ? "Pedido" : t === "oferta" ? "Oferta" : "Campanha"} · ${p.quantidade} tipo(s) de item`,
     quantidadeTexto: "",
     enderecoId: null,
@@ -141,9 +147,11 @@ function resumo(p: ResumoApi): PublicacaoPropria {
 export function rotuloStatusPublicacao(
   p: Pick<PublicacaoPropria, "tipo" | "status"> & {
     doacoesEmAndamento?: boolean;
+    fotosPendentes?: boolean;
   },
 ): string {
   if (p.status === "ATIVA") {
+    if (p.fotosPendentes) return "Envio de fotos pendente";
     if (p.doacoesEmAndamento && p.tipo !== "campanha") return "Em andamento";
     return p.tipo === "pedido"
       ? "Aberto"
@@ -212,6 +220,8 @@ export async function buscarPropria(id: string): Promise<PublicacaoPropria> {
     historicoParcial: p.historico_parcial,
     descricao: p.descricao,
     itens: p.itens,
+    fotos: p.fotos,
+    fotosPendentes: p.fotos_pendentes,
     prioridade,
     enderecoId: p.endereco_id,
     recorrente: p.recorrente,

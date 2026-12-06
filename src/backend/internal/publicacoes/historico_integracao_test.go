@@ -200,7 +200,18 @@ func testarHistorico(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		corpo := strings.TrimSuffix(strings.TrimPrefix(string(sql), "BEGIN;"), "COMMIT;\n")
+
+		corpo := strings.TrimSpace(string(sql))
+
+		if !strings.HasPrefix(corpo, "BEGIN;") ||
+			!strings.HasSuffix(corpo, "COMMIT;") {
+			t.Fatal("migration sem delimitadores de transação esperados")
+		}
+
+		corpo = strings.TrimPrefix(corpo, "BEGIN;")
+		corpo = strings.TrimSuffix(corpo, "COMMIT;")
+		corpo = strings.TrimSpace(corpo)
+
 		if _, err = tx.Exec(ctx, corpo); err != nil {
 			t.Fatal(err)
 		}

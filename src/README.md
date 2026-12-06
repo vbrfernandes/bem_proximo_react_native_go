@@ -145,6 +145,17 @@ npx supabase migration new nome_da_migration
 
 Migrations já aplicadas não devem ser modificadas para representar novas alterações no banco. Novas alterações devem ser registradas em novas migrations.
 
+
+## Fotos de publicações
+
+A funcionalidade de fotos de necessidades, ofertas
+e campanhas utiliza armazenamento privado no Supabase,
+com gerenciamento e autorização pelo backend Go.
+
+Consulte a [documentação técnica de fotos de publicações](backend/README-fotos-publicacoes.md)
+para informações sobre configuração, contratos da API,
+privacidade, migrations, limpeza de arquivos e homologação.
+
 ## Responsabilidades dos componentes
 
 A arquitetura separa autenticação, regras de negócio e persistência de dados.

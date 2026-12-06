@@ -497,6 +497,60 @@ A tabela `publicacao_evento` tem RLS habilitada e nenhum privilégio de tabela, 
 
 A interface final da #302 consome os eventos reais, conserva ordem/IDs e indica histórico parcial ou sem eventos. Timestamps são formatados em São Paulo e datas civis preservadas sem deslocamento; datas ausentes ou inválidas aparecem como “Data não informada”. Loading, erro e retry são distintos de histórico vazio. A atualização ocorre ao retornar ao foco após edição, cancelamento ou doação, e respostas antigas são ignoradas na troca de publicação/conta.
 
+#### 6.7.1 Fotos e recuperação de envio inicial (#297, PR #330)
+
+O POST de publicações aceita `fotos_pendentes: boolean` opcional (padrão `false`).
+Com `true`, a publicação mantém seu status de negócio, mas fica fora das consultas
+públicas e não aceita novas conversas nem início de doação até a finalização.
+As consultas privadas incluem a publicação e o indicador `fotos_pendentes`.
+A representação privada/criação também retorna `fotos_versao`, inicialmente zero.
+Repetir o POST com o mesmo ID nunca reabre o envio inicial nem altera os dados gravados.
+
+Todas as rotas abaixo exigem conta ativa e propriedade da publicação:
+
+| Método | Rota | Resultado |
+|---|---|---|
+| GET | `/usuarios/me/publicacoes/:id/fotos` | 200 `{fotos: [...]}` |
+| POST | `/usuarios/me/publicacoes/:id/fotos` | 201, metadados da foto |
+| PUT | `/usuarios/me/publicacoes/:id/fotos/:fotoId` | 200, metadados da foto |
+| DELETE | `/usuarios/me/publicacoes/:id/fotos/:fotoId` | 204 |
+| POST | `/usuarios/me/publicacoes/:id/fotos/retomar` | 200, publicação e versão atualizada |
+| POST | `/usuarios/me/publicacoes/:id/fotos/finalizar` | 200, publicação com `fotos_pendentes: false` |
+| POST | `/usuarios/me/publicacoes/:id/fotos/reconciliar/:chave` | 200 `{estado, foto}` |
+
+POST/PUT de arquivo usam multipart com um único campo `foto`. O aplicativo envia
+`Idempotency-Key: UUID` em inclusões, substituições e remoções. O POST de arquivo
+exige a chave; PUT/DELETE sem chave continuam compatíveis com clientes anteriores.
+O mobile atualizado usa `X-Fotos-Versao` nas escritas e na finalização. Na criação,
+também usa `X-Envio-Inicial: true` nos uploads. Esses valores são conferidos contra
+o estado persistido sob bloqueio da publicação, sem liberar edição após doações.
+
+`retomar` não aceita doações vinculadas nem publicação inativa. Incrementa a versão
+e devolve as fotos persistidas na mesma transação. Escritas antigas ainda não
+confirmadas passam a receber 409 `PHOTO_SESSION_CONFLICT`; a edição deve recarregar
+as fotos e pedir revisão antes de salvar. Operações já confirmadas permanecem
+consultáveis por sua chave e não são reexecutadas.
+
+`reconciliar` recebe `{"operacao":"adicionar|substituir|remover","alvo":""}`;
+o alvo é vazio para inclusão e o UUID da foto nas demais operações. Espera as
+escritas sob o mesmo bloqueio e retorna `CONFIRMADA` com o resultado registrado,
+ou sela uma chave sem gravação como `REJEITADA`. Remoção comprovadamente ausente
+retorna `CONFIRMADA` e `foto: null`. Uma chave selada não pode gravar posteriormente:
+retorna 409 `PHOTO_OPERATION_REJECTED`. Falha de consulta ou autorização não prova
+ausência. O resultado registrado não substitui a consulta da lista atual, pois
+outra sessão pode ter modificado ou removido a foto depois da confirmação.
+
+`finalizar` é repetível e serializa com uploads e doações. Pode finalizar com as
+fotos já salvas por decisão do proprietário; falha da transação mantém o estado
+anterior. O proprietário pode recuperar um envio interrompido em Minhas publicações,
+abrir a edição, selecionar novamente fotos locais não persistidas e salvar para
+finalizar, ou cancelar a publicação. Não há publicação automática por tempo decorrido.
+
+O conteúdo continua privado em `GET /publicacoes/:id/fotos/:fotoId/conteudo`,
+autorizado para proprietário ou usuário ativo com acesso à publicação já disponível.
+Limites, erros, ordem de implantação e matriz de validações constam na
+[documentação técnica](../src/backend/README-fotos-publicacoes.md).
+
 ### 6.8 Conversas e mensagens (#224)
 
 Toda conversa pertence a uma publicação e tem dois participantes: quem publicou e quem se interessou. Uma publicação pode ter várias conversas (uma por interessado), e o mesmo interessado nunca abre duas sobre a mesma publicação. Só os participantes enxergam a conversa: para qualquer outra pessoa, ela responde 404 `CONVERSATION_NOT_FOUND`, sem revelar que existe. Todas as rotas exigem conta **ATIVA**.

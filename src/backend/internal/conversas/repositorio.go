@@ -199,7 +199,7 @@ func (r *RepositorioPostgres) Abrir(ctx context.Context, usuarioID, publicacaoID
 
 	var donoID, statusPublicacao, statusDono string
 	err = tx.QueryRow(ctx, `
-		SELECT p.usuario_id::text, p.status::text, u.status::text
+		SELECT p.usuario_id::text, CASE WHEN p.fotos_pendentes THEN 'PAUSADA' ELSE p.status::text END, u.status::text
 		FROM public.publicacao p
 		JOIN public.usuario u ON u.id = p.usuario_id
 		WHERE p.id = $1::uuid

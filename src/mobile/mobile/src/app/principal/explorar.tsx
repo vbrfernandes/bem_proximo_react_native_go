@@ -78,6 +78,18 @@ export default function ExplorarScreen() {
     acesso?: string;
   }>();
 
+  const veioDoInicio = !!acesso && (origem === 'inicio' || origem === 'proximos' || origem === 'filtros');
+  return <ConsultaExplorar
+    key={veioDoInicio ? JSON.stringify([origem, abrirFiltros, acesso]) : 'explorar'}
+    proximidadeInicial={veioDoInicio && origem === 'proximos'}
+    filtrosAbertosInicialmente={veioDoInicio && abrirFiltros === '1'}
+  />;
+}
+
+function ConsultaExplorar({ proximidadeInicial, filtrosAbertosInicialmente }: {
+  proximidadeInicial: boolean;
+  filtrosAbertosInicialmente: boolean;
+}) {
   const {
     preferencias,
     posicao,
@@ -85,8 +97,8 @@ export default function ExplorarScreen() {
     erro: erroGPS,
     carregando: lendoPreferencias,
   } = useLocalizacao();
-  const [filtros, setFiltros] = useState<OpcoesFiltros>(filtrosIniciais);
-  const [mostrarFiltros, setMostrarFiltros] = useState(false);
+  const [filtros, setFiltros] = useState<OpcoesFiltros>(() => ({ ...filtrosIniciais, ...(proximidadeInicial ? { ordem: "proximidade" } : {}) }));
+  const [mostrarFiltros, setMostrarFiltros] = useState(filtrosAbertosInicialmente);
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
   const [publicacoes, setPublicacoes] = useState<PublicacaoExibida[]>([]);
@@ -97,25 +109,6 @@ export default function ExplorarScreen() {
   const [revisao, setRevisao] = useState(0);
   const controlador = useRef<AbortController | null>(null);
   const emPaginacao = useRef(false);
-
-  // Cada acesso pelo Início inicia uma consulta global.
-  // O parâmetro "acesso" distingue novas navegações.
-  useEffect(() => {
-    if (!acesso) return;
-
-    const veioDoInicio =
-      origem === "inicio" || origem === "proximos" || origem === "filtros";
-
-    if (!veioDoInicio) return;
-
-    setFiltros({
-      ...filtrosIniciais,
-      ...(origem === "proximos" ? { ordem: "proximidade" as const } : {}),
-    });
-    setBusca("");
-    setBuscaAplicada("");
-    setMostrarFiltros(abrirFiltros === "1");
-  }, [origem, abrirFiltros, acesso]);
 
   useFocusEffect(
     useCallback(() => {
@@ -135,7 +128,6 @@ export default function ExplorarScreen() {
     preferencias.usar_localizacao,
     lendoPreferencias,
     obterPosicao,
-    acesso,
   ]);
 
   const parametros = useCallback(
@@ -167,6 +159,17 @@ export default function ExplorarScreen() {
     [filtros, buscaAplicada, posicao, preferencias.usar_localizacao],
   );
 
+  const [consultaAnterior, setConsultaAnterior] = useState(() => ({ parametros, revisao }));
+  // A lista anterior não pertence à nova consulta. O efeito apenas sincroniza a rede.
+  if (consultaAnterior.parametros !== parametros || consultaAnterior.revisao !== revisao) {
+    setConsultaAnterior({ parametros, revisao });
+    setCarregando(true);
+    setCarregandoMais(false);
+    setErro(null);
+    setPublicacoes([]);
+    setProximaPagina(null);
+  }
+
   useEffect(() => {
     const timeout = setTimeout(() => setBuscaAplicada(busca.trim()), 350);
     return () => clearTimeout(timeout);
@@ -177,12 +180,6 @@ export default function ExplorarScreen() {
     controlador.current?.abort();
     controlador.current = atual;
     emPaginacao.current = false;
-
-    setCarregando(true);
-    setCarregandoMais(false);
-    setErro(null);
-    setPublicacoes([]);
-    setProximaPagina(null);
 
     listarOportunidades(parametros(1), atual.signal)
       .then((pagina) => {

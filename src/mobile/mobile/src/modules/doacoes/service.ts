@@ -1,4 +1,4 @@
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useFocusEffect } from "expo-router";
 import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import { requisitar } from "@/modules/autenticacao/services/apiPerfil";
@@ -134,8 +134,10 @@ export function useDoacoes(id?: string) {
     erro: string;
     carregando: boolean;
   }>({ dados: [], erro: "", carregando: true });
+  const requisicao = useMemo(() => ({ usuario, id, versao, tentativa }), [usuario, id, versao, tentativa]);
   useFocusEffect(
     useCallback(() => {
+      const { usuario, id } = requisicao;
       let ativo = true;
       if (!usuario) return;
       const consulta = id
@@ -163,8 +165,7 @@ export function useDoacoes(id?: string) {
         ativo = false;
       };
       // A revisão compartilhada e a tentativa disparam nova consulta sem alterar o ID.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [usuario, id, versao, tentativa]),
+    }, [requisicao]),
   );
   const visivel = estado.usuario === usuario && estado.id === id && !!usuario;
   return {

@@ -9,7 +9,7 @@ import {
 import { abrirConversaDaPublicacao } from "@/modules/mensagens/services/conversas";
 import { randomUUID } from "expo-crypto";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ScrollView,
   Text,
@@ -40,8 +40,10 @@ function InicioDoacaoContexto() {
   const trava = useRef(false);
   const foco = useRef<AbortSignal | null>(null);
   const usuario = sessao?.user.id;
+  const requisicao = useMemo(() => ({ usuario, publicacaoId, conversaId, tentativa }), [usuario, publicacaoId, conversaId, tentativa]);
   useFocusEffect(
     useCallback(() => {
+      const { usuario, publicacaoId, conversaId } = requisicao;
       let ativo = true;
       const controller = new AbortController();
       foco.current = controller.signal;
@@ -87,8 +89,7 @@ function InicioDoacaoContexto() {
         controller.abort();
       };
       // A tentativa reinicia a consulta solicitada no botão Recarregar.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [usuario, publicacaoId, conversaId, tentativa]),
+    }, [requisicao]),
   );
   function voltar() {
     if (router.canGoBack()) router.back();

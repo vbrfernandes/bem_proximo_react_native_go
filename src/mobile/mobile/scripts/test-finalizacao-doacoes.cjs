@@ -1,4 +1,3 @@
-/* global __dirname */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -56,7 +55,7 @@ function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,envi
  const estados=[],refs=[],navegacoes=[],alertas=[]; let indice=0,ref=0,limpar;
  const jsx=(type,props,key)=>({type,props,key});
  let atual={...registro};
- const react={useCallback:f=>f,useRef:v=>{const i=ref++;return refs[i]??(refs[i]={current:v});},useState:v=>{
+ const react={useMemo:f=>f(),useCallback:f=>f,useRef:v=>{const i=ref++;return refs[i]??(refs[i]={current:v});},useState:v=>{
   const i=indice++; if(!(i in estados)) estados[i]=v;
   return [estados[i],v=>{estados[i]=typeof v==='function'?v(estados[i]):v;}];
  }};

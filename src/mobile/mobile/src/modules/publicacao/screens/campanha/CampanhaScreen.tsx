@@ -1,6 +1,6 @@
 import { AppHeader } from '@/components/navigation/AppHeader';
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -53,29 +53,14 @@ export default function CampanhaScreen() {
   const [enderecoId, setEnderecoId] = useState<string | null>(null);
   const [errosLocais, setErrosLocais] = useState<Erros>({});
 
-  // Categoria vinda da tela 19 que não existe no catálogo é descartada.
-  useEffect(() => {
-    if (
-      dados.carregando ||
-      dados.erroCategorias ||
-      envio.formularioBloqueado
-    ) return;
+  // Normaliza somente com catálogo válido; preserva rascunhos de envios em curso.
+  if (!dados.carregando && !dados.erroCategorias && !envio.formularioBloqueado) {
     const validas = new Set(dados.categorias.map((c) => c.id));
-    setItens((atual) =>
-      atual.some((item) => item.categoriaId && !validas.has(item.categoriaId))
-        ? atual.map((item) =>
-          item.categoriaId && !validas.has(item.categoriaId)
-            ? { ...item, categoriaId: null }
-            : item,
-        )
-        : atual,
-    );
-  }, [
-    dados.carregando,
-    dados.categorias,
-    dados.erroCategorias,
-    envio.formularioBloqueado,
-  ]);
+    if (itens.some((item) => item.categoriaId && !validas.has(item.categoriaId))) {
+      setItens(itens.map((item) => item.categoriaId && !validas.has(item.categoriaId)
+        ? { ...item, categoriaId: null } : item));
+    }
+  }
 
   const alterado = useMemo(
     () =>

@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
@@ -35,20 +35,20 @@ function FormularioAvaliacaoInstituicao() {
   const elegibilidade = useContextoAvaliacao('instituicoes', id);
   const envio = useEnvioFeedback();
 
+  const consulta = useMemo(() => ({ id, revisao }), [id, revisao]);
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
     setPerfil(null);
     setCarregando(true);
     setErro('');
-    void obterPerfilPublicoInstituicao(id, controller.signal).then((p) => {
+    void obterPerfilPublicoInstituicao(consulta.id, controller.signal).then((p) => {
       if (!controller.signal.aborted) setPerfil(p);
     }).catch((e: unknown) => {
       if (!controller.signal.aborted) setErro(e instanceof Error ? e.message : 'Não foi possível carregar a instituição.');
     }).finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
     // A revisão permite repetir a consulta após falha; a chave da tela reinicia o formulário.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, revisao]));
+  }, [consulta]));
 
   function voltar() {
     if (router.canGoBack()) router.back();

@@ -42,13 +42,13 @@ export default function MinhasPublicacoesScreen() {
   const [abaAtiva,setAbaAtiva]=useState<SituacaoPublicacao>("ativa");
   const [estado,setEstado]=useState<EstadoTela>("carregando");
   const [lista,setLista]=useState<PublicacaoPropria[]>([]);
-  const [tentativa,setTentativa]=useState(0);
+  const [consulta, setConsulta] = useState(() => ({ carregar: listarProprias }));
   useFocusEffect(useCallback(()=>{
     let ativo=true;
     setEstado("carregando");setLista([]);
-    listarProprias().then(dados=>{if(ativo){setLista(dados);setEstado("pronto");}},()=>{if(ativo)setEstado("erro");});
+    consulta.carregar().then(dados=>{if(ativo){setLista(dados);setEstado("pronto");}},()=>{if(ativo)setEstado("erro");});
     return ()=>{ativo=false;};
-  },[tentativa]));
+  },[consulta]));
   const publicacoes=lista.filter(p=>pertenceAba(p,abaAtiva));
 
   function voltar() {
@@ -97,7 +97,7 @@ export default function MinhasPublicacoesScreen() {
   }
 
   function tentarNovamente() {
-    setTentativa((anterior) => anterior + 1);
+    setConsulta({ carregar: listarProprias });
   }
 
   return (

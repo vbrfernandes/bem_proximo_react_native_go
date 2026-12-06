@@ -1,4 +1,3 @@
-/* global __dirname */
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -245,6 +244,7 @@ function hook() {
           },
         ];
       },
+      useMemo: (fn) => fn(),
       useCallback: (cb, deps) => {
         cb.deps = deps;
         return cb;

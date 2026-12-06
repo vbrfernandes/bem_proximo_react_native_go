@@ -56,11 +56,14 @@ function mensagemDeErro(e: unknown, padrao: string): string {
  */
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return <ConversaScreen key={id ?? ''} id={id} />;
+}
 
+function ConversaScreen({ id }: { id?: string }) {
   const [conversa, setConversa] = useState<ConversaResumo | null>(() =>
     id ? (conversaEmCache(id) ?? null) : null,
   );
-  const [naoEncontrada, setNaoEncontrada] = useState(false);
+  const [naoEncontrada, setNaoEncontrada] = useState(!id);
   const [eu, setEu] = useState<string | null>(() => usuarioAtualId());
 
   const [mensagens, setMensagens] = useState<Mensagem[] | null>(null);
@@ -71,6 +74,11 @@ export default function ChatScreen() {
   const [texto, setTexto] = useState('');
   const [tentativa, setTentativa] = useState(0);
 
+  const montado = useRef(false);
+  useEffect(() => {
+    montado.current = true;
+    return () => { montado.current = false; };
+  }, []);
   const buscando = useRef(false);
   const marcando = useRef(false);
   const temHistorico = useRef(false);
@@ -80,10 +88,7 @@ export default function ChatScreen() {
 
   // Cabeçalho (pessoa e publicação).
   useEffect(() => {
-    if (!id) {
-      setNaoEncontrada(true);
-      return;
-    }
+    if (!id) return;
     let ativo = true;
     buscarConversa(id)
       .then((dados) => {
@@ -106,6 +111,7 @@ export default function ChatScreen() {
     buscando.current = true;
     try {
       const lista = await listarMensagens(id);
+      if (!montado.current) return;
       const meuId = usuarioAtualId();
       setEu(meuId);
       const ids = new Set(lista.map((m) => m.id));
@@ -130,6 +136,7 @@ export default function ChatScreen() {
           });
       }
     } catch (e) {
+      if (!montado.current) return;
       if (e instanceof ConversasServiceError && e.motivo === 'nao_encontrada') {
         setNaoEncontrada(true);
         return;

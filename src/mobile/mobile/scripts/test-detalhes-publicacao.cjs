@@ -1,4 +1,3 @@
-/* global __dirname */
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -90,6 +89,7 @@ function tela(tipo = "oferta", consulta) {
   const api = carregar("app/oportunidades/[tipo]/[id].tsx", {
     react: {
       useCallback: (f) => f,
+      useMemo: (fn) => fn(),
       useRef: (valor) => (refs[indiceRef++] ||= { current: valor }),
       useState: (valor) => {
         const i = indiceEstado++;

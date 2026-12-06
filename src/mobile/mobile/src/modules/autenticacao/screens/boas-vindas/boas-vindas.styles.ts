@@ -20,7 +20,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
+  logo: {
+    width: '100%',
+    maxWidth: 320,
+    height: 116,
+  },
   slogan: {
     marginTop: 16,
     fontSize: 20,

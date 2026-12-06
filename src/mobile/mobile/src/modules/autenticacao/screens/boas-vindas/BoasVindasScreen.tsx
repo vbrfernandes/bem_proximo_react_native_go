@@ -1,10 +1,10 @@
-import { AppHeader } from '@/components/navigation/AppHeader';
 
 import { router } from 'expo-router';
 import {
+  Image,
   ScrollView,
   Text,
-  View
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,12 +15,19 @@ import { styles } from './boas-vindas.styles';
 export default function BoasVindasScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
+          <Image
+            source={require(
+              '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png'
+            )}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityLabel="Bem Próximo"
+          />
 
           <Text style={styles.slogan}>
             Conectando doações com{'\n'}quem precisa.

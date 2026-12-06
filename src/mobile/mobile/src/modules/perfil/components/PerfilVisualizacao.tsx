@@ -136,7 +136,7 @@ export function PerfilVisualizacao({
     <View style={styles.container}>
       {/* Identificação do usuário */}
       <View style={styles.identityCard}>
-        <FotoPerfil key={perfil.id + (perfil.foto_perfil ?? "")} id={perfil.id} versao={perfil.foto_perfil} onAlterada={onFotoAlterada} />
+        <FotoPerfil key={perfil.id + (perfil.foto_perfil ?? "")} institucional={!!perfil.instituicao} id={perfil.id} versao={perfil.foto_perfil} onAlterada={onFotoAlterada} />
 
         <View style={styles.identityText}>
           <Text style={styles.name} accessibilityRole="header">

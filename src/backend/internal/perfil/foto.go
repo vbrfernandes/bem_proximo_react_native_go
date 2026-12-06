@@ -26,6 +26,24 @@ func (f Fotos) Consultar(ctx context.Context, id string) ([]byte, error) {
 	return f.Storage.Baixar(ctx, id+"/"+*p.FotoPerfil)
 }
 
+// ConsultarInstituicao compartilha somente a foto de uma instituição ativa.
+// A imagem continua privada no Storage; perfis pessoais não são expostos.
+func (f Fotos) ConsultarInstituicao(ctx context.Context, id string) ([]byte, error) {
+	var caminho string
+	err := f.Repo.pool.QueryRow(ctx, `SELECT f.caminho
+        FROM public.instituicao i
+        JOIN public.usuario u ON u.id=i.usuario_cnpj_id AND u.status='ATIVA'
+        JOIN public.perfil_foto f ON f.usuario_id=u.id
+        WHERE i.usuario_cnpj_id=$1::uuid`, id).Scan(&caminho)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrSemFoto
+	}
+	if err != nil {
+		return nil, err
+	}
+	return f.Storage.Baixar(ctx, caminho)
+}
+
 func (f Fotos) Alterar(ctx context.Context, id string, dados []byte, ext string) (*string, error) {
 	pool := f.Repo.pool
 	var caminho string

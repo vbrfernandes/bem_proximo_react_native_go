@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Button, Modal, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Modal, Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as Picker from 'expo-image-picker';
 import { SymbolView } from 'expo-symbols';
+import { AppButton } from '@/components/ui/AppButton';
 import { UI } from '@/styles/tokens';
-import { fonteFoto, salvarFoto, validarFoto } from '../services/fotoPerfil';
+import { consultarVersaoFoto, fonteFoto, salvarFoto, validarFoto } from '../services/fotoPerfil';
 import { styles } from './PerfilVisualizacao.styles';
 
-type Props = { id: string; versao?: string | null; onAlterada: (versao: string | null) => void };
-export function FotoPerfil({ id, versao, onAlterada }: Props) {
+type Props = { institucional?: boolean; id: string; versao?: string | null; onAlterada: (versao: string | null) => void };
+export function FotoPerfil({ id, versao, onAlterada, institucional = false }: Props) {
 
+  const titulo = institucional ? 'Foto da instituição' : 'Foto de perfil';
   const [fonte, setFonte] = useState<Awaited<ReturnType<typeof fonteFoto>>>();
   const [foto, setFoto] = useState<Picker.ImagePickerAsset | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -20,15 +22,13 @@ export function FotoPerfil({ id, versao, onAlterada }: Props) {
   useEffect(() => { ativo.current = true; return () => { ativo.current = false; }; }, []);
   useEffect(() => {
     let atual = true;
-    setFonte(undefined);
-    setFalhou(false);
-    if (versao) fonteFoto(id).then(f => { if (atual) setFonte(f); })
+    if (versao) fonteFoto(id).then(f => { if (atual) { setFonte(f); setFalhou(false); } })
       .catch(() => { if (atual) setFalhou(true); });
     return () => { atual = false; };
   }, [id, versao, tentativa]);
 
   function erro(e: unknown) {
-    if (ativo.current) Alert.alert('Foto de perfil', e instanceof Error ? e.message : 'Verifique a conexão e tente novamente.');
+    if (ativo.current) Alert.alert(titulo, e instanceof Error ? e.message : 'Verifique a conexão e tente novamente.');
   }
   async function selecionar() {
     try {
@@ -36,7 +36,15 @@ export function FotoPerfil({ id, versao, onAlterada }: Props) {
       if (!ativo.current || resultado.canceled) return;
       validarFoto(resultado.assets[0]);
       setFoto(resultado.assets[0]);
-    } catch (e) { erro(e); }
+    } catch (e) {
+      const codigo = e && typeof e === 'object' && 'code' in e ? String(e.code) : '';
+      if (/permission/i.test(codigo) && ativo.current) {
+        Alert.alert('Acesso às fotos', 'Permita o acesso às fotos nos ajustes do aparelho e tente novamente.', [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Abrir ajustes', onPress: () => { void Linking.openSettings().catch(erro); } },
+        ]);
+      } else erro(e);
+    }
   }
   async function confirmar(imagem: Picker.ImagePickerAsset | null) {
     if (!ativo.current || enviando.current) return;
@@ -45,11 +53,21 @@ export function FotoPerfil({ id, versao, onAlterada }: Props) {
     try {
       const nova = await salvarFoto(id, imagem);
       if (ativo.current) { setFoto(null); onAlterada(nova); }
-    } catch (e) { erro(e); }
+    } catch (e) {
+      // Uma conexão perdida pode ocultar um upload já confirmado pelo servidor.
+      try {
+        const atual = await consultarVersaoFoto(id);
+        if (ativo.current && atual !== (versao ?? null)) {
+          setFoto(null);
+          onAlterada(atual);
+        }
+      } catch { /* O erro original orienta a reconsulta posterior. */ }
+      if (ativo.current) erro(e);
+    }
     finally { enviando.current = false; if (ativo.current) setOcupado(false); }
   }
   function opcoes() {
-    Alert.alert('Foto de perfil', undefined, [
+    Alert.alert(titulo, undefined, [
       { text: versao ? 'Alterar foto' : 'Selecionar foto', onPress: selecionar },
       ...(versao ? [{ text: 'Remover foto', onPress: () => Alert.alert('Remover foto?', undefined, [
         { text: 'Cancelar' }, { text: 'Remover', style: 'destructive', onPress: () => confirmar(null) },
@@ -58,19 +76,21 @@ export function FotoPerfil({ id, versao, onAlterada }: Props) {
     ]);
   }
   return <View>
-    <Pressable style={styles.avatar} disabled={ocupado} accessibilityRole="button" accessibilityLabel="Editar foto de perfil" onPress={opcoes}>
+    <Pressable style={styles.avatar} disabled={ocupado} accessibilityRole="button" accessibilityLabel={`Editar ${titulo.toLowerCase()}`} accessibilityState={{ busy: ocupado, disabled: ocupado }} onPress={opcoes}>
       {ocupado ? <ActivityIndicator /> : fonte && !falhou && versao
-        ? <Image key={versao} source={fonte} recyclingKey={id + versao} cachePolicy="none" style={styles.avatar} onError={() => setFalhou(true)} />
+        ? <Image key={versao} source={fonte} recyclingKey={id + versao} cachePolicy="none" contentFit="cover" style={styles.avatar} onError={() => setFalhou(true)} />
         : <SymbolView name={{ ios: 'person', android: 'person', web: 'person' }} size={42} tintColor={UI.teal} />}
       <Text style={{ position: 'absolute', right: 0, bottom: 0, color: UI.navy, backgroundColor: UI.surface, borderRadius: 12, paddingHorizontal: 5 }}>✎</Text>
     </Pressable>
-    {falhou && <Button title="Recarregar foto" onPress={() => repetir(n => n + 1)} />}
+    {falhou && <AppButton variant="outline" title="Recarregar foto" onPress={() => repetir(n => n + 1)} />}
     <Modal visible={!!foto} transparent animationType="fade" onRequestClose={() => { if (!ocupado) setFoto(null); }}>
-      <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: UI.surface }}>
+      <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 16, backgroundColor: UI.background }}>
+        <Text accessibilityRole="header" style={{ color: UI.navy, fontSize: 22, fontWeight: '800', textAlign: 'center' }}>{titulo}</Text>
+        <Text style={{ color: UI.muted, textAlign: 'center' }}>Confira a imagem antes de salvar. Use JPEG ou PNG de até 5 MiB.</Text>
         {foto && <Image accessibilityLabel="Pré-visualização da foto" source={{ uri: foto.uri }} contentFit="contain" style={{ height: '50%' }} />}
         {ocupado && <ActivityIndicator />}
-        <Button title="Confirmar" disabled={ocupado} onPress={() => confirmar(foto)} />
-        <Button title="Cancelar" disabled={ocupado} onPress={() => setFoto(null)} />
+        <AppButton title="Confirmar" disabled={ocupado} onPress={() => confirmar(foto)} />
+        <AppButton variant="outline" title="Cancelar" disabled={ocupado} onPress={() => setFoto(null)} />
       </View>
     </Modal>
   </View>;

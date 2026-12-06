@@ -118,3 +118,32 @@ func RegisterPerfilFotoRoutes(router *gin.Engine, v auth.Verifier, f FotosPerfil
 		g.Handle(metodo, "/usuarios/me/foto", handler)
 	}
 }
+
+// A leitura institucional é autenticada e não oferece alteração de fotos alheias.
+func RegisterInstituicaoFotoRoute(router *gin.Engine, v auth.Verifier, f FotosPerfil) {
+	ProtectedRoutes(router, Authenticate(v)).GET("/instituicoes/:id/foto", func(c *gin.Context) {
+		c.Header("Cache-Control", "private, no-store")
+		c.Header("X-Content-Type-Options", "nosniff")
+		if !uuidValido.MatchString(c.Param("id")) || c.Request.URL.RawQuery != "" {
+			WriteError(c, 422, "VALIDATION_ERROR", "Identificador ou parâmetros inválidos.", nil)
+			return
+		}
+		consulta, ok := f.(interface {
+			ConsultarInstituicao(context.Context, string) ([]byte, error)
+		})
+		if !ok {
+			WriteError(c, 503, "SERVICE_UNAVAILABLE", "Armazenamento indisponível.", nil)
+			return
+		}
+		dados, err := consulta.ConsultarInstituicao(c.Request.Context(), c.Param("id"))
+		if errors.Is(err, perfil.ErrSemFoto) || errors.Is(err, perfil.ErrContaExcluida) || errors.Is(err, perfil.ErrPerfilNaoEncontrado) {
+			WriteError(c, 404, "NOT_FOUND", "Foto institucional indisponível.", nil)
+			return
+		}
+		if err != nil {
+			WriteError(c, 503, "SERVICE_UNAVAILABLE", "Não foi possível acessar a foto.", nil)
+			return
+		}
+		c.Data(200, http.DetectContentType(dados), dados)
+	})
+}

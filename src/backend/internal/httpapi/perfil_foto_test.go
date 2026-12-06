@@ -2,6 +2,9 @@ package httpapi
 
 import (
 	"bytes"
+	"context"
+	"errors"
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/perfil"
 	"github.com/gin-gonic/gin"
 	"image"
 	"image/png"
@@ -76,5 +79,58 @@ func TestFotoPerfilProtegida(t *testing.T) {
 				t.Fatalf("%s: HTTP %d", metodo, resp.Code)
 			}
 		}
+	}
+}
+
+type fotoInstituicaoFake struct {
+	id  string
+	err error
+}
+
+func (f *fotoInstituicaoFake) Consultar(context.Context, string) ([]byte, error) {
+	panic("leitura pessoal indevida")
+}
+func (f *fotoInstituicaoFake) Alterar(context.Context, string, []byte, string) (*string, error) {
+	panic("alteração indevida")
+}
+func (f *fotoInstituicaoFake) ConsultarInstituicao(_ context.Context, id string) ([]byte, error) {
+	f.id = id
+	return []byte("imagem"), f.err
+}
+func TestFotoInstituicao(t *testing.T) {
+	const id = "550e8400-e29b-41d4-a716-446655440001"
+	for _, caso := range []struct {
+		nome, metodo, rota string
+		autorizado         bool
+		err                error
+		status             int
+	}{
+		{"sem token", "GET", id + "/foto", false, nil, 401},
+		{"consulta", "GET", id + "/foto", true, nil, 200},
+		{"identificador inválido", "GET", "invalido/foto", true, nil, 422},
+		{"parâmetro indevido", "GET", id + "/foto?usuario_id=outro", true, nil, 422},
+		{"sem foto ou pessoal", "GET", id + "/foto", true, perfil.ErrSemFoto, 404},
+		{"inativa", "GET", id + "/foto", true, perfil.ErrContaExcluida, 404},
+		{"storage indisponível", "GET", id + "/foto", true, errors.New("storage"), 503},
+		{"não altera", "PUT", id + "/foto", true, nil, 404},
+		{"não remove", "DELETE", id + "/foto", true, nil, 404},
+	} {
+		t.Run(caso.nome, func(t *testing.T) {
+			f := &fotoInstituicaoFake{err: caso.err}
+			r := gin.New()
+			RegisterInstituicaoFotoRoute(r, verificadorPerfilFake{}, f)
+			req := httptest.NewRequest(caso.metodo, "/instituicoes/"+caso.rota, nil)
+			if caso.autorizado {
+				req.Header.Set("Authorization", "Bearer token")
+			}
+			resp := httptest.NewRecorder()
+			r.ServeHTTP(resp, req)
+			if resp.Code != caso.status {
+				t.Fatalf("HTTP %d: %s", resp.Code, resp.Body.String())
+			}
+			if caso.status == 200 && (f.id != id || resp.Header().Get("Cache-Control") != "private, no-store") {
+				t.Fatal("identidade ou cache incorretos")
+			}
+		})
 	}
 }

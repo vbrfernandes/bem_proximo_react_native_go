@@ -26,7 +26,7 @@ const asset = { uri: 'file:///teste.png', fileName: 'teste.png', mimeType: 'imag
 test('valida formato, dimensões, pixels e bytes antes do envio', () => {
   const api = ambiente();
   api.validarFoto(asset);
-  for (const invalido of [{ mimeType: 'image/heic' }, { width: 4097 }, { width: 4096, height: 4096 }, { fileSize: 5242881 }]) {
+  for (const invalido of [{ mimeType: 'image/heic' }, { width: 4097 }, { width: 4096, height: 4096 }, { fileSize: 5242881 }, { width: 0 }, { height: NaN }]) {
     assert.throws(() => api.validarFoto({ ...asset, ...invalido }));
   }
 });
@@ -50,4 +50,17 @@ test('substituição aguarda versão da API e remoção usa DELETE', async () =>
 test('erro da API preserva mensagem e impede sucesso', async () => {
   const api = ambiente(async () => ({ ok: false, json: async () => ({ error: { message: 'Sessão expirada' } }) }));
   await assert.rejects(api.salvarFoto('conta-a', asset), /Sessão expirada/);
+});
+
+test('reconsulta após resultado incerto recupera versão persistida', async () => {
+  const api = ambiente(async (url, init) => {
+    assert.equal(url, 'https://api.test/usuarios/me');
+    assert.equal(init.headers.Authorization, 'Bearer token-teste');
+    return { ok: true, json: async () => ({ id: 'conta-a', foto_perfil: 'confirmada.png' }) };
+  });
+  assert.equal(await api.consultarVersaoFoto('conta-a'), 'confirmada.png');
+});
+test('reconsulta recusa perfil de outra conta', async () => {
+  const api = ambiente(async () => ({ ok: true, json: async () => ({ id: 'conta-b', foto_perfil: 'outra.png' }) }));
+  await assert.rejects(api.consultarVersaoFoto('conta-a'), /inválida/);
 });

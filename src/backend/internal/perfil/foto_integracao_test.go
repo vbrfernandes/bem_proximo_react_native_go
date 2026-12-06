@@ -45,6 +45,18 @@ func testarFotosPerfilCI(t *testing.T, ctx context.Context, repo *RepositorioPos
 	if err != nil || v == nil {
 		t.Fatalf("incluir: %v", err)
 	}
+	p, err := repo.ConsultarPerfil(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	publica, err := f.ConsultarInstituicao(ctx, id)
+	if p.Instituicao != nil {
+		if err != nil || !bytes.Equal(publica, primeira) {
+			t.Fatalf("foto institucional: %v", err)
+		}
+	} else if !errors.Is(err, ErrSemFoto) {
+		t.Fatalf("foto pessoal exposta: %v", err)
+	}
 	storage.falhar = true
 	if _, err = f.Alterar(ctx, id, []byte("órfão"), "png"); err == nil {
 		t.Fatal("aceitou upload interrompido")

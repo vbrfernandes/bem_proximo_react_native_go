@@ -14,7 +14,8 @@ export function validarFoto(asset: ImagePickerAsset) {
   if (!['image/jpeg', 'image/png'].includes(asset.mimeType ?? '')) {
     throw new Error('Selecione uma imagem JPEG ou PNG. Para HEIC, exporte a foto como JPEG.');
   }
-  if ((asset.fileSize ?? 0) > 5242880 || asset.width > 4096 || asset.height > 4096 ||
+  if (!Number.isFinite(asset.width) || !Number.isFinite(asset.height) || asset.width <= 0 || asset.height <= 0 ||
+      (asset.fileSize ?? 0) > 5242880 || asset.width > 4096 || asset.height > 4096 ||
       asset.width * asset.height > 12 * 1024 * 1024) {
     throw new Error('Use até 5 MiB, 4096 pixels por lado e 12,6 milhões de pixels no total.');
   }
@@ -41,5 +42,24 @@ export async function salvarFoto(id: string, asset: ImagePickerAsset | null): Pr
     const result = await response.json();
     if (typeof result.foto_perfil !== 'string') throw new Error('Reabra o perfil para conferir a foto.');
     return result.foto_perfil;
+  } catch (erro) {
+    if (controller.signal.aborted) throw new Error('O envio demorou demais. Reabra o perfil para conferir se a foto foi atualizada.');
+    if (erro instanceof TypeError) throw new Error('A conexão foi interrompida. Reabra o perfil para conferir o resultado antes de tentar novamente.');
+    throw erro;
+  } finally { clearTimeout(timer); }
+}
+
+export async function consultarVersaoFoto(id: string): Promise<string | null> {
+  const { headers } = await fonteFoto(id);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const resposta = await fetch(montarUrlApi('/usuarios/me'), { headers, signal: controller.signal });
+    if (!resposta.ok) throw new Error('Reabra o perfil para conferir a foto.');
+    const perfil = await resposta.json();
+    if (perfil.id !== id || (perfil.foto_perfil != null && typeof perfil.foto_perfil !== 'string')) {
+      throw new Error('Resposta de perfil inválida.');
+    }
+    return perfil.foto_perfil ?? null;
   } finally { clearTimeout(timer); }
 }

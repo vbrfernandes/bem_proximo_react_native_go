@@ -1191,3 +1191,12 @@ O banco associa um único objeto ao usuário em `public.perfil_foto`. O servidor
 3. Substitua a imagem. Interrompa a rede durante outra substituição e recarregue o perfil após reconectar. Confira o resultado da operação no servidor. Repita com um arquivo acima do limite e com HEIC.
 4. Entre em uma organização de teste. Confira o isolamento e repita inclusão, substituição e remoção. Volte à primeira conta e confira sua foto.
 5. Cancele uma remoção e depois confirme outra. Confira o avatar padrão após nova sessão. Edite um dado cadastral e confira a persistência. Repita em Android e iOS e registre plataforma, versão e resultados.
+
+
+### Foto da instituição
+
+A instituição usa a mesma foto cadastrada pela conta CNPJ em Meu perfil. O proprietário adiciona, substitui e remove a imagem pelos endpoints `/usuarios/me/foto`. A consulta `GET /instituicoes/{id}` inclui o identificador opcional `foto_perfil`.
+
+`GET /instituicoes/{id}/foto` exige Bearer Token e retorna os bytes da foto somente de uma instituição ativa. Não expõe fotos de contas CPF ou CNPJ sem cadastro institucional. Sem instituição ativa ou foto, retorna 404; falhas de Storage retornam 503. PUT e DELETE nessa rota não são oferecidos. A resposta usa `Cache-Control: private, no-store`; o bucket continua privado e acessível pelo backend.
+
+Ao perder a resposta de uma alteração, o mobile reconsulta o próprio perfil para reconciliar a versão persistida. Se a rede continuar indisponível, orienta reabrir o perfil antes de repetir o envio. A imagem institucional é reconsultada ao voltar à tela ou trocar a sessão.

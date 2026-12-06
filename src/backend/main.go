@@ -188,6 +188,7 @@ func run() error {
 	}
 
 	httpapi.RegisterPerfilFotoRoutes(router, verifier, fotosPerfil)
+	httpapi.RegisterInstituicaoFotoRoute(router, verifier, fotosPerfil)
 	httpapi.RegisterPublicacoesFotosRoutes(
 		router,
 		verifier,

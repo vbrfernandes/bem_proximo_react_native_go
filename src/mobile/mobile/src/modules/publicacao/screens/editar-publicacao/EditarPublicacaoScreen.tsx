@@ -269,10 +269,10 @@ function PaginaEdicao({
       }
       try {
         await reconciliarFoto(publicacaoId, foto.chaveEnvio, "substituir", id, signal);
-        signal.throwIfAborted();
+        if (signal.aborted) throw new Error('Operação cancelada.');
         seguras.push(foto.chaveEnvio); // Confirmada: não reaplicar; manter asset recuperável.
       } catch (erro) {
-        signal.throwIfAborted();
+        if (signal.aborted) throw new Error('Operação cancelada.');
         if (!(erro instanceof FotoPublicacaoError) || !erro.conclusivo) {
           consultaFalhou = true;
           continue;
@@ -301,7 +301,7 @@ function PaginaEdicao({
     setSalvando(true);
     try {
       const atuais = await listarFotosProprias(publicacaoId, signal);
-      signal.throwIfAborted();
+      if (signal.aborted) throw new Error('Operação cancelada.');
       setFotosAtuais(atuais);
       const resultado = await reconciliarSubstituicoes(atuais, alteracoesFotos, signal);
       setErroEnvio(resultado.mensagem);
@@ -318,7 +318,7 @@ function PaginaEdicao({
     setPreparandoFotos(true);
     try {
       const atual = await retomarFotos(publicacaoId, signal);
-      signal.throwIfAborted();
+      if (signal.aborted) throw new Error('Operação cancelada.');
       if (idAtual.current !== publicacaoId) return;
       versaoFotos.current = atual.fotos_versao!;
       envioInicialPendente.current = atual.fotos_pendentes === true;
@@ -401,7 +401,7 @@ function PaginaEdicao({
       if (!dadosConfirmados) {
         if (dados) {
           await salvarEdicao(publicacaoId, dados);
-          signal.throwIfAborted();
+          if (signal.aborted) throw new Error('Operação cancelada.');
         }
 
         setDadosConfirmados(true);
@@ -413,7 +413,7 @@ function PaginaEdicao({
         // Recupera o estado real antes de aplicar
         // as operações pendentes.
         let atuais = await listarFotosProprias(publicacaoId, signal);
-        signal.throwIfAborted();
+        if (signal.aborted) throw new Error('Operação cancelada.');
 
         setFotosAtuais(atuais);
 
@@ -425,7 +425,7 @@ function PaginaEdicao({
 
           chavesRemocao.current[fotoId] ??= novaChaveFoto();
           await removerFoto(publicacaoId, fotoId, chavesRemocao.current[fotoId], signal, versaoFotos.current ?? undefined);
-          signal.throwIfAborted();
+          if (signal.aborted) throw new Error('Operação cancelada.');
 
           // A exclusão foi confirmada ou a foto já estava ausente.
           operacaoEmCurso = null;
@@ -457,7 +457,7 @@ function PaginaEdicao({
           substituicaoEmCurso = fotoId;
 
           const atualizada = await substituirFoto(publicacaoId, fotoId, foto, { signal, versao: versaoFotos.current ?? undefined });
-          signal.throwIfAborted();
+          if (signal.aborted) throw new Error('Operação cancelada.');
 
           operacaoEmCurso = null;
           resultadoIncerto = false;
@@ -482,7 +482,7 @@ function PaginaEdicao({
           operacaoEmCurso = "adicionar";
 
           const adicionada = await adicionarFoto(publicacaoId, foto, { signal, inicial: envioInicialPendente.current, versao: versaoFotos.current ?? undefined });
-          signal.throwIfAborted();
+          if (signal.aborted) throw new Error('Operação cancelada.');
 
           operacaoEmCurso = null;
           resultadoIncerto = false;
@@ -502,11 +502,11 @@ function PaginaEdicao({
 
       if (fotosAlteradas || envioInicialPendente.current) {
         const finais = await listarFotosProprias(publicacaoId, signal);
-        signal.throwIfAborted();
+        if (signal.aborted) throw new Error('Operação cancelada.');
         setFotosAtuais(finais);
       }
       if (envioInicialPendente.current) await finalizarFotosIniciais(publicacaoId, signal, versaoFotos.current ?? undefined);
-      signal.throwIfAborted();
+      if (signal.aborted) throw new Error('Operação cancelada.');
       setAlteracoesFotos(alteracoesFotosVazias());
       setSalvo(true);
     } catch (e) {
@@ -528,7 +528,7 @@ function PaginaEdicao({
           ["PHOTO_NOT_FOUND", "PHOTO_OPERATION_REJECTED"].includes(e.codigo ?? ""))) {
           try {
             const atuais = await listarFotosProprias(publicacaoId, signal);
-            signal.throwIfAborted();
+            if (signal.aborted) throw new Error('Operação cancelada.');
             setFotosAtuais(atuais);
             const resultado = await reconciliarSubstituicoes(atuais, pendentes, signal);
             pendentes = resultado.alteracoes;

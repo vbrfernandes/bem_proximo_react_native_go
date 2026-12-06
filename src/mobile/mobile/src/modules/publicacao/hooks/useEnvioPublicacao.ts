@@ -81,7 +81,7 @@ export function useEnvioPublicacao() {
       setCamposApi({});
 
       try {
-        signal.throwIfAborted();
+        if (signal.aborted) throw new Error('Operação cancelada.');
         let publicacao = publicacaoGravada.current;
 
         // Etapa 1: grava ou recupera a publicação.
@@ -90,7 +90,7 @@ export function useEnvioPublicacao() {
 
           publicacao =
             await criarPublicacao(tentativa);
-          signal.throwIfAborted();
+          if (signal.aborted) throw new Error('Operação cancelada.');
 
           publicacaoGravada.current = publicacao;
 
@@ -113,7 +113,7 @@ export function useEnvioPublicacao() {
 
           try {
             await adicionarFoto(publicacao.id, foto, { signal, inicial: true, versao: publicacao.fotos_versao ?? 0 });
-            signal.throwIfAborted();
+            if (signal.aborted) throw new Error('Operação cancelada.');
             fotoIncertaRef.current = false;
             setFotoIncerta(false);
           } catch (erro) {
@@ -136,7 +136,7 @@ export function useEnvioPublicacao() {
         if (fotosDaTentativa.current.length > 0) {
           const fotosPersistidas =
             await listarFotosProprias(publicacao.id, signal);
-          signal.throwIfAborted();
+          if (signal.aborted) throw new Error('Operação cancelada.');
 
           publicacao = {
             ...publicacao,
@@ -148,7 +148,7 @@ export function useEnvioPublicacao() {
 
         if (publicacao.fotos_pendentes) {
           publicacao = await finalizarFotosIniciais(publicacao.id, signal, publicacao.fotos_versao ?? 0);
-          signal.throwIfAborted();
+          if (signal.aborted) throw new Error('Operação cancelada.');
           publicacaoGravada.current = publicacao;
         }
         return publicacao;
@@ -271,7 +271,7 @@ export function useEnvioPublicacao() {
       try {
         const fotosPersistidas =
           await listarFotosProprias(publicacao.id, signal);
-        signal.throwIfAborted();
+        if (signal.aborted) throw new Error('Operação cancelada.');
 
         const confirmada = {
           ...publicacao,
@@ -280,7 +280,7 @@ export function useEnvioPublicacao() {
 
         const finalizada = publicacao.fotos_pendentes
           ? await finalizarFotosIniciais(publicacao.id, signal, publicacao.fotos_versao ?? 0) : confirmada;
-        signal.throwIfAborted();
+        if (signal.aborted) throw new Error('Operação cancelada.');
         publicacaoGravada.current = finalizada;
         return finalizada;
       } catch {

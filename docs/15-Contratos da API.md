@@ -1180,7 +1180,7 @@ A API utiliza o envelope de erros comum. Multipart inválido retorna 400, sessã
 
 ### Configuração e recuperação
 
-Aplique as migrations versionadas em ordem no ambiente local, incluindo `20261206120000_foto_perfil.sql`, antes de iniciar a API Go. Em Supabase, a migration cria o bucket privado `fotos-perfil`. Mantenha as políticas de Storage sem concessões para `anon` e `authenticated` nesse bucket. O backend usa as variáveis existentes `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. O cliente de Storage exige HTTPS. Configure `EXPO_PUBLIC_API_URL` para a API acessível ao aparelho.
+Aplique as migrations versionadas em ordem no ambiente local, incluindo `20261206234847_foto_perfil.sql`, antes de iniciar a API Go. Em Supabase, a migration cria o bucket privado `fotos-perfil`. Mantenha as políticas de Storage sem concessões para `anon` e `authenticated` nesse bucket. O backend usa as variáveis existentes `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. O cliente de Storage exige HTTPS. Configure `EXPO_PUBLIC_API_URL` para a API acessível ao aparelho.
 
 O banco associa um único objeto ao usuário em `public.perfil_foto`. O servidor reserva um caminho exclusivo antes do upload. Uma transação bloqueia a linha do usuário, publica a referência e cancela a reserva. Em falha a referência anterior continua ativa. Objetos substituídos, removidos ou desvinculados pela exclusão da conta entram na fila privada `public.perfil_foto_limpeza`. Com o backend ativo, a cada minuto um trabalhador processa até 100 entradas. Reservas interrompidas e novas tentativas ficam elegíveis após cinco minutos.
 

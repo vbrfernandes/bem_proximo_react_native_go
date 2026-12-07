@@ -1,3 +1,4 @@
+import { FotoInstituicao } from "@/modules/instituicoes/FotoInstituicao";
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -492,13 +493,7 @@ export default function DetalheOportunidadeScreen() {
                   pressed && styles.pressionado,
                 ]}
               >
-                <View style={styles.avatar}>
-                  <SymbolView
-                    name={icones.pessoa}
-                    size={28}
-                    tintColor={UI.muted}
-                  />
-                </View>
+                <FotoInstituicao id={detalhe.instituicao_id} style={styles.avatar} />
                 <View style={styles.responsavelDados}>
                   <Text style={styles.publicadoPor}>Publicado por</Text>
                   <Text style={styles.nome}>

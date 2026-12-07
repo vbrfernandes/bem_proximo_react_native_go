@@ -1,3 +1,4 @@
+import { AvatarProprio } from "@/modules/perfil/components/AvatarProprio";
 import { SymbolView } from "expo-symbols";
 import { router, useFocusEffect } from "expo-router";
 import {
@@ -295,11 +296,7 @@ export default function MapaScreen() {
               accessibilityLabel="Abrir meu perfil"
               onPress={() => router.navigate("/principal/perfil")}
             >
-              <SymbolView
-                name={{ ios: "person", android: "person", web: "person" }}
-                size={22}
-                tintColor={UI.muted}
-              />
+              <AvatarProprio />
             </Pressable>
           </View>
 

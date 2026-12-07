@@ -1204,3 +1204,5 @@ Ao perder a resposta de uma alteração, o mobile reconsulta o próprio perfil p
 ### Capa nos detalhes da doação
 
 Os retornos de doações incluem `foto_capa_id` opcional/nulo, correspondente à primeira foto atual da publicação vinculada, ordenada por `ordem` e `id`. O identificador é obtido somente após restringir a consulta aos participantes da doação. O mobile baixa o conteúdo pelo endpoint autenticado existente de fotos de publicações, preservando suas regras de visibilidade. Não há cópia permanente da imagem no histórico: remoções e mudanças de visibilidade continuam valendo. Sem imagem, a tela apresenta o estado sem foto; falhas permitem nova tentativa.
+
+No mobile nativo, o upload de perfil utiliza `File` de `expo-file-system` e `fetch` de `expo/fetch`. A biblioteca abre o editor de recorte quadrado antes da prévia; o avatar final é circular. Os atalhos de conta do Início e do Mapa consultam somente a imagem do usuário autenticado e retornam ao ícone padrão quando não há foto.

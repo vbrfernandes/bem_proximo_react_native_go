@@ -12,12 +12,14 @@ function ambiente(responder, id = 'conta-a') {
   }).outputText;
   const exports = {};
   const dependencias = {
+    'expo/fetch': { fetch: responder },
+    'expo-file-system': { File: class extends Blob { constructor() { super(['imagem'], { type: 'image/png' }); } } },
     '@/config/api': { montarUrlApi: rota => 'https://api.test' + rota },
     '@/modules/autenticacao/services/supabaseClient': { supabase: { auth: {
       getSession: async () => ({ data: { session: { user: { id }, access_token: 'token-teste' } } }),
     } } },
   };
-  vm.runInNewContext(codigo, { exports, AbortController, FormData, setTimeout, clearTimeout,
+  vm.runInNewContext(codigo, { exports, AbortController, Blob, FormData, setTimeout, clearTimeout,
     require: nome => dependencias[nome], fetch: responder });
   return exports;
 }
@@ -41,6 +43,11 @@ test('substituição aguarda versão da API e remoção usa DELETE', async () =>
     assert.equal(url, 'https://api.test/usuarios/me/foto');
     assert.equal(init.headers.Authorization, 'Bearer token-teste');
     assert.equal(init.headers['Content-Type'], undefined);
+    if (init.method === 'PUT') {
+      const arquivo = init.body.get('foto');
+      assert.ok(arquivo instanceof Blob, 'upload nativo deve usar File/Blob real');
+      assert.ok(arquivo.size > 0);
+    }
     return { ok: true, json: async () => ({ foto_perfil: 'nova.png' }) };
   });
   assert.equal(await api.salvarFoto('conta-a', asset), 'nova.png');
@@ -70,7 +77,11 @@ function componenteFoto(selecionar, salvar = async () => 'versao.png') {
   const alertas = [], alteradas = [];
   let ajustes = 0;
   const h = runtime('modules/perfil/components/FotoPerfil.tsx', 'FotoPerfil', {
-    Picker: { launchImageLibraryAsync: selecionar },
+    Picker: { launchImageLibraryAsync: opcoes => {
+      assert.equal(opcoes.allowsEditing, true);
+      assert.equal(opcoes.aspect.join(':'), '1:1');
+      return selecionar(opcoes);
+    } },
     Alert: { alert: (...args) => alertas.push(args) },
     Linking: { openSettings: async () => { ajustes++; } },
     SymbolView: 'SymbolView', Modal: 'Modal',
@@ -122,4 +133,27 @@ test('resposta de upload perdida reconcilia a versão sem reenviar o arquivo', a
   assert.equal(envios, 1);
   assert.deepEqual(a.alteradas, ['reconciliada.png']);
   assert.equal(a.modal().visible, false);
+});
+
+test('avatar do próprio usuário reconsulta ao voltar ao foco e descarta foto removida', async () => {
+  let versao = 'v1.png';
+  const h = runtime('modules/perfil/components/AvatarProprio.tsx', 'Avatar', {
+    SymbolView: 'SymbolView', Image: 'Image',
+    obterPerfil: async () => ({ id: 'a', foto_perfil: versao }),
+    fonteFoto: async id => ({ uri: 'https://api.test/usuarios/me/foto', headers: { Authorization: id } }),
+  });
+  h.render({ id: 'a', tamanho: 36 }); await tick();
+  assert.equal(h.render().type, 'Image');
+  assert.equal(h.render().props.source.headers.Authorization, 'a');
+  h.desfocar(); versao = null; h.focar(); await tick();
+  assert.equal(h.render().type, 'SymbolView');
+});
+test('avatar recusa resposta de perfil pertencente a outra conta', async () => {
+  const h = runtime('modules/perfil/components/AvatarProprio.tsx', 'Avatar', {
+    SymbolView: 'SymbolView', Image: 'Image',
+    obterPerfil: async () => ({ id: 'b', foto_perfil: 'outra.png' }),
+    fonteFoto: async () => assert.fail('não deve baixar a foto de outra conta'),
+  });
+  h.render({ id: 'a', tamanho: 36 }); await tick();
+  assert.equal(h.render().type, 'SymbolView');
 });

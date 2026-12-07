@@ -32,7 +32,7 @@ export function FotoPerfil({ id, versao, onAlterada, institucional = false }: Pr
   }
   async function selecionar() {
     try {
-      const resultado = await Picker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: false });
+      const resultado = await Picker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: false, allowsEditing: true, aspect: [1, 1], quality: 1 });
       if (!ativo.current || resultado.canceled) return;
       validarFoto(resultado.assets[0]);
       setFoto(resultado.assets[0]);

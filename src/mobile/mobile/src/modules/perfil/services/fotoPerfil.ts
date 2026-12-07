@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+import { fetch } from 'expo/fetch';
 import { montarUrlApi } from '@/config/api';
 import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 import type { ImagePickerAsset } from 'expo-image-picker';
@@ -26,8 +28,9 @@ export async function salvarFoto(id: string, asset: ImagePickerAsset | null): Pr
   const body = new FormData();
   if (asset) {
     validarFoto(asset);
-    if (asset.file) body.append('foto', asset.file);
-    else body.append('foto', { uri: asset.uri, name: asset.fileName || 'foto', type: asset.mimeType } as unknown as Blob);
+    const arquivo = asset.file ?? new File(asset.uri);
+    if (arquivo.size <= 0 || arquivo.size > 5242880) throw new Error('Selecione uma imagem legível de até 5 MiB.');
+    body.append('foto', arquivo);
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45000);

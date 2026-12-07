@@ -1184,15 +1184,6 @@ Aplique as migrations versionadas em ordem no ambiente local, incluindo `2026120
 
 O banco associa um único objeto ao usuário em `public.perfil_foto`. O servidor reserva um caminho exclusivo antes do upload. Uma transação bloqueia a linha do usuário, publica a referência e cancela a reserva. Em falha a referência anterior continua ativa. Objetos substituídos, removidos ou desvinculados pela exclusão da conta entram na fila privada `public.perfil_foto_limpeza`. Com o backend ativo, a cada minuto um trabalhador processa até 100 entradas. Reservas interrompidas e novas tentativas ficam elegíveis após cinco minutos.
 
-### Roteiro de validação em dispositivo
-
-1. Em um ambiente descartável, entre com uma conta CPF sem foto. Abra Meu perfil, confira o avatar padrão, selecione um PNG e cancele. Confira o avatar novamente.
-2. Confirme o envio de uma imagem não sensível. Navegue para outra tela e volte, encerre e reabra o app, saia e autentique-se novamente. Confira a mesma foto nas três situações.
-3. Substitua a imagem. Interrompa a rede durante outra substituição e recarregue o perfil após reconectar. Confira o resultado da operação no servidor. Repita com um arquivo acima do limite e com HEIC.
-4. Entre em uma organização de teste. Confira o isolamento e repita inclusão, substituição e remoção. Volte à primeira conta e confira sua foto.
-5. Cancele uma remoção e depois confirme outra. Confira o avatar padrão após nova sessão. Edite um dado cadastral e confira a persistência. Repita em Android e iOS e registre plataforma, versão e resultados.
-
-
 ### Foto da instituição
 
 A instituição usa a mesma foto cadastrada pela conta CNPJ em Meu perfil. O proprietário adiciona, substitui e remove a imagem pelos endpoints `/usuarios/me/foto`. A consulta `GET /instituicoes/{id}` inclui o identificador opcional `foto_perfil`.

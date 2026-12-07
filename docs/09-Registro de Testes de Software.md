@@ -403,13 +403,65 @@ Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repo
 
 **Verificações distintas do E2E.** TypeScript passou na rodada anterior. O lint ficou bloqueado por ausência de configuração e dependências; sua tentativa de instalação automática foi interrompida e as entradas adicionadas removidas. O `npm audit --json` anterior registrou 16 entradas, incluindo uma crítica, com análise preservada e sem `audit fix`. Os quatro workflows aprovados informados no contexto não foram reexecutados nem usados como prova dos fluxos no aparelho. Testes unitários e de integração isolada não foram reexecutados nesta retomada. Nenhum código produtivo, regra de autenticação, dependência ou migration foi alterado.
 
+## Conversas e mensagens — CT-19 e CT-20 (#165)
+
+Execução de 07/12/2026 da [issue #165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165), RF-12, em dois aparelhos físicos Android, com três contas e publicação fictícias. Branch `task-TEST-RF12-registro-conversas`, commit `e34feec02d73779473bd95429ec3db9b67810478`. A preparação das miniaturas não representa novas execuções.
+
+### CT-19 — Iniciar uma conversa e enviar mensagens
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-12 · [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| Ambiente | Samsung SM-M305M Android 10 e SM-S721B Android 17; Expo Go, backend em execução, ADB e scrcpy. |
+| Esperado | Registrar e apresentar mensagens na conversa da publicação. |
+| Obtido | B abriu a conversa da publicação de teste; A recebeu e respondeu; B recebeu e enviou outra mensagem. Ao reabrir, o histórico apresentou remetentes e ordem. |
+| Ressalva | A primeira mensagem teve texto adicional por erro de entrada ADB e foi digitada sem acentos; o texto efetivamente enviado apareceu na conversa. |
+| Situação | **APROVADO**, com a ressalva de procedimento. |
+
+#### Evidências em vídeo — CT-19
+
+As capturas abaixo são quadros dos vídeos existentes. Os links para os MP4 estão suspensos enquanto a revisão de privacidade não for concluída; veja o [manifesto](./evidencias-testes/task-165/manifesto-evidencias.json).
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| ![CT19-V01 — conversa na conta A](./evidencias-testes/task-165/miniaturas/ct19-v01.png) | **CT19-V01 — Conta A.** Histórico de três mensagens. | **APROVADO** · 180,39 s · 1 184 530 bytes. Vídeo retido para revisão de privacidade. |
+| ![CT19-V02 — conversa na conta B](./evidencias-testes/task-165/miniaturas/ct19-v02.png) | **CT19-V02 — Conta B.** Reabertura do histórico. | **APROVADO** · 180,03 s · 4 347 211 bytes. Vídeo retido: notificação de outro aplicativo no início. |
+
+### CT-20 — Independência e privacidade das conversas
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-12 · [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| Esperado | Conversas independentes para interessados distintos na mesma publicação. |
+| Obtido | A viu duas conversas e respondeu separadamente; B e C receberam suas respostas e viram suas respectivas conversas. As etapas observadas no aparelho A após o início não possuem gravação identificada. |
+| Situação | **APROVADO** na execução funcional observada. |
+| Limitação da gravação | O arquivo denominado `CT-20-dispositivo-A.mp4`, anteriormente descrito como aparelho A no início A–B, mostra na verdade a conta B no aparelho Wi-Fi, enviando o marcador A–B. Não há gravação identificada do aparelho A no CT-20. |
+
+#### Evidências em vídeo — CT-20
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| ![CT20-V01 — marcador A-B](./evidencias-testes/task-165/miniaturas/ct20-v01.png) | **CT20-V01 — Início A–B.** Arquivo originalmente rotulado dispositivo A; a tela é da conta B. | **APROVADO** para a etapa exibida · 20,75 s · 564 492 bytes. Vídeo retido para revisão de privacidade. |
+| ![CT20-V02 — resposta para B](./evidencias-testes/task-165/miniaturas/ct20-v02.png) | **CT20-V02 — Conta B.** Resposta exclusiva após retorno à sessão. | **APROVADO** para a etapa exibida · 25,14 s · 621 987 bytes. Vídeo retido para revisão de privacidade. |
+| ![CT20-V03 — conversa A-C](./evidencias-testes/task-165/miniaturas/ct20-v03.png) | **CT20-V03 — Conta C.** Marcador e resposta exclusivos A–C. | **APROVADO** para a etapa exibida · 132,79 s · 3 711 744 bytes. Vídeo retido: dados de perfil aparecem ao final. |
+
+### Validação de autorização pela API
+
+| Consulta | Participante autorizado | Não participante |
+| --- | --- | --- |
+| `GET /conversas/{id}` | B em A–B e C em A–C: HTTP 200 | B em A–C e C em A–B: HTTP 404 `CONVERSATION_NOT_FOUND` |
+| `GET /conversas/{id}/mensagens` | B em A–B e C em A–C: HTTP 200 | B em A–C e C em A–B: HTTP 404 `CONVERSATION_NOT_FOUND` |
+
+**APROVADO.** Foram usadas sessões legítimas e IDs obtidos das listagens das contas de teste, sem registrar tokens. Os vídeos foram decodificados integralmente; a revisão visual foi amostrada, não integral. Avisos de timestamps foram emitidos pelo FFmpeg. Durações, hashes, quadros e limites da revisão constam no [manifesto](./evidencias-testes/task-165/manifesto-evidencias.json) e no [README](./evidencias-testes/task-165/README.md).
+
 ## Casos não cobertos
 
 Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
 
 | Caso | Situação e motivo | Issue |
 | --- | --- | --- |
-| CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| CT-19 | APROVADO com ressalva: troca e reabertura do histórico verificadas; a primeira mensagem teve texto adicional por erro de entrada. [Detalhes e evidências](./evidencias-testes/task-165/README.md). | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| CT-20 | APROVADO: conversas distintas verificadas na interface e acesso cruzado negado pela API; gravação do aparelho A é parcial. [Detalhes e evidências](./evidencias-testes/task-165/README.md). | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
 | CT-28–31 | Não executados: dependem de publicações, doações e localização; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-32 | Não executado: a condição sem conexão com os serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |

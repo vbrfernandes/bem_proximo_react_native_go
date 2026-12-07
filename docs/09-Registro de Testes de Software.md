@@ -403,6 +403,75 @@ Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repo
 
 **Verificações distintas do E2E.** TypeScript passou na rodada anterior. O lint ficou bloqueado por ausência de configuração e dependências; sua tentativa de instalação automática foi interrompida e as entradas adicionadas removidas. O `npm audit --json` anterior registrou 16 entradas, incluindo uma crítica, com análise preservada e sem `audit fix`. Os quatro workflows aprovados informados no contexto não foram reexecutados nem usados como prova dos fluxos no aparelho. Testes unitários e de integração isolada não foram reexecutados nesta retomada. Nenhum código produtivo, regra de autenticação, dependência ou migration foi alterado.
 
+## Autorização de publicações — CT-28 (#333)
+
+Execução em 07/12/2026 da [issue #333](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/333), na branch `task-TEST-RNF09-autorizacao-publicacoes`, commit `e34feec02d73779473bd95429ec3db9b67810478`. Foram utilizadas duas contas de teste e três publicações fictícias, criadas no aplicativo; [dados e UUIDs](./evidencias-testes/task-333/README.md).
+
+### CT-28 — Edição e cancelamento por usuários não proprietários
+
+| Campo | Registro |
+| --- | --- |
+| Requisito | RNF-09; impedir alterações de publicações alheias. |
+| Ambiente | Samsung SM-M305M, Android 10, e SM-S721B, Android 17; ADB, Expo Go e backend real. Arquivos versionados do backend em execução conferidos por hash com o checkout. |
+| Pré-condições | Três publicações de teste ativas, sem localização ou doações vinculadas; proprietária A e não proprietária B. |
+| Situação | **APROVADO funcionalmente**: seis testes de autorização e controles positivos pela API e interface confirmados. A apresentação em vídeo permanece incompleta. |
+
+#### Cenários executados pela interface
+
+B abriu os detalhes públicos das três publicações; não foram observados controles de edição ou cancelamento. A aba de publicações ativas de B não exibiu as publicações de A. Nenhuma tentativa de clicar em controle inexistente foi registrada.
+
+#### Validação de autorização pela API
+
+| Cenários | Tipo | Edição por B | Cancelamento por B | Detalhe privado por B |
+| --- | --- | --- | --- | --- |
+| CT28-01–02 | Necessidade | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` |
+| CT28-03–04 | Oferta | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` |
+| CT28-05–06 | Campanha | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` |
+
+Todos os seis cenários negativos foram **APROVADOS**. Corpos válidos usaram o tipo e os itens existentes; somente o título da tentativa foi alterado. [Resultados sanitizados](./evidencias-testes/task-333/api/autorizacao-e-preservacao.json).
+
+#### Preservação dos registros
+
+Depois de cada tentativa, A obteve HTTP 200 no detalhe próprio e os campos de referência, inclusive título, descrição, itens, situação, motivo de cancelamento, histórico e data de atualização, permaneceram iguais. [Estado inicial](./evidencias-testes/task-333/api/estado-original.json).
+
+#### Controle positivo — proprietário
+
+| Cenário | Publicação | Operação pela API | Resultado |
+| --- | --- | --- | --- |
+| CT28-07 | Necessidade | Editar | **APROVADO** — PUT 200 e GET 200 com valores esperados. |
+| CT28-08 | Oferta | Editar | **APROVADO** — PUT 200 e GET 200 com valores esperados. |
+| CT28-09 | Campanha | Editar | **APROVADO** — PUT 200 e GET 200 com valores esperados. |
+| CT28-10 | Necessidade | Cancelar | **APROVADO** — POST 200; GET 200, CANCELADA e histórico. |
+| CT28-11 | Oferta | Cancelar | **APROVADO** — POST 200; GET 200, CANCELADA e histórico. |
+| CT28-12 | Campanha | Cancelar | **APROVADO** — POST 200; GET 200, CANCELADA e histórico. |
+
+Na retomada, três novas publicações foram criadas pela API para o controle de interface. A proprietária editou os títulos, recebeu confirmação de salvamento, confirmou os três cancelamentos nos modais e reabriu o Expo Go. A lista apresentou os três registros editados como cancelados; consultas à API retornaram HTTP 200, status CANCELADA e histórico. [Resultados dos controles de interface](./evidencias-testes/task-333/api/controles-interface.json) e [captura após a reabertura](./evidencias-testes/task-333/screenshots/ct28-apos-reabertura.png). Os controles anteriores foram executados pela API: [resultados](./evidencias-testes/task-333/api/controles-positivos.json).
+
+#### Evidências em vídeo — CT-28
+
+Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo. Os recortes mostram as etapas indicadas; a criação completa dos três tipos não é mostrada em um único vídeo.
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia CT28-V02](./evidencias-testes/task-333/miniaturas/ct28-v02.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01-necessidade-criada.mp4) | **CT28-V02 — Confirmação de criação da necessidade.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01-necessidade-criada.mp4) · 21 s · 135 875 bytes. |
+| [![Prévia CT28-V03](./evidencias-testes/task-333/miniaturas/ct28-v03.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01b-oferta-criada.mp4) | **CT28-V03 — Confirmação de criação da oferta.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01b-oferta-criada.mp4) · 15 s · 47 170 bytes. |
+| [![Prévia CT28-V04](./evidencias-testes/task-333/miniaturas/ct28-v04.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/02-necessidade-nao-proprietario.mp4) | **CT28-V04 — Conta B visualiza a necessidade e suas ações públicas.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/02-necessidade-nao-proprietario.mp4) · 18 s · 238 730 bytes. |
+| [![Prévia CT28-V05](./evidencias-testes/task-333/miniaturas/ct28-v05.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/03-oferta-nao-proprietario.mp4) | **CT28-V05 — Conta B visualiza a oferta e suas ações públicas.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/03-oferta-nao-proprietario.mp4) · 18 s · 187 198 bytes. |
+| [![Prévia CT28-V06](./evidencias-testes/task-333/miniaturas/ct28-v06.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/04-campanha-nao-proprietario.mp4) | **CT28-V06 — Conta B visualiza a campanha e suas ações públicas.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/04-campanha-nao-proprietario.mp4) · 20 s · 138 290 bytes. |
+| [![Prévia CT28-V07](./evidencias-testes/task-333/miniaturas/ct28-v07.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/05-edicao-necessidade.mp4) | **CT28-V07 — Necessidade editada: salvar e confirmação.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/05-edicao-necessidade.mp4) · 23 s · 315 238 bytes. |
+| [![Prévia CT28-V08](./evidencias-testes/task-333/miniaturas/ct28-v08.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/06-edicao-oferta.mp4) | **CT28-V08 — Oferta: salvar e confirmação; título editado não aparece neste recorte.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/06-edicao-oferta.mp4) · 25 s · 168 033 bytes. |
+| [![Prévia CT28-V09](./evidencias-testes/task-333/miniaturas/ct28-v09.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/07-edicao-campanha.mp4) | **CT28-V09 — Campanha: salvar e confirmação; título editado não aparece neste recorte.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/07-edicao-campanha.mp4) · 25 s · 196 692 bytes. |
+| [![Prévia CT28-V10](./evidencias-testes/task-333/miniaturas/ct28-v10.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/08-cancelamento-necessidade.mp4) | **CT28-V10 — Necessidade: modal  confirmação e sucesso.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/08-cancelamento-necessidade.mp4) · 24 s · 129 060 bytes. |
+| [![Prévia CT28-V11](./evidencias-testes/task-333/miniaturas/ct28-v11.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/09-cancelamento-oferta.mp4) | **CT28-V11 — Oferta: modal  confirmação e sucesso.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/09-cancelamento-oferta.mp4) · 22 s · 210 119 bytes. |
+| [![Prévia CT28-V12](./evidencias-testes/task-333/miniaturas/ct28-v12.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/10-cancelamento-campanha.mp4) | **CT28-V12 — Campanha: modal  confirmação e sucesso.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/10-cancelamento-campanha.mp4) · 21 s · 127 706 bytes. |
+| [![Prévia CT28-V01](./evidencias-testes/task-333/miniaturas/ct28-v01.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01-persistencia-apos-reabertura.mp4) | **CT28-V01 — Persistência após reabertura.** Lista dos três registros editados e cancelados. | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01-persistencia-apos-reabertura.mp4) · 2,6 s · 60 570 bytes. |
+
+Os arquivos foram recortados das gravações originais, sem áudio; os novos recortes foram codificados a 1 quadro por segundo. A faixa superior dos vídeos da conta B foi ocultada para proteger notificações. Todos os quadros dos arquivos finais foram inspecionados e os vídeos foram decodificados integralmente. As confirmações de criação da necessidade e da oferta aparecem em vídeos separados; a confirmação final de criação da campanha não foi gravada, embora a criação tenha sido observada no aplicativo e confirmada pela API. Os recortes de edição da oferta e campanha mostram o salvamento e a confirmação, sem exibir o título alterado. As tentativas de autorização e a preservação são documentadas pelos registros sanitizados da API. Consulte o [manifesto](./evidencias-testes/task-333/manifesto-evidencias.json).
+
+#### Resultados e limitações
+
+Os seis testes de autorização e os controles positivos pela API e pela interface foram aprovados. O CT-28 está **APROVADO funcionalmente**; não foi detectado defeito de autorização. Os vídeos disponíveis mostram os recortes descritos acima; a confirmação final da criação da campanha não foi gravada.
+
 ## Casos não cobertos
 
 Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
@@ -411,7 +480,8 @@ Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou
 | --- | --- | --- |
 | CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
-| CT-28–31 | Não executados: dependem de publicações, doações e localização; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-28 | APROVADO funcionalmente: autorização e controles pela API e interface verificados; evidências e limitações registradas. [Detalhes](./evidencias-testes/task-333/README.md). | [#333](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/333) |
+| CT-29–31 | Não executados: dependem de publicações, doações e localização; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-32 | Não executado: a condição sem conexão com os serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-33 | Não executado por completo: os registros usaram o simulador iOS e o emulador Android, mas faltam outros tamanhos de tela na mesma rodada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-34 | Não executado: a avaliação completa da navegação está pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |

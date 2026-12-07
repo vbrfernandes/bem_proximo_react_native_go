@@ -1,0 +1,65 @@
+[
+  {
+    "cenario": "CT28-07",
+    "tipo": "NECESSIDADE",
+    "operacao": "editar via API",
+    "http": 200,
+    "reconsulta_http": 200,
+    "campos_esperados_preservados": true,
+    "situacao": "APROVADO",
+    "erro": null
+  },
+  {
+    "cenario": "CT28-08",
+    "tipo": "OFERTA",
+    "operacao": "editar via API",
+    "http": 200,
+    "reconsulta_http": 200,
+    "campos_esperados_preservados": true,
+    "situacao": "APROVADO",
+    "erro": null
+  },
+  {
+    "cenario": "CT28-09",
+    "tipo": "CAMPANHA",
+    "operacao": "editar via API",
+    "http": 200,
+    "reconsulta_http": 200,
+    "campos_esperados_preservados": true,
+    "situacao": "APROVADO",
+    "erro": null
+  },
+  {
+    "cenario": "CT28-10",
+    "tipo": "NECESSIDADE",
+    "operacao": "cancelar via API",
+    "http": 200,
+    "reconsulta_http": 200,
+    "status": "CANCELADA",
+    "historico_eventos": 2,
+    "situacao": "APROVADO",
+    "erro": null
+  },
+  {
+    "cenario": "CT28-11",
+    "tipo": "OFERTA",
+    "operacao": "cancelar via API",
+    "http": 200,
+    "reconsulta_http": 200,
+    "status": "CANCELADA",
+    "historico_eventos": 2,
+    "situacao": "APROVADO",
+    "erro": null
+  },
+  {
+    "cenario": "CT28-12",
+    "tipo": "CAMPANHA",
+    "operacao": "cancelar via API",
+    "http": 200,
+    "reconsulta_http": 200,
+    "status": "CANCELADA",
+    "historico_eventos": 2,
+    "situacao": "APROVADO",
+    "erro": null
+  }
+]

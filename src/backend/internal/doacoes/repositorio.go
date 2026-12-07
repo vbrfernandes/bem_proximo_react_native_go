@@ -34,6 +34,7 @@ type Participante struct {
 	Papel string `json:"papel"`
 }
 type Doacao struct {
+	FotoCapaID    *string        `json:"foto_capa_id"`
 	Versao        int            `json:"versao"`
 	ID            string         `json:"id"`
 	PublicacaoID  string         `json:"publicacao_id"`
@@ -169,10 +170,11 @@ func buscar(ctx context.Context, tx pgx.Tx, u, id string) (Doacao, error) {
 	var d Doacao
 	e := tx.QueryRow(ctx, `SELECT d.id::text,d.publicacao_id::text,COALESCE(d.conversa_id::text,''),d.doador_id::text,d.donatario_id::text,d.status::text,p.titulo,p.descricao,
  CASE WHEN o.publicacao_id IS NOT NULL THEN 'oferta' WHEN c.publicacao_id IS NOT NULL THEN 'campanha' ELSE 'pedido' END,
- COALESCE(CONCAT_WS(', ',NULLIF(en.bairro,''),NULLIF(en.cidade,'')),''),COALESCE(d.forma_entrega,''),COALESCE(to_char(d.data_combinada,'YYYY-MM-DD'),''),d.observacao,d.iniciada_em,d.concluida_em,d.versao
+ COALESCE(CONCAT_WS(', ',NULLIF(en.bairro,''),NULLIF(en.cidade,'')),''),COALESCE(d.forma_entrega,''),COALESCE(to_char(d.data_combinada,'YYYY-MM-DD'),''),d.observacao,d.iniciada_em,d.concluida_em,d.versao,
+ (SELECT f.id::text FROM public.publicacao_foto f WHERE f.publicacao_id=p.id ORDER BY f.ordem,f.id LIMIT 1)
  FROM public.doacao d JOIN public.publicacao p ON p.id=d.publicacao_id
  LEFT JOIN public.oferta o ON o.publicacao_id=p.id LEFT JOIN public.campanha c ON c.publicacao_id=p.id LEFT JOIN public.endereco en ON en.id=p.endereco_id AND en.usuario_id=p.usuario_id
- WHERE d.id=$1::uuid AND (d.doador_id=$2::uuid OR d.donatario_id=$2::uuid)`, id, u).Scan(&d.ID, &d.PublicacaoID, &d.ConversaID, &d.DoadorID, &d.DonatarioID, &d.Status, &d.Titulo, &d.Descricao, &d.Tipo, &d.Local, &d.FormaEntrega, &d.DataCombinada, &d.Observacao, &d.IniciadaEm, &d.ConcluidaEm, &d.Versao)
+ WHERE d.id=$1::uuid AND (d.doador_id=$2::uuid OR d.donatario_id=$2::uuid)`, id, u).Scan(&d.ID, &d.PublicacaoID, &d.ConversaID, &d.DoadorID, &d.DonatarioID, &d.Status, &d.Titulo, &d.Descricao, &d.Tipo, &d.Local, &d.FormaEntrega, &d.DataCombinada, &d.Observacao, &d.IniciadaEm, &d.ConcluidaEm, &d.Versao, &d.FotoCapaID)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return d, ErrNaoEncontrada
 	}

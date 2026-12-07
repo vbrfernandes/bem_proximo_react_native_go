@@ -39,13 +39,6 @@ const TITULOS = {
   instituicao: "Minha publicação",
 } as const;
 
-const TIPOS = {
-  oferta: "Oferta",
-  pedido: "Pedido",
-  campanha: "Campanha",
-  instituicao: "Instituição",
-} as const;
-
 const SITUACOES = {
   oferta: ["Disponível", "Em andamento", "Concluída"],
   pedido: ["Aberto", "Em andamento", "Atendido"],

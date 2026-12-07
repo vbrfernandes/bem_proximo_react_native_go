@@ -78,10 +78,14 @@ func TestIntegracaoPerfilInstitucionalPostgres(t *testing.T) {
 	exec("INSERT INTO public.avaliacao(id,avaliador_id,avaliado_id,nota,comentario) VALUES ($1::uuid,$2::uuid,$3::uuid,5,$4)",
 		avaliacaoID, avaliadorID, instituicaoID, "Experiência verdadeira no banco")
 
+	exec("INSERT INTO public.perfil_foto(usuario_id,caminho) VALUES ($1::uuid,$2)", instituicaoID, instituicaoID+"/550e8400-e29b-41d4-a716-446655440001.png")
 	repo := NovoRepositorio(pool)
 	perfil, err := repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
 	if err != nil {
 		t.Fatalf("consultar instituição: %v", err)
+	}
+	if perfil.FotoPerfil == nil || *perfil.FotoPerfil != "550e8400-e29b-41d4-a716-446655440001.png" {
+		t.Fatalf("foto institucional ausente: %+v", perfil)
 	}
 	if perfil.Nome != "Associação de Testes" || perfil.Tipo != "ONG" {
 		t.Fatalf("nome/tipo institucional incorretos: %+v", perfil)

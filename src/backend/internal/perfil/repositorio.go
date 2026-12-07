@@ -54,6 +54,7 @@ func consultarPerfil(
 	const consulta = `
 		SELECT
 			u.id::text,
+			(SELECT split_part(f.caminho, '/', 2) FROM public.perfil_foto f WHERE f.usuario_id=u.id),
 			u.email,
 			u.telefone,
 			u.status::text,
@@ -90,6 +91,7 @@ func consultarPerfil(
 
 	err := db.QueryRow(ctx, consulta, usuarioID).Scan(
 		&resultado.ID,
+		&resultado.FotoPerfil,
 		&resultado.Email,
 		&telefone,
 		&status,

@@ -27,6 +27,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import { AppButton } from "@/components/ui/AppButton";
 import { UI } from "@/styles/tokens";
 import type { PerfilUsuario } from "@/types/api";
@@ -58,7 +59,12 @@ type PerfilScreenProps = {
   saindo?: boolean;
 };
 
-export default function PerfilScreen({
+export default function PerfilScreen(props: PerfilScreenProps) {
+  const { sessao } = useSessao();
+  return sessao ? <ConteudoPerfil key={sessao.user.id} {...props} /> : null;
+}
+
+function ConteudoPerfil({
   onSair,
   saindo = false,
 }: PerfilScreenProps) {
@@ -103,12 +109,12 @@ export default function PerfilScreen({
 
   // E-mail alterado: recarrega o perfil (o banco já recebeu o e-mail novo pelo
   // trigger de auth.users) e avisa uma vez.
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     if (emailAlterado !== "1") return;
     setMensagem({ tipo: "sucesso", texto: "E-mail alterado com sucesso." });
     void carregar();
     router.setParams({ emailAlterado: undefined });
-  }, [emailAlterado, carregar]);
+  }, [emailAlterado, carregar]));
 
   // A mensagem de sucesso some sozinha.
   useEffect(() => {
@@ -117,9 +123,9 @@ export default function PerfilScreen({
     return () => clearTimeout(timer);
   }, [mensagem]);
 
-  function rolarParaTopo() {
+  const rolarParaTopo = useCallback(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
-  }
+  }, []);
 
   function iniciarEdicao() {
     if (!perfil) return;
@@ -130,19 +136,19 @@ export default function PerfilScreen({
     rolarParaTopo();
   }
 
-  function sairDaEdicao() {
+  const sairDaEdicao = useCallback(() => {
     setModo("visualizacao");
     setFormulario(null);
     setErros({});
     setConfirmarDescarte(false);
     rolarParaTopo();
-  }
+  }, [rolarParaTopo]);
 
   const pedirCancelamento = useCallback(() => {
     if (salvando) return;
     if (alterado) setConfirmarDescarte(true);
     else sairDaEdicao();
-  }, [alterado, salvando]);
+  }, [alterado, salvando, sairDaEdicao]);
 
   // Botão "voltar" do Android durante a edição funciona como Cancelar.
   useEffect(() => {
@@ -306,6 +312,7 @@ export default function PerfilScreen({
               ) : perfil ? (
                 <PerfilVisualizacao
                   perfil={perfil}
+                  onFotoAlterada={versao => setPerfil(atual => atual?.id === perfil.id ? { ...atual, foto_perfil: versao } : atual)}
                   onEditar={iniciarEdicao}
                   onMinhasPublicacoes={() => router.push("/publicacao/minhas")}
                   onAlterarSenha={() => router.push("/conta/alterar-senha")}

@@ -1,6 +1,7 @@
+import { FotoInstituicao } from "@/modules/instituicoes/FotoInstituicao";
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -155,8 +156,10 @@ export default function DetalheOportunidadeScreen() {
   const foco = useRef<AbortController | null>(null);
   const tentativa = useRef<AbortSignal | null>(null);
 
+  const requisicao = useMemo(() => ({ tipo, id, valido, revisao, usuarioId }), [tipo, id, valido, revisao, usuarioId]);
   useFocusEffect(
     useCallback(() => {
+      const { tipo, id, valido } = requisicao;
       const atual = new AbortController();
       foco.current = atual;
       tentativa.current = null;
@@ -185,8 +188,7 @@ export default function DetalheOportunidadeScreen() {
         });
       return () => atual.abort();
       // Nova tentativa ou troca de conta precisa reiniciar a consulta no mesmo endereço.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tipo, id, valido, revisao, usuarioId]),
+    }, [requisicao]),
   );
 
   function voltar() {
@@ -491,13 +493,7 @@ export default function DetalheOportunidadeScreen() {
                   pressed && styles.pressionado,
                 ]}
               >
-                <View style={styles.avatar}>
-                  <SymbolView
-                    name={icones.pessoa}
-                    size={28}
-                    tintColor={UI.muted}
-                  />
-                </View>
+                <FotoInstituicao id={detalhe.instituicao_id} style={styles.avatar} />
                 <View style={styles.responsavelDados}>
                   <Text style={styles.publicadoPor}>Publicado por</Text>
                   <Text style={styles.nome}>

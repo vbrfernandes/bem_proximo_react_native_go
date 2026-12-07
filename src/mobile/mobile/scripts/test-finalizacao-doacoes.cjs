@@ -65,6 +65,7 @@ function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,envi
   'expo-crypto':{randomUUID:()=>registro.id}, 'expo-symbols':{SymbolView:'SymbolView'},
   'react-native':{Alert:{alert:(...a)=>alertas.push(a)},StyleSheet:{create:x=>x},Platform:{OS:'ios'},Image:'Image',ScrollView:'ScrollView',KeyboardAvoidingView:'KeyboardAvoidingView',Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View'},
   'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
+  '@/modules/publicacao/components/FotoPublicacaoImagem':{FotoPublicacaoImagem:'FotoPublicacaoImagem'},
   '@/components/ui/AppButton':{AppButton:'AppButton'},
   '@/components/ui/FormularioFeedback':{CampoFeedback:'CampoFeedback',FormularioFeedback:'FormularioFeedback',estilosFeedback:{}},
   '@/modules/autenticacao/contexts/SessaoContext':{useSessao:()=>({sessao:{user:{id:'conta'}}})},
@@ -148,4 +149,17 @@ test('cancelamento sem acordo ou após combinação não inventa etapas nem entr
   t.atualizar({...registro,status});
   assert.ok(encontrar(t.render(),n=>n.props?.children==='Entrega registrada. A combinação está preservada no histórico.'));
  }
+});
+
+test('detalhes da doação usa a capa da publicação e preserva ausência de foto',()=>{
+ const t=tela('modules/doacoes/screens/DetalhesDoacaoScreen.tsx');
+ t.atualizar({...registro,foto_capa_id:'foto-real'});
+ let foto=encontrar(t.render(),n=>n.type==='FotoPublicacaoImagem');
+ assert.equal(foto.props.publicacaoId,registro.publicacao_id);
+ assert.equal(foto.props.fotoId,'foto-real');
+ assert.equal(foto.props.metadadosDisponiveis,true);
+ t.atualizar({...registro,foto_capa_id:null});
+ foto=encontrar(t.render(),n=>n.type==='FotoPublicacaoImagem');
+ assert.equal(foto.props.fotoId,undefined);
+ assert.equal(foto.props.metadadosDisponiveis,true);
 });

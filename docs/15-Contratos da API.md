@@ -1200,3 +1200,7 @@ A instituição usa a mesma foto cadastrada pela conta CNPJ em Meu perfil. O pro
 `GET /instituicoes/{id}/foto` exige Bearer Token e retorna os bytes da foto somente de uma instituição ativa. Não expõe fotos de contas CPF ou CNPJ sem cadastro institucional. Sem instituição ativa ou foto, retorna 404; falhas de Storage retornam 503. PUT e DELETE nessa rota não são oferecidos. A resposta usa `Cache-Control: private, no-store`; o bucket continua privado e acessível pelo backend.
 
 Ao perder a resposta de uma alteração, o mobile reconsulta o próprio perfil para reconciliar a versão persistida. Se a rede continuar indisponível, orienta reabrir o perfil antes de repetir o envio. A imagem institucional é reconsultada ao voltar à tela ou trocar a sessão.
+
+### Capa nos detalhes da doação
+
+Os retornos de doações incluem `foto_capa_id` opcional/nulo, correspondente à primeira foto atual da publicação vinculada, ordenada por `ordem` e `id`. O identificador é obtido somente após restringir a consulta aos participantes da doação. O mobile baixa o conteúdo pelo endpoint autenticado existente de fotos de publicações, preservando suas regras de visibilidade. Não há cópia permanente da imagem no histórico: remoções e mudanças de visibilidade continuam valendo. Sem imagem, a tela apresenta o estado sem foto; falhas permitem nova tentativa.

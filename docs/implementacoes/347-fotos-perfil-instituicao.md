@@ -41,3 +41,12 @@ Verificação posterior confirmou: bucket `fotos-perfil` privado; limite de 5 Mi
 - Fidelidade ao protótipo e validação final em dispositivo continuam pendentes de evidência. Foram reutilizados o cartão, os tokens e os botões existentes.
 
 O desenvolvimento e os testes automatizados não representam aprovação global para merge. Nenhum teste por persona ou vídeo de dispositivo foi fabricado.
+
+## Revisão adicional dos pontos de imagem
+
+- Detalhes da doação: removido o placeholder literal “foto da doação”; a API retorna a capa atual da publicação vinculada e o mobile usa o componente autenticado existente, com nova tentativa e estado sem foto. Teste de regressão verifica o vínculo e a ausência de imagem.
+- Cartões de instituições no Início e Explorar: integrados à rota autenticada da foto institucional. Sem imagem ou instituição indisponível, mantém ícone padrão. Troca de sessão remonta o componente e não usa cache persistente.
+- Detalhes públicos e privados de publicações, galerias e editores já utilizavam os componentes reais de imagem. Meu perfil e página institucional já estavam integrados nesta branch.
+- Avatares de outras pessoas em conversas, avaliações e participantes permanecem padrão, pois a regra da issue mantém fotos pessoais privadas. Não foi criada uma rota pública de fotos pessoais.
+- Após configurar a chave administrativa local: teste opt-in de upload, download e remoção no bucket real aprovado; download de foto de campanha pelo aplicativo retornou HTTP 200. Isso não equivale, isoladamente, a aprovação visual.
+- Verificações adicionais: lint e TypeScript aprovados; 163 testes mobile aprovados; testes Go do pacote de doações aprovados. A conferência visual desta alteração aguarda controle estável do simulador, que detectou interação manual durante a execução.

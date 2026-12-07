@@ -288,7 +288,9 @@ export default function ConfirmarEmailScreen() {
       style={styles.safeArea}
       edges={['top', 'bottom', 'left', 'right']}
     >
-      <AppHeader onBack={() => router.replace('/autenticacao/cadastro')} backDisabled={status==='verificando'||status==='reenviando'||status==='concluindo'} />
+      <AppHeader
+        onBack={status === 'cancelado' ? () => router.replace('/autenticacao/cadastro') : undefined}
+      />
       <KeyboardAvoidingView
         style={styles.scroll}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

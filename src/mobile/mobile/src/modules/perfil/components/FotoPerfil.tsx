@@ -5,7 +5,7 @@ import * as Picker from 'expo-image-picker';
 import { SymbolView } from 'expo-symbols';
 import { AppButton } from '@/components/ui/AppButton';
 import { UI } from '@/styles/tokens';
-import { consultarVersaoFoto, fonteFoto, salvarFoto, validarFoto } from '../services/fotoPerfil';
+import { fonteFoto, salvarFoto, validarFoto } from '../services/fotoPerfil';
 import { styles } from './PerfilVisualizacao.styles';
 
 type Props = { institucional?: boolean; id: string; versao?: string | null; onAlterada: (versao: string | null) => void };
@@ -54,15 +54,6 @@ export function FotoPerfil({ id, versao, onAlterada, institucional = false }: Pr
       const nova = await salvarFoto(id, imagem);
       if (ativo.current) { setFoto(null); onAlterada(nova); }
     } catch (e) {
-      // Uma conexão perdida pode ocultar um upload já confirmado pelo servidor.
-      try {
-        const atual = await consultarVersaoFoto(id);
-        if (ativo.current && atual !== (versao ?? null)) {
-          setFoto(null);
-          onAlterada(atual);
-          return;
-        }
-      } catch { /* O erro original orienta a reconsulta posterior. */ }
       if (ativo.current) erro(e);
     }
     finally { enviando.current = false; if (ativo.current) setOcupado(false); }

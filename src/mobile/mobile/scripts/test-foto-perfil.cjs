@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function ambiente(responder, id = 'conta-a') {
+function ambiente(responder, id = 'conta-a', timers = { setTimeout, clearTimeout }) {
   const arquivo = path.join(__dirname, '../src/modules/perfil/services/fotoPerfil.ts');
   const codigo = ts.transpileModule(fs.readFileSync(arquivo, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -19,7 +19,7 @@ function ambiente(responder, id = 'conta-a') {
       getSession: async () => ({ data: { session: { user: { id }, access_token: 'token-teste' } } }),
     } } },
   };
-  vm.runInNewContext(codigo, { exports, AbortController, Blob, FormData, setTimeout, clearTimeout,
+  vm.runInNewContext(codigo, { exports, AbortController, Blob, FormData, setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout,
     require: nome => dependencias[nome], fetch: responder });
   return exports;
 }
@@ -55,7 +55,7 @@ test('substituição aguarda versão da API e remoção usa DELETE', async () =>
   assert.deepEqual(chamadas, ['PUT', 'DELETE']);
 });
 test('erro da API preserva mensagem e impede sucesso', async () => {
-  const api = ambiente(async () => ({ ok: false, json: async () => ({ error: { message: 'Sessão expirada' } }) }));
+  const api = ambiente(async () => ({ ok: false, status: 401, json: async () => ({ error: { message: 'Sessão expirada' } }) }));
   await assert.rejects(api.salvarFoto('conta-a', asset), /Sessão expirada/);
 });
 
@@ -73,7 +73,7 @@ test('reconsulta recusa perfil de outra conta', async () => {
 });
 
 const { runtime, todos, tick } = require('./helpers/hook-runtime.cjs');
-function componenteFoto(selecionar, salvar = async () => 'versao.png') {
+function componenteFoto(selecionar, salvar = async () => 'versao.png', consultar = async () => 'reconciliada.png') {
   const alertas = [], alteradas = [];
   let ajustes = 0;
   const h = runtime('modules/perfil/components/FotoPerfil.tsx', 'FotoPerfil', {
@@ -87,7 +87,7 @@ function componenteFoto(selecionar, salvar = async () => 'versao.png') {
     SymbolView: 'SymbolView', Modal: 'Modal',
     validarFoto: ambiente().validarFoto,
     fonteFoto: async () => ({ uri: 'https://api.test/foto' }),
-    salvarFoto: salvar, consultarVersaoFoto: async () => 'reconciliada.png',
+    salvarFoto: salvar, consultarVersaoFoto: consultar,
   });
   h.render({ id: 'conta-a', institucional: true, onAlterada: v => alteradas.push(v) });
   return { h, alertas, alteradas, get ajustes() { return ajustes; },
@@ -123,7 +123,7 @@ test('permissão negada oferece ajustes e cancelamento da galeria não abre pré
   cancelada.editar(); await cancelada.alertas.at(-1)[2][0].onPress();
   assert.equal(cancelada.modal().visible, false);
 });
-test('resposta de upload perdida reconcilia a versão sem reenviar o arquivo', async () => {
+test('resposta de upload perdida preserva a prévia sem reenviar o arquivo', async () => {
   let envios = 0;
   const a = componenteFoto(async () => ({ canceled: false, assets: [asset] }), async () => {
     envios++; throw new Error('Conexão interrompida');
@@ -131,8 +131,9 @@ test('resposta de upload perdida reconcilia a versão sem reenviar o arquivo', a
   a.editar(); await a.alertas.at(-1)[2][0].onPress();
   await a.botao('Confirmar').props.onPress();
   assert.equal(envios, 1);
-  assert.deepEqual(a.alteradas, ['reconciliada.png']);
-  assert.equal(a.modal().visible, false);
+  assert.deepEqual(a.alteradas, []);
+  assert.equal(a.modal().visible, true);
+  assert.equal(a.botao('Confirmar').props.disabled, false);
 });
 
 test('avatar do próprio usuário reconsulta ao voltar ao foco e descarta foto removida', async () => {
@@ -156,4 +157,123 @@ test('avatar recusa resposta de perfil pertencente a outra conta', async () => {
   });
   h.render({ id: 'a', tamanho: 36 }); await tick();
   assert.equal(h.render().type, 'SymbolView');
+});
+
+
+test('classifica rejeição, rede, servidor e resposta inválida', async () => {
+  for (const [responder, tipo] of [
+    [async () => ({ ok: false, status: 403, json: async () => ({ error: { message: 'Proibido' } }) }), 'definitivo'],
+    [async () => { throw new TypeError('rede'); }, 'incerto'],
+    [async () => ({ ok: false, status: 500, json: async () => ({}) }), 'incerto'],
+    [async () => ({ ok: true, json: async () => ({}) }), 'incerto'],
+  ]) {
+    await assert.rejects(ambiente(responder).salvarFoto('conta-a', asset), e => e.tipo === tipo);
+  }
+  await assert.rejects(ambiente().salvarFoto('conta-a', { ...asset, mimeType: 'image/heic' }), e => e.tipo === 'definitivo');
+});
+
+test('remoção incerta não confirma alteração e libera carregamento', async () => {
+  const alertas = [], alteradas = [];
+  const h = runtime('modules/perfil/components/FotoPerfil.tsx', 'FotoPerfil', {
+    Alert: { alert: (...args) => alertas.push(args) }, SymbolView: 'SymbolView', Modal: 'Modal',
+    fonteFoto: async () => ({}), salvarFoto: async () => { throw new Error('incerto'); },
+  });
+  h.render({ id: 'conta-a', versao: 'antiga', onAlterada: v => alteradas.push(v) });
+  todos(h.render(), n => n.props?.accessibilityLabel === 'Editar foto de perfil')[0].props.onPress();
+  alertas.at(-1)[2][1].onPress();
+  await alertas.at(-1)[2][1].onPress();
+  assert.deepEqual(alteradas, []);
+  assert.equal(todos(h.render(), n => n.props?.accessibilityLabel === 'Editar foto de perfil')[0].props.disabled, false);
+});
+
+test('foto institucional tenta novamente com limite e limpa timer', async () => {
+  let chamadas = 0;
+  const h = runtime('modules/instituicoes/FotoInstituicao.tsx', 'Imagem', {
+    SymbolView: 'SymbolView', fonteFotoInstituicao: async () => { chamadas++; throw new Error('rede'); },
+  });
+  h.render({ id: 'instituicao-a' });
+  for (const atraso of [2000, 4000, 8000, 16000]) {
+    await tick(); h.render(); h.disparar(atraso); h.render();
+  }
+  await tick(); h.render(); h.disparar(32000); h.render();
+  assert.equal(chamadas, 5);
+  h.desmontar(); h.disparar(32000);
+  assert.equal(h.atrasadas, 0);
+});
+
+
+test('timeout de upload e remoção aborta a requisição e deixa resultado incerto', async () => {
+  for (const imagem of [asset, null]) {
+    let disparar, limpo = false, chamadas = 0;
+    const timers = {
+      setTimeout: (fn, atraso) => { assert.equal(atraso, 45000); disparar = fn; return 1; },
+      clearTimeout: id => { assert.equal(id, 1); limpo = true; },
+    };
+    const api = ambiente((url, init) => {
+      chamadas++;
+      assert.equal(init.method, imagem ? 'PUT' : 'DELETE');
+      return new Promise((resolve, reject) => init.signal.addEventListener('abort', () => reject(new Error('abortada'))));
+    }, 'conta-a', timers);
+    const operacao = api.salvarFoto('conta-a', imagem);
+    await tick();
+    disparar();
+    await assert.rejects(operacao, e => e.tipo === 'incerto' && /Reabra ou atualize/.test(e.message));
+    assert.equal(chamadas, 1);
+    assert.equal(limpo, true);
+  }
+});
+
+test('alteração concorrente não confirma upload incerto nem consulta versão', async () => {
+  let versaoServidor = 'antiga.png', consultas = 0, envios = 0;
+  const a = componenteFoto(async () => ({ canceled: false, assets: [asset] }), async () => {
+    envios++;
+    versaoServidor = 'outra-sessao.png';
+    throw new Error('Resposta perdida');
+  }, async () => { consultas++; return versaoServidor; });
+  a.editar(); await a.alertas.at(-1)[2][0].onPress();
+  await a.botao('Confirmar').props.onPress();
+  assert.equal(versaoServidor, 'outra-sessao.png');
+  assert.equal(consultas, 0);
+  assert.equal(envios, 1);
+  assert.deepEqual(a.alteradas, []);
+  assert.equal(a.modal().visible, true);
+  assert.equal(a.botao('Confirmar').props.disabled, false);
+});
+
+test('desmontagem cancela timer pendente da foto institucional', async () => {
+  let chamadas = 0;
+  const h = runtime('modules/instituicoes/FotoInstituicao.tsx', 'Imagem', {
+    SymbolView: 'SymbolView', fonteFotoInstituicao: async () => { chamadas++; throw new Error('rede'); },
+  });
+  h.render({ id: 'a' }); await tick(); h.render();
+  h.desmontar(); h.disparar(2000);
+  assert.equal(chamadas, 1);
+  assert.equal(h.atrasadas, 0);
+});
+
+test('troca de sessão ou instituição recria imagem e cancela tentativa anterior', async () => {
+  let sessao = { access_token: 'token-a' }, chamadas = [];
+  const wrapper = runtime('modules/instituicoes/FotoInstituicao.tsx', 'FotoInstituicao', {
+    useSessao: () => ({ sessao }),
+  });
+  const antigo = wrapper.render({ id: 'instituicao-a' });
+  const h = runtime('modules/instituicoes/FotoInstituicao.tsx', 'Imagem', {
+    SymbolView: 'SymbolView', fonteFotoInstituicao: async id => { chamadas.push(id); throw new Error('rede'); },
+  });
+  h.render({ id: 'instituicao-a' }); await tick(); h.render();
+  sessao = { access_token: 'token-b' };
+  const novaSessao = wrapper.render({ id: 'instituicao-a' });
+  assert.notEqual(novaSessao.key, antigo.key);
+  const novaInstituicao = wrapper.render({ id: 'instituicao-b' });
+  assert.notEqual(novaInstituicao.key, novaSessao.key);
+  // O renderer React desmonta o filho quando a chave muda.
+  h.desmontar(); h.disparar(2000);
+  assert.deepEqual(chamadas, ['instituicao-a']);
+  assert.equal(h.atrasadas, 0);
+  const novo = runtime('modules/instituicoes/FotoInstituicao.tsx', 'Imagem', {
+    SymbolView: 'SymbolView', fonteFotoInstituicao: async id => { chamadas.push(id); return { uri: id }; },
+  });
+  novo.render({ id: 'instituicao-b' }); await tick();
+  assert.equal(todos(novo.render(), n => n.type === 'Image')[0].props.source.uri, 'instituicao-b');
+  assert.deepEqual(chamadas, ['instituicao-a', 'instituicao-b']);
 });

@@ -51,7 +51,15 @@ function Imagem({ id, style }: { id: string; style?: StyleProp<ViewStyle> }) {
   }, [falhou, indisponivel, tentativa]);
   return <View style={[{ overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, style]}>
     {fonte && !falhou && !verificar ? <Image key={tentativa} source={fonte} cachePolicy="none" contentFit="cover"
-      accessibilityLabel="Foto da instituição" style={{ width: '100%', height: '100%' }} onError={() => { if (tentativaRef.current === tentativa) tentativa >= 4 ? setFalhou(true) : setVerificar(true); }} />
+      accessibilityLabel="Foto da instituição" style={{ width: '100%', height: '100%' }} onError={() => {
+        if (tentativaRef.current === tentativa) {
+          if (tentativa >= 4) {
+            setFalhou(true);
+          } else {
+            setVerificar(true);
+          }
+        }
+      }} />
       : <SymbolView name={{ ios: 'building.2', android: 'apartment', web: 'apartment' }} size={25} tintColor={UI.muted} />}
   </View>;
 }

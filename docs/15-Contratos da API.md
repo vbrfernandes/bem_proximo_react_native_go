@@ -959,6 +959,8 @@ Verificações técnicas: `go test ./...` em `src/backend` e `npx tsc --noEmit` 
 
 Resposta: `id`, `nome` (nome fantasia), `descricao` (string vazia), `tipo`, `localidade` (somente bairro/cidade/UF), `publicacoes` (até 30 itens de publicações **ATIVAS** do perfil) e `avaliacoes` (até 30 avaliações institucionais recentes de autores ativos, sem `doacao_id`), `media_avaliacoes` e `total_avaliacoes` (agregados globais). Listas vazias retornam `[]`, média vazia retorna `null` e total vazio retorna `0`.
 
+`foto_perfil` contém a versão opcional da imagem institucional; o conteúdo é consultado pela rota da seção 14.
+
 Campos de publicações: `id`, `tipo`, `titulo`. Campos de avaliação: `id`, `nota`, `comentario`, `feedback`, `criada_em`. Não expor identidade de quem avaliou. Não devolver CPF, CNPJ, e-mail, telefone, nome de responsável, CEP, logradouro ou número.
 
 Códigos: **200** perfil ativo, **401** sem sessão, **422** UUID inválido, **404** inexistente/inativo, **500** erro de banco. Dados e avaliações são lidos diretamente do PostgreSQL, nunca simulados.
@@ -1038,6 +1040,8 @@ Todas as rotas exigem Bearer válido e conta ATIVA. Autor e papéis são extraí
 - `PUT /doacoes/{id}`: representação mutável completa `{ "status": "AGUARDANDO_ENTREGA", "status_esperado": "EM_NEGOCIACAO", "versao_esperada": 1, "forma_entrega": "Retirada combinada", "data_combinada": "2026-11-30", "observacao": "Texto opcional" }`. Retorna 200 com a operação persistida. A versão impede sobrescrever uma combinação alterada por outro participante, inclusive sem mudança de status.
 
 A representação de doação contém `id`, `versao`, `publicacao_id`, `conversa_id`, `doador_id`, `donatario_id`, `status`, `titulo`, `descricao`, `tipo` (`pedido`, `oferta`, `campanha`), `local` (bairro/cidade), `forma_entrega`, `data_combinada`, `observacao`, `iniciada_em`, `concluida_em`, `itens` (quantidades efetivamente reservadas/doadas) e `participantes` (`id`, `nome`, `papel`). Sem combinação, forma/data são strings vazias; sem conclusão, `concluida_em` é null. Nenhum documento, telefone ou endereço completo é exposto.
+
+`foto_capa_id` identifica a primeira foto atual da publicação vinculada (ordem e UUID), ou `null`. O conteúdo usa a rota autenticada de fotos de publicações, preservando suas regras de visibilidade. Não há cópia histórica da imagem.
 
 ### Matriz de transições
 
@@ -1164,36 +1168,25 @@ Migration versionada `20261128220855_integrar_denuncias_avaliacoes.sql`. Não re
 
 A entrega da #226 é a implementação dos três recortes, contratos e verificações técnicas relevantes. CT-25, roteiro institucional e homologação Android/iOS ficam na issue de CT e não são requisitos para concluir esta implementação, conforme alinhamento de 28/11/2026. Não interpretar implementação concluída como implantação ou homologação executada.
 
-## Foto privada do próprio perfil (#343)
+## 14. Fotos de perfil e instituição — RF-03 (#343)
 
-O cartão de identificação da tela Meu perfil aceita uma foto opcional para CPF e CNPJ. `GET /usuarios/me` retorna `foto_perfil` como identificador de versão (por exemplo, `8acf5416-e44a-4aa4-a891-e36446985035.png`) ou `null`. O cliente usa esse identificador para atualizar a imagem. O caminho de download é fixo.
+### 14.1 Rotas autenticadas
 
 | Método | Rota | Entrada | Sucesso |
 | --- | --- | --- | --- |
-| GET | `/usuarios/me/foto` | Bearer da sessão | 200 com os bytes JPEG/PNG e `Cache-Control: private, no-store` |
-| PUT | `/usuarios/me/foto` | Bearer da sessão e multipart com um único arquivo no campo `foto` | 200 com `{"foto_perfil":"<versão>"}` |
-| DELETE | `/usuarios/me/foto` | Bearer da sessão | 204, inclusive após remoção anterior |
+| GET | `/usuarios/me/foto` | Bearer da sessão | 200 com imagem JPEG/PNG |
+| PUT | `/usuarios/me/foto` | Bearer e multipart com um arquivo `foto` | 200 com `{ "foto_perfil": "<versão>" }` |
+| DELETE | `/usuarios/me/foto` | Bearer da sessão | 204, inclusive se já removida |
+| GET | `/instituicoes/{id}/foto` | Bearer e UUID da instituição | 200 com imagem JPEG/PNG |
 
-Somente o titular ativo pode consultar ou modificar a imagem. A API obtém o proprietário do token. A foto é privada e ausente dos contratos públicos. A imagem tem até 5 MiB, 4096 pixels por lado e 12.582.912 pixels no total. JPEG e PNG são decodificados, orientados e reencodados para descartar os metadados. Exporte HEIC como JPEG antes da seleção.
+`GET /usuarios/me` retorna `foto_perfil` como versão da imagem ou `null`. Somente o titular ativo pode alterar a foto. A leitura de foto pessoal é restrita ao titular; a institucional é permitida a usuários autenticados enquanto a instituição estiver ativa. Respostas de imagem usam `Cache-Control: private, no-store`.
 
-A API utiliza o envelope de erros comum. Multipart inválido retorna 400, sessão inválida 401, conta inativa 403, perfil ou foto ausente na consulta 404, arquivo grande 413, formato ou MIME incompatível 415, imagem inválida ou parâmetros de consulta 422 e falha no armazenamento ou na persistência 503. Após perda da resposta, recarregue o perfil para consultar o resultado confirmado.
+### 14.2 Validação e persistência
 
-### Configuração e recuperação
+JPEG/PNG de até 5 MiB, 4096 pixels por lado e 12.582.912 pixels no total. O servidor valida o conteúdo e remove metadados. O mobile permite recorte quadrado e confirmação antes do envio; HEIC exige conversão para JPEG.
 
-Aplique as migrations versionadas em ordem no ambiente local, incluindo `20261206234847_foto_perfil.sql`, antes de iniciar a API Go. Em Supabase, a migration cria o bucket privado `fotos-perfil`. Mantenha as políticas de Storage sem concessões para `anon` e `authenticated` nesse bucket. O backend usa as variáveis existentes `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`. O cliente de Storage exige HTTPS. Configure `EXPO_PUBLIC_API_URL` para a API acessível ao aparelho.
+Migration `20261206234847_foto_perfil.sql`: referência em `perfil_foto`, bucket privado `fotos-perfil` e fila `perfil_foto_limpeza`. O backend usa `SUPABASE_SECRET_KEY`; a chave não deve ser enviada ao mobile. Falhas preservam a foto anterior; substituição, remoção e exclusão de conta enfileiram a limpeza dos arquivos.
 
-O banco associa um único objeto ao usuário em `public.perfil_foto`. O servidor reserva um caminho exclusivo antes do upload. Uma transação bloqueia a linha do usuário, publica a referência e cancela a reserva. Em falha a referência anterior continua ativa. Objetos substituídos, removidos ou desvinculados pela exclusão da conta entram na fila privada `public.perfil_foto_limpeza`. Com o backend ativo, a cada minuto um trabalhador processa até 100 entradas. Reservas interrompidas e novas tentativas ficam elegíveis após cinco minutos.
+### 14.3 Erros
 
-### Foto da instituição
-
-A instituição usa a mesma foto cadastrada pela conta CNPJ em Meu perfil. O proprietário adiciona, substitui e remove a imagem pelos endpoints `/usuarios/me/foto`. A consulta `GET /instituicoes/{id}` inclui o identificador opcional `foto_perfil`.
-
-`GET /instituicoes/{id}/foto` exige Bearer Token e retorna os bytes da foto somente de uma instituição ativa. Não expõe fotos de contas CPF ou CNPJ sem cadastro institucional. Sem instituição ativa ou foto, retorna 404; falhas de Storage retornam 503. PUT e DELETE nessa rota não são oferecidos. A resposta usa `Cache-Control: private, no-store`; o bucket continua privado e acessível pelo backend.
-
-Ao perder a resposta de uma alteração, o mobile reconsulta o próprio perfil para reconciliar a versão persistida. Se a rede continuar indisponível, orienta reabrir o perfil antes de repetir o envio. A imagem institucional é reconsultada ao voltar à tela ou trocar a sessão.
-
-### Capa nos detalhes da doação
-
-Os retornos de doações incluem `foto_capa_id` opcional/nulo, correspondente à primeira foto atual da publicação vinculada, ordenada por `ordem` e `id`. O identificador é obtido somente após restringir a consulta aos participantes da doação. O mobile baixa o conteúdo pelo endpoint autenticado existente de fotos de publicações, preservando suas regras de visibilidade. Não há cópia permanente da imagem no histórico: remoções e mudanças de visibilidade continuam valendo. Sem imagem, a tela apresenta o estado sem foto; falhas permitem nova tentativa.
-
-No mobile nativo, o upload de perfil utiliza `File` de `expo-file-system` e `fetch` de `expo/fetch`. A biblioteca abre o editor de recorte quadrado antes da prévia; o avatar final é circular. Os atalhos de conta do Início e do Mapa consultam somente a imagem do usuário autenticado e retornam ao ícone padrão quando não há foto.
+Envelope padrão: **400** multipart inválido; **401** sessão inválida; **403** conta inativa; **404** perfil/foto indisponível; **413** tamanho excedido; **415** formato incompatível; **422** imagem ou parâmetros inválidos; **503** armazenamento ou persistência indisponíveis. Após resposta incerta, o cliente reconsulta o perfil.

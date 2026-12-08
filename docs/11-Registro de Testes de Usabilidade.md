@@ -42,6 +42,7 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Facilidade e clareza | Nenhum campo gerou dúvida observável. **Condição**, **Local de retirada** e **Fotos da publicação** estavam identificados como opcionais. Mariana selecionou **Novo** e deixou localização e fotos em branco. |
 | Dificuldade observada | Ao abrir **Nova publicação**, **Preciso receber** já vinha marcado (0:14 do vídeo). Foi preciso trocar para **Quero doar**, com risco de publicar o tipo errado caso a seleção inicial passe despercebida. Também foi preciso rolar a tela inicial para encontrar **Doar ou receber**, a seleção de tipo para acessar **Continuar** e o formulário para chegar a **Publicar oferta**. **Severidade leve**. A tarefa foi concluída sem ajuda. |
 | Tempo | 1min41s, incluindo as pausas de leitura e anotação durante a execução. |
+| Toques | **Toques: 12 (navegação 2, preenchimento 9, envio 1)**. Contagem inferida pelas mudanças visíveis na gravação, sem incluir digitação ou teclas do Android. Foram observadas **3 rolagens**, contabilizadas à parte. |
 | Ajuda | A tarefa foi concluída sem orientação de navegação ou preenchimento. |
 | Satisfação | **4/5.** Fluxo simples e formulário claro, com os campos opcionais bem identificados. A nota foi reduzida porque “Preciso receber” já vem selecionado e foi preciso trocar para “Quero doar”, além de rolar a tela para encontrar os botões de continuar e publicar. |
 | Situação | **Executado com melhoria identificada.** A oferta foi publicada na primeira tentativa, sem ajuda. |

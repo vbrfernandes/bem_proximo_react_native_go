@@ -14,7 +14,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  View
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -98,24 +98,21 @@ export default function HistoricoDoacoesScreen() {
             </View>
             <View style={styles.dados}>
               <Text style={styles.nome}>{d.titulo}</Text>
-              <Text style={styles.contexto}>
-                Publicação: {d.publicacao.titulo}
-              </Text>
               <Text style={styles.contexto}>{d.quantidade}</Text>
               <Text style={styles.contexto}>
                 {d.participante} · {d.local}
               </Text>
               <Text style={styles.contexto}>{d.data}</Text>
+              <Text
+                style={[
+                  styles.etiqueta,
+                  d.situacao === "CONCLUIDA" && styles.concluida,
+                  d.situacao === "CANCELADA" && styles.cancelada,
+                ]}
+              >
+                {rotuloSituacao(d.situacao)}
+              </Text>
             </View>
-            <Text
-              style={[
-                styles.etiqueta,
-                d.situacao === "CONCLUIDA" && styles.concluida,
-                d.situacao === "CANCELADA" && styles.cancelada,
-              ]}
-            >
-              {rotuloSituacao(d.situacao)}
-            </Text>
             <SymbolView
               name={{
                 ios: "chevron.right",
@@ -153,8 +150,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   aba: {
-    flex: 1,
-    minWidth: 70,
+    width: '50%',
+    minWidth: 0,
     minHeight: 44,
     justifyContent: "center",
     alignItems: "center",
@@ -189,9 +186,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  dados: { flex: 1, gap: 3 },
-  nome: { fontSize: 15, fontWeight: "800", color: UI.navy },
-  contexto: { fontSize: 12, color: UI.muted },
+  dados: { flex: 1, minWidth: 0, gap: 3 },
+  nome: { width: '100%', fontSize: 15, fontWeight: "800", color: UI.navy },
+  contexto: { width: '100%', fontSize: 12, color: UI.muted },
   etiqueta: {
     backgroundColor: "#FFF0C5",
     color: "#754900",
@@ -200,7 +197,8 @@ const styles = StyleSheet.create({
     padding: 5,
     borderRadius: 12,
     overflow: "hidden",
-    maxWidth: 85,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
     textAlign: "center",
   },
   concluida: { backgroundColor: "#E2F3E5", color: "#176B38" },

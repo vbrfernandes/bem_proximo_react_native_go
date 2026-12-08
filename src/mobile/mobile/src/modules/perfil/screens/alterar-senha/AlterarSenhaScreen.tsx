@@ -1,30 +1,29 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Text,
   TextInput,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { bloquearAcesso } from '@/modules/autenticacao/services/controleAcesso';
-import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 import { AppButton } from '@/components/ui/AppButton';
 import { AuthField } from '@/modules/autenticacao/components/AuthField';
+import { styles as estilosConfirmacao } from '@/modules/autenticacao/screens/confirmar-email/confirmar-email.styles';
+import { bloquearAcesso } from '@/modules/autenticacao/services/controleAcesso';
+import { supabase } from '@/modules/autenticacao/services/supabaseClient';
+import { codigoCompleto, limparCodigo, TAMANHO_CODIGO } from '@/modules/autenticacao/utils/codigoConfirmacao';
 import {
   MENSAGEM_SENHA_INVALIDA,
   validarSenha,
 } from '@/modules/autenticacao/utils/validacoes';
 import { alterarSenha, type IdentidadeSessao } from '@/modules/perfil/services/alterarSenha';
-import { styles as estilosConfirmacao } from '@/modules/autenticacao/screens/confirmar-email/confirmar-email.styles';
-import { codigoCompleto, limparCodigo, TAMANHO_CODIGO } from '@/modules/autenticacao/utils/codigoConfirmacao';
 import { UI } from '@/styles/tokens';
 
 import { styles } from './alterar-senha.styles';
@@ -46,7 +45,6 @@ export default function AlterarSenhaScreen() {
   const envio = useRef<AbortController | null>(null);
 
   useEffect(() => () => envio.current?.abort(), []);
-
 
   function limparErro(campo: keyof ErrosSenha) {
     setErros((anterior) => ({ ...anterior, [campo]: undefined }));
@@ -192,6 +190,7 @@ export default function AlterarSenhaScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={voltar} backDisabled={enviando} backLabel="Voltar ao perfil" />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -203,31 +202,6 @@ export default function AlterarSenhaScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <View style={styles.navigationHeader}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Voltar ao perfil"
-                onPress={voltar}
-                disabled={enviando}
-                hitSlop={8}
-                style={({ pressed }) => [
-                  styles.backButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <SymbolView
-                  name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
-                  size={24}
-                  tintColor={UI.navy}
-                />
-              </Pressable>
-              <Image
-                source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
-                style={styles.logo}
-                resizeMode="contain"
-                accessibilityLabel="Bem Próximo"
-              />
-            </View>
 
             <View style={styles.header}>
               <Text style={styles.title} accessibilityRole="header">Alterar senha</Text>

@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -13,26 +14,24 @@ import { AppButton } from "@/components/ui/AppButton";
 import { UI } from "@/styles/tokens";
 
 import { AvisoPublicacao } from "../../components/AvisoPublicacao";
-import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
 import { CamposCampanha } from "../../components/CamposCampanha";
 import { SeletorFotosPublicacao } from "../../components/SeletorFotosPublicacao";
+import { TituloPublicacao } from "../../components/TituloPublicacao";
 
-import { validarCampanha, type RascunhoCampanha } from "../../utils/campanha";
 import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
 import { useEnvioPublicacao } from "../../hooks/useEnvioPublicacao";
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 import { irParaConfirmacao } from "../../navegacao";
+import { validarCampanha, type RascunhoCampanha } from "../../utils/campanha";
 import {
-  itensParaApi,
   itemVazio,
+  itensParaApi,
   semEspacosExtras,
   temErros,
   type Erros,
   type RascunhoItem,
 } from '../../utils/publicacao';
 import { styles } from "../formulario-publicacao.styles";
-
-
 
 /**
  * Tela 22 — Criar campanha (UI-C03 #183, integrada na INT-04 #222, RF-06).
@@ -117,7 +116,6 @@ export default function CampanhaScreen() {
     enderecoId,
   };
 
-
   function alterar<C extends keyof RascunhoCampanha>(
     campo: C,
     valor: RascunhoCampanha[C],
@@ -152,9 +150,6 @@ export default function CampanhaScreen() {
     });
     envio.limparCampoApi(campo);
   }
-
-
-
 
   async function publicar() {
     if (envio.bloqueado) return;
@@ -212,6 +207,7 @@ export default function CampanhaScreen() {
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={pedirSaida} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -223,10 +219,9 @@ export default function CampanhaScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <CabecalhoPublicacao
+            <TituloPublicacao
               titulo="Criar campanha"
               subtitulo="Reúna doações de vários itens até uma data final."
-              onVoltar={pedirSaida}
             />
 
             {dados.carregando ? (
@@ -275,8 +270,6 @@ export default function CampanhaScreen() {
                   />
                 </View>
 
-
-
                 {mensagemErro ? (
                   <View style={styles.aviso}>
                     <AvisoPublicacao
@@ -290,8 +283,6 @@ export default function CampanhaScreen() {
                     />
                   </View>
                 ) : null}
-
-
 
                 <View style={styles.acoes}>
                   <AppButton

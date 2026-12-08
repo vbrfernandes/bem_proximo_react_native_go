@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { FotoInstituicao } from "@/modules/instituicoes/FotoInstituicao";
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
@@ -5,12 +6,11 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,17 +20,17 @@ import {
   abrirConversaDaPublicacao,
   ConversasServiceError,
 } from '@/modules/mensagens/services/conversas';
-import { consultarOportunidade } from '@/modules/oportunidades/service';
-import type {
-  Oportunidade,
-  TipoOportunidade,
-} from '@/modules/oportunidades/types';
 import {
   condicaoOferta,
   dataPublica,
   prioridadePublica,
   situacaoPublica,
 } from '@/modules/oportunidades/apresentacao';
+import { consultarOportunidade } from '@/modules/oportunidades/service';
+import type {
+  Oportunidade,
+  TipoOportunidade,
+} from '@/modules/oportunidades/types';
 import { radius, spacing, UI } from '@/styles/tokens';
 
 import { GaleriaFotosPublicacao } from '@/modules/publicacao/components/GaleriaFotosPublicacao';
@@ -232,24 +232,9 @@ export default function DetalheOportunidadeScreen() {
 
   return (
     <SafeAreaView style={styles.tela}>
+      <AppHeader onBack={voltar} backLabel="Voltar" />
       <ScrollView contentContainerStyle={styles.conteudo}>
-        <View style={styles.cabecalho}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar"
-            onPress={voltar}
-            style={styles.voltar}
-          >
-            <SymbolView name={icones.voltar} size={20} tintColor={UI.navy} />
-          </Pressable>
-          <Image
-            source={require('../../../../assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
-            accessibilityLabel="Bem Próximo"
-            style={styles.logo}
-            resizeMode="contain"
-          />
-          <View style={styles.espacoCabecalho} />
-        </View>
+
         {carregando ? (
           <View style={styles.estado}>
             <ActivityIndicator color={UI.teal} size="large" />
@@ -269,7 +254,7 @@ export default function DetalheOportunidadeScreen() {
                 onPress={() => setRevisao((n) => n + 1)}
               />
             )}
-            <AppButton title="Voltar" variant="outline" onPress={voltar} />
+
           </View>
         ) : (
           <>
@@ -574,7 +559,7 @@ export default function DetalheOportunidadeScreen() {
               carregando={contatoCarregando}
             />
             <Acao titulo="Iniciar doação" onPress={() => router.push({ pathname: '/doacao/iniciar', params: { publicacaoId: detalhe.id } })} outline />
-            <Acao titulo="Voltar" onPress={voltar} outline />
+
           </>
         )}
       </ScrollView>
@@ -585,24 +570,7 @@ export default function DetalheOportunidadeScreen() {
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: UI.background },
   conteudo: { padding: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
-  cabecalho: {
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  voltar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: UI.border,
-    backgroundColor: UI.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logo: { width: 140, height: 48 },
-  espacoCabecalho: { width: 44 },
+
   foto: {
     height: 190,
     backgroundColor: UI.imagePlaceholder,

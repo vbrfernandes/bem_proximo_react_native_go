@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
+import { AppHeader } from '@/components/navigation/AppHeader';
+import FiltrosExplorar, {
+  alterarTipoFiltro,
+  filtrosIniciais,
+  type OpcoesFiltros,
+} from "@/modules/explorar/FiltrosExplorar";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -10,18 +16,12 @@ import {
   TextInput,
   View,
 } from "react-native";
-import FiltrosExplorar, {
-  filtrosIniciais,
-  alterarTipoFiltro,
-  type OpcoesFiltros,
-} from "@/modules/explorar/FiltrosExplorar";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { EstadoSemConexao } from "@/modules/comum/components/EstadoSemConexao";
+import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import { CreditoGeocodificacao } from "@/modules/localizacao/CreditoGeocodificacao";
 import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
-import { EstadoSemConexao } from "@/modules/comum/components/EstadoSemConexao";
-import { UI, spacing } from "@/styles/tokens";
-import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import {
   ErroConexaoOportunidades,
   listarOportunidades,
@@ -30,6 +30,7 @@ import type {
   Oportunidade,
   TipoOportunidade,
 } from "@/modules/oportunidades/types";
+import { UI, spacing } from "@/styles/tokens";
 
 type PublicacaoExibida = Oportunidade;
 
@@ -271,7 +272,8 @@ function ConsultaExplorar({ proximidadeInicial, filtrosAbertosInicialmente }: {
   }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <AppHeader />
       <FlatList
         data={publicacoes}
         keyExtractor={(item) => `${item.tipo}:${item.id}`}

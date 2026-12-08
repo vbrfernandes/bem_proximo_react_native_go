@@ -1,17 +1,18 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
 
+import type { CategoriaPublicacao } from '@/types/api';
 import { AvisoPublicacao } from '../../components/AvisoPublicacao';
-import { CabecalhoPublicacao } from '../../components/CabecalhoPublicacao';
 import { CategoriaGrid } from '../../components/CategoriaGrid';
 import { TipoPublicacaoCard } from '../../components/TipoPublicacaoCard';
+import { TituloPublicacao } from '../../components/TituloPublicacao';
 import { abrirFormulario, sairDoFluxo } from '../../navegacao';
 import { listarCategorias } from '../../services/publicacoes';
 import type { TipoPublicacao } from '../../tipos';
-import type { CategoriaPublicacao } from '@/types/api';
 import { styles } from './nova-publicacao.styles';
 
 /**
@@ -42,16 +43,16 @@ export default function NovaPublicacaoScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={sairDoFluxo} />
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          <CabecalhoPublicacao
+          <TituloPublicacao
             titulo="Nova publicação"
             subtitulo="Escolha como deseja publicar seu pedido de ajuda."
-            onVoltar={sairDoFluxo}
           />
 
           <View style={styles.tipos} accessibilityRole="radiogroup" accessibilityLabel="Tipo de publicação">

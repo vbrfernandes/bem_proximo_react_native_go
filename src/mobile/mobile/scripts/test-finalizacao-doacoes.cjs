@@ -51,7 +51,7 @@ function encontrar(no, predicado) {
  if(predicado(no)) return no;
  for(const filho of [no.props?.children].flat(Infinity)) { const achado=encontrar(filho,predicado); if(achado)return achado; }
 }
-function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,enviar:async()=>{}}) {
+function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,enviar:async()=>{}}, podeAvaliar=true) {
  const estados=[],refs=[],navegacoes=[],alertas=[]; let indice=0,ref=0,limpar;
  const jsx=(type,props,key)=>({type,props,key});
  let atual={...registro};
@@ -65,6 +65,7 @@ function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,envi
   'expo-crypto':{randomUUID:()=>registro.id}, 'expo-symbols':{SymbolView:'SymbolView'},
   'react-native':{Alert:{alert:(...a)=>alertas.push(a)},StyleSheet:{create:x=>x},Platform:{OS:'ios'},Image:'Image',ScrollView:'ScrollView',KeyboardAvoidingView:'KeyboardAvoidingView',Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View'},
   'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
+  '@/components/navigation/AppHeader':{AppHeader:'AppHeader'},
   '@/modules/publicacao/components/FotoPublicacaoImagem':{FotoPublicacaoImagem:'FotoPublicacaoImagem'},
   '@/components/ui/AppButton':{AppButton:'AppButton'},
   '@/components/ui/FormularioFeedback':{CampoFeedback:'CampoFeedback',FormularioFeedback:'FormularioFeedback',estilosFeedback:{}},
@@ -72,7 +73,7 @@ function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,envi
   '@/modules/mensagens/components/Avatar':{Avatar:'Avatar'},
   '@/modules/mensagens/services/conversas':{},
   '@/modules/doacoes/service':{...servico(),useDoacoes:()=>({doacoes:[atual],recarregar:()=>{}}),...overrides},
-  '@/modules/feedback/service':{useContextoAvaliacao:()=>({contexto:{pode_avaliar:true}}),useEnvioFeedback:()=>feedback,avaliar:async()=>({id:'avaliacao'})},
+  '@/modules/feedback/service':{useContextoAvaliacao:()=>({contexto:{pode_avaliar:podeAvaliar}}),useEnvioFeedback:()=>feedback,avaliar:async()=>({id:'avaliacao'})},
   '@/modules/feedback/AvaliacaoEnviada':{AvaliacaoEnviada:'AvaliacaoEnviada'},
   '@/styles/tokens':{UI:{},spacing:{}},'./doacoes.styles':{styles:{}},
   '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png':0,
@@ -151,6 +152,22 @@ test('cancelamento sem acordo ou após combinação não inventa etapas nem entr
  }
 });
 
+for (const enviado of [false, true]) {
+ test(`cabeçalho da avaliação indisponível vai ao histórico (enviado=${enviado})`, () => {
+  const t = tela('app/doacoes/[id]/avaliar.tsx', {}, {enviando:false,enviado,enviar:async()=>{}}, false);
+  t.atualizar({...registro,status:'CONCLUIDA'});
+  t.renderFilho().props.voltar();
+  assert.deepEqual(t.navegacoes, ['/principal/perfil/historico']);
+ });
+}
+test('cabeçalho da avaliação disponível e doação ausente preserva retorno pela pilha', () => {
+ for (const status of ['CONCLUIDA', 'AGUARDANDO_ENTREGA']) {
+  const t = tela('app/doacoes/[id]/avaliar.tsx');
+  t.atualizar({...registro,status});
+  t.renderFilho().props.voltar();
+  assert.deepEqual(t.navegacoes, ['back']);
+ }
+});
 test('detalhes da doação usa a capa da publicação e preserva ausência de foto',()=>{
  const t=tela('modules/doacoes/screens/DetalhesDoacaoScreen.tsx');
  t.atualizar({...registro,foto_capa_id:'foto-real'});

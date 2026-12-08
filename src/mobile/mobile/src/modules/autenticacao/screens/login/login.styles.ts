@@ -27,16 +27,6 @@ export const styles = StyleSheet.create({
     flexGrow: 1,
   },
 
-  logoContainer: {
-    alignItems: 'center',
-    marginBottom: 18,
-  },
-
-  logo: {
-    width: 255,
-    height: 100,
-  },
-
   header: {
     alignItems: 'center',
     gap: 12,

@@ -19,7 +19,7 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: UI.border,
   },
-  botaoVoltar: {
+  botaoAcao: {
     width: 44,
     height: 44,
     borderRadius: 22,

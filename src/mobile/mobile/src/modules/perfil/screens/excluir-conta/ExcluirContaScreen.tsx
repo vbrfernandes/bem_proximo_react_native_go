@@ -1,16 +1,16 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import {
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Text,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -27,11 +27,8 @@ import { UI } from '@/styles/tokens';
 
 import { styles } from './excluir-conta.styles';
 
-
-
 const EXCLUSAO_REAL_HABILITADA =
   process.env.EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED === 'true';
-
 
 export default function ExcluirContaScreen() {
 
@@ -42,15 +39,12 @@ export default function ExcluirContaScreen() {
   const [verificando, setVerificando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
 
-
-
   const podeConfirmar =
     EXCLUSAO_REAL_HABILITADA &&
     senha.trim().length > 0 &&
     confirmado &&
     !verificando &&
     !excluindo;
-
 
   function voltar() {
     if (router.canGoBack()) {
@@ -59,9 +53,6 @@ export default function ExcluirContaScreen() {
       router.replace('/principal/perfil');
     }
   }
-
-
-
 
   async function concluirExclusao(token: string) {
     if (excluindo || !EXCLUSAO_REAL_HABILITADA) return;
@@ -131,15 +122,12 @@ export default function ExcluirContaScreen() {
         return;
       }
 
-
       if (resultado.status !== 'confirmada') {
         setAviso(
           'Não foi possível verificar sua senha. Tente novamente.',
         );
         return;
       }
-
-
 
       // Confirmação final antes de uma ação destrutiva.
       Alert.alert(
@@ -167,12 +155,12 @@ export default function ExcluirContaScreen() {
     }
   }
 
-
   return (
     <SafeAreaView
       style={styles.safeArea}
       edges={['top', 'bottom', 'left', 'right']}
     >
+      <AppHeader onBack={voltar} backLabel="Voltar ao perfil" />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -185,35 +173,6 @@ export default function ExcluirContaScreen() {
         >
           <View style={styles.content}>
             {/* Cabeçalho e navegação */}
-            <View style={styles.navigationHeader}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Voltar ao perfil"
-                onPress={voltar}
-                hitSlop={8}
-                style={({ pressed }) => [
-                  styles.backButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <SymbolView
-                  name={{
-                    ios: 'chevron.left',
-                    android: 'arrow_back',
-                    web: 'arrow_back',
-                  }}
-                  size={24}
-                  tintColor={UI.navy}
-                />
-              </Pressable>
-
-              <Image
-                source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
-                style={styles.logo}
-                resizeMode="contain"
-                accessibilityLabel="Bem Próximo"
-              />
-            </View>
 
             {/* Aviso principal */}
             <View style={styles.header}>

@@ -42,6 +42,7 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Dificuldade observada | **Achado de acessibilidade de severidade leve.** A seta de volta tem o rótulo “Voltar para mensagens”, anunciado por leitores de tela. Esse texto fica fora da interface visual. A ação retorna aos detalhes da publicação, tela pela qual o chat foi aberto. Esse retorno é o comportamento esperado na navegação visual. |
 | Observação de ambiente | Na preparação, a busca no **Explorar** exibiu **Não foi possível carregar** e retornou resultados após **Tentar novamente**. A gravação da tarefa começa no Explorar, com a publicação escolhida disponível. A falha intermitente está registrada na [#311](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/311). |
 | Tempo | 2min07s, incluindo as pausas de leitura e anotação durante a execução. |
+| Toques | **Toques: 8 (navegação 6, preenchimento 1, envio 1)**. Contagem inferida pelas mudanças visíveis na gravação, sem incluir digitação ou teclas do Android. Foi observada **1 rolagem**, contabilizada à parte. |
 | Ajuda | Nenhuma orientação foi necessária para enviar a mensagem ou reencontrar a conversa. |
 | Satisfação | **5/5.** Fluxo tranquilo: foi fácil encontrar o chat, enviar a mensagem e localizar a conversa depois. |
 | Situação | **Executado com melhoria identificada (acessibilidade).** |

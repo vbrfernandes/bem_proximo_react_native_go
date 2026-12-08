@@ -403,6 +403,21 @@ Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repo
 
 **Verificações distintas do E2E.** TypeScript passou na rodada anterior. O lint ficou bloqueado por ausência de configuração e dependências; sua tentativa de instalação automática foi interrompida e as entradas adicionadas removidas. O `npm audit --json` anterior registrou 16 entradas, incluindo uma crítica, com análise preservada e sem `audit fix`. Os quatro workflows aprovados informados no contexto não foram reexecutados nem usados como prova dos fluxos no aparelho. Testes unitários e de integração isolada não foram reexecutados nesta retomada. Nenhum código produtivo, regra de autenticação, dependência ou migration foi alterado.
 
+## Registro pendente — CT-29 (RNF-10, privacidade de localização)
+
+Registro preparado para a execução do CT-29 ([#334](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/334)). Nenhum resultado foi observado até o momento: a execução exige um dispositivo ou emulador com controle de permissão de localização, e o ambiente disponível para esta preparação não tinha esse dispositivo.
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-10; [#334](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/334) |
+| Esperado | Com a permissão de localização negada no dispositivo, o aplicativo não obtém a localização. Com o compartilhamento desativado nas preferências, a localização não é compartilhada; a preferência deve continuar desativada após fechar e reabrir o aplicativo. A permissão do dispositivo e a preferência do aplicativo devem ser verificadas separadamente. |
+| Passos | 1) Negar a permissão de localização no dispositivo e observar o mapa e as funções relacionadas. 2) Conceder a permissão, desativar o compartilhamento nas preferências e verificar o mapa e as funções relacionadas. 3) Fechar e reabrir o aplicativo; conferir a preferência. |
+| Data, branch/commit, dispositivo | Pendente de execução. |
+| Dados | Pendente; usar conta e dados fictícios de teste. |
+| Obtido | Pendente de execução. |
+| Situação | **Não executado** |
+| Evidência | Pendente: capturas ou vídeos da negativa de permissão, da preferência desativada e da persistência após reabertura. |
+
 ## Casos não cobertos
 
 Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
@@ -411,7 +426,8 @@ Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou
 | --- | --- | --- |
 | CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
-| CT-28–31 | Não executados: dependem de publicações, doações e localização; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-28, CT-30–31 | Não executados: dependem de publicações e doações; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-29 | Não executado: aguarda dispositivo ou emulador com controle de permissão de localização. Ver registro pendente acima. | [#334](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/334) |
 | CT-32 | Não executado: a condição sem conexão com os serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-33 | Não executado por completo: os registros usaram o simulador iOS e o emulador Android, mas faltam outros tamanhos de tela na mesma rodada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-34 | Não executado: a avaliação completa da navegação está pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |

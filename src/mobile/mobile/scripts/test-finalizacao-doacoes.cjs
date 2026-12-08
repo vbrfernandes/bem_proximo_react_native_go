@@ -66,6 +66,7 @@ function tela(arquivo, overrides={}, feedback={enviando:false,enviado:false,envi
   'react-native':{Alert:{alert:(...a)=>alertas.push(a)},StyleSheet:{create:x=>x},Platform:{OS:'ios'},Image:'Image',ScrollView:'ScrollView',KeyboardAvoidingView:'KeyboardAvoidingView',Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View'},
   'react-native-safe-area-context':{SafeAreaView:'SafeAreaView'},
   '@/components/navigation/AppHeader':{AppHeader:'AppHeader'},
+  '@/modules/publicacao/components/FotoPublicacaoImagem':{FotoPublicacaoImagem:'FotoPublicacaoImagem'},
   '@/components/ui/AppButton':{AppButton:'AppButton'},
   '@/components/ui/FormularioFeedback':{CampoFeedback:'CampoFeedback',FormularioFeedback:'FormularioFeedback',estilosFeedback:{}},
   '@/modules/autenticacao/contexts/SessaoContext':{useSessao:()=>({sessao:{user:{id:'conta'}}})},
@@ -166,4 +167,16 @@ test('cabeçalho da avaliação disponível e doação ausente preserva retorno 
   t.renderFilho().props.voltar();
   assert.deepEqual(t.navegacoes, ['back']);
  }
+});
+test('detalhes da doação usa a capa da publicação e preserva ausência de foto',()=>{
+ const t=tela('modules/doacoes/screens/DetalhesDoacaoScreen.tsx');
+ t.atualizar({...registro,foto_capa_id:'foto-real'});
+ let foto=encontrar(t.render(),n=>n.type==='FotoPublicacaoImagem');
+ assert.equal(foto.props.publicacaoId,registro.publicacao_id);
+ assert.equal(foto.props.fotoId,'foto-real');
+ assert.equal(foto.props.metadadosDisponiveis,true);
+ t.atualizar({...registro,foto_capa_id:null});
+ foto=encontrar(t.render(),n=>n.type==='FotoPublicacaoImagem');
+ assert.equal(foto.props.fotoId,undefined);
+ assert.equal(foto.props.metadadosDisponiveis,true);
 });

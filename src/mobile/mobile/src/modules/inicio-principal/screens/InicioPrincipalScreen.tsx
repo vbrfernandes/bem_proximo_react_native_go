@@ -1,3 +1,4 @@
+import { AvatarProprio } from "@/modules/perfil/components/AvatarProprio";
 import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
@@ -153,11 +154,7 @@ export default function InicioPrincipalScreen() {
           pressed&&styles.pressed,
         ]}
       >
-        <SymbolView
-          name={{ ios: "person.fill", android: "person", web: "person" }}
-          size={23}
-          tintColor={UI.teal}
-        />
+        <AvatarProprio />
       </Pressable>} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}

@@ -216,7 +216,8 @@ test('filtros: limpar → selecionar → aplicar e fechar sem aplicar preservam 
 test('perfil recarrega ao retomar foco, confirma e-mail uma vez e mantém descarte da edição', async () => {
   let emailAlterado, nome = 'Antes';
   const consultas = [], parametros = [];
-  const h = runtime('modules/perfil/screens/perfil/PerfilScreen.tsx', 'PerfilScreen', {
+  const h = runtime('modules/perfil/screens/perfil/PerfilScreen.tsx', 'ConteudoPerfil', {
+    SymbolView: 'SymbolView',
     useLocalSearchParams: () => ({ emailAlterado }),
     obterPerfil: () => { const p = pendente(); consultas.push(p); return p.promise; },
     PerfilServiceError: class extends Error {},

@@ -49,7 +49,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint . --max-warnings 0",
-    "test:cadastro": "node --test scripts/test-cadastro.cjs"
+    "test:cadastro": "node --test scripts/test-cadastro.cjs",
+    "test:foto-perfil": "node --test scripts/test-foto-perfil.cjs"
   },
   "private": true
 }

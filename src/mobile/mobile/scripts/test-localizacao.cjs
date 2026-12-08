@@ -30,6 +30,7 @@ function carregar(file, deps, globals = {}) {
     {
       exports,
       require: (name) => {
+        if (name === "@/modules/perfil/components/AvatarProprio") return { AvatarProprio: "AvatarProprio" };
         if (!(name in deps)) throw new Error(name);
         return deps[name];
       },

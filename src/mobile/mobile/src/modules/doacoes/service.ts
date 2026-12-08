@@ -13,6 +13,7 @@ export type ItemDoacao = {
   categoria: string;
 };
 export type Doacao = {
+  foto_capa_id?: string | null;
   versao: number;
   id: string;
   publicacao_id: string;

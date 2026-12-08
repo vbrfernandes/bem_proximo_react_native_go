@@ -49,13 +49,14 @@ function runtime(arquivo, alvo, dependencias = {}) {
     setInterval: () => 1,
     clearInterval: () => {},
     require: (nome) => {
+      if (nome.includes('assets/')) return 'asset-teste';
       if (nome === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
       throw new Error(`Import não controlado: ${nome}`);
     },
     StyleSheet: { create: (v) => v },
     Platform: { OS: 'ios' },
     UI: {}, spacing: {}, styles: {},
-    AppHeader: 'AppHeader', AppButton: 'AppButton',
+    AppHeader: 'AppHeader', AppButton: 'AppButton', CabecalhoPublicacao: 'CabecalhoPublicacao', Image: 'Image',
     ActivityIndicator: 'ActivityIndicator', KeyboardAvoidingView: 'KeyboardAvoidingView',
     SafeAreaView: 'SafeAreaView', FlatList: 'FlatList', ScrollView: 'ScrollView',
     Pressable: 'Pressable', Text: 'Text', TextInput: 'TextInput', View: 'View',

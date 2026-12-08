@@ -115,6 +115,7 @@ function tela(tipo = "oferta", consulta) {
         back: () => navegacoes.push("back"),
       },
     },
+    "@/modules/instituicoes/FotoInstituicao": { FotoInstituicao: "FotoInstituicao" },
     "expo-symbols": { SymbolView: "SymbolView" },
     "react-native": {
       StyleSheet: { create: (v) => v },
@@ -181,6 +182,7 @@ function tela(tipo = "oferta", consulta) {
     navegacoes,
     alertas,
     render,
+    fotoAutor: () => todos(render(), n => n.type === "FotoInstituicao")[0]?.props,
     focar: () => efeito(),
     trocar: (tipo, novoId = outroId) => {
       parametros = { tipo, id: novoId };
@@ -215,6 +217,7 @@ for (const tipo of ["oferta", "pedido", "campanha"]) {
     t.focar();
     await tick();
     assert.match(t.texto(), /Publicado por/);
+    assert.equal(t.fotoAutor().id, outroId, "foto deve pertencer à instituição autora, não à publicação ou à sessão");
     assert.match(t.texto(), /Horizonte Testes/);
     assert.doesNotMatch(
       t.texto(),

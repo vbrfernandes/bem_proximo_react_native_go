@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { FotoPublicacaoImagem } from "@/modules/publicacao/components/FotoPublicacaoImagem";
 import { AppButton } from "@/components/ui/AppButton";
 import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import {
@@ -316,7 +317,7 @@ export default function DetalhesDoacaoScreen() {
             Acompanhe o status, os participantes e as informações desta doação.
           </Text>
 
-          {/* FOTO ILUSTRATIVA */}
+          {/* Foto atual da publicação vinculada à doação. */}
           <View style={styles.capa}>
             <View style={styles.situacaoBadge}>
               <SymbolView
@@ -332,19 +333,14 @@ export default function DetalhesDoacaoScreen() {
               <Text style={styles.situacaoBadgeTexto}>{situacao}</Text>
             </View>
 
-            <View style={styles.capaCentro}>
-              <SymbolView
-                name={{
-                  ios: "photo",
-                  android: "image",
-                  web: "image",
-                }}
-                size={23}
-                tintColor="#5B6F80"
-              />
-
-              <Text style={styles.capaTexto}>foto da doação</Text>
-            </View>
+            <FotoPublicacaoImagem
+              publicacaoId={registro.publicacao_id}
+              fotoId={registro.foto_capa_id ?? undefined}
+              metadadosDisponiveis={registro.foto_capa_id !== undefined}
+              rotulo="Foto da publicação vinculada à doação"
+              permitirNovaTentativa
+              style={{ width: '100%', height: '100%' }}
+            />
           </View>
 
           {/* INFORMAÇÕES DA DOAÇÃO */}

@@ -431,6 +431,85 @@ Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repo
 
 **Limites desta execução.** Foi usado um emulador, não um aparelho físico. A posição nunca chegou a ser obtida com a preferência ativada, porque a precisão do Google não foi aceita; por isso não há comparação com o envio de coordenadas no estado ativado. O efeito de **Aparecer no mapa** para outros usuários não foi verificado, pois os dados de teste não geram pontos no mapa. Os testes foram conduzidos por comandos no emulador, e os tempos não valem como medida de usabilidade.
 
+## Conectividade e APIs externas — issue #336
+
+### CT-32 — Conectividade e recuperação
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-05 e RNF-12; [#336](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/336). |
+| Data, branch e commit | 08/12/2026; `task-TEST-RNF05-12-14-conectividade-apis`; `4f9b84da54751dc00aab8d7123362f023b6b8a92`. |
+| Ambiente | Android SM-M305M, USB `3200758a4dba56cb`, Expo Go, conta fictícia C; backend e Metro locais. |
+| Serviço avaliado | Backend do aplicativo, consultas de Explorar e publicação. |
+| Dados fictícios | Conta C; execução inicial `TESTE CT32 336 20261208-1930` e reteste `TESTE CT32 336 RETESTE 20261208 224501`, item Arroz, 1 unidade. |
+| Condição e método | Wi-Fi e dados móveis desligados no aparelho USB e restaurados ao fim de cada falha; não havia adb reverse. O Expo CLI exibiu aviso de desconexão. |
+| Esperado | Comunicar falha, preservar formulário e recuperar consulta e envio após reconexão. |
+| Observado | CT32-01: Sem conexão e Tentar novamente ao trocar categoria. CT32-02: na execução inicial, troca de categoria retornou 7 pedidos; no reteste, o botão Tentar novamente retornou 7 ofertas sem reiniciar. CT32-03: mensagem de erro e formulário preservado; oferecida ação Verificar envio. CT32-04: essa ação mostrou confirmação; o código prevê reenvio com o mesmo identificador, sem captura de tráfego; a execução inicial mostrou um resultado na busca e o reteste verificou um registro por consulta independente após a recuperação e reabertura. |
+| Situação | CT32-01 e CT32-02 aprovados com limitações; CT32-03 e CT32-04 aprovados para a massa do reteste. A execução inicial de envio permanece parcial. |
+| Recuperação e persistência | Uma ocorrência na busca exibida após reabertura. Na primeira execução não foi consultado independentemente o estado anterior à ação. No reteste, a consulta restrita ao título e proprietária retornou 0 antes do envio e após a falha, e 1 após a recuperação e reabertura. |
+| Limitações | Na primeira execução não foi comprovada contagem no banco; no reteste, a contagem no PostgreSQL restringe-se ao título e proprietária. Não se afirma ausência global de duplicidade. A primeira tentativa tocou o campo de busca e não acionou consulta. Aviso do Expo não é falha do backend. |
+| Evidências | [Matriz](./evidencias-testes/conectividade-336-android-2026-12-08/matriz-ct32-ct37.json) e [manifesto](./evidencias-testes/conectividade-336-android-2026-12-08/manifesto-evidencias.json). |
+
+#### Evidências em vídeo — CT-32
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-consulta-tentativa2.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-consulta-tentativa2.mp4) | **CT32-01** — consulta sem conexão após troca de categoria | Mensagem Sem conexão e opção Tentar novamente.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-consulta-tentativa2.mp4) · 36.6 s · 595593 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-02-tentar-novamente-reteste.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-02-tentar-novamente-reteste.mp4) | **CT32-02** — reconectar e pressionar Tentar novamente | Sete ofertas; recuperação sem reinício.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-02-tentar-novamente-reteste.mp4) · 42.1 s · 672120 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-03-reteste-envio.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-reteste-envio.mp4) | **CT32-03** — envio da nova massa sem conexão | Erro de conexão e formulário preservado; consulta independente antes da recuperação retornou zero.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-reteste-envio.mp4) · 40.4 s · 344044 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-04-reteste-confirmacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-04-reteste-recuperacao.mp4) | **CT32-04** — acionar Verificar envio da publicação | Confirmação da publicação; PostgreSQL registrou uma ocorrência. A reabertura efetiva consta da captura e das consultas abaixo.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-04-reteste-recuperacao.mp4) · 12.4 s · 763836 bytes |
+
+#### Detalhes dos retestes da #336
+
+O registro anterior permanece parcial para a primeira massa. No reteste do CT32-02, a categoria foi consultada sem Wi-Fi e dados móveis; após o aviso **Sem conexão**, a rede foi restaurada e o botão **Tentar novamente** carregou sete ofertas sem reiniciar o aplicativo. O aviso do Expo CLI foi separado do aviso do aplicativo.
+
+Para CT32-03/04 foi usada a nova massa `TESTE CT32 336 RETESTE 20261208 224501`, da conta C. Antes do teste, uma consulta PostgreSQL em transação somente leitura, restrita ao título exato e ao e-mail da conta, retornou zero. Após a tentativa offline, o formulário exibiu erro de conexão e permaneceu disponível; antes de acionar a recuperação, a mesma consulta retornou zero. Depois de **Verificar envio da publicação**, o aplicativo confirmou a criação e a consulta encontrou um registro, ID `d88890b7-dc78-4b1c-a4be-6f937f1ffbf4`. Após fechar e reabrir o app, o título apareceu na tela inicial e a consulta retornou o mesmo ID e a contagem um. A reutilização do identificador decorre da leitura do código de recuperação; não houve captura do identificador no tráfego da requisição. A conclusão de ausência de duplicidade limita-se a esse título e proprietário; não houve escrita direta no banco.
+
+Dois ensaios anteriores foram interrompidos por validação local de quantidade e categoria; não constituem envio ao servidor. Na primeira tentativa de CT32-02, a consulta não foi acionada. Os vídeos de diagnóstico foram preservados. Uma gravação de reabertura terminou na tela inicial do Expo Go; a abertura efetiva do projeto e sua tela foram verificadas depois, com [captura](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/reteste-app-reaberto.png).
+
+#### Evidências complementares — CT-32
+
+Execuções anteriores, diagnósticos e tentativa de reabertura que terminou no Expo Go; preservados para rastreabilidade.
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-consulta-recuperacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-consulta-recuperacao.mp4) | diagnóstico inicial | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-consulta-recuperacao.mp4) · 30.7 s · 853635 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-envio-indisponivel.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-envio-indisponivel.mp4) | CT32-03 | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-envio-indisponivel.mp4) · 35.0 s · 333975 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-lista-publicacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-lista-publicacao.mp4) | CT32-04 | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-lista-publicacao.mp4) · 35.0 s · 1616684 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-reabertura-consulta.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-reabertura-consulta.mp4) | CT32-04 | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-reabertura-consulta.mp4) · 25.5 s · 1830354 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-verificacao-envio.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-verificacao-envio.mp4) | CT32-04 | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-verificacao-envio.mp4) · 16.7 s · 781538 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-02-diagnostico-reteste.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-02-diagnostico-reteste.mp4) | diagnóstico CT32-02: consulta não acionada | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-02-diagnostico-reteste.mp4) · 37.7 s · 273672 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-03-diagnostico-categoria.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-diagnostico-categoria.mp4) | diagnóstico CT32-03: categoria vazia | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-diagnostico-categoria.mp4) · 45.3 s · 255374 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-03-diagnostico-validacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-diagnostico-validacao.mp4) | diagnóstico CT32-03: quantidade vazia | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-diagnostico-validacao.mp4) · 44.8 s · 450885 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-04-reteste-reabertura.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-04-reteste-reabertura.mp4) | CT32-04 diagnóstico de reabertura | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-04-reteste-reabertura.mp4) · 55.1 s · 4581130 bytes |
+
+Os vídeos foram decodificados e alguns quadros foram inspecionados, mas a reprodução integral de cada vídeo principal e complementar não foi revisada; não se descarta congelamento, salto ou truncamento. Alguns originais apresentam avisos de timestamps não monotônicos. [Consulta antes](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/consulta-servidor-antes.txt), [depois](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/consulta-servidor-depois.txt) e [após reabertura](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/consulta-servidor-reabertura.txt).
+
+### CT-37 — APIs externas
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-14; [#336](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/336). |
+| Data, branch e commit | 08/12/2026; `task-TEST-RNF05-12-14-conectividade-apis`; `4f9b84da54751dc00aab8d7123362f023b6b8a92`. |
+| Ambiente e dispositivo | Mesmo aparelho e conta do CT-32, formulário novo de endereço, sem salvar. |
+| Serviço avaliado | Consulta de CEP do mobile: ViaCEP `viacep.com.br/ws/`, com fallback BrasilAPI `brasilapi.com.br/api/cep/v1/`, timeout de 6 s por provedor. O app não indica qual respondeu. |
+| Dados fictícios | CEP 01001-000 e 30140-071; nenhum endereço salvo. |
+| Condição e método | Falha geral de rede do aparelho; Wi-Fi e dados móveis restaurados. Não houve isolamento por provedor. |
+| Esperado | Preencher resultado válido; informar falha e permitir preenchimento manual; recuperar após reconexão. |
+| Observado por cenário | CT37-01 retornou Praça da Sé, São Paulo. CT37-02 informou impossibilidade de consulta e preenchimento manual, com campos vazios. CT37-03 retornou Rua dos Aimorés, Belo Horizonte após reeditar CEP. |
+| Situação | Aprovados com limitações para a funcionalidade de CEP; provedor individual não identificado. |
+| Recuperação e persistência | Consulta recuperada sem reiniciar; endereço não salvo. |
+| Limitações | Sem prova de qual provedor respondeu; teste não cobre falha isolada nem demonstra fallback. OpenStreetMap, Supabase Auth e Geoapify não foram exercitados como integrações externas nesta rodada. |
+| Evidências | [Matriz](./evidencias-testes/conectividade-336-android-2026-12-08/matriz-ct32-ct37.json) e [manifesto](./evidencias-testes/conectividade-336-android-2026-12-08/manifesto-evidencias.json). |
+
+#### Evidências em vídeo — CT-37
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-01-cep-valido.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-01-cep-valido.mp4) | **CT37-01** — consulta de CEP válido | Praça da Sé, São Paulo preenchida.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-01-cep-valido.mp4) · 20.4 s · 764826 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-02-cep-indisponivel.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-02-cep-indisponivel.mp4) | **CT37-02** — consulta de CEP sem rede | Falha informada e preenchimento manual oferecido.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-02-cep-indisponivel.mp4) · 40.3 s · 835558 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-03-cep-recuperacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-03-cep-recuperacao.mp4) | **CT37-03** — repetir consulta após reconexão | Rua dos Aimorés, Belo Horizonte preenchida.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-03-cep-recuperacao.mp4) · 22.2 s · 824999 bytes |
+
 ## Casos não cobertos
 
 Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
@@ -440,11 +519,11 @@ Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou
 | CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
 | CT-28, CT-30–31 | Não executados: dependem de publicações e doações; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-32 | Não executado: a condição sem conexão com os serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-32 | Reteste executado para uma nova massa: uma ocorrência após recuperação e reabertura; a execução anterior segue parcial e não há conclusão sobre duplicidade global; ver #336. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-33 | Não executado por completo: os registros usaram o simulador iOS e o emulador Android, mas faltam outros tamanhos de tela na mesma rodada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-34 | Não executado: a avaliação completa da navegação está pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-35 | Não executado: aguarda a integração do mapa e da localização. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-37 | Bloqueado: integração externa ainda não disponível para o cenário. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-37 | Parcial: consulta de CEP exercitada com falha geral; provedor individual e demais integrações não cobertos; ver #336. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 
 ## Autenticação integrada (#82)
 
@@ -469,6 +548,8 @@ Observações:
 - O cadastro com CPF já usado por outra conta criava a conta de autenticação antes da checagem do CPF. Esse caso foi corrigido: o documento passou a ser consultado antes da criação da conta (ver “Validação da correção #249”).
 
 ## Avaliação
+
+Na execução da #336, a consulta do CT-32 e o fluxo de CEP do CT-37 recuperaram após falha geral de rede. O envio do CT-32 ficou parcialmente verificado: a publicação apareceu após a ação de recuperação e reabertura; o reuso do identificador é indicado pelo código, sem captura de tráfego, mas o estado anterior ao reenvio e a ausência global de duplicidade não foram comprovados nessa primeira massa. No reteste com outra massa, a consulta independente retornou zero antes da recuperação e um registro depois e após reabrir o aplicativo. No CT-37, o provedor de CEP que respondeu não foi identificado e as demais integrações não foram cobertas nesta rodada.
 
 Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-22, CT-24, CT-25, CT-26, CT-27, CT-29 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
 

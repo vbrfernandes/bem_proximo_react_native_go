@@ -268,7 +268,7 @@ export default function MapaScreen() {
     setLocalizando(true);
     setPaginacao({ grupo: "", numero: 1 });
     try {
-      await obterPosicao();
+      await obterPosicao({ pedirAjustes: true });
     } finally {
       setLocalizando(false);
     }

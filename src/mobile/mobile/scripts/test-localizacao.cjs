@@ -52,6 +52,7 @@ function ambiente(storage = new Map()) {
     permission = "granted",
     enabled = true,
     gpsCalls = 0,
+    gpsOpcoes = [],
     requests = [],
     gps,
     ask,
@@ -123,8 +124,9 @@ function ambiente(storage = new Map()) {
         requestForegroundPermissionsAsync: async () =>
           ask ? ask.promise : { status: permission },
         hasServicesEnabledAsync: async () => enabled,
-        getCurrentPositionAsync: async () => {
+        getCurrentPositionAsync: async (opcoes) => {
           gpsCalls++;
+          gpsOpcoes.push(opcoes.mayShowUserSettingsDialog);
           return gps
             ? gps.promise
             : {
@@ -179,6 +181,7 @@ function ambiente(storage = new Map()) {
     setEnabled: (v) => (enabled = v),
     pendingGPS: () => (gps = pendente()),
     pendingPermission: () => (ask = pendente()),
+    gpsOpcoes,
     get gpsCalls() {
       return gpsCalls;
     },
@@ -217,6 +220,17 @@ test("consentimento começa desligado; visibilidade independe do GPS", async () 
   assert.ok(v.posicao);
   a.expire(60000);
   assert.equal(a.render().posicao, null);
+});
+test("só o toque do usuário pode abrir o aviso de precisão do Android", async () => {
+  const a = ambiente();
+  a.render();
+  await tick();
+  let v = a.render();
+  await v.alterarUso(true);
+  v = a.render();
+  await v.obterPosicao();
+  await v.obterPosicao({ pedirAjustes: true });
+  assert.deepEqual([...a.gpsOpcoes], [false, true]);
 });
 test("revogação invalida resposta tardia do GPS", async () => {
   const a = ambiente();

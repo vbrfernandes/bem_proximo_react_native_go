@@ -403,20 +403,23 @@ Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repo
 
 **Verificações distintas do E2E.** TypeScript passou na rodada anterior. O lint ficou bloqueado por ausência de configuração e dependências; sua tentativa de instalação automática foi interrompida e as entradas adicionadas removidas. O `npm audit --json` anterior registrou 16 entradas, incluindo uma crítica, com análise preservada e sem `audit fix`. Os quatro workflows aprovados informados no contexto não foram reexecutados nem usados como prova dos fluxos no aparelho. Testes unitários e de integração isolada não foram reexecutados nesta retomada. Nenhum código produtivo, regra de autenticação, dependência ou migration foi alterado.
 
-## Registro pendente — CT-29 (RNF-10, privacidade de localização)
-
-Registro preparado para a execução do CT-29 ([#334](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/334)). Nenhum resultado foi observado até o momento: a execução exige um dispositivo ou emulador com controle de permissão de localização, e o ambiente disponível para esta preparação não tinha esse dispositivo.
+## CT-29 — Privacidade de localização (RNF-10)
 
 | Campo | Registro |
 | --- | --- |
 | Requisito e issue | RNF-10; [#334](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/334) |
-| Esperado | Com a permissão de localização negada no dispositivo, o aplicativo não obtém a localização. Com o compartilhamento desativado nas preferências, a localização não é compartilhada; a preferência deve continuar desativada após fechar e reabrir o aplicativo. A permissão do dispositivo e a preferência do aplicativo devem ser verificadas separadamente. |
-| Passos | 1) Negar a permissão de localização no dispositivo e observar o mapa e as funções relacionadas. 2) Conceder a permissão, desativar o compartilhamento nas preferências e verificar o mapa e as funções relacionadas. 3) Fechar e reabrir o aplicativo; conferir a preferência. |
-| Data, branch/commit, dispositivo | Pendente de execução. |
-| Dados | Pendente; usar conta e dados fictícios de teste. |
-| Obtido | Pendente de execução. |
-| Situação | **Não executado** |
-| Evidência | Pendente: capturas ou vídeos da negativa de permissão, da preferência desativada e da persistência após reabertura. |
+| Data, versão e ambiente | 08/12/2026; código da `release` no commit `5ccdc3c`, build de depuração; emulador Android 17 (API 37); backend e Supabase locais. |
+| Dados | Conta fictícia de pessoa física `ct22.parceiro@example.com` e posição simulada no emulador. |
+| Esperado | Respeitar a permissão do aparelho e a preferência salva, sem compartilhar a localização quando desativada. |
+| Obtido — permissão negada | Ao ligar **Usar minha localização** e recusar o pedido do Android, o app exibiu "Permissão negada", manteve o controle desligado e não gravou preferência no banco. O mapa informou "Localização indisponível" e ofereceu a busca por bairro ou cidade. |
+| Obtido — preferência desativada | Com a permissão do aparelho concedida, os controles **Usar minha localização** e **Aparecer no mapa** foram desligados e gravados como `false`. No Mapa e no Explorar, nenhuma requisição levou latitude ou longitude e o app não tentou obter a posição. O botão **Próximos** abriu a tela de autorização. |
+| Obtido — reabertura | Após forçar o encerramento e reabrir o app, os dois controles continuaram desligados, na tela e no banco, embora a permissão do aparelho seguisse concedida. |
+| Situação | **Aprovado** nos três cenários do caso. Um defeito foi observado com a preferência ativada (abaixo). |
+| Evidência | [Pedido de permissão](evidencias-testes/ct29-android-2026-12-08/01-pedido-de-permissao.png), [permissão negada](evidencias-testes/ct29-android-2026-12-08/02-permissao-negada.png), [mapa com permissão negada](evidencias-testes/ct29-android-2026-12-08/03-mapa-permissao-negada.png), [preferências desativadas](evidencias-testes/ct29-android-2026-12-08/04-preferencias-desativadas.png), [mapa com preferência desativada](evidencias-testes/ct29-android-2026-12-08/05-mapa-preferencia-desativada.png), [após reabrir](evidencias-testes/ct29-android-2026-12-08/06-preferencias-apos-reabrir.png) e [registro das requisições](evidencias-testes/ct29-android-2026-12-08/requisicoes.txt) (horários em UTC). |
+
+**Defeito observado.** Com a preferência ativada, a permissão concedida e a "precisão de localização" do Google desligada no aparelho, abrir o Mapa mostra o aviso do sistema para ligá-la. Ao tocar em **No thanks**, o app pede a posição de novo e o aviso reabre; isso se repetiu nas três tentativas contadas, e foi preciso encerrar o app. [Captura](evidencias-testes/ct29-android-2026-12-08/07-defeito-aviso-reaberto.png). A causa provável, lida no código e não confirmada em depuração, é o efeito de foco em `MapaScreen.tsx` chamar `obterPosicao` novamente quando as preferências são recarregadas na volta do app ao primeiro plano.
+
+**Limites desta execução.** Foi usado um emulador, não um aparelho físico. A posição nunca chegou a ser obtida com a preferência ativada, porque a precisão do Google não foi aceita; por isso não há comparação com o envio de coordenadas no estado ativado. O efeito de **Aparecer no mapa** para outros usuários não foi verificado, pois os dados de teste não geram pontos no mapa. Os testes foram conduzidos por comandos no emulador, e os tempos não valem como medida de usabilidade.
 
 ## Casos não cobertos
 
@@ -427,7 +430,6 @@ Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou
 | CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
 | CT-28, CT-30–31 | Não executados: dependem de publicações e doações; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-29 | Não executado: aguarda dispositivo ou emulador com controle de permissão de localização. Ver registro pendente acima. | [#334](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/334) |
 | CT-32 | Não executado: a condição sem conexão com os serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-33 | Não executado por completo: os registros usaram o simulador iOS e o emulador Android, mas faltam outros tamanhos de tela na mesma rodada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-34 | Não executado: a avaliação completa da navegação está pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
@@ -458,7 +460,7 @@ Observações:
 
 ## Avaliação
 
-Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-22, CT-24, CT-25, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
+Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-22, CT-24, CT-25, CT-26, CT-27, CT-29 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
 
 **Atualização da issue #156 — 06/12/2026.** Os fluxos funcionais dos CT-06 e CT-07 foram concluídos conforme o registro de gerenciamento de conta acima, mantendo o bloqueio recuperado e a limitação de histórico sem dados. Esta atualização complementa a avaliação anterior e não altera os resultados dos demais casos.
 

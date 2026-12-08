@@ -1,0 +1,46 @@
+2026-12-08T05:16:10.866Z GET /oportunidades?mapa=true&ordem=recentes&pagina=1&limite=50 200
+2026-12-08T05:16:16.015Z GET /usuarios/me/localizacao 200
+2026-12-08T05:16:16.188Z GET /oportunidades?mapa=true&ordem=recentes&pagina=1&limite=50 200
+2026-12-08T05:16:16.270Z GET /oportunidades?mapa=true&ordem=recentes&pagina=1&limite=50 200
+2026-12-08T05:16:21.451Z GET /usuarios/me/localizacao 200
+2026-12-08T05:16:21.588Z GET /oportunidades?mapa=true&ordem=recentes&pagina=1&limite=50 200
+2026-12-08T05:16:21.744Z GET /oportunidades?mapa=true&ordem=recentes&pagina=1&limite=50 200
+2026-12-08T05:16:46.472Z GET /usuarios/me 200
+2026-12-08T05:16:47.275Z GET /usuarios/me/localizacao 200
+2026-12-08T05:16:47.473Z GET /usuarios/me 200
+2026-12-08T05:16:47.674Z GET /oportunidades?tipo=campanha&pagina=1&limite=1 200
+2026-12-08T05:16:47.687Z GET /oportunidades?tipo=pedido&pagina=1&limite=2 200
+2026-12-08T05:16:47.699Z GET /oportunidades?tipo=oferta&pagina=1&limite=2 200
+2026-12-08T05:16:47.705Z GET /usuarios/me 200
+2026-12-08T05:16:47.719Z GET /oportunidades?tipo=instituicao&pagina=1&limite=2 200
+2026-12-08T05:17:08.741Z GET /usuarios/me 200
+2026-12-08T05:17:23.804Z PATCH /usuarios/me/localizacao 200 corpo={"aparecer_mapa":true}
+2026-12-08T05:17:32.008Z PATCH /usuarios/me/localizacao 200 corpo={"aparecer_mapa":false}
+2026-12-08T05:17:37.629Z PATCH /usuarios/me/localizacao 200 corpo={"usar_localizacao":false}
+2026-12-08T05:17:55.203Z GET /usuarios/me 200
+2026-12-08T05:18:00.662Z GET /oportunidades?mapa=true&ordem=recentes&pagina=1&limite=50 200
+2026-12-08T05:18:00.736Z GET /usuarios/me 200
+2026-12-08T05:18:00.800Z GET /oportunidades?mapa=true&ordem=recentes&pagina=1&limite=50 200
+2026-12-08T05:18:14.349Z GET /oportunidades?ordem=recentes&pagina=1&limite=20 200
+2026-12-08T05:18:14.431Z GET /oportunidades?ordem=recentes&pagina=1&limite=20 200
+2026-12-08T05:18:32.623Z GET /oportunidades?mapa=true&ordem=recentes&pagina=1&limite=50 200
+2026-12-08T05:18:32.687Z GET /usuarios/me 200
+2026-12-08T05:18:58.880Z PATCH /usuarios/me/localizacao 200 corpo={"usar_localizacao":false}
+2026-12-08T05:18:59.460Z GET /usuarios/me 200
+2026-12-08T05:18:59.549Z GET /usuarios/me 200
+2026-12-08T05:18:59.640Z GET /oportunidades?tipo=campanha&pagina=1&limite=1 200
+2026-12-08T05:18:59.643Z GET /oportunidades?tipo=instituicao&pagina=1&limite=2 200
+2026-12-08T05:18:59.647Z GET /oportunidades?tipo=pedido&pagina=1&limite=2 200
+2026-12-08T05:18:59.655Z GET /oportunidades?tipo=oferta&pagina=1&limite=2 200
+2026-12-08T05:19:12.142Z GET /usuarios/me 200
+2026-12-08T05:19:12.885Z GET /usuarios/me/localizacao 200
+2026-12-08T05:19:13.061Z GET /usuarios/me 200
+2026-12-08T05:19:13.219Z GET /usuarios/me 200
+2026-12-08T05:19:13.266Z GET /oportunidades?tipo=campanha&pagina=1&limite=1 200
+2026-12-08T05:19:13.360Z GET /oportunidades?tipo=oferta&pagina=1&limite=2 200
+2026-12-08T05:19:13.381Z GET /oportunidades?tipo=instituicao&pagina=1&limite=2 200
+2026-12-08T05:19:13.389Z GET /oportunidades?tipo=pedido&pagina=1&limite=2 200
+2026-12-08T05:19:22.872Z GET /usuarios/me 200
+2026-12-08T05:19:41.416Z GET /usuarios/me 200
+2026-12-08T05:19:46.933Z GET /usuarios/me 200
+2026-12-08T05:19:47.108Z GET /oportunidades?mapa=true&ordem=recentes&pagina=1&limite=50 200

@@ -191,6 +191,10 @@ func registrarFotoParticipante(router *gin.Engine, v auth.Verifier, f FotosPerfi
 			return
 		}
 		dados, err := buscar(c.Request.Context(), identidade.UserID, c.Param("id"))
+		if errors.Is(err, perfil.ErrContaExcluida) {
+			WriteError(c, 403, "FORBIDDEN", "Conta inativa.", nil)
+			return
+		}
 		if errors.Is(err, perfil.ErrSemFoto) {
 			WriteError(c, 404, "NOT_FOUND", "Foto indisponível.", nil)
 			return

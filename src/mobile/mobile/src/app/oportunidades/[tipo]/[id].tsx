@@ -299,6 +299,13 @@ export default function DetalheOportunidadeScreen() {
                     <Text style={styles.etiquetaTexto}>Urgente</Text>
                   </View>
                 )}
+                {detalhe.doacoes_em_andamento && (
+                  <View style={styles.etiqueta}>
+                    <Text style={styles.etiquetaTexto}>
+                      Doação em andamento
+                    </Text>
+                  </View>
+                )}
               </View>
             </View>
             <Text style={styles.descricao}>

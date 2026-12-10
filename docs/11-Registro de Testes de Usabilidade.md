@@ -30,6 +30,21 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Situação | **Login aferido.** A recuperação de senha e os demais aspectos do TU-02 ainda estão em implementação e não foram avaliados por completo. |
 | Evidência | [CT-04 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md). |
 
+## TU-04 — Pesquisa e filtros
+
+| Campo | Registro |
+| --- | --- |
+| Sessão e participante | Sessão assistida com uma participante adulta de 26 anos, em emulador Android. O último teste funcional localizado do mesmo executor (CT-13, PR #305, integrado em 29/11/2026) não registra data da execução, versão testada, modelo, perfil nem ambiente; esses campos não podem ser recuperados por essa referência. Permanecem não confirmados. A evidência foi versionada em 06/12/2026 às 20h40 (horário de Brasília), commit [`be5ff70`](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/commit/be5ff705add470ef0a3cdf3a84f222ff4d9d655f); o registro original foi commitado às 20h44 do mesmo dia ([`27f0d37`](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/commit/27f0d371476ac9345edba6064f5caa83c1fea85e)). Essas datas e commits identificam a publicação documental, não a execução nem a versão do aplicativo testado. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236). |
+| Tarefa | Pesquisar no Explorar a publicação de uma ONG e a publicação de uma cesta, e limpar os filtros aplicados. |
+| Conclusão observada | **3/3 tarefas concluídas sem erro:** localizar a publicação da ONG, localizar a publicação da cesta e limpar os filtros, com a lista retornando ao estado original. |
+| Facilidade e clareza | A participante, de 26 anos, achou a navegação didática e fluida. |
+| Dificuldade observada | Nenhuma dificuldade observada nesta sessão. |
+| Tempo e cliques | Tempo informado: **56 segundos**. Contagem parcial informada: **5 toques** (3 de login, 1 para abrir o Explorar e 1 para acessar a barra de pesquisa). Os toques de pesquisa, aplicação e limpeza dos filtros não foram contabilizados no registro original; a gravação não pôde ser reproduzida nesta revisão. **Simulação de referência (não aferida):** a partir dos 5 toques informados, considerar tocar no campo de busca para substituir a primeira consulta (1), abrir Filtros (1), selecionar uma opção (1), aplicar (1), reabrir Filtros (1), tocar em Limpar (1) e aplicar novamente (1): 7 interações adicionais, total estimado de 12 toques de controles, incluindo login. A digitação, eventuais ações de teclado e outras seleções não estão incluídas. A busca é aplicada automaticamente após digitação; Limpar é confirmado por Aplicar filtros. O roteiro é hipotético, baseado no código da release atual, não uma contagem observada na sessão. |
+| Ajuda | Sessão assistida, sem intervenção durante a execução. |
+| Satisfação | **5/5.**  |
+| Situação | **PARCIAL — execução reportada sem falhas.** Metadados da sessão e contagem integral observada não confirmados; estimativa separada do resultado observado. A avaliação não representa uma amostra de múltiplos usuários. Aferição real e identificação completa da sessão permanecem pendentes; recuperar os dados do executor ou realizar reteste documentado para atender integralmente à #236. |
+| Evidência | [Vídeo da sessão TU-04 no emulador Android](evidencias-testes/TU-04-FILTRO-PESQUISA.mp4). |
+
 ## TU-06 — Criação de publicação
 
 | Campo | Registro |
@@ -174,7 +189,7 @@ Integração: [logs sanitizados](./evidencias-testes/tu07-ios-2026-12-10/logs-ap
 | Cenários | Situação |
 | --- | --- |
 | TU-03 — Localização de necessidades | Execução assistida registrada em 10/12/2026 — **PARCIAL**, satisfação 5/5; limitações na seção correspondente. |
-| TU-04 — Pesquisa e filtros | Em implementação. |
+| TU-04 — Pesquisa e filtros | **PARCIAL** — execução reportada, satisfação 5/5; metadados e contagem observada não confirmados. |
 | TU-05 — Consulta de detalhes e mapa | Execução assistida registrada em 10/12/2026 — **PARCIAL**, satisfação 5/5; limitações na seção correspondente. |
 | TU-07 — Criação de campanha | Parcial — sessão assistida no iOS em 10/12/2026, com criação e reconsulta; limitações no registro. |
 

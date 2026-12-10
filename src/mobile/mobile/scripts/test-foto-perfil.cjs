@@ -201,6 +201,48 @@ test('foto institucional tenta novamente com limite e limpa timer', async () => 
   assert.equal(h.atrasadas, 0);
 });
 
+test('foto institucional inexistente mantém avatar e não repete carregamento', async () => {
+  let fontes = 0, consultas = 0;
+  const h = runtime('modules/instituicoes/FotoInstituicao.tsx', 'Imagem', {
+    SymbolView: 'SymbolView', fonteFotoInstituicao: async () => { fontes++; return { uri: 'foto', headers: { Authorization: 'token' } }; },
+    fetch: async (uri, opcoes) => { consultas++; assert.equal(uri, 'foto'); assert.equal(opcoes.headers.Authorization, 'token'); return { status: 404 }; },
+  });
+  h.render({ id: 'a' }); await tick();
+  todos(h.render(), n => n.type === 'Image')[0].props.onError();
+  h.render(); await tick();
+  assert.equal(todos(h.render(), n => n.type === 'SymbolView').length, 1);
+  for (const atraso of [2000, 4000, 8000, 16000]) { h.disparar(atraso); h.render(); await tick(); }
+  assert.equal(fontes, 1);
+  assert.equal(consultas, 1);
+});
+
+test('falha temporária da imagem permite recuperação na próxima tentativa', async () => {
+  let fontes = 0, consultas = 0;
+  const h = runtime('modules/instituicoes/FotoInstituicao.tsx', 'Imagem', {
+    SymbolView: 'SymbolView', fonteFotoInstituicao: async () => { fontes++; return { uri: 'foto' }; },
+    fetch: async () => { consultas++; throw new Error('rede'); },
+  });
+  h.render({ id: 'a' }); await tick();
+  todos(h.render(), n => n.type === 'Image')[0].props.onError();
+  h.render(); await tick(); h.render(); h.disparar(2000); h.render(); await tick();
+  assert.equal(todos(h.render(), n => n.type === 'Image').length, 1);
+  assert.equal(fontes, 2);
+  assert.equal(consultas, 1);
+});
+
+test('desmontagem cancela verificação pendente da foto institucional', async () => {
+  let signal, resolver;
+  const h = runtime('modules/instituicoes/FotoInstituicao.tsx', 'Imagem', {
+    SymbolView: 'SymbolView', fonteFotoInstituicao: async () => ({ uri: 'foto' }),
+    fetch: (uri, opcoes) => { signal = opcoes.signal; return new Promise(resolve => { resolver = resolve; }); },
+  });
+  h.render({ id: 'a' }); await tick();
+  todos(h.render(), n => n.type === 'Image')[0].props.onError(); h.render();
+  h.desmontar(); assert.equal(signal.aborted, true);
+  resolver({ status: 404 }); await tick();
+  assert.equal(h.atrasadas, 0);
+});
+
 
 test('timeout de upload e remoção aborta a requisição e deixa resultado incerto', async () => {
   for (const imagem of [asset, null]) {

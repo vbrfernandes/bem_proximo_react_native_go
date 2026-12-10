@@ -334,6 +334,55 @@ As evidências complementares de execução das funcionalidades podem ser consul
 
 
 
+#### Acompanhamento das atividades — Etapa 5
+
+**Data de referência: 10/12/2026.**
+
+Durante a Etapa 5, a equipe manteve o GitHub Projects como ferramenta de acompanhamento das atividades do Bem Próximo, seguindo o fluxo de trabalho estabelecido nas etapas anteriores: Backlog, To Do, Doing, Review e Done.
+
+Nesta etapa, as atividades concentraram-se na consolidação da aplicação, na integração de funcionalidades, na correção de problemas identificados durante os testes, na validação de requisitos funcionais e não funcionais e na preparação da documentação para a entrega final do projeto. Em relação à Etapa 4, os registros indicam avanços na padronização das interfaces e da navegação, no gerenciamento de contas, na integração de imagens, no acompanhamento das doações e na validação de recursos em diferentes ambientes.
+
+As figuras a seguir apresentam os registros de acompanhamento das atividades durante a Etapa 5.
+
+![Quadro de acompanhamento do projeto na Etapa 5](img/DOC-ACOMP01/etapa_5_project1.png)
+
+*Figura – Registro do quadro de acompanhamento do Bem Próximo durante a Etapa 5.*
+
+![Detalhamento das atividades da Etapa 5](img/DOC-ACOMP01/etapa_5_project2.png)
+
+*Figura – Registro complementar das atividades e responsabilidades durante a Etapa 5.*
+
+![Registro do andamento das entregas da Etapa 5](img/DOC-ACOMP01/etapa_5_project3.png)
+
+*Figura – Registro complementar do andamento das entregas do Bem Próximo durante a Etapa 5.*
+
+No momento das capturas, **Backlog** incluía a atualização da Programação de Funcionalidades e da matriz de rastreabilidade da Etapa 4, além de um item de feedback; **To Do** aparecia vazio. Em **Doing** estavam os layouts das principais telas, os registros de testes de software e de usabilidade da Etapa 4 e o registro do teste de desempenho de consultas (CT-35). Em **Review** constavam os registros de testes de conversas e mensagens, integridade de quantidades e doações parciais, conectividade e APIs externas, e compatibilidade e interface. Entre os itens visíveis em **Done** estavam a padronização do cabeçalho e da barra de ações, a correção de lint, os registros de testes de autorização e privacidade, a indicação de doações em andamento e a integração de fotos.
+
+Assim como nas etapas anteriores, a coluna Done reúne entregas acumuladas ao longo do desenvolvimento do projeto, não representando exclusivamente atividades concluídas durante a Etapa 5. As imagens exibem avatares, mas não identificam de forma legível os nomes dos responsáveis; as situações acima se referem ao momento das capturas.
+
+#### Distribuição das responsabilidades e andamento das atividades — Etapa 5
+
+A distribuição das responsabilidades é registrada nas issues do GitHub, enquanto os pull requests permitem acompanhar as alterações propostas e sua integração. As atividades de validação incluíram autorização de publicações, privacidade de localização, integridade das quantidades, conectividade, APIs externas, compatibilidade da interface e desempenho das consultas. Os registros disponíveis incluem avaliações em ambientes Android e iOS, com os limites descritos nas evidências de execução.
+
+#### Registro das entregas e contribuições — Etapa 5
+
+A tabela apresenta um recorte das autorias e situações informadas na consulta prévia de 10/12/2026. Não foi possível reconfirmar os registros no GitHub nesta atualização; autoria de pull request não equivale necessariamente à atribuição da issue, à revisão ou à integração da entrega.
+
+| Integrante | Contribuições identificadas na consulta prévia | Evidências |
+|---|---|---|
+| Anna Flávia | Navegação, telas e lint; modelo físico e imagens; recuperação de senha e recursos no iOS. | [PR #332](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/332), [#371](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/371), [#375](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/375), [#376](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/376), [#377](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/377) |
+| Arthur Vieira | Indicação de doações em andamento. | [PR #329](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/329) |
+| Diego Alencar | Testes de confirmação de doação, acompanhamento de situações e privacidade de localização; correção do aviso de localização. | [PR #320](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/320), [#323](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/323), [#357](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/357), [#359](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/359) |
+| Helena Bretas | Testes de denúncias e avaliações e de usabilidade no acompanhamento de doações, avaliação, denúncia e gerenciamento de publicações. | [PR #322](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/322), [#362](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/362), [#363](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/363), [#364](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/364) |
+| Rodrigo Duarte | Não foram identificadas evidências específicas da Etapa 5 nos materiais locais consultados; essa limitação não permite concluir que não houve participação. | Registros históricos nas [issues #155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) e [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156), anteriores à Etapa 5. |
+| Vitor de Barros | Fotos de publicações, perfil e instituição; testes de mensagens, autorização, quantidades, conectividade, APIs e interface; avaliação exploratória de desempenho; padronização dos registros de testes. | [PR #330](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/330), [#347](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/347), [#354](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/354), [#355](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/355), [#360](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/360), [#361](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/361), [#365](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/365), [#370](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/370), [#378](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/378) |
+
+Segundo a consulta prévia, as PRs listadas estavam integradas à `release`, exceto a PR #378, aberta em 10/12/2026. A integração de uma PR de testes não comprova a aprovação integral dos cenários.
+
+Os registros de CT-33 e CT-34 apresentam cobertura parcial, com pendências descritas na documentação. CT-35 representa uma avaliação exploratória, sem aprovação temporal de desempenho. A execução assistida de CT-05 e TU-02 no iOS tem resultado parcial, com etapa sensível realizada fora da gravação.
+
+As evidências em vídeos, capturas, matrizes e informações dos ambientes podem ser consultadas no [Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md) e no [Registro de Testes de Usabilidade](11-Registro%20de%20Testes%20de%20Usabilidade.md). Esses registros preservam a distinção entre resultados aprovados, parciais, exploratórios e pendentes de validação.
+
 ### Etiquetas
 
 As tarefas são etiquetadas de acordo com a natureza da atividade, permitindo identificar rapidamente o tipo de trabalho relacionado a cada issue ou pull request. O projeto adota as seguintes etiquetas:

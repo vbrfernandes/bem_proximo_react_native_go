@@ -66,6 +66,24 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Situação | **Executado com melhoria identificada (acessibilidade).** |
 | Evidência | [Vídeo integral do TU-09](evidencias-testes/tu09-comunicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 2min06,50s, 2 405 232 bytes. |
 
+## TU-12 — Gerenciamento de conta
+
+| Campo | Registro |
+| --- | --- |
+| Sessão e participante | 06/12/2026 · Integrante da equipe no perfil pessoa física doadora (persona Mariana Costa). Aplicativo integrado com backend local, emulador `sdk_gphone64_x86_64`, Android 17 e Expo Go 57.0.9. Branch `task-TEST-TU12-registro-gerenciamento-conta`, commit `3c7b2d2`. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236) |
+| Tarefa | Editar um dado reversível do perfil, localizar as opções de segurança, alterar e restaurar a preferência de localização e abrir a exclusão de conta para desistir antes de confirmar. |
+| Obtido — Perfil e segurança | Mariana alterou um dígito do telefone fictício, salvou e reabriu o formulário para conferir o valor. Em seguida, restaurou o telefone original e confirmou o valor em **Meu perfil**. Localizou **Alterar senha** e **Alterar e-mail** em **Acessos rápidos**. |
+| Obtido — Privacidade e localização | **Usar minha localização** e **Aparecer no mapa** estavam desligados. Mariana ativou **Usar minha localização** com permissão aproximada e pontual no Android e depois desligou a opção. Ao reabrir a tela, conferiu que ambas estavam desligadas. |
+| Obtido — Exclusão e desistência | Na gravação inicial, a tela informou que a exclusão estava desabilitada no ambiente. Na execução complementar, com a funcionalidade habilitada, Mariana abriu **Excluir conta** a partir de **Meu perfil**. A tela avisou que a ação é irreversível, que as publicações ativas deixariam de aparecer e que a conta perderia acesso ao histórico. Ao encontrar o campo de senha e a caixa de ciência de que a ação é permanente, Mariana escolheu **Manter minha conta**, sem preencher a senha, marcar a caixa ou confirmar a exclusão. O app retornou ao perfil, e a tela **Início** confirmou que a sessão permanecia ativa. |
+| Dificuldade observada | Foi preciso rolar **Meu perfil** para localizar os atalhos de segurança, privacidade e exclusão. **Severidade leve.** A navegação prosseguiu sem ajuda. |
+| Observação de ambiente | No primeiro carregamento, **Meu perfil** exibiu “Serviço de autenticação temporariamente indisponível” e **Privacidade e localização** exibiu “Não foi possível acessar suas preferências”. As duas telas carregaram após **Tentar novamente**. Falha intermitente registrada na [#311](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/311). |
+| Tempo | 5min39s no vídeo inicial, incluindo cerca de 25 s de erro de carregamento e as pausas de leitura e anotação; 26 s no vídeo complementar da exclusão. |
+| Toques | Vídeo inicial — **Toques: 18 (navegação 10, preenchimento 6, envio 2)**, com **2 gestos de rolagem** à parte (um revelou **Acessos rápidos** e o outro foi feito com a seção já visível). Vídeo complementar — **Toques: 3 (navegação 3, preenchimento 0, envio 0)**, com **0 rolagens**. Total — **Toques: 21 (navegação 13, preenchimento 6, envio 2)**. Contagem inferida pelas mudanças visíveis nas gravações, sem incluir digitação ou teclas do Android. No vídeo inicial, **2 toques em Tentar novamente** foram contabilizados à parte, fora do total da tarefa. |
+| Ajuda | Nenhuma orientação foi necessária durante a jornada. |
+| Satisfação | **4/5.** As opções de conta são fáceis de entender, e os avisos da exclusão deixam claro que a ação é permanente, com a saída por **Manter minha conta** bem visível. A nota foi reduzida porque foi preciso rolar o perfil para encontrar segurança, privacidade e exclusão, e porque o perfil e as preferências falharam ao carregar na primeira tentativa. |
+| Situação | **Executado.** A exclusão foi avaliada em execução complementar, depois de habilitada no ambiente. |
+| Evidência | [Vídeo inicial do TU-12](evidencias-testes/tu12-gerenciamento-conta-android-2026-12-06.mp4) · 5min39,13s, 5 084 616 bytes. [Vídeo complementar da exclusão](evidencias-testes/tu12-gerenciamento-conta-exclusao-android-2026-12-06.mp4) · 26,13s, 696 137 bytes. Ambos integrais, sem cortes. |
+
 ## Cenários ainda em implementação
 
 | Cenários | Situação |
@@ -77,4 +95,3 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | TU-08 — Gerenciamento de publicações | Em implementação. |
 | TU-10 — Acompanhamento de doações | Em implementação. |
 | TU-11 — Avaliação e reporte | Em implementação. |
-| TU-12 — Gerenciamento de conta | Integração do perfil e gerenciamento da conta ainda em implementação. |

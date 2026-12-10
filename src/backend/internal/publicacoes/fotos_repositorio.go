@@ -389,6 +389,18 @@ func (r *RepositorioPostgres) buscarFotoVisivel(
 			AND (
 				p.usuario_id = solicitante.id
 
+				-- Quem participa de uma doação da publicação continua vendo
+				-- a foto, mesmo depois de ela deixar de estar ATIVA.
+				OR EXISTS (
+					SELECT 1
+					FROM public.doacao dp
+					WHERE dp.publicacao_id = p.id
+						AND (
+							dp.doador_id = solicitante.id
+							OR dp.donatario_id = solicitante.id
+						)
+				)
+
 				OR (
 					p.status = 'ATIVA' AND NOT p.fotos_pendentes
 

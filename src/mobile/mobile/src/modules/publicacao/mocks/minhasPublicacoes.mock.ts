@@ -21,7 +21,10 @@ export type InteressadoPublicacaoMock = {
   tempo: string;
 };
 
-export type PublicacaoPropriaMock = Omit<Oportunidade, "status" | "itens"> & {
+export type PublicacaoPropriaMock = Omit<
+  Oportunidade,
+  "status" | "itens" | "doacoes_em_andamento"
+> & {
   autorId: string;
   status: StatusPublicacao;
   resumo: string;

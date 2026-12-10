@@ -1041,7 +1041,7 @@ Todas as rotas exigem Bearer válido e conta ATIVA. Autor e papéis são extraí
 
 A representação de doação contém `id`, `versao`, `publicacao_id`, `conversa_id`, `doador_id`, `donatario_id`, `status`, `titulo`, `descricao`, `tipo` (`pedido`, `oferta`, `campanha`), `local` (bairro/cidade), `forma_entrega`, `data_combinada`, `observacao`, `iniciada_em`, `concluida_em`, `itens` (quantidades efetivamente reservadas/doadas) e `participantes` (`id`, `nome`, `papel`). Sem combinação, forma/data são strings vazias; sem conclusão, `concluida_em` é null. Nenhum documento, telefone ou endereço completo é exposto.
 
-`foto_capa_id` identifica a primeira foto atual da publicação vinculada (ordem e UUID), ou `null`. O conteúdo usa a rota autenticada de fotos de publicações, preservando suas regras de visibilidade. Não há cópia histórica da imagem.
+`foto_capa_id` identifica a primeira foto atual da publicação vinculada (ordem e UUID), ou `null`. O conteúdo usa a rota autenticada de fotos de publicações. Participantes ativos da doação preservam o acesso à foto da publicação vinculada mesmo quando ela deixa de estar ATIVA, respeitando as demais condições de visibilidade. Não há cópia histórica da imagem.
 
 ### Matriz de transições
 
@@ -1178,8 +1178,14 @@ A entrega da #226 é a implementação dos três recortes, contratos e verifica�
 | PUT | `/usuarios/me/foto` | Bearer e multipart com um arquivo `foto` | 200 com `{ "foto_perfil": "<versão>" }` |
 | DELETE | `/usuarios/me/foto` | Bearer da sessão | 204, inclusive se já removida |
 | GET | `/instituicoes/{id}/foto` | Bearer e UUID da instituição | 200 com imagem JPEG/PNG |
+| GET | `/conversas/{id}/participante/foto` | Bearer e UUID da conversa | 200 com imagem JPEG/PNG da contraparte |
+| GET | `/doacoes/{id}/participante/foto` | Bearer e UUID da doação | 200 com imagem JPEG/PNG da contraparte |
 
-`GET /usuarios/me` retorna `foto_perfil` como versão da imagem ou `null`. Somente o titular ativo pode alterar a foto. A leitura de foto pessoal é restrita ao titular; a institucional é permitida a usuários autenticados enquanto a instituição estiver ativa. Respostas de imagem usam `Cache-Control: private, no-store`.
+`GET /usuarios/me` retorna `foto_perfil` como versão da imagem ou `null`. Somente o titular ativo pode alterar a foto. A leitura de foto pessoal é restrita ao titular, exceto pela leitura da contraparte em conversa ou doação conforme as rotas abaixo; a institucional é permitida a usuários autenticados enquanto a instituição estiver ativa. Respostas de imagem usam `Cache-Control: private, no-store`.
+
+As duas rotas de participante exigem solicitante ATIVA e vínculo com a conversa ou doação; a contraparte deve estar ativa e possuir foto. Não aceitam query string nem ID de usuário fornecido pelo cliente. Retornam 401 `UNAUTHENTICATED` sem sessão válida, 403 `FORBIDDEN` para solicitante inativo ou ausente, 404 `NOT_FOUND` para terceiros, vínculo inexistente, contraparte inativa ou sem foto, 422 `VALIDATION_ERROR` para UUID/parâmetros inválidos e 503 `SERVICE_UNAVAILABLE` para falha de acesso. Usam também `X-Content-Type-Options: nosniff`. Nenhum caminho privado do Storage é exposto.
+
+`participante.foto_perfil` nas conversas e `participantes[].foto_perfil` nas doações retornam a versão da foto ou `null` se ausente ou conta inativa. O conteúdo é consultado pela rota de contexto correspondente.
 
 ### 14.2 Validação e persistência
 
@@ -1189,4 +1195,4 @@ Migration `20261206234847_foto_perfil.sql`: referência em `perfil_foto`, bucket
 
 ### 14.3 Erros
 
-Envelope padrão: **400** multipart inválido; **401** sessão inválida; **403** conta inativa; **404** perfil/foto indisponível; **413** tamanho excedido; **415** formato incompatível; **422** imagem ou parâmetros inválidos; **503** armazenamento ou persistência indisponíveis. Após resposta incerta, o cliente reconsulta o perfil.
+Envelope padrão: **400** multipart inválido; **401** sessão inválida; **403** conta inativa; **404** perfil/foto indisponível; **413** tamanho excedido; **415** formato incompatível; **422** imagem ou parâmetros inválidos; **503** armazenamento ou persistência indisponíveis. Em caso de resultado incerto, o usuário é orientado a reabrir ou atualizar o perfil antes de tentar novamente. Não é realizada reconciliação automática da operação.

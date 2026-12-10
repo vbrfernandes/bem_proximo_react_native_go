@@ -1,0 +1,10 @@
+[
+  {
+    "cenario": "TU07-01",
+    "esperado": "Criar campanha e conferir persistência",
+    "observado": "Campanha publicada; listada em Ativas e reaberta com 10 kg Arroz e 5 kg Feijao",
+    "situacao": "PARCIAL",
+    "evidencia": "VIDEOS-FINAIS/tu07-01-criacao-campanha.mp4",
+    "limitacoes": "Agente operador, usuária observadora; feedback da observadora 5/5; conta instituição religiosa, não ONG; métricas humanas não aferidas; revisão integral de privacidade da cópia final confirmada pela usuária em 10/12/2026, conforme manifesto."
+  }
+]

@@ -134,3 +134,64 @@ func TestFotoInstituicao(t *testing.T) {
 		})
 	}
 }
+
+type fotoParticipanteFake struct {
+	fotoInstituicaoFake
+	solicitante string
+	contexto string
+}
+
+func (f *fotoParticipanteFake) ConsultarParticipante(_ context.Context, solicitante, id string) ([]byte, error) {
+	f.solicitante, f.contexto = solicitante, id
+	return []byte("imagem"), f.err
+}
+
+func (f *fotoParticipanteFake) ConsultarParticipanteDoacao(ctx context.Context, solicitante, id string) ([]byte, error) {
+	return f.ConsultarParticipante(ctx, solicitante, id)
+}
+
+func TestFotoParticipanteAutorizacao(t *testing.T) {
+	const id = "550e8400-e29b-41d4-a716-446655440002"
+	for _, rota := range []string{"/conversas/", "/doacoes/"} {
+		for _, caso := range []struct {
+			nome string
+			token bool
+			err error
+			status int
+		}{
+			{"sem token", false, nil, 401},
+			{"participante ativo", true, nil, 200},
+			{"solicitante inativo", true, perfil.ErrContaExcluida, 403},
+			{"terceiro ou foto indisponível", true, perfil.ErrSemFoto, 404},
+			{"falha interna", true, errors.New("segredo interno"), 503},
+		} {
+			t.Run(rota+caso.nome, func(t *testing.T) {
+				f := &fotoParticipanteFake{fotoInstituicaoFake: fotoInstituicaoFake{err: caso.err}}
+				r := gin.New()
+				RegisterConversaParticipanteFotoRoute(r, verificadorPerfilFake{}, f)
+				RegisterDoacaoParticipanteFotoRoute(r, verificadorPerfilFake{}, f)
+				req := httptest.NewRequest("GET", rota+id+"/participante/foto", nil)
+				if caso.token {
+					req.Header.Set("Authorization", "Bearer token")
+				}
+				resp := httptest.NewRecorder()
+				r.ServeHTTP(resp, req)
+				if resp.Code != caso.status {
+					t.Fatalf("HTTP %d: %s", resp.Code, resp.Body.String())
+				}
+				if caso.token && (f.solicitante != usuarioTeste || f.contexto != id) {
+					t.Fatal("identidade ou contexto incorreto")
+				}
+				if !caso.token && f.solicitante != "" {
+					t.Fatal("consulta sem autenticação")
+				}
+				if caso.status == 403 && !strings.Contains(resp.Body.String(), "FORBIDDEN") {
+					t.Fatal("código de erro incorreto")
+				}
+				if strings.Contains(resp.Body.String(), "segredo interno") {
+					t.Fatal("resposta expôs informação interna")
+				}
+			})
+		}
+	}
+}

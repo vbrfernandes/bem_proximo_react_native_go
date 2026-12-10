@@ -142,7 +142,7 @@ function FormularioAvaliacaoDoacao() {
       ) : null}
       {doacao ? (
         <View style={estilos.participante}>
-          <Avatar tamanho={54} />
+          <Avatar tamanho={54} caminho={`/doacoes/${doacao.id}/participante/foto`} versao={doacao.participanteFoto} />
           <View style={estilos.identificacao}>
             <Text style={estilos.nome}>{doacao.participante}</Text>
             <Text style={estilosFeedback.ajuda}>{doacao.titulo}</Text>

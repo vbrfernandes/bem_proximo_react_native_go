@@ -5,7 +5,7 @@ Arquivos: 477. Inclui evidências, diagnósticos e derivados; nada foi excluído
 ## Categorias (quantidade e bytes)
 Capturas das provas: 38 arquivo(s), 6650259 bytes
 Capturas instrumentadas e mosaicos: 317 arquivo(s), 104743356 bytes
-Matriz, CSV, manifesto e inventário: 4 arquivo(s), 234362 bytes
+Matriz, CSV, manifesto e inventário: 4 arquivo(s), 235377 bytes
 Miniaturas: 16 arquivo(s), 1004177 bytes
 Outras capturas e diagnósticos: 80 arquivo(s), 29816528 bytes
 Registros e logs de instrumentação: 6 arquivo(s), 84427 bytes

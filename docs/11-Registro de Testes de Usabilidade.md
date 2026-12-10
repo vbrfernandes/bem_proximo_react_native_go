@@ -34,7 +34,7 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 
 | Cenários | Situação |
 | --- | --- |
-| TU-03 — Localização de necessidades | Em implementação. |
+| TU-03 — Localização de necessidades | Preparado — pendente de execução. Ver [preparação](tu-03-preparacao.md); acompanhamento na [issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236). |
 | TU-04 — Pesquisa e filtros | Em implementação. |
 | TU-05 — Consulta de detalhes e mapa | Em implementação. |
 | TU-06 — Criação de publicação | Em implementação. |

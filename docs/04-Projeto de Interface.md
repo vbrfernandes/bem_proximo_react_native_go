@@ -19,7 +19,7 @@ https://github.com/user-attachments/assets/d50d22c5-6819-41f0-a857-c05929d58cab
 
 ## Diagrama de Fluxo
 
-O diagrama mostra o caminho do usuário entre as telas. Cada caixa é uma tela do wireframe e usa a mesma numeração do protótipo. Setas sólidas navegam dentro de uma área; caixas tracejadas são atalhos para outra área. Os estados de erro e de lista vazia (telas 44 a 48) aparecem com borda vermelha, nos fluxos em que ocorrem. No fluxo F, os erros de e-mail inválido ou em uso e de código incorreto ou expirado são estados das próprias telas 52 e 53.
+O diagrama mostra o caminho do usuário entre as telas. Cada quadro é uma miniatura da tela do protótipo, com a mesma numeração, e as setas seguem os links do protótipo (os quadros mostram o início de cada tela). Quadros com borda amarela são telas novas, com borda vermelha são estados de erro e as caixas tracejadas são atalhos ou origens em outra área. Os estados de erro e de lista vazia (telas 44 a 48) aparecem com borda vermelha, nos fluxos em que ocorrem. No fluxo F, os erros de e-mail inválido ou em uso e de código incorreto ou expirado são estados das próprias telas 52 e 53.
 
 ### A · Acesso e cadastro
 

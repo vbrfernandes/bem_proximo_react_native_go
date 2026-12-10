@@ -543,7 +543,7 @@ class Publicacao {
     +StatusPublicacao status
     +String motivoCancelamento
     +Boolean fotosPendentes
-    +Integer fotosVersao
+    +Long fotosVersao
     +DateTime criadoEm
     +DateTime atualizadoEm
 
@@ -676,7 +676,7 @@ class Mensagem {
     +Boolean lida
 }
 
-Conversa "1" *-- "1..*" Mensagem : contem
+Conversa "1" *-- "0..*" Mensagem : contem
 
 Usuario "1" --> "0..*" Mensagem : envia
 
@@ -819,7 +819,7 @@ Os principais relacionamentos representados no diagrama são:
 - uma doação possui um usuário no papel de doador e outro no papel de donatário;
 - uma doação contém um ou mais itens;
 - uma publicação pode originar conversas entre usuários;
-- cada conversa contém mensagens;
+- cada conversa contém zero ou mais mensagens;
 - usuários podem realizar e receber avaliações;
 - uma publicação pode ter até cinco fotos e um usuário pode ter uma foto de perfil;
 - usuários podem registrar denúncias relacionadas às publicações.
@@ -1269,7 +1269,7 @@ As cardinalidades representam a quantidade de ocorrências de uma entidade que p
 | `PUBLICACAO` | `1 : 0..*` | `CONVERSA` | Uma publicação pode originar várias conversas independentes. Cada conversa está associada a uma única publicação. |
 | `CONVERSA` | `1 : 1..*` | `CONVERSA_PARTICIPANTE` | Uma conversa possui participantes registrados pela entidade associativa `CONVERSA_PARTICIPANTE`. |
 | `USUARIO` | `1 : 0..*` | `CONVERSA_PARTICIPANTE` | Um usuário pode participar de várias conversas. Cada registro de participação referencia um único usuário. |
-| `CONVERSA` | `1 : 1..*` | `MENSAGEM` | Uma conversa contém uma ou mais mensagens ao longo de sua utilização. Cada mensagem pertence a uma única conversa. |
+| `CONVERSA` | `1 : 0..*` | `MENSAGEM` | Uma conversa contém zero ou mais mensagens: a API permite criar a conversa antes da primeira mensagem (ver documento 15). Cada mensagem pertence a uma única conversa. |
 | `USUARIO` | `1 : 0..*` | `MENSAGEM` | Um usuário pode enviar várias mensagens. Cada mensagem possui um único remetente. |
 | `CONVERSA` | `0..1 : 0..*` | `DOACAO` | Uma conversa pode originar várias doações, com no máximo uma em andamento. Cada doação possui, opcionalmente, uma conversa. |
 | `USUARIO` | `1 : 0..*` | `AVALIACAO` — avaliador | Um usuário pode realizar várias avaliações. Cada avaliação possui um único avaliador. |
@@ -1409,7 +1409,7 @@ Alguns atributos de texto aceitam apenas valores fixos, garantidos por restriç�
 
 | Entidade | Atributo | Valores permitidos |
 |---|---|---|
-| `DOACAO` | `forma_entrega` | `Retirada combinada`, `Entrega combinada` (ou nulo, junto com `data_combinada`) |
+| `DOACAO` | `forma_entrega` | `Retirada combinada`, `Entrega combinada` ou nulo. Regra de negócio: `forma_entrega` e `data_combinada` são nulas ou preenchidas em conjunto (garantida pela API; ver observação na estrutura de `doacao`) |
 | `AVALIACAO` | `nota` | inteiro de 1 a 5 |
 | `AVALIACAO` | `feedback` (avaliação de doação) | até 4 entre `Pontual`, `Cordial`, `Item como descrito`, `Combinou bem` |
 | `AVALIACAO` | `feedback` (avaliação institucional) | até 3 entre `Atendimento cordial`, `Informações claras`, `Boa organização` |
@@ -1692,7 +1692,7 @@ erDiagram
 
     USUARIO ||--o{ CONVERSA_PARTICIPANTE : "participa"
 
-    CONVERSA ||--|{ MENSAGEM : "contem"
+    CONVERSA ||--o{ MENSAGEM : "contem"
 
     USUARIO ||--o{ MENSAGEM : "envia"
 
@@ -3286,7 +3286,7 @@ CHECK (length(trim(conteudo)) > 0);
 | `status` | `status_doacao` | `NOT NULL`, `DEFAULT 'EM_NEGOCIACAO'` |
 | `versao` | `INTEGER` | `NOT NULL DEFAULT 1`, maior que zero; controle de concorrência |
 | `forma_entrega` | `VARCHAR(50)` | opcional; Retirada combinada ou Entrega combinada |
-| `data_combinada` | `DATE` | opcional; preenchida em conjunto com forma_entrega |
+| `data_combinada` | `DATE` | opcional; pela regra de negócio, preenchida em conjunto com forma_entrega (a API garante o par; ver observação abaixo) |
 | `observacao` | `VARCHAR(1000)` | `NOT NULL DEFAULT ''` |
 | `iniciada_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
 | `confirmada_em` | `TIMESTAMPTZ` | opcional |
@@ -3303,8 +3303,10 @@ CHECK (
     (forma_entrega IS NULL AND data_combinada IS NULL) OR
     (forma_entrega IN ('Retirada combinada', 'Entrega combinada')
      AND data_combinada IS NOT NULL)
-);
+);   -- chk_doacao_combinacao
 ```
+
+**Regra de negócio × garantia do banco.** A regra de negócio é que `forma_entrega` e `data_combinada` sejam nulas ou preenchidas juntas. A constraint `chk_doacao_combinacao` garante apenas parte dela: `forma_entrega` preenchida exige `data_combinada` preenchida, e ambas nulas é aceito. Porém, com `forma_entrega` nula e `data_combinada` preenchida, o segundo ramo do `CHECK` resulta em `NULL` (e não em falso), e o PostgreSQL aceita a linha. Esse caso é impedido pela API Go, não pelo banco; ajustar a constraint ficou fora do escopo desta revisão.
 
 ---
 
@@ -3491,6 +3493,23 @@ As novas tabelas (incluindo as de fotos e as filas de limpeza) usam RLS e não p
 # Índices principais
 
 Esta relação apresenta **os índices efetivamente criados pelas migrations**, usando os nomes reais do banco (sem renomear índices existentes). Os índices de PK e das restrições `UNIQUE` de colunas simples (`usuario.email`, `usuario_cpf.cpf`, `usuario_cnpj.cnpj`) são criados automaticamente pelo PostgreSQL e não estão repetidos aqui; os índices únicos compostos, parciais ou por expressão estão incluídos. Conferido em 10/12/2026 contra o banco com as 31 migrations aplicadas.
+
+**Como reproduzir a validação.** O procedimento é o mesmo do workflow `.github/workflows/supabase-security.yml`: um PostgreSQL com PostGIS, as fixtures de simulação do Supabase, as 31 migrations em ordem e os scripts DML (cada um termina em `ROLLBACK`).
+
+```bash
+docker run -d --name bp-valida -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=bemproximo_ci postgis/postgis:17-3.6
+P="docker exec -i bp-valida psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1"
+$P < src/supabase/tests/fixtures/ci_auth.sql
+for f in src/supabase/migrations/*.sql; do
+  case "$f" in *20261101001500_fix_seguranca_funcoes.sql) $P < src/supabase/tests/fixtures/ci_event_trigger.sql;; esac
+  $P < "$f"
+done
+for f in src/supabase/dml/*.sql; do $P < "$f"; done   # cada script imprime "OK: ..."
+docker exec -i bp-valida psql -U postgres -d bemproximo_ci -c '\d+ public.doacao'   # conferência de colunas, constraints e índices
+docker rm -f bp-valida
+```
+
+O workflow é a referência executável. Em 10/12/2026 as 31 migrations e os 4 scripts DML (`01` a `04`) executaram sem erro.
 
 | Índice | Tabela e coluna(s) | Método |
 |---|---|---|

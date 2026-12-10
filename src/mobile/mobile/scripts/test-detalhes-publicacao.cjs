@@ -132,6 +132,10 @@ function tela(tipo = "oferta", consulta) {
       ),
     },
     "react-native-safe-area-context": { SafeAreaView: "SafeAreaView" },
+    "@/components/navigation/AppHeader": {
+      AppHeader: ({ onBack, backLabel = "Voltar", backDisabled }) =>
+        jsx("Pressable", { accessibilityLabel: backLabel, onPress: onBack, disabled: backDisabled }),
+    },
     "@/components/ui/AppButton": { AppButton: "AppButton" },
     "@/modules/publicacao/components/GaleriaFotosPublicacao": {
       GaleriaFotosPublicacao: "GaleriaFotosPublicacao",

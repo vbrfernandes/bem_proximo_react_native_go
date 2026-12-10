@@ -1,22 +1,22 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
+import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
+import {
+  resumoDoacao,
+  rotuloSituacao,
+  useDoacoes,
+} from "@/modules/doacoes/service";
+import { spacing, UI } from "@/styles/tokens";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import {
-  Image,
-  Pressable,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  rotuloSituacao,
-  useDoacoes,
-  resumoDoacao,
-} from "@/modules/doacoes/service";
-import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
-import { spacing, UI } from "@/styles/tokens";
 
 const abas = ["Em andamento", "Realizadas", "Recebidas", "Canceladas"] as const;
 
@@ -35,39 +35,17 @@ export default function HistoricoDoacoesScreen() {
   );
   return (
     <SafeAreaView style={styles.tela} edges={["top", "left", "right"]}>
+      <AppHeader onBack={() => {
+        if(router.canGoBack()) router.back();
+        else router.replace("/principal/perfil");
+      }} backLabel="Voltar" />
       <FlatList
         data={itens}
         keyExtractor={(d) => d.id}
         contentContainerStyle={styles.conteudo}
         ListHeaderComponent={
           <View style={{ gap: spacing.md }}>
-            <View style={styles.cabecalho}>
-              <Pressable
-                style={styles.voltar}
-                accessibilityRole="button"
-                accessibilityLabel="Voltar"
-                onPress={() => {
-                  if (router.canGoBack()) router.back();
-                  else router.replace("/principal/perfil");
-                }}
-              >
-                <SymbolView
-                  name={{
-                    ios: "chevron.left",
-                    android: "arrow_back",
-                    web: "arrow_back",
-                  }}
-                  size={24}
-                  tintColor={UI.navy}
-                />
-              </Pressable>
-              <Image
-                source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-                resizeMode="contain"
-                style={styles.logo}
-                accessibilityLabel="Bem Próximo"
-              />
-            </View>
+
             <Text accessibilityRole="header" style={styles.titulo}>
               Histórico
             </Text>
@@ -163,20 +141,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
     gap: spacing.md,
   },
-  cabecalho: { height: 52, alignItems: "center", justifyContent: "center" },
-  voltar: {
-    position: "absolute",
-    left: 0,
-    height: 44,
-    width: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: UI.border,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: UI.surface,
-  },
-  logo: { width: 130, height: 45 },
+
   titulo: { color: UI.navy, fontSize: 26, fontWeight: "800" },
   abas: {
     flexDirection: "row",

@@ -2,7 +2,7 @@ name: Mobile TypeScript
 
 on:
   pull_request:
-    branches: [release, task-INT-07-doacoes-reais]
+    branches: [release, task-INT-07-doacoes-reais, feat/304-padronizacao-telas]
     paths:
       - "src/mobile/mobile/**"
       - ".github/workflows/mobile-typescript.yml"

@@ -1189,4 +1189,4 @@ Migration `20261206234847_foto_perfil.sql`: referência em `perfil_foto`, bucket
 
 ### 14.3 Erros
 
-Envelope padrão: **400** multipart inválido; **401** sessão inválida; **403** conta inativa; **404** perfil/foto indisponível; **413** tamanho excedido; **415** formato incompatível; **422** imagem ou parâmetros inválidos; **503** armazenamento ou persistência indisponíveis. Após resposta incerta, o cliente reconsulta o perfil.
+Envelope padrão: **400** multipart inválido; **401** sessão inválida; **403** conta inativa; **404** perfil/foto indisponível; **413** tamanho excedido; **415** formato incompatível; **422** imagem ou parâmetros inválidos; **503** armazenamento ou persistência indisponíveis. Em caso de resultado incerto, o usuário é orientado a reabrir ou atualizar o perfil antes de tentar novamente. Não é realizada reconciliação automática da operação.

@@ -1,7 +1,8 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, RefreshControl, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
@@ -145,17 +146,10 @@ export default function MensagensScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <View style={styles.cabecalho}>
-        <Image
-          source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
-          style={styles.logo}
-          resizeMode="contain"
-          accessibilityLabel="Bem Próximo"
-        />
-        <Text style={styles.titulo} accessibilityRole="header">
+      <AppHeader />
+      <Text style={styles.titulo} accessibilityRole="header">
           Mensagens
         </Text>
-      </View>
 
       {renderConteudo()}
     </SafeAreaView>

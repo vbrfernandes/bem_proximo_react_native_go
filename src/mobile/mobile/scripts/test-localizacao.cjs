@@ -1,4 +1,3 @@
-/* global __dirname */
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -31,6 +30,7 @@ function carregar(file, deps, globals = {}) {
     {
       exports,
       require: (name) => {
+        if (name === "@/modules/perfil/components/AvatarProprio") return { AvatarProprio: "AvatarProprio" };
         if (!(name in deps)) throw new Error(name);
         return deps[name];
       },
@@ -341,6 +341,7 @@ test("HTML usa somente pontos públicos e Leaflet local, sem texto interpolado",
     "react-native": { StyleSheet: { create: (v) => v } },
     "react-native-safe-area-context": {},
     "react-native-webview": {},
+    "@/components/navigation/AppHeader": {},
     "@/components/ui/AppButton": {},
     "expo-symbols": {},
     "@/modules/explorar/PublicacaoCard": {},
@@ -596,6 +597,7 @@ test("falha da primeira página descarta marcadores anteriores e paginação", (
     "react-native": { StyleSheet: { create: (v) => v } },
     "react-native-safe-area-context": {},
     "react-native-webview": {},
+    "@/components/navigation/AppHeader": {},
     "@/components/ui/AppButton": {},
     "expo-symbols": {},
     "@/modules/explorar/PublicacaoCard": {},

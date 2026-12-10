@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
@@ -7,7 +8,9 @@ import { AppButton } from '@/components/ui/AppButton';
 import { UI } from '@/styles/tokens';
 
 import { AvisoPublicacao } from '../../components/AvisoPublicacao';
-import { CabecalhoPublicacao } from '../../components/CabecalhoPublicacao';
+import { CamposNecessidade } from '../../components/CamposNecessidade';
+import { SeletorFotosPublicacao } from '../../components/SeletorFotosPublicacao';
+import { TituloPublicacao } from '../../components/TituloPublicacao';
 import { useDadosPublicacao } from '../../hooks/useDadosPublicacao';
 import { useEnvioPublicacao } from '../../hooks/useEnvioPublicacao';
 import { useSaidaComConfirmacao } from '../../hooks/useSaidaComConfirmacao';
@@ -25,8 +28,6 @@ import {
   type Erros,
 } from '../../utils/publicacao';
 import { styles } from './preciso-receber.styles';
-import { CamposNecessidade } from '../../components/CamposNecessidade';
-import { SeletorFotosPublicacao } from '../../components/SeletorFotosPublicacao';
 
 /**
  * Tela 20 — Preciso receber (UI-C01 #181, integrada na INT-04 #222, RF-04).
@@ -68,8 +69,6 @@ export default function PrecisoReceberScreen() {
         : undefined,
   );
 
-
-
   function alterar<C extends keyof FormularioNecessidade>(
     campo: C,
     valor: FormularioNecessidade[C],
@@ -87,7 +86,6 @@ export default function PrecisoReceberScreen() {
     });
     envio.limparCampoApi(chave);
   }
-
 
   async function publicar() {
     if (envio.bloqueado) return;
@@ -117,6 +115,7 @@ export default function PrecisoReceberScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={pedirSaida} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           style={styles.flex}
@@ -125,10 +124,9 @@ export default function PrecisoReceberScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <CabecalhoPublicacao
+            <TituloPublicacao
               titulo="Preciso receber"
               subtitulo="Preencha os dados para publicar sua necessidade e ser encontrado por pessoas próximas."
-              onVoltar={pedirSaida}
             />
 
             {dados.carregando ? (
@@ -175,8 +173,6 @@ export default function PrecisoReceberScreen() {
                   />
                 </View>
 
-
-
                 {mensagemErro ? (
                   <View style={styles.aviso}>
                     <AvisoPublicacao
@@ -190,8 +186,6 @@ export default function PrecisoReceberScreen() {
                     />
                   </View>
                 ) : null}
-
-
 
                 <View style={styles.acoes}>
                   <AppButton

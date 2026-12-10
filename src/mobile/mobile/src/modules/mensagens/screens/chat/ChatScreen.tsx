@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -55,11 +56,14 @@ function mensagemDeErro(e: unknown, padrao: string): string {
  */
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return <ConversaScreen key={id ?? ''} id={id} />;
+}
 
+function ConversaScreen({ id }: { id?: string }) {
   const [conversa, setConversa] = useState<ConversaResumo | null>(() =>
     id ? (conversaEmCache(id) ?? null) : null,
   );
-  const [naoEncontrada, setNaoEncontrada] = useState(false);
+  const [naoEncontrada, setNaoEncontrada] = useState(!id);
   const [eu, setEu] = useState<string | null>(() => usuarioAtualId());
 
   const [mensagens, setMensagens] = useState<Mensagem[] | null>(null);
@@ -70,6 +74,11 @@ export default function ChatScreen() {
   const [texto, setTexto] = useState('');
   const [tentativa, setTentativa] = useState(0);
 
+  const montado = useRef(false);
+  useEffect(() => {
+    montado.current = true;
+    return () => { montado.current = false; };
+  }, []);
   const buscando = useRef(false);
   const marcando = useRef(false);
   const temHistorico = useRef(false);
@@ -79,10 +88,7 @@ export default function ChatScreen() {
 
   // Cabeçalho (pessoa e publicação).
   useEffect(() => {
-    if (!id) {
-      setNaoEncontrada(true);
-      return;
-    }
+    if (!id) return;
     let ativo = true;
     buscarConversa(id)
       .then((dados) => {
@@ -105,6 +111,7 @@ export default function ChatScreen() {
     buscando.current = true;
     try {
       const lista = await listarMensagens(id);
+      if (!montado.current) return;
       const meuId = usuarioAtualId();
       setEu(meuId);
       const ids = new Set(lista.map((m) => m.id));
@@ -129,6 +136,7 @@ export default function ChatScreen() {
           });
       }
     } catch (e) {
+      if (!montado.current) return;
       if (e instanceof ConversasServiceError && e.motivo === 'nao_encontrada') {
         setNaoEncontrada(true);
         return;
@@ -222,9 +230,10 @@ export default function ChatScreen() {
   if (naoEncontrada) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <View style={styles.naoEncontrada}>
           <Text style={styles.estadoTitulo}>Conversa não encontrada.</Text>
-          <AppButton title="Voltar para mensagens" variant="outline" onPress={voltar} />
+
         </View>
       </SafeAreaView>
     );
@@ -233,6 +242,7 @@ export default function ChatScreen() {
   if (!conversa) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <View style={styles.centro}>
           {erroConversa ? (
             <>
@@ -245,7 +255,7 @@ export default function ChatScreen() {
                   setTentativa((valor) => valor + 1);
                 }}
               />
-              <AppButton title="Voltar para mensagens" variant="outline" onPress={voltar} />
+
             </>
           ) : (
             <ActivityIndicator size="large" color={UI.teal} accessibilityLabel="Carregando conversa" />
@@ -269,25 +279,14 @@ export default function ChatScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={voltar} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        {/* Cabeçalho: voltar e participante */}
+        {/* Identidade da contraparte e ações da conversa */}
         <View style={styles.cabecalho}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar para mensagens"
-            onPress={voltar}
-            hitSlop={8}
-            style={({ pressed }) => [styles.botaoVoltar, pressed && styles.pressed]}
-          >
-            <SymbolView
-              name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
-              size={22}
-              tintColor={UI.navy}
-            />
-          </Pressable>
+
           <Avatar tamanho={40} />
           <View style={styles.participante}>
             <Text style={styles.nome} numberOfLines={1} accessibilityRole="header">
@@ -300,7 +299,7 @@ export default function ChatScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Reportar publicação"
-            style={({ pressed }) => [styles.botaoVoltar, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.botaoAcao, pressed && styles.pressed]}
             onPress={() => router.push({
               pathname: '/oportunidades/[tipo]/[id]/denunciar',
               params: { tipo: 'conversa', id: conversa.publicacao.id, conversaId: conversa.id },

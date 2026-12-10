@@ -88,7 +88,7 @@ export interface PerfilCnpj extends PerfilBase {
   instituicao: Instituicao | null;
 }
 
-export type PerfilUsuario = PerfilCpf | PerfilCnpj;
+export type PerfilUsuario = (PerfilCpf | PerfilCnpj) & { foto_perfil?: string | null };
 
 export interface CriarPerfilCpfRequest {
   tipo_conta: 'CPF';

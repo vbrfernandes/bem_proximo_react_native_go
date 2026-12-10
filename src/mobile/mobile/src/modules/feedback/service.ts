@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { requisitar } from '@/modules/autenticacao/services/apiPerfil';
 import { supabase } from '@/modules/autenticacao/services/supabaseClient';
 import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
@@ -105,8 +105,10 @@ export function useContextoAvaliacao(
     dados?: ContextoAvaliacao;
     erro?: string;
   }>({ chave: '' });
+  const requisicao = useMemo(() => ({ usuario, id, tipo, chave, tentativa }), [usuario, id, tipo, chave, tentativa]);
   useFocusEffect(
     useCallback(() => {
+      const { usuario, id, tipo, chave } = requisicao;
       const controller = new AbortController();
       if (!usuario || !uuidValido(id)) {
         setEstado({ chave, erro: 'Contexto indisponível para avaliação.' });
@@ -149,8 +151,7 @@ export function useContextoAvaliacao(
         });
       return () => controller.abort();
       // A tentativa explícita repete a mesma consulta após uma falha de rede.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [usuario, id, tipo, chave, tentativa]),
+    }, [requisicao]),
   );
   const atual = estado.chave === chave ? estado : undefined;
   return {

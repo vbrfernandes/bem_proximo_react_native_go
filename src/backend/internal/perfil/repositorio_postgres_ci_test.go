@@ -124,6 +124,7 @@ func TestIntegracaoPerfilPostgres(t *testing.T) {
 			t.Fatalf("RF01 nao criou perfil CPF: %v", err)
 		}
 
+		testarFotosPerfilCI(t, ctx, repo, id)
 		antes, err := repo.ConsultarPerfil(ctx, id)
 		if err != nil {
 			t.Fatalf("GET CPF: %v", err)
@@ -240,6 +241,7 @@ func TestIntegracaoPerfilPostgres(t *testing.T) {
 			t.Fatalf("RF01 nao criou instituicao: %v", err)
 		}
 
+		testarFotosPerfilCI(t, ctx, repo, id)
 		antes, err := repo.ConsultarPerfil(ctx, id)
 		if err != nil {
 			t.Fatalf("GET institucional: %v", err)

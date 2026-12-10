@@ -17,41 +17,6 @@ export const styles = StyleSheet.create({
     paddingBottom: 24,
   },
 
-  cabecalho: {
-    height: 68,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-    marginBottom: 2,
-  },
-
-  botaoVoltar: {
-    position: "absolute",
-    left: 0,
-    top: 10,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: UI.border,
-    backgroundColor: UI.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 2,
-  },
-
-  setaVoltar: {
-    color: UI.navy,
-    fontSize: 30,
-    lineHeight: 36,
-  },
-
-  logo: {
-    width: 155,
-    height: 62,
-  },
-
   tituloTela: {
     color: UI.navy,
     fontSize: 26,

@@ -1,7 +1,8 @@
-import { useSessaoFotos } from '../../hooks/useSessaoFotos';
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useLocalSearchParams } from "expo-router";
+import { useSessaoFotos } from '../../hooks/useSessaoFotos';
 
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { SymbolView } from "expo-symbols";
 
@@ -26,30 +27,30 @@ import { AppButton } from "@/components/ui/AppButton";
 import { UI } from "@/styles/tokens";
 
 import { AvisoPublicacao } from "../../components/AvisoPublicacao";
-import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
-import { CamposOferta } from "../../components/CamposOferta";
-import { CamposNecessidade } from "../../components/CamposNecessidade";
 import { CamposCampanha } from "../../components/CamposCampanha";
+import { CamposNecessidade } from "../../components/CamposNecessidade";
+import { CamposOferta } from "../../components/CamposOferta";
+import { TituloPublicacao } from "../../components/TituloPublicacao";
 
 import {
   EditorFotosPublicacao,
   alteracoesFotosVazias,
-  temAlteracoesFotos,
   substituicoesSemAlvo,
+  temAlteracoesFotos,
   type AlteracoesFotos,
 } from "../../components/EditorFotosPublicacao";
 
 import {
+  FotoPublicacaoError,
   adicionarFoto,
-  novaChaveFoto,
   finalizarFotosIniciais,
+  listarFotosProprias,
+  novaChaveFoto,
+  reconciliarFoto,
+  removerFoto,
+  resultadoFotoIncerto,
   retomarFotos,
   substituirFoto,
-  removerFoto,
-  listarFotosProprias,
-  resultadoFotoIncerto,
-  reconciliarFoto,
-  FotoPublicacaoError,
 } from "../../services/fotos";
 
 import type { FotoPublicacaoApi } from "@/types/api";
@@ -58,14 +59,14 @@ import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamen
 
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 
+import type { DadosCamposPublicacao } from "../../components/CamposOferta";
+import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
+import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
 import {
   salvarEdicao,
   type DadosEdicao,
   type PublicacaoPropria,
 } from "../../services/proprias";
-import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
-import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
-import type { DadosCamposPublicacao } from "../../components/CamposOferta";
 
 import {
   CAMPO_API,
@@ -75,12 +76,12 @@ import {
   type FormularioNecessidade,
 } from "../../utils/necessidade";
 
-import { validarOferta, type RascunhoOferta } from "../../utils/oferta";
 import {
   dataIsoParaFormulario,
   validarCampanha,
   type RascunhoCampanha,
 } from "../../utils/campanha";
+import { validarOferta, type RascunhoOferta } from "../../utils/oferta";
 
 import {
   itensParaApi,
@@ -248,10 +249,8 @@ function PaginaEdicao({
   const [chavesRecuperaveis, setChavesRecuperaveis] = useState<string[]>([]);
   const substituicaoIncerta = useRef<string | null>(null);
   const fotosDisponiveis = Array.isArray(fotosIniciais);
-  const versaoFotos = useRef<number | null>(null);
+  const [versaoFotos, setVersaoFotos] = useState<number | null>(null);
   const envioInicialPendente = useRef(fotosPendentes === true);
-  const idAtual = useRef(publicacaoId);
-  idAtual.current = publicacaoId;
   const [preparandoFotos, setPreparandoFotos] = useState(fotosDisponiveis);
 
   // Uma ausência só libera a seleção depois que o diário confirma ou encerra
@@ -295,7 +294,7 @@ function PaginaEdicao({
   }
 
   async function consultarSubstituicoes() {
-    if (enviandoRef.current || bloqueado || versaoFotos.current === null) return;
+    if (enviandoRef.current || bloqueado || versaoFotos === null) return;
     const signal = obterSignal();
     enviandoRef.current = true;
     setSalvando(true);
@@ -319,8 +318,7 @@ function PaginaEdicao({
     try {
       const atual = await retomarFotos(publicacaoId, signal);
       if (signal.aborted) throw new Error('Operação cancelada.');
-      if (idAtual.current !== publicacaoId) return;
-      versaoFotos.current = atual.fotos_versao!;
+      setVersaoFotos(atual.fotos_versao!);
       envioInicialPendente.current = atual.fotos_pendentes === true;
       setFotosAtuais(atual.fotos!);
       const resultado = await reconciliarSubstituicoes(atual.fotos!, alteracoesFotos, signal);
@@ -332,10 +330,24 @@ function PaginaEdicao({
     }
   }
 
+  // A sessão pode ser revogada sem reiniciar a preparação das fotos.
+  const obterSignalInicial = useEffectEvent(obterSignal);
   useEffect(() => {
-    versaoFotos.current = null;
-    if (fotosDisponiveis) void recuperarFotos();
-  }, [publicacaoId]);
+    if (!fotosDisponiveis) return;
+    let ativo = true;
+    const signal = obterSignalInicial();
+    void retomarFotos(publicacaoId, signal).then((atual) => {
+      if (!ativo || signal.aborted) return;
+      setVersaoFotos(atual.fotos_versao!);
+      envioInicialPendente.current = atual.fotos_pendentes === true;
+      setFotosAtuais(atual.fotos!);
+    }).catch((erro: unknown) => {
+      if (ativo && !signal.aborted) setErroEnvio(erro instanceof Error ? erro.message : 'Não foi possível recuperar as fotos.');
+    }).finally(() => {
+      if (ativo && !signal.aborted) setPreparandoFotos(false);
+    });
+    return () => { ativo = false; };
+  }, [publicacaoId, fotosDisponiveis]);
 
   const fotosAlteradas = temAlteracoesFotos(alteracoesFotos);
 
@@ -372,7 +384,7 @@ function PaginaEdicao({
       return;
     }
 
-    if (fotosDisponiveis && versaoFotos.current === null) {
+    if (fotosDisponiveis && versaoFotos === null) {
       await recuperarFotos();
       return; // Revise a lista recuperada antes de aplicar novas alterações.
     }
@@ -424,7 +436,7 @@ function PaginaEdicao({
           operacaoEmCurso = "remover";
 
           chavesRemocao.current[fotoId] ??= novaChaveFoto();
-          await removerFoto(publicacaoId, fotoId, chavesRemocao.current[fotoId], signal, versaoFotos.current ?? undefined);
+          await removerFoto(publicacaoId, fotoId, chavesRemocao.current[fotoId], signal, versaoFotos ?? undefined);
           if (signal.aborted) throw new Error('Operação cancelada.');
 
           // A exclusão foi confirmada ou a foto já estava ausente.
@@ -456,7 +468,7 @@ function PaginaEdicao({
           operacaoEmCurso = "substituir";
           substituicaoEmCurso = fotoId;
 
-          const atualizada = await substituirFoto(publicacaoId, fotoId, foto, { signal, versao: versaoFotos.current ?? undefined });
+          const atualizada = await substituirFoto(publicacaoId, fotoId, foto, { signal, versao: versaoFotos ?? undefined });
           if (signal.aborted) throw new Error('Operação cancelada.');
 
           operacaoEmCurso = null;
@@ -481,7 +493,7 @@ function PaginaEdicao({
         for (const foto of pendentes.novas) {
           operacaoEmCurso = "adicionar";
 
-          const adicionada = await adicionarFoto(publicacaoId, foto, { signal, inicial: envioInicialPendente.current, versao: versaoFotos.current ?? undefined });
+          const adicionada = await adicionarFoto(publicacaoId, foto, { signal, inicial: envioInicialPendente.current, versao: versaoFotos ?? undefined });
           if (signal.aborted) throw new Error('Operação cancelada.');
 
           operacaoEmCurso = null;
@@ -505,13 +517,13 @@ function PaginaEdicao({
         if (signal.aborted) throw new Error('Operação cancelada.');
         setFotosAtuais(finais);
       }
-      if (envioInicialPendente.current) await finalizarFotosIniciais(publicacaoId, signal, versaoFotos.current ?? undefined);
+      if (envioInicialPendente.current) await finalizarFotosIniciais(publicacaoId, signal, versaoFotos ?? undefined);
       if (signal.aborted) throw new Error('Operação cancelada.');
       setAlteracoesFotos(alteracoesFotosVazias());
       setSalvo(true);
     } catch (e) {
       if (signal.aborted) return;
-      if (e instanceof FotoPublicacaoError && e.codigo === 'PHOTO_SESSION_CONFLICT') versaoFotos.current = null;
+      if (e instanceof FotoPublicacaoError && e.codigo === 'PHOTO_SESSION_CONFLICT') setVersaoFotos(null);
       if (operacaoEmCurso !== null) {
         resultadoIncerto = resultadoFotoIncerto(
           e,
@@ -572,6 +584,7 @@ function PaginaEdicao({
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={pedirSaida} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -586,10 +599,9 @@ function PaginaEdicao({
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <CabecalhoPublicacao
+            <TituloPublicacao
               titulo={titulo}
               subtitulo={subtitulo}
-              onVoltar={pedirSaida}
             />
 
             {salvo ? (
@@ -602,7 +614,7 @@ function PaginaEdicao({
                 <View
                   style={[styles.acoes, visualEdicao && visualStyles.acoes]}
                 >
-                  <AppButton title="Voltar" onPress={voltar} />
+
                 </View>
               </>
             ) : (
@@ -634,10 +646,10 @@ function PaginaEdicao({
                         fotos={fotosAtuais}
                         alteracoes={alteracoesFotos}
                         chavesRecuperaveis={chavesRecuperaveis}
-                        onReconciliarSubstituicoes={bloqueado || versaoFotos.current === null
+                        onReconciliarSubstituicoes={bloqueado || versaoFotos === null
                           ? undefined : () => void consultarSubstituicoes()}
                         onChange={(alteracoes) => {
-                          if (bloqueado || enviandoRef.current || reconciliacaoPendente || versaoFotos.current === null) {
+                          if (bloqueado || enviandoRef.current || reconciliacaoPendente || versaoFotos === null) {
                             return;
                           }
 
@@ -646,7 +658,7 @@ function PaginaEdicao({
                           }
                           setAlteracoesFotos(alteracoes);
                         }}
-                        desabilitado={bloqueado || reconciliacaoPendente || versaoFotos.current === null}
+                        desabilitado={bloqueado || reconciliacaoPendente || versaoFotos === null}
                         onSelecionandoChange={setSelecionandoFotos}
                       />
                     ) : (
@@ -678,7 +690,7 @@ function PaginaEdicao({
                         ? "Salvando..."
                         : dadosConfirmados
                           ? "Tentar concluir alterações"
-                          : fotosDisponiveis && versaoFotos.current === null
+                          : fotosDisponiveis && versaoFotos === null
                             ? "Tentar carregar fotos" : "Salvar alterações"
                     }
                     onPress={() => void salvar()}
@@ -1019,6 +1031,7 @@ export default function EditarPublicacaoScreen() {
   if (consulta.carregando || dados.carregando)
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <ActivityIndicator
           color={UI.teal}
           size="large"
@@ -1036,6 +1049,7 @@ export default function EditarPublicacaoScreen() {
   ) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <View style={edicaoStyles.indisponivel}>
           <Text style={edicaoStyles.tituloIndisponivel}>
             Publicação não editável
@@ -1055,7 +1069,7 @@ export default function EditarPublicacaoScreen() {
               }}
             />
           )}
-          <AppButton title="Voltar às publicações" onPress={voltar} />
+
         </View>
       </SafeAreaView>
     );

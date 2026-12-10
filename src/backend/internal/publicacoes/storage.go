@@ -39,6 +39,7 @@ var (
 )
 
 type StorageFotos struct {
+	bucket    string
 	baseURL   string
 	secretKey string
 	client    *http.Client
@@ -49,6 +50,14 @@ func NovoStorageFotos(
 	rawURL string,
 	secretKey string,
 ) (*StorageFotos, error) {
+	return novoStorageBucket(rawURL, secretKey, BucketFotosPublicacoes)
+}
+
+func NovoStoragePerfil(rawURL, secretKey string) (*StorageFotos, error) {
+	return novoStorageBucket(rawURL, secretKey, "fotos-perfil")
+}
+
+func novoStorageBucket(rawURL, secretKey, bucket string) (*StorageFotos, error) {
 	endereco, err := url.Parse(strings.TrimSpace(rawURL))
 
 	if err != nil ||
@@ -78,10 +87,11 @@ func NovoStorageFotos(
 	}
 
 	return &StorageFotos{
+		bucket: bucket,
 		baseURL: strings.TrimRight(
 			endereco.String(),
 			"/",
-		) + "/storage/v1/object/" + BucketFotosPublicacoes,
+		) + "/storage/v1/object/" + bucket,
 		secretKey: secretKey,
 		client: &http.Client{
 			Timeout: 30 * time.Second,
@@ -325,8 +335,8 @@ func (s *StorageFotos) Baixar(
 
 	baseAutenticada := strings.TrimSuffix(
 		s.baseURL,
-		"/"+BucketFotosPublicacoes,
-	) + "/authenticated/" + BucketFotosPublicacoes
+		"/"+s.bucket,
+	) + "/authenticated/" + s.bucket
 
 	request, err := http.NewRequestWithContext(
 		ctx,

@@ -14,30 +14,7 @@ export const styles = StyleSheet.create({
     alignSelf: "center",
     paddingHorizontal: 20,
   },
-  navigationHeader: {
-    height: 72,
-    marginTop: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  logo: {
-    width: 175,
-    height: 64,
-  },
-  backButton: {
-    position: "absolute",
-    left: 0,
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: UI.surface,
-    borderWidth: 1,
-    borderColor: UI.border,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 1,
-  },
+
   titulo: {
     color: UI.navy,
     fontSize: 28,

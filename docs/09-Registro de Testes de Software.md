@@ -197,7 +197,7 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 | --- | --- |
 | Requisito/issue | RF-14 / #167 |
 | Data/versão | 10/12/2026; release b4ad19131c7ae06f55ea581ab93ce243fff29ea6 |
-| Ambiente | iPhone 16e, iOS 26.3, Expo Go; backend Go 8091 reiniciado na release atual; Metro 8082 |
+| Ambiente | Simulador iOS (iPhone 16e, iOS 26.3), Expo Go; backend Go 8091 reiniciado na release atual; Metro 8082 |
 | Massa | 13 publicações fictícias das contas PF/PJ consultadas somente por SELECT, sem alterações. Esperados em massa-estados-esperados.json. Credenciais fora das gravações |
 | Esperado | Apresentar situação compatível com o tipo de publicação, respeitando diferenças de rótulos entre telas públicas e privadas |
 | Obtido — Busca pública | Agasalhos para o inverno, necessidade CONCLUIDA no banco, retornou 0 oportunidades; compatível com ausência de publicações concluídas na busca pública |
@@ -205,7 +205,7 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 | Obtido — Necessidade concluída | Agasalhos para o inverno apareceu em Concluídas; detalhe Atendido e Esta publicação foi concluída; editar/cancelar desabilitados; histórico mostrou Publicada, Em andamento e Atendido |
 | Obtido — Campanha | Agasalho Solidário: compartilhe o cuidado, ATIVA no banco, apareceu em Ativas e no detalhe como Aberta, prazo 31/01/2027 |
 | Situação | APROVADO nos quatro cenários observados; CT-22 global PARCIAL. Não houve escrita, edição, cancelamento ou transição de doação nesta rodada |
-| Pendências | Estados pausado, cancelado, expirado e em andamento de publicações ainda sem nova evidência mobile nesta rodada. Selo da #329 depende de integração; doações mobile já cobertas pelo TU-10/#362, sem repetir |
+| Pendências | Estados pausado, cancelado, expirado e em andamento de publicações ainda sem nova evidência mobile nesta rodada. Selo da #329 não retestado nesta versão; o TU-10/#362 cobre um fluxo específico de doações em Android, sem comprovar todos os estados no iOS |
 
 ##### Evidências em vídeo — CT-22
 
@@ -656,7 +656,7 @@ Observações:
 
 Na execução da #336, a consulta do CT-32 e o fluxo de CEP do CT-37 recuperaram após falha geral de rede. O envio do CT-32 ficou parcialmente verificado: a publicação apareceu após a ação de recuperação e reabertura; o reuso do identificador é indicado pelo código, sem captura de tráfego, mas o estado anterior ao reenvio e a ausência global de duplicidade não foram comprovados nessa primeira massa. No reteste com outra massa, a consulta independente retornou zero antes da recuperação e um registro depois e após reabrir o aplicativo. No CT-37, o provedor de CEP que respondeu não foi identificado e as demais integrações não foram cobertas nesta rodada.
 
-Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-22, CT-24, CT-25, CT-26, CT-27, CT-29 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
+Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-24, CT-25, CT-26, CT-27, CT-29 e CT-36. O CT-22 permanece parcial: quatro cenários observados foram aprovados no complemento iOS, preservando os resultados históricos. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
 
 **Atualização da issue #156 — 06/12/2026.** Os fluxos funcionais dos CT-06 e CT-07 foram concluídos conforme o registro de gerenciamento de conta acima, mantendo o bloqueio recuperado e a limitação de histórico sem dados. Esta atualização complementa a avaliação anterior e não altera os resultados dos demais casos.
 

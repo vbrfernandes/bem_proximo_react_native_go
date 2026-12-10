@@ -4,7 +4,7 @@
 | --- | --- |
 | Requisito/issue | RF-14 / #167 |
 | Data/versão | 10/12/2026; release b4ad19131c7ae06f55ea581ab93ce243fff29ea6 |
-| Ambiente | iPhone 16e, iOS 26.3, Expo Go; backend Go 8091 reiniciado na release atual; Metro 8082 |
+| Ambiente | Simulador iOS (iPhone 16e, iOS 26.3), Expo Go; backend Go 8091 reiniciado na release atual; Metro 8082 |
 | Massa | 13 publicações fictícias das contas PF/PJ consultadas somente por SELECT, sem alterações. Esperados em massa-estados-esperados.json. Credenciais fora das gravações |
 | Esperado | Apresentar situação compatível com o tipo de publicação, respeitando diferenças de rótulos entre telas públicas e privadas |
 | Obtido — Busca pública | Agasalhos para o inverno, necessidade CONCLUIDA no banco, retornou 0 oportunidades; compatível com ausência de publicações concluídas na busca pública |
@@ -12,7 +12,7 @@
 | Obtido — Necessidade concluída | Agasalhos para o inverno apareceu em Concluídas; detalhe Atendido e Esta publicação foi concluída; editar/cancelar desabilitados; histórico mostrou Publicada, Em andamento e Atendido |
 | Obtido — Campanha | Agasalho Solidário: compartilhe o cuidado, ATIVA no banco, apareceu em Ativas e no detalhe como Aberta, prazo 31/01/2027 |
 | Situação | APROVADO nos quatro cenários observados; CT-22 global PARCIAL. Não houve escrita, edição, cancelamento ou transição de doação nesta rodada |
-| Pendências | Estados pausado, cancelado, expirado e em andamento de publicações ainda sem nova evidência mobile nesta rodada. Selo da #329 depende de integração; doações mobile já cobertas pelo TU-10/#362, sem repetir |
+| Pendências | Estados pausado, cancelado, expirado e em andamento de publicações ainda sem nova evidência mobile nesta rodada. Selo da #329 não retestado nesta versão; o TU-10/#362 cobre um fluxo específico de doações em Android, sem comprovar todos os estados no iOS |
 
 ## Evidências em vídeo — CT-22
 

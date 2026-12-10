@@ -13,7 +13,8 @@
     "observado": "Detalhe Disponível e presença em Ativas",
     "situacao": "APROVADO",
     "evidencia": "VIDEOS-FINAIS/ct22-01-publico-pf.mp4",
-    "limitacoes": "Cobre somente os estados enumerados; CT22 global parcial."
+    "limitacoes": "Cobre somente os estados enumerados; CT22 global parcial.",
+    "evidencia_complementar": "screenshots/ct22-oferta-disponivel.png"
   },
   {
     "cenario": "CT22-03",

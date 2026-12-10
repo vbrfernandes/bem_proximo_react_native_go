@@ -48,6 +48,24 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Situação | **Executado com melhoria identificada.** A oferta foi publicada na primeira tentativa, sem ajuda. |
 | Evidência | [Vídeo integral do TU-06](evidencias-testes/tu06-criacao-publicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 1min41s, 3 345 949 bytes. |
 
+## TU-08 — Gerenciamento de publicações
+
+| Campo | Registro |
+| --- | --- |
+| Sessão e participante | 08/12/2026 · Integrante da equipe no perfil pessoa física doadora (persona Mariana Costa). Aplicativo integrado com backend local, emulador `sdk_gphone64_x86_64`, Android 17 e Expo Go 57.0.9. Branch `task-TEST-TU08-registro-gerenciamento-publicacoes`, commit `4f9b84d`. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236) |
+| Tarefa | Localizar a oferta própria `TESTE TU08 Lapis de cor`, acrescentar `TESTE TU08` ao fim da descrição, salvar e desistir do cancelamento antes de confirmar. |
+| Passo de apoio | Fora da gravação, foi criada com a conta B uma oferta de **2 caixas de lápis de cor**, categoria **Educação**, condição **Novo** e retirada no endereço principal fictício da conta, em **Copacabana, Rio de Janeiro**. |
+| Obtido — Edição | Mariana encontrou a oferta em **Minhas publicações → Ativas** e abriu a edição pelo atalho do cartão. O texto entrou inicialmente no meio da descrição e foi corrigido antes do envio. O app exibiu **Alterações salvas** no primeiro envio. |
+| Obtido — Cancelamento e desistência | Nos detalhes, Mariana abriu **Cancelar publicação**. O aviso informou que a publicação deixaria de aparecer para outras pessoas e que a ação não poderia ser desfeita nesse fluxo. Ela escolheu **Manter publicação**. Ao reabrir o formulário, conferiu `TESTE TU08` ao fim da descrição e, ao voltar à lista, encontrou a oferta **Disponível** em **Ativas**. |
+| Toques | **Toques: 13 (navegação 10, preenchimento 2, envio 1)**. **3 rolagens** à parte. A contagem cobre o reteste e exclui a digitação e as teclas do Android. |
+| Dificuldade observada | **Leve.** Foi preciso rolar o formulário para localizar **Salvar alterações** e retornar à descrição para corrigir o ponto de inserção do texto. No formulário, **Cancelar edição** e **Cancelar publicação** ficam um abaixo do outro e os textos começam da mesma forma. Quem quer só desistir da edição pode tocar em **Cancelar publicação** por engano. O aviso de confirmação evita o cancelamento imediato. A tarefa foi concluída sem ajuda. |
+| Observação da primeira tentativa | Na oferta `TESTE TU10 Cadernos`, que já tinha uma doação vinculada, **Editar publicação** aparecia desabilitado. A regra de bloqueio é intencional, mas a tela não indicava o motivo. **Observação leve de clareza da interface.** [Vídeo da primeira tentativa](evidencias-testes/tu08-gerenciamento-publicacoes-tentativa-inicial-android-2026-12-08.mp4) |
+| Tempo | **3min34s** no vídeo do reteste, incluindo as pausas de leitura e anotação. |
+| Ajuda | Nenhuma orientação foi necessária durante o reteste. |
+| Satisfação | **4/5.** Foi fácil encontrar a publicação, editar e desistir do cancelamento, e o aviso de confirmação deixa claro o que acontece. A nota foi reduzida porque foi preciso rolar até **Salvar alterações**, os botões de **Cancelar edição** e **Cancelar publicação** ficam juntos e parecidos, e **Editar publicação** aparece desabilitado sem explicar o motivo quando já há doação vinculada. |
+| Situação | **Executado com melhoria identificada.** Edição, desistência e permanência da oferta em **Ativas** verificadas no reteste. |
+| Evidência | [Reteste, evidência principal](evidencias-testes/tu08-gerenciamento-publicacoes-android-2026-12-08.mp4) · 3min33,50s, 4 516 076 bytes. [Primeira tentativa](evidencias-testes/tu08-gerenciamento-publicacoes-tentativa-inicial-android-2026-12-08.mp4) · 2min20,10s, 1 764 824 bytes. Ambos integrais, sem cortes, em MP4 vertical, 720 × 1600, 30 fps, com toques visíveis. |
+
 ## TU-09 — Comunicação entre usuários
 
 | Campo | Registro |
@@ -129,4 +147,3 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | TU-04 — Pesquisa e filtros | Em implementação. |
 | TU-05 — Consulta de detalhes e mapa | Em implementação. |
 | TU-07 — Criação de campanha | Em implementação. |
-| TU-08 — Gerenciamento de publicações | Em implementação. |

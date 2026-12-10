@@ -17,7 +17,7 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Tempo e cliques | Pessoa física: **2min57s e 20 cliques**. ONG: **2min34s e 22 cliques**. |
 | Ajuda | Sessão assistida. No cadastro da ONG, três dos cliques foram no botão **Criar conta**. |
 | Satisfação | A participante deu **5/5 no geral**, ou **4,5/5** considerando a demora e os códigos repetidos. |
-| Situação | **Executado com melhoria identificada** para o fluxo de cadastro acompanhado. A avaliação não representa uma amostra de múltiplos usuários. Aferição real e identificação completa da sessão permanecem pendentes; recuperar os dados do executor ou realizar reteste documentado para atender integralmente à #236. |
+| Situação | **Executado com melhoria identificada** para o fluxo de cadastro acompanhado. A avaliação não representa uma amostra de múltiplos usuários. |
 | Evidência | [CT-01 e CT-02 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md); feedback da participante registrado nesta sessão. |
 
 ## TU-02 — Acesso e recuperação de senha
@@ -42,7 +42,7 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Tempo e cliques | Tempo informado: **56 segundos**. Contagem parcial informada: **5 toques** (3 de login, 1 para abrir o Explorar e 1 para acessar a barra de pesquisa). Os toques de pesquisa, aplicação e limpeza dos filtros não foram contabilizados no registro original; a gravação não pôde ser reproduzida nesta revisão. **Simulação de referência (não aferida):** a partir dos 5 toques informados, considerar tocar no campo de busca para substituir a primeira consulta (1), abrir Filtros (1), selecionar uma opção (1), aplicar (1), reabrir Filtros (1), tocar em Limpar (1) e aplicar novamente (1): 7 interações adicionais, total estimado de 12 toques de controles, incluindo login. A digitação, eventuais ações de teclado e outras seleções não estão incluídas. A busca é aplicada automaticamente após digitação; Limpar é confirmado por Aplicar filtros. O roteiro é hipotético, baseado no código da release atual, não uma contagem observada na sessão. |
 | Ajuda | Sessão assistida, sem intervenção durante a execução. |
 | Satisfação | **5/5.**  |
-| Situação | **PARCIAL — execução reportada sem falhas.** Metadados da sessão e contagem integral observada não confirmados; estimativa separada do resultado observado. A avaliação não representa uma amostra de múltiplos usuários. |
+| Situação | **PARCIAL — execução reportada sem falhas.** Metadados da sessão e contagem integral observada não confirmados; estimativa separada do resultado observado. A avaliação não representa uma amostra de múltiplos usuários. Aferição real e identificação completa da sessão permanecem pendentes; recuperar os dados do executor ou realizar reteste documentado para atender integralmente à #236. |
 | Evidência | [Vídeo da sessão TU-04 no emulador Android](evidencias-testes/TU-04-FILTRO-PESQUISA.mp4). |
 
 ## TU-06 — Criação de publicação

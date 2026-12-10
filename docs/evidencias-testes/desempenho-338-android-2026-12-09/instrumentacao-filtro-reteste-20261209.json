@@ -1,0 +1,412 @@
+{
+  "data_local": "2026-12-09T20:13:25.944882-03:00",
+  "relogio": "time.monotonic_ns",
+  "registros": [
+    {
+      "id": "filtro-reteste-m305m-1",
+      "cenario": "filtro",
+      "dispositivo": "m305m",
+      "repeticao": 1,
+      "estado_inicial": "Pedidos já selecionado",
+      "acao_inicio_ns": 10556597265100,
+      "acao_retorno_ns": 10557177748200,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-antes.png",
+        "inicio_ns": 10555719438200,
+        "fim_ns": 10556596274100,
+        "bytes": 252013
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-01.png",
+          "inicio_ns": 10557177767600,
+          "fim_ns": 10557972816900,
+          "bytes": 174836
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-02.png",
+          "inicio_ns": 10557974185000,
+          "fim_ns": 10558787556700,
+          "bytes": 174836
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-03.png",
+          "inicio_ns": 10558788269600,
+          "fim_ns": 10559618089200,
+          "bytes": 174836
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-04.png",
+          "inicio_ns": 10559618850600,
+          "fim_ns": 10560462510500,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-05.png",
+          "inicio_ns": 10560463439300,
+          "fim_ns": 10561287930200,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-06.png",
+          "inicio_ns": 10561290037000,
+          "fim_ns": 10562088892900,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-07.png",
+          "inicio_ns": 10562089863400,
+          "fim_ns": 10562910360300,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-08.png",
+          "inicio_ns": 10562911049300,
+          "fim_ns": 10563755452600,
+          "bytes": 252013
+        }
+      ],
+      "resultado": "inválido: sem troca de filtro"
+    },
+    {
+      "id": "filtro-reteste-m305m-2",
+      "cenario": "filtro",
+      "dispositivo": "m305m",
+      "repeticao": 2,
+      "estado_inicial": "Explorar; Ofertas selecionado; busca vazia",
+      "acao_inicio_ns": 10569160419800,
+      "acao_retorno_ns": 10569716060300,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-antes.png",
+        "inicio_ns": 10568320998100,
+        "fim_ns": 10569159502700,
+        "bytes": 292951
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-01.png",
+          "inicio_ns": 10569716079200,
+          "fim_ns": 10570477443600,
+          "bytes": 174836
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-02.png",
+          "inicio_ns": 10570478091600,
+          "fim_ns": 10571261544100,
+          "bytes": 245359
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-03.png",
+          "inicio_ns": 10571262491000,
+          "fim_ns": 10572114654300,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-04.png",
+          "inicio_ns": 10572115975700,
+          "fim_ns": 10572949575900,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-05.png",
+          "inicio_ns": 10572951042200,
+          "fim_ns": 10573791497700,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-06.png",
+          "inicio_ns": 10573792352500,
+          "fim_ns": 10574635432900,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-07.png",
+          "inicio_ns": 10574636789000,
+          "fim_ns": 10575447619000,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-08.png",
+          "inicio_ns": 10575448963100,
+          "fim_ns": 10576257914600,
+          "bytes": 252013
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-08.png",
+      "limite_superior_s": 7.0974948
+    },
+    {
+      "id": "filtro-reteste-m305m-3",
+      "cenario": "filtro",
+      "dispositivo": "m305m",
+      "repeticao": 3,
+      "estado_inicial": "Explorar; Ofertas selecionado; busca vazia",
+      "acao_inicio_ns": 10581657267300,
+      "acao_retorno_ns": 10582224252500,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-antes.png",
+        "inicio_ns": 10580787213600,
+        "fim_ns": 10581656124500,
+        "bytes": 329526
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-01.png",
+          "inicio_ns": 10582224270700,
+          "fim_ns": 10583012371200,
+          "bytes": 174836
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-02.png",
+          "inicio_ns": 10583013603400,
+          "fim_ns": 10583812273300,
+          "bytes": 245359
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-03.png",
+          "inicio_ns": 10583813089200,
+          "fim_ns": 10584646278900,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-04.png",
+          "inicio_ns": 10584646975000,
+          "fim_ns": 10585499692500,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-05.png",
+          "inicio_ns": 10585501814500,
+          "fim_ns": 10586341347000,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-06.png",
+          "inicio_ns": 10586342519600,
+          "fim_ns": 10587190423700,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-07.png",
+          "inicio_ns": 10587191413100,
+          "fim_ns": 10588033686200,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-08.png",
+          "inicio_ns": 10588034783900,
+          "fim_ns": 10588876470500,
+          "bytes": 252013
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-08.png",
+      "limite_superior_s": 7.2192032
+    },
+    {
+      "id": "filtro-reteste-s908e-1",
+      "cenario": "filtro",
+      "dispositivo": "s908e",
+      "repeticao": 1,
+      "estado_inicial": "Explorar; Ofertas selecionado; busca vazia",
+      "acao_inicio_ns": 10593846125000,
+      "acao_retorno_ns": 10594057103800,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-antes.png",
+        "inicio_ns": 10593022941100,
+        "fim_ns": 10593845047100,
+        "bytes": 334222
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-01.png",
+          "inicio_ns": 10594057131400,
+          "fim_ns": 10594662848100,
+          "bytes": 203221
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-02.png",
+          "inicio_ns": 10594663596700,
+          "fim_ns": 10595245012800,
+          "bytes": 268072
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-03.png",
+          "inicio_ns": 10595246039800,
+          "fim_ns": 10595852050500,
+          "bytes": 268006
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-04.png",
+          "inicio_ns": 10595853056000,
+          "fim_ns": 10596467185400,
+          "bytes": 268072
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-05.png",
+          "inicio_ns": 10596468884700,
+          "fim_ns": 10597070866600,
+          "bytes": 268072
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-06.png",
+          "inicio_ns": 10597071675600,
+          "fim_ns": 10597677002500,
+          "bytes": 268006
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-07.png",
+          "inicio_ns": 10597677780400,
+          "fim_ns": 10598256078800,
+          "bytes": 268072
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-08.png",
+          "inicio_ns": 10598257013100,
+          "fim_ns": 10598864737300,
+          "bytes": 268006
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-08.png",
+      "limite_superior_s": 5.0186123
+    },
+    {
+      "id": "filtro-reteste-s908e-2",
+      "cenario": "filtro",
+      "dispositivo": "s908e",
+      "repeticao": 2,
+      "estado_inicial": "Explorar; Ofertas selecionado; busca vazia",
+      "acao_inicio_ns": 10603623550200,
+      "acao_retorno_ns": 10603740371500,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-antes.png",
+        "inicio_ns": 10602990315000,
+        "fim_ns": 10603622744500,
+        "bytes": 318092
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-01.png",
+          "inicio_ns": 10603740387700,
+          "fim_ns": 10604364854800,
+          "bytes": 203300
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-02.png",
+          "inicio_ns": 10604366105200,
+          "fim_ns": 10605044905800,
+          "bytes": 268006
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-03.png",
+          "inicio_ns": 10605045571200,
+          "fim_ns": 10605675855900,
+          "bytes": 268006
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-04.png",
+          "inicio_ns": 10605678019600,
+          "fim_ns": 10606265491400,
+          "bytes": 268072
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-05.png",
+          "inicio_ns": 10606267044700,
+          "fim_ns": 10606852742000,
+          "bytes": 268006
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-06.png",
+          "inicio_ns": 10606853805500,
+          "fim_ns": 10607432235300,
+          "bytes": 268072
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-07.png",
+          "inicio_ns": 10607433664000,
+          "fim_ns": 10608033918100,
+          "bytes": 268006
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-08.png",
+          "inicio_ns": 10608035209200,
+          "fim_ns": 10608620869100,
+          "bytes": 268006
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-08.png",
+      "limite_superior_s": 4.9973189
+    },
+    {
+      "id": "filtro-reteste-s908e-3",
+      "cenario": "filtro",
+      "dispositivo": "s908e",
+      "repeticao": 3,
+      "estado_inicial": "Explorar; Ofertas selecionado; busca vazia",
+      "acao_inicio_ns": 10613401510400,
+      "acao_retorno_ns": 10613525452200,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-antes.png",
+        "inicio_ns": 10612738738600,
+        "fim_ns": 10613400333200,
+        "bytes": 334267
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-01.png",
+          "inicio_ns": 10613525495600,
+          "fim_ns": 10614076589100,
+          "bytes": 203300
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-02.png",
+          "inicio_ns": 10614077401000,
+          "fim_ns": 10614665623800,
+          "bytes": 268006
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-03.png",
+          "inicio_ns": 10614666416100,
+          "fim_ns": 10615349734400,
+          "bytes": 268072
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-04.png",
+          "inicio_ns": 10615350853100,
+          "fim_ns": 10615927549900,
+          "bytes": 268006
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-05.png",
+          "inicio_ns": 10615929598800,
+          "fim_ns": 10616536702900,
+          "bytes": 268072
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-06.png",
+          "inicio_ns": 10616537928300,
+          "fim_ns": 10617121992700,
+          "bytes": 268072
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-07.png",
+          "inicio_ns": 10617122902900,
+          "fim_ns": 10617711248700,
+          "bytes": 268006
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-08.png",
+          "inicio_ns": 10617712115900,
+          "fim_ns": 10618305398800,
+          "bytes": 268072
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-08.png",
+      "limite_superior_s": 4.9038884
+    }
+  ]
+}

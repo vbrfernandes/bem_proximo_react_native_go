@@ -1,0 +1,61 @@
+{
+  "data_local": "2026-12-09T20:04:11.166454-03:00",
+  "cenario": "prova detalhes publicação fictícia CT32",
+  "dispositivo": "SM-S908E",
+  "relogio": "time.monotonic_ns",
+  "acao_inicio_ns": 10059437275300,
+  "acao_retorno_ns": 10059578368600,
+  "acao_codigo": 0,
+  "capturas": [
+    {
+      "arquivo": "screenshots/instrumentacao-prova/prova-detalhes-s908e-1.png",
+      "inicio_ns": 10059578372500,
+      "fim_ns": 10060195734100,
+      "retorno": 0,
+      "bytes": 282106
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova/prova-detalhes-s908e-2.png",
+      "inicio_ns": 10060196535300,
+      "fim_ns": 10060722468200,
+      "retorno": 0,
+      "bytes": 97326
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova/prova-detalhes-s908e-3.png",
+      "inicio_ns": 10060723185700,
+      "fim_ns": 10061272372800,
+      "retorno": 0,
+      "bytes": 94799
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova/prova-detalhes-s908e-4.png",
+      "inicio_ns": 10061273461700,
+      "fim_ns": 10061818733000,
+      "retorno": 0,
+      "bytes": 97280
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova/prova-detalhes-s908e-5.png",
+      "inicio_ns": 10061819730900,
+      "fim_ns": 10062399402600,
+      "retorno": 0,
+      "bytes": 95243
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova/prova-detalhes-s908e-6.png",
+      "inicio_ns": 10062413990600,
+      "fim_ns": 10062970915700,
+      "retorno": 0,
+      "bytes": 96646
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova/prova-detalhes-s908e-7.png",
+      "inicio_ns": 10062971760900,
+      "fim_ns": 10063527257600,
+      "retorno": 0,
+      "bytes": 96722
+    }
+  ],
+  "resultado": "aguardando inspeção visual"
+}

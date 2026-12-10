@@ -1,0 +1,1 @@
+Transação somente leitura; título TESTE CT32 336 RETESTE 20261208 224501; conta C; depois da recuperação: id: d88890b7-dc78-4b1c-a4be-6f937f1ffbf4 quantidade: 1

@@ -102,3 +102,30 @@ Parte das telas e componentes é própria do Bem Próximo, mas ainda há materia
 O frontend pode conter fluxos visuais com mocks. **Uma tela navegável não implica cadastro, autenticação ou persistência integrados e homologados em ambiente real.** A configuração do backend Go/Supabase, portas, variáveis de ambiente e instruções do Docker estão no [README geral](../../README.md).
 
 Para registrar uma validação da interface, informe o comando, plataforma, data, rotas verificadas e resultado, usando capturas quando necessário; se não executar, registre o impedimento em vez de informar aprovação.
+
+## APK Android (distribuição interna)
+
+O projeto EAS está vinculado à organização `bem-proximo`, slug `bem-proximo`. O perfil `preview` produz um APK assinado e independente do Expo Go. O perfil `production` produz AAB para uma eventual publicação na Google Play. Mantenha o identificador Android e a chave de assinatura nas atualizações; incremente `android.versionCode` para novos lançamentos.
+
+1. Confirme que a API Go hospedada está acessível por HTTPS, que `/health` retorna HTTP 200 e que o backend e as migrations do Supabase correspondem à versão do aplicativo. Não utilize IP local ou localhost no APK distribuído.
+2. No painel do projeto Expo, configure as variáveis do ambiente `preview` (consulte `.env.example`): `EXPO_PUBLIC_API_URL` (URL pública da API, sem `/health`), `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED` (mantenha `false` até homologação e habilitação correspondente no backend). Use somente a chave publicável; nunca configure a chave secreta do Supabase, a string PostgreSQL ou credenciais administrativas no mobile. Configure o ambiente `production` separadamente se for gerar AAB.
+3. A partir da raiz do repositório, na branch estável que será distribuída:
+
+```bash
+cd src/mobile/mobile
+npm ci
+npm run lint
+npx tsc --noEmit
+npx expo-doctor
+npm run test:cadastro
+npm run test:foto-perfil
+npx eas-cli@latest login
+npx eas-cli@latest project:info
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Confirme que `project:info` indica `@bem-proximo/bem-proximo` e o ID definido em `app.json`. No primeiro build, se ainda não existir uma chave de assinatura Android para o identificador do app, permita que o EAS gere e gerencie a chave. Não versione o keystore nem suas credenciais.
+
+Quando o build terminar, baixe o APK pela página do Expo e instale em um Android físico. Valide com rede móvel, sem Metro nem backend local: ícone/splash, cadastro e confirmação por código, login, recuperação de senha, perfil, publicações e fotos, doações, conversas e mapa/localização, conforme funcionalidades da versão. Registre falhas e resultados antes de publicar o APK definitivo. O sucesso do build ou do health check, isoladamente, não comprova a integração de todos os fluxos.
+
+Os novos assets Android usam um recorte do símbolo (mãos e coração) da logo já utilizada no aplicativo. A identidade do ícone nativo iOS não integra esta preparação Android.

@@ -847,7 +847,7 @@ A utilização de chaves primárias e estrangeiras permite garantir a integridad
 
 ### Diagrama Entidade-Relacionamento
 
-A figura abaixo apresenta o DER atualizado. A [versão editável em Mermaid](#diagrama-de-modelo-er-em-crows-foot) está disponível mais adiante neste documento.
+A figura abaixo apresenta o DER atualizado. A fonte editável em Graphviz está em [modelo-er-bem-proximo.dot](img/modelo-er-bem-proximo.dot) (pode ser aberta em edotor.net) e a [versão em Mermaid](#diagrama-de-modelo-er-em-crows-foot) está disponível mais adiante neste documento.
 
 ![Modelo Entidade-Relacionamento do Bem Próximo](img/modelo-er-bem-proximo.png)
 

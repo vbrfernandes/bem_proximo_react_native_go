@@ -1,0 +1,56 @@
+[
+  {
+    "cenario": "CT26-01",
+    "esperado": "Bloquear envio e orientar correção",
+    "observado": "Selecione um motivo para a denúncia.",
+    "situacao": "APROVADO",
+    "evidencia": "VIDEOS-FINAIS/ct26-01-formularios-integrados.mp4",
+    "limitacoes": "Sem consulta ao banco ou correlação de log por ação; outros obrigatórios permaneceram vazios nos testes de data.",
+    "escopo": "Cenário observado na interface; caso global parcial"
+  },
+  {
+    "cenario": "CT26-02",
+    "esperado": "Bloquear envio e orientar correção",
+    "observado": "Informe um título; Escreva uma descrição; Escolha a categoria; Informe o item; Informe a quantidade; Escolha a urgência; Revise os campos destacados.",
+    "situacao": "APROVADO",
+    "evidencia": "VIDEOS-FINAIS/ct26-01-formularios-integrados.mp4",
+    "limitacoes": "Sem consulta ao banco ou correlação de log por ação; outros obrigatórios permaneceram vazios nos testes de data.",
+    "escopo": "Cenário observado na interface; caso global parcial"
+  },
+  {
+    "cenario": "CT26-03",
+    "esperado": "Bloquear envio e orientar correção",
+    "observado": "Informe um título; Escreva uma descrição; Escolha a categoria; Informe o item; Informe a quantidade; Revise os campos destacados.",
+    "situacao": "APROVADO",
+    "evidencia": "VIDEOS-FINAIS/ct26-01-formularios-integrados.mp4",
+    "limitacoes": "Sem consulta ao banco ou correlação de log por ação; outros obrigatórios permaneceram vazios nos testes de data.",
+    "escopo": "Cenário observado na interface; caso global parcial"
+  },
+  {
+    "cenario": "CT26-04",
+    "esperado": "Bloquear envio e orientar correção",
+    "observado": "Campos obrigatórios destacados, datas válidas e forma de entrega exigidas; Revise os campos destacados.",
+    "situacao": "APROVADO",
+    "evidencia": "VIDEOS-FINAIS/ct26-01-formularios-integrados.mp4",
+    "limitacoes": "Sem consulta ao banco ou correlação de log por ação; outros obrigatórios permaneceram vazios nos testes de data.",
+    "escopo": "Cenário observado na interface; caso global parcial"
+  },
+  {
+    "cenario": "CT26-05",
+    "esperado": "Bloquear envio e orientar correção",
+    "observado": "Use uma data válida (DD/MM/AAAA).",
+    "situacao": "APROVADO",
+    "evidencia": "VIDEOS-FINAIS/ct26-01-formularios-integrados.mp4",
+    "limitacoes": "Sem consulta ao banco ou correlação de log por ação; outros obrigatórios permaneceram vazios nos testes de data.",
+    "escopo": "Cenário observado na interface; caso global parcial"
+  },
+  {
+    "cenario": "CT26-06",
+    "esperado": "Bloquear envio e orientar correção",
+    "observado": "A data final deve ser igual ou depois da inicial.",
+    "situacao": "APROVADO",
+    "evidencia": "VIDEOS-FINAIS/ct26-01-formularios-integrados.mp4",
+    "limitacoes": "Sem consulta ao banco ou correlação de log por ação; outros obrigatórios permaneceram vazios nos testes de data.",
+    "escopo": "Cenário observado na interface; caso global parcial"
+  }
+]

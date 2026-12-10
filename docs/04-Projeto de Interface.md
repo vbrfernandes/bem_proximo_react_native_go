@@ -2,9 +2,9 @@
 
 Este documento apresenta a visão geral da interação do usuário pelas telas do Bem Próximo e o protótipo interativo (wireframes) das funcionalidades do sistema. As telas foram elaboradas a partir dos requisitos funcionais (RF-01 a RF-17) e dos requisitos não funcionais descritos na <a href="./02-Especificação do Projeto.md">Especificação do Projeto</a>.
 
-O Bem Próximo conecta quem tem itens para doar a quem precisa deles. Por isso a navegação se organiza em torno de seis áreas: acesso e cadastro, descoberta de oportunidades, publicação de pedidos, ofertas e campanhas, gerenciamento do que foi publicado, contato e acompanhamento de doações, e conta e perfil. Os estados de erro e de lista vazia completam o conjunto. A barra inferior (Início, Explorar, Mapa, Mensagens e Perfil) dá acesso às áreas principais a partir de qualquer tela.
+O Bem Próximo conecta quem tem itens para doar a quem precisa deles. Por isso a navegação se organiza em torno de seis áreas: acesso e cadastro, descoberta de oportunidades, publicação de pedidos, ofertas e campanhas, gerenciamento do que foi publicado, contato e acompanhamento de doações, e conta e perfil. Os estados de erro e de lista vazia completam o conjunto. A barra inferior (Início, Explorar, Mapa, Mensagens e Perfil) aparece nas telas principais e no Histórico e Editar perfil (aba Perfil ativa). As demais telas internas de navegação usam o cabeçalho padrão do aplicativo, com a logo ao centro e o botão de retorno (seta) à esquerda, sem botão "Voltar" no rodapé. A tela inicial de Boas-vindas é uma exceção: não possui esse cabeçalho nem botão de retorno.
 
-O conjunto atualizado reúne **52 telas e estados**, com identificadores de 01 a 54. Os números 05 e 07 não são utilizados no fluxo atual: a escolha do tipo de conta está na tela 04 e o cadastro de organizações com CNPJ está unificado na tela 08. O protótipo segue o seguinte padrão visual: fonte Plus Jakarta Sans, cor de destaque âmbar, azul-petróleo para textos e botões secundários e fundo creme.
+O conjunto atualizado reúne **55 telas e estados**, com identificadores de 01 a 57. Foram acrescentadas as telas 55 (Meus endereços), 56 (Novo endereço) e 57 (Iniciar doação), presentes na versão atual do aplicativo (branch `release`, padronização de cabeçalho e abas da #304). Os números 05 e 07 não são utilizados no fluxo atual: a escolha do tipo de conta está na tela 04 e o cadastro de organizações com CNPJ está unificado na tela 08. O protótipo segue o seguinte padrão visual: fonte Plus Jakarta Sans, cor de destaque âmbar, azul-petróleo para textos e botões secundários e fundo creme.
 
 **Protótipo interativo:** <a href="https://claude.ai/artifact/2fbQgE3Ckn8Df4Az4sWfBh?sk=q_43w6BRZ5A0yy4Bt-aOZQ#page-dcb81aee8d83">➤ Clique aqui</a> para visualizar o fluxo interativo atualizado.
 
@@ -19,7 +19,7 @@ https://github.com/user-attachments/assets/d50d22c5-6819-41f0-a857-c05929d58cab
 
 ## Diagrama de Fluxo
 
-O diagrama mostra o caminho do usuário entre as telas. Cada caixa é uma tela do wireframe e usa a mesma numeração do protótipo. Setas sólidas navegam dentro de uma área; caixas tracejadas são atalhos para outra área. Os estados de erro e de lista vazia (telas 44 a 48) aparecem com borda vermelha, nos fluxos em que ocorrem. No fluxo F, os erros de e-mail inválido ou em uso e de código incorreto ou expirado são estados das próprias telas 52 e 53.
+O diagrama mostra o caminho do usuário entre as telas. Cada quadro é uma miniatura da tela do protótipo, com a mesma numeração, e as setas seguem os links do protótipo (os quadros mostram o início de cada tela). Quadros com borda amarela são telas novas, com borda vermelha são estados de erro e as caixas tracejadas são atalhos ou origens em outra área. Os estados de erro e de lista vazia (telas 44 a 48) aparecem com borda vermelha, nos fluxos em que ocorrem. No fluxo F, os erros de e-mail inválido ou em uso e de código incorreto ou expirado são estados das próprias telas 52 e 53.
 
 ### A · Acesso e cadastro
 
@@ -55,7 +55,7 @@ O cancelamento também pode ser iniciado direto nos detalhes (25, 40 e 41).
 
 ## Wireframes
 
-Os wireframes foram feitos em duas etapas. Primeiro, 12 modelos de baixa fidelidade definiram a estrutura que se repete nas telas. Depois, o conjunto foi atualizado para 52 telas e estados derivados desses modelos, com a identidade visual do Bem Próximo. Cada tela usa a mesma numeração do diagrama de fluxo.
+Os wireframes foram feitos em duas etapas. Primeiro, 12 modelos de baixa fidelidade definiram a estrutura que se repete nas telas. Depois, o conjunto foi atualizado para 55 telas e estados derivados desses modelos, com a identidade visual do Bem Próximo. Cada tela usa a mesma numeração do diagrama de fluxo.
 
 ### Protótipo de baixa fidelidade
 
@@ -71,7 +71,7 @@ Telas 01, 02, 03, 04, 06, 08, 09 e 10, mais os erros 44 (login) e 45 (cadastro) 
 
 ### B · Descobrir
 
-Telas 11 a 18, mais os estados 46 (sem resultados), 47 (sem conexão) e 48 (localização negada).
+Telas 11 a 18, mais os estados 46 (sem resultados), 47 (sem conexão) e 48 (localização negada). O Explorar (12) tem abas de tipo e contador de resultados, o Mapa (14) mostra marcadores por categoria, busca por bairro e o botão de centralizar, e os Filtros (13) incluem tipo, categoria, prioridade, localização, raio e ordenação.
 
 <img src="img/interface/B-descobrir.png" alt="Wireframes do fluxo B - Descobrir" width="100%">
 
@@ -89,12 +89,12 @@ Telas 24 a 27 e 40 a 43.
 
 ### E · Contato e doação
 
-Telas 28 a 34 e 49.
+Telas 28 a 34, 49 e 57 (Iniciar doação, com seleção de itens e quantidades a partir de uma campanha).
 
 <img src="img/interface/E-contato-e-doacao.png" alt="Wireframes do fluxo E - Contato e doação" width="100%">
 
 ### F · Conta e perfil
 
-Telas 35 a 39 e 52 a 54: perfil, edição, alteração de senha, privacidade e localização, exclusão de conta e alteração de e-mail com dupla confirmação e aviso de sucesso.
+Telas 35 a 39 e 52 a 56: perfil, edição (com foto), alteração de senha, privacidade e localização, exclusão de conta, alteração de e-mail com dupla confirmação e aviso de sucesso, e gerenciamento de endereços (Meus endereços e Novo endereço, com busca por CEP).
 
 <img src="img/interface/F-conta-e-perfil.png" alt="Wireframes do fluxo F - Conta e perfil" width="100%">

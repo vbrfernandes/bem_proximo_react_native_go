@@ -147,3 +147,62 @@ func RegisterInstituicaoFotoRoute(router *gin.Engine, v auth.Verifier, f FotosPe
 		c.Data(200, http.DetectContentType(dados), dados)
 	})
 }
+
+// A foto da outra pessoa só é lida por quem participa da conversa ou da doação.
+func RegisterConversaParticipanteFotoRoute(router *gin.Engine, v auth.Verifier, f FotosPerfil) {
+	registrarFotoParticipante(router, v, f, "/conversas/:id/participante/foto", func(f FotosPerfil) func(context.Context, string, string) ([]byte, error) {
+		if x, ok := f.(interface {
+			ConsultarParticipante(context.Context, string, string) ([]byte, error)
+		}); ok {
+			return x.ConsultarParticipante
+		}
+		return nil
+	})
+}
+
+func RegisterDoacaoParticipanteFotoRoute(router *gin.Engine, v auth.Verifier, f FotosPerfil) {
+	registrarFotoParticipante(router, v, f, "/doacoes/:id/participante/foto", func(f FotosPerfil) func(context.Context, string, string) ([]byte, error) {
+		if x, ok := f.(interface {
+			ConsultarParticipanteDoacao(context.Context, string, string) ([]byte, error)
+		}); ok {
+			return x.ConsultarParticipanteDoacao
+		}
+		return nil
+	})
+}
+
+func registrarFotoParticipante(router *gin.Engine, v auth.Verifier, f FotosPerfil, rota string,
+	consulta func(FotosPerfil) func(context.Context, string, string) ([]byte, error)) {
+	ProtectedRoutes(router, Authenticate(v)).GET(rota, func(c *gin.Context) {
+		c.Header("Cache-Control", "private, no-store")
+		c.Header("X-Content-Type-Options", "nosniff")
+		identidade, ok := auth.IdentityFromContext(c.Request.Context())
+		if !ok || identidade.UserID == "" {
+			WriteError(c, 401, "UNAUTHENTICATED", "Sessão inválida.", nil)
+			return
+		}
+		if !uuidValido.MatchString(c.Param("id")) || c.Request.URL.RawQuery != "" {
+			WriteError(c, 422, "VALIDATION_ERROR", "Identificador ou parâmetros inválidos.", nil)
+			return
+		}
+		buscar := consulta(f)
+		if buscar == nil {
+			WriteError(c, 503, "SERVICE_UNAVAILABLE", "Armazenamento indisponível.", nil)
+			return
+		}
+		dados, err := buscar(c.Request.Context(), identidade.UserID, c.Param("id"))
+		if errors.Is(err, perfil.ErrContaExcluida) {
+			WriteError(c, 403, "FORBIDDEN", "Conta inativa.", nil)
+			return
+		}
+		if errors.Is(err, perfil.ErrSemFoto) {
+			WriteError(c, 404, "NOT_FOUND", "Foto indisponível.", nil)
+			return
+		}
+		if err != nil {
+			WriteError(c, 503, "SERVICE_UNAVAILABLE", "Não foi possível acessar a foto.", nil)
+			return
+		}
+		c.Data(200, http.DetectContentType(dados), dados)
+	})
+}

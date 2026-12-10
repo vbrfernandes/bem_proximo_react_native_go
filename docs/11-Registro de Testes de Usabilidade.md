@@ -2,7 +2,7 @@
 
 Baseado no [Plano de Testes de Usabilidade](10-Plano%20de%20Testes%20de%20Usabilidade.md). Acompanhamento: [issue #127](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/127).
 
-## Sessão e participantes — TU-01 e TU-02
+## Sessão e participantes
 
 Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e duas personas fictícias: pessoa física e ONG. Os tempos correspondem às gravações; os cliques, ao roteiro assistido.
 
@@ -34,15 +34,15 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 
 | Campo | Registro |
 | --- | --- |
-| Sessão e participante | Sessão assistida com uma participante adulta de 26 anos, em emulador Android. A data de execução, versão/commit do aplicativo, modelo do emulador, perfil da conta e tipo de ambiente (integrado ou simulado) não foram confirmados no registro original; permanecem pendentes de confirmação pelo executor. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236). |
+| Sessão e participante | Sessão assistida com uma participante adulta de 26 anos, em emulador Android. O último teste funcional localizado do mesmo executor (CT-13, PR #305, integrado em 29/11/2026) não registra data da execução, versão testada, modelo, perfil nem ambiente; esses campos não podem ser recuperados por essa referência. Permanecem não confirmados. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236). |
 | Tarefa | Pesquisar no Explorar a publicação de uma ONG e a publicação de uma cesta, e limpar os filtros aplicados. |
 | Conclusão observada | **3/3 tarefas concluídas sem erro:** localizar a publicação da ONG, localizar a publicação da cesta e limpar os filtros, com a lista retornando ao estado original. |
 | Facilidade e clareza | A participante, de 26 anos, achou a navegação didática e fluida. |
 | Dificuldade observada | Nenhuma dificuldade observada nesta sessão. |
-| Tempo e cliques | Tempo informado: **56 segundos**. Contagem parcial informada: **5 toques** (3 de login, 1 para abrir o Explorar e 1 para acessar a barra de pesquisa). Os toques de pesquisa, aplicação e limpeza dos filtros não foram contabilizados; total da tarefa pendente de aferição pela gravação. |
+| Tempo e cliques | Tempo informado: **56 segundos**. Contagem parcial informada: **5 toques** (3 de login, 1 para abrir o Explorar e 1 para acessar a barra de pesquisa). Os toques de pesquisa, aplicação e limpeza dos filtros não foram contabilizados na gravação consultável. **Simulação de referência (não aferida):** a partir dos 5 toques informados, considerar tocar no campo de busca para substituir a primeira consulta (1), abrir Filtros (1), selecionar uma opção (1), aplicar (1), reabrir Filtros (1), tocar em Limpar (1) e aplicar novamente (1): 7 interações adicionais, total estimado de 12 toques de controles, incluindo login. A digitação, eventuais ações de teclado e outras seleções não estão incluídas. A busca é aplicada automaticamente após digitação; Limpar é confirmado por Aplicar filtros. O roteiro é hipotético, baseado no código da release atual, não uma contagem observada na sessão. |
 | Ajuda | Sessão assistida, sem intervenção durante a execução. |
 | Satisfação | **5/5.**  |
-| Situação | **Execução reportada sem falhas; registro pendente de validação.** Faltam os metadados da sessão e a contagem integral de toques. A avaliação não representa uma amostra de múltiplos usuários. |
+| Situação | **PARCIAL — execução reportada sem falhas.** Metadados da sessão e contagem integral observada não confirmados; estimativa separada do resultado observado. A avaliação não representa uma amostra de múltiplos usuários. |
 | Evidência | [Vídeo da sessão TU-04 no emulador Android](evidencias-testes/TU-04-FILTRO-PESQUISA.mp4). |
 
 ## TU-06 — Criação de publicação
@@ -62,6 +62,36 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Satisfação | **4/5.** Fluxo simples e formulário claro, com os campos opcionais bem identificados. A nota foi reduzida porque “Preciso receber” já vem selecionado e foi preciso trocar para “Quero doar”, além de rolar a tela para encontrar os botões de continuar e publicar. |
 | Situação | **Executado com melhoria identificada.** A oferta foi publicada na primeira tentativa, sem ajuda. |
 | Evidência | [Vídeo integral do TU-06](evidencias-testes/tu06-criacao-publicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 1min41s, 3 345 949 bytes. |
+
+## TU-07 — Criação de campanha
+
+Sessão assistida no simulador iPhone 16e (iOS 26.3), com navegação automatizada pelo agente representando a persona e acompanhamento da usuária como observadora. Clareza, dificuldades relatadas e satisfação são feedbacks reais da observadora. Tempos e ações da automação são identificados separadamente; não representam métricas de um participante operando o app.
+
+| Campo | Registro |
+| --- | --- |
+| Ambiente e versão | 10/12/2026; iPhone 16e / iOS 26.3, Expo Go; release `3d4cacb46d2abec3d7a07d196c6dbab77d9153bf`; API Go 8091 e Expo 8082; dados fictícios |
+| Perfil | Persona institucional; conta fictícia Igreja da Boa Vontade, do tipo instituição religiosa. |
+| Tarefa | Criar campanha fictícia para arrecadar alimentos para famílias da comunidade, com período, itens, quantidades e entrega definidos. |
+| Conclusão observada | **1/1 campanha criada e reconsultada.** TESTE TU07 Alimentos solidarios 1012, período 10–20/12/2026, 10 kg de Arroz e 5 kg de Feijao, entrega combinada, sem localização/fotos. O app confirmou Campanha publicada; o backend retornou POST /publicacoes 201. Em Minhas publicações → Ativas, o detalhe reaberto mostrou a campanha Aberta, prazo, itens e quantidades corretos. |
+| Facilidade e clareza | A observadora relatou que os campos e a confirmação estavam claros. |
+| Dificuldade observada | Falha do clipboard da ferramenta inseriu conteúdo alheio à tarefa, corrigido antes do envio. Houve uma tentativa inicial em ação fora da área visível e erro de índice da automação. Não são dificuldades humanas nem defeitos do app. O texto sobre visibilidade para pessoas próximas com Sem localização já consta na #312. |
+| Tempo e cliques | Intervalo observado de **117,143 s**, de 05:15:37.864Z até a confirmação observada em 05:17:35.007Z, incluindo ferramenta e correções. A leitura às 05:17:27.390Z ainda mostrava Publicando. Cliques não aferidos com precisão; não atribuir contagem humana. |
+| Ajuda | Sessão assistida. Agente preencheu e navegou, com observadora acompanhando. |
+| Satisfação | A observadora atribuiu **5/5**. |
+| Situação | **PARCIAL** — criação, confirmação integrada e reconsulta exercitadas no iOS no escopo assistido, com feedback real. Conta usada do tipo instituição religiosa, distinta da ONG prevista no roteiro. |
+| Limitações e encaminhamento | Início e descrição não foram reabertos no editor após a criação; confirmação e detalhe foram conferidos. Sem Android, consulta SQL ou métricas humanas independentes. Vídeo recebeu máscara de privacidade entre 35 e 50 s devido à falha de clipboard, sem corte temporal solicitado. Revisão visual integral da cópia final confirmada pela usuária em 10/12/2026. |
+| Evidência | [Vídeo](./evidencias-testes/tu07-ios-2026-12-10/VIDEOS-FINAIS/tu07-01-criacao-campanha.mp4); [matriz](./evidencias-testes/tu07-ios-2026-12-10/matriz-cenarios.json) e [manifesto](./evidencias-testes/tu07-ios-2026-12-10/manifesto-evidencias.json). Issue #236. |
+
+### Evidências em vídeo — TU-07
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia TU07-01](./evidencias-testes/tu07-ios-2026-12-10/miniaturas/tu07-01.png)](./evidencias-testes/tu07-ios-2026-12-10/VIDEOS-FINAIS/tu07-01-criacao-campanha.mp4) | Criação de campanha, sessão assistida | PARCIAL. [Assistir / baixar MP4](./evidencias-testes/tu07-ios-2026-12-10/VIDEOS-FINAIS/tu07-01-criacao-campanha.mp4) · 152.466667 s · 2069790 bytes |
+
+Cópia final em 720 pixels de largura, 30 fps, sem áudio. Sem cortes temporais solicitados; pausas da ferramenta preservadas. Originais somente locais. Metadados e decodificação integral no manifesto. Revisão visual integral da cópia final confirmada pela usuária em 10/12/2026; imagens complementares e miniatura inspecionadas pelo agente.
+
+Integração: [logs sanitizados](./evidencias-testes/tu07-ios-2026-12-10/logs-api-sanitizados.txt), com POST 201 e GETs de listagem e detalhe 200. Durações do handler não equivalem a latência pura de rede ou banco.
+
 
 ## TU-08 — Gerenciamento de publicações
 
@@ -158,6 +188,61 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 
 | Cenários | Situação |
 | --- | --- |
-| TU-03 — Localização de necessidades | Preparado — pendente de execução. Ver [preparação](tu-03-preparacao.md); acompanhamento na [issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236). |
-| TU-05 — Consulta de detalhes e mapa | Em implementação. |
-| TU-07 — Criação de campanha | Em implementação. |
+| TU-03 — Localização de necessidades | Execução assistida registrada em 10/12/2026 — **PARCIAL**, satisfação 5/5; limitações na seção correspondente. |
+| TU-04 — Pesquisa e filtros | **PARCIAL** — execução reportada, satisfação 5/5; metadados e contagem observada não confirmados. |
+| TU-05 — Consulta de detalhes e mapa | Execução assistida registrada em 10/12/2026 — **PARCIAL**, satisfação 5/5; limitações na seção correspondente. |
+| TU-07 — Criação de campanha | Parcial — sessão assistida no iOS em 10/12/2026, com criação e reconsulta; limitações no registro. |
+
+## TU-03 — Localização de necessidades
+
+Sessão assistida no simulador iPhone 16e (iOS 26.3), com navegação automatizada pelo agente representando a persona e acompanhamento da usuária como observadora. Clareza, dificuldades relatadas e satisfação são feedbacks reais da observadora. Tempos e ações da automação são identificados separadamente; não representam métricas de um participante operando o app.
+
+| Campo | Registro |
+| --- | --- |
+| Ambiente e versão | 10/12/2026; iPhone 16e / iOS 26.3, Expo Go; release `3d4cacb46d2abec3d7a07d196c6dbab77d9153bf`; API Go 8091 e Expo 8082; dados fictícios |
+| Perfil | Pessoa física doadora; conta fictícia fornecida pela usuária. Login fora da gravação; credenciais omitidas. |
+| Tarefa | Partindo da tela Início autenticada, encontrar uma necessidade relacionada a arroz para doar. |
+| Conclusão observada | **1/1 jornada de localização concluída.** A pesquisa por arroz retornou 3 oportunidades; Pedidos reduziu para 2. O detalhe de Preciso de arroz abriu com categoria Alimentos, situação Aberto, urgência Urgente, 1 un. e local Estoril, Bh, MG. |
+| Facilidade e clareza | Feedback positivo informado pela observadora após acompanhar e revisar os vídeos. |
+| Dificuldade observada | Nenhum desvio de navegação foi observado na jornada gravada. Após o clique no resultado, uma leitura ainda mostrou a lista e a seguinte confirmou o detalhe. Sem novo defeito confirmado. |
+| Tempo e cliques | Intervalo observado de **77,674 s**, de 13:00:20.203Z a 13:01:37.877Z. **4 comandos de clique e 1 entrada de texto**, além das leituras de estado. Inclui ferramenta e pausas; não equivale a tempo e toques humanos. |
+| Ajuda | Sessão assistida, com navegação conduzida pelo agente. Não foi aferida descoberta independente por participante humano. |
+| Satisfação | A observadora atribuiu **5/5**, em resposta real nesta conversa. |
+| Situação | **PARCIAL** — objetivo de localização exercitado no iOS no escopo assistido. A condição original de participante diferente de quem preparou o teste não foi exercitada de forma independente. |
+| Limitações e encaminhamento | Usada publicação fictícia já existente, sem executar SQL. As oito publicações da preparação #341 não foram verificadas neste ambiente. O tempo inclui automação. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação. |
+| Evidência | [Vídeo](./evidencias-testes/tu03-ios-2026-12-10/VIDEOS-FINAIS/tu03-01-localizacao-necessidade.mp4); [matriz](./evidencias-testes/tu03-ios-2026-12-10/matriz-cenarios.json) e [manifesto](./evidencias-testes/tu03-ios-2026-12-10/manifesto-evidencias.json). Issue #236. |
+
+##### Evidências em vídeo
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia TU03-01](./evidencias-testes/tu03-ios-2026-12-10/miniaturas/tu03-01.png)](./evidencias-testes/tu03-ios-2026-12-10/VIDEOS-FINAIS/tu03-01-localizacao-necessidade.mp4) | Localização de necessidades, sessão assistida | PARCIAL. [Assistir / baixar MP4](./evidencias-testes/tu03-ios-2026-12-10/VIDEOS-FINAIS/tu03-01-localizacao-necessidade.mp4) · 70.766667 s · 884951 bytes |
+
+Cópia final em 720 pixels de largura, 30 fps, sem áudio. Sem cortes temporais solicitados; pausas da ferramenta preservadas. Originais somente locais. Metadados e decodificação integral no manifesto. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
+
+## TU-05 — Consulta de detalhes e mapa
+
+Sessão assistida no simulador iPhone 16e (iOS 26.3), com navegação automatizada pelo agente representando a persona e acompanhamento da usuária como observadora. Clareza, dificuldades relatadas e satisfação são feedbacks reais da observadora. Tempos e ações da automação são identificados separadamente; não representam métricas de um participante operando o app.
+
+| Campo | Registro |
+| --- | --- |
+| Ambiente e versão | 10/12/2026; iPhone 16e / iOS 26.3, Expo Go; release `3d4cacb46d2abec3d7a07d196c6dbab77d9153bf`; API Go 8091 e Expo 8082; dados fictícios |
+| Perfil | Consulta com conta institucional fictícia Igreja da Boa Vontade. O perfil público visitado pertence à mesma conta. |
+| Tarefa | Consultar uma publicação, descobrir sua localização e consultar o perfil público da instituição responsável. |
+| Conclusão observada | **3/3 operações concluídas no escopo assistido:** detalhes de Arroz e feijão para as cestas da semana; perfil público de Igreja da Boa Vontade; ponto da publicação no mapa. Detalhe e cartão mostraram Cidade Nova, Belo Horizonte, MG. O cartão do marcador abriu novamente o detalhe. |
+| Facilidade e clareza | A observadora relatou que acompanhou tudo, achou o fluxo bem claro e conseguiu compreender todos os pontos. |
+| Dificuldade observada | A tentativa inicial com Roupas de inverno mostrou publicação de pessoa física, sem perfil institucional; a massa foi trocada e a tentativa foi preservada. Um índice de controle da automação ficou inválido e foi recuperado por nova leitura. Não foram identificados como erro humano ou defeito do app. |
+| Tempo e cliques | Intervalo observado de **478,723 s**, de 12:22:22.761Z a 12:30:21.484Z, incluindo ferramenta, pausas e troca da massa. Cliques não aferidos com precisão; não atribuir contagem humana. |
+| Ajuda | Sessão assistida. Navegação e escolha da massa conduzidas pelo agente, com acompanhamento da observadora. |
+| Satisfação | A observadora atribuiu **5/5**. |
+| Situação | **PARCIAL** — detalhes, perfil e mapa exercitados no iOS no escopo assistido; feedback real registrado. Limitações de conta e método preservadas. |
+| Limitações e encaminhamento | Foi visitado o próprio perfil institucional, sem verificar outra conta. Massa diferente da preparação da #366, consultada antes do teste. Não houve SQL de preparação. Sem medição humana independente. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação. |
+| Evidência | [Vídeo](./evidencias-testes/tu05-ios-2026-12-10/VIDEOS-FINAIS/tu05-01-detalhes-mapa-perfil.mp4); [matriz](./evidencias-testes/tu05-ios-2026-12-10/matriz-cenarios.json) e [manifesto](./evidencias-testes/tu05-ios-2026-12-10/manifesto-evidencias.json). Issue #236. |
+
+##### Evidências em vídeo
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia TU05-01](./evidencias-testes/tu05-ios-2026-12-10/miniaturas/tu05-01.png)](./evidencias-testes/tu05-ios-2026-12-10/VIDEOS-FINAIS/tu05-01-detalhes-mapa-perfil.mp4) | Consulta de detalhes e mapa, sessão assistida | PARCIAL. [Assistir / baixar MP4](./evidencias-testes/tu05-ios-2026-12-10/VIDEOS-FINAIS/tu05-01-detalhes-mapa-perfil.mp4) · 515.8 s · 5373660 bytes |
+
+Cópia final em 720 pixels de largura, 30 fps, sem áudio. Sem cortes temporais solicitados; pausas da ferramenta preservadas. Originais somente locais. Metadados e decodificação integral no manifesto. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.

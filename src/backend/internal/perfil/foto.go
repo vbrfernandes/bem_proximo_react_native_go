@@ -44,6 +44,66 @@ func (f Fotos) ConsultarInstituicao(ctx context.Context, id string) ([]byte, err
 	return f.Storage.Baixar(ctx, caminho)
 }
 
+// verificarSolicitanteFoto bloqueia contas sem acesso antes de consultar o vínculo.
+func (f Fotos) verificarSolicitanteFoto(ctx context.Context, id string) error {
+	var ativa bool
+	err := f.Repo.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM public.usuario WHERE id=$1::uuid AND status='ATIVA')`, id).Scan(&ativa)
+	if err != nil {
+		return err
+	}
+	if !ativa {
+		return ErrContaExcluida
+	}
+	return nil
+}
+
+// ConsultarParticipante devolve a foto da outra pessoa de uma conversa da qual
+// o solicitante participa. Perfis pessoais continuam privados fora da conversa.
+func (f Fotos) ConsultarParticipante(ctx context.Context, solicitante, conversaID string) ([]byte, error) {
+	if err := f.verificarSolicitanteFoto(ctx, solicitante); err != nil {
+		return nil, err
+	}
+	var caminho string
+	err := f.Repo.pool.QueryRow(ctx, `SELECT pf.caminho
+        FROM public.conversa_participante eu
+        JOIN public.usuario solicitante ON solicitante.id=eu.usuario_id AND solicitante.status='ATIVA'
+        JOIN public.conversa_participante outro
+          ON outro.conversa_id=eu.conversa_id AND outro.usuario_id<>eu.usuario_id
+        JOIN public.usuario u ON u.id=outro.usuario_id AND u.status='ATIVA'
+        JOIN public.perfil_foto pf ON pf.usuario_id=u.id
+        WHERE eu.conversa_id=$1::uuid AND eu.usuario_id=$2::uuid`, conversaID, solicitante).Scan(&caminho)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrSemFoto
+	}
+	if err != nil {
+		return nil, err
+	}
+	return f.Storage.Baixar(ctx, caminho)
+}
+
+// ConsultarParticipanteDoacao devolve a foto da outra pessoa de uma doação da
+// qual o solicitante é doador ou donatário.
+func (f Fotos) ConsultarParticipanteDoacao(ctx context.Context, solicitante, doacaoID string) ([]byte, error) {
+	if err := f.verificarSolicitanteFoto(ctx, solicitante); err != nil {
+		return nil, err
+	}
+	var caminho string
+	err := f.Repo.pool.QueryRow(ctx, `SELECT pf.caminho
+        FROM public.doacao d
+        JOIN public.usuario solicitante ON solicitante.id=$2::uuid AND solicitante.status='ATIVA'
+        JOIN public.usuario u ON u.id = CASE WHEN d.doador_id=$2::uuid THEN d.donatario_id ELSE d.doador_id END
+          AND u.status='ATIVA'
+        JOIN public.perfil_foto pf ON pf.usuario_id=u.id
+        WHERE d.id=$1::uuid AND (d.doador_id=$2::uuid OR d.donatario_id=$2::uuid)`, doacaoID, solicitante).Scan(&caminho)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrSemFoto
+	}
+	if err != nil {
+		return nil, err
+	}
+	return f.Storage.Baixar(ctx, caminho)
+}
+
 func (f Fotos) Alterar(ctx context.Context, id string, dados []byte, ext string) (*string, error) {
 	pool := f.Repo.pool
 	var caminho string

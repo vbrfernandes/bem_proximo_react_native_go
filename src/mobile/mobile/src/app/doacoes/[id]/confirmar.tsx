@@ -126,7 +126,7 @@ export default function ConfirmarDoacaoScreen() {
         <>
           <View style={styles.cartao}>
             <View style={styles.linha}>
-              <Avatar tamanho={40} />
+              <Avatar tamanho={40} caminho={`/doacoes/${doacao.id}/participante/foto`} versao={doacao.participanteFoto} />
               <View style={styles.identificacao}>
                 <Text style={estilosFeedback.rotulo}>{doacao.titulo}</Text>
                 <Text style={estilosFeedback.ajuda}>

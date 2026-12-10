@@ -91,7 +91,7 @@ function FormularioAvaliacaoInstituicao() {
       ) : (
         <>
           <View style={styles.participante}>
-            <Avatar tamanho={54} />
+            <Avatar tamanho={54} caminho={`/instituicoes/${encodeURIComponent(perfil.id)}/foto`} versao={perfil.foto_perfil} />
             <View style={styles.identificacao}>
               <Text style={styles.nome}>{perfil.nome}</Text>
               <Text style={estilosFeedback.ajuda}>{[rotuloTipoInstituicao(perfil.tipo), perfil.localidade].filter(Boolean).join(' · ')}</Text>

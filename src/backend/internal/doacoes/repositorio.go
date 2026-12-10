@@ -32,6 +32,8 @@ type Participante struct {
 	ID    string `json:"id"`
 	Nome  string `json:"nome"`
 	Papel string `json:"papel"`
+	// Versão da foto de perfil; nulo sem foto ou com conta excluída.
+	FotoPerfil *string `json:"foto_perfil"`
 }
 type Doacao struct {
 	FotoCapaID    *string        `json:"foto_capa_id"`
@@ -199,14 +201,14 @@ func buscar(ctx context.Context, tx pgx.Tx, u, id string) (Doacao, error) {
 		return d, e
 	}
 	d.Participantes = []Participante{}
-	rows, e = tx.Query(ctx, `SELECT u.id::text,CASE WHEN u.status='EXCLUIDA' THEN 'Conta excluída' ELSE COALESCE(cj.nome_fantasia,cf.nome_completo,'Usuário') END,CASE WHEN u.id=$1::uuid THEN 'Doadora' ELSE 'Donatária' END FROM public.usuario u LEFT JOIN public.usuario_cpf cf ON cf.usuario_id=u.id LEFT JOIN public.usuario_cnpj cj ON cj.usuario_id=u.id WHERE u.id IN ($1::uuid,$2::uuid) ORDER BY u.id`, d.DoadorID, d.DonatarioID)
+	rows, e = tx.Query(ctx, `SELECT u.id::text,CASE WHEN u.status='EXCLUIDA' THEN 'Conta excluída' ELSE COALESCE(cj.nome_fantasia,cf.nome_completo,'Usuário') END,CASE WHEN u.id=$1::uuid THEN 'Doadora' ELSE 'Donatária' END,(SELECT split_part(pf.caminho,'/',2) FROM public.perfil_foto pf WHERE pf.usuario_id=u.id AND u.status='ATIVA') FROM public.usuario u LEFT JOIN public.usuario_cpf cf ON cf.usuario_id=u.id LEFT JOIN public.usuario_cnpj cj ON cj.usuario_id=u.id WHERE u.id IN ($1::uuid,$2::uuid) ORDER BY u.id`, d.DoadorID, d.DonatarioID)
 	if e != nil {
 		return d, e
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var p Participante
-		if e = rows.Scan(&p.ID, &p.Nome, &p.Papel); e != nil {
+		if e = rows.Scan(&p.ID, &p.Nome, &p.Papel, &p.FotoPerfil); e != nil {
 			return d, e
 		}
 		d.Participantes = append(d.Participantes, p)

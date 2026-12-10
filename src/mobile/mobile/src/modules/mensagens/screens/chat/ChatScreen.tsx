@@ -287,7 +287,7 @@ function ConversaScreen({ id }: { id?: string }) {
         {/* Identidade da contraparte e ações da conversa */}
         <View style={styles.cabecalho}>
 
-          <Avatar tamanho={40} />
+          <Avatar tamanho={40} caminho={`/conversas/${conversa.id}/participante/foto`} versao={conversa.participante.foto_perfil} />
           <View style={styles.participante}>
             <Text style={styles.nome} numberOfLines={1} accessibilityRole="header">
               {conversa.participante.nome}

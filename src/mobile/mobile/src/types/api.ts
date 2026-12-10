@@ -190,6 +190,8 @@ export interface ParticipanteConversa {
   usuario_id: string;
   nome: string;
   perfil_verificado: boolean;
+  /** Versão da foto de perfil; nulo quando a pessoa não tem foto. */
+  foto_perfil?: string | null;
 }
 
 /** Publicação à qual a conversa está vinculada (`conversa.publicacao_id`). */

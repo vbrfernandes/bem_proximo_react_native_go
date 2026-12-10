@@ -44,6 +44,45 @@ func (f Fotos) ConsultarInstituicao(ctx context.Context, id string) ([]byte, err
 	return f.Storage.Baixar(ctx, caminho)
 }
 
+// ConsultarParticipante devolve a foto da outra pessoa de uma conversa da qual
+// o solicitante participa. Perfis pessoais continuam privados fora da conversa.
+func (f Fotos) ConsultarParticipante(ctx context.Context, solicitante, conversaID string) ([]byte, error) {
+	var caminho string
+	err := f.Repo.pool.QueryRow(ctx, `SELECT pf.caminho
+        FROM public.conversa_participante eu
+        JOIN public.conversa_participante outro
+          ON outro.conversa_id=eu.conversa_id AND outro.usuario_id<>eu.usuario_id
+        JOIN public.usuario u ON u.id=outro.usuario_id AND u.status='ATIVA'
+        JOIN public.perfil_foto pf ON pf.usuario_id=u.id
+        WHERE eu.conversa_id=$1::uuid AND eu.usuario_id=$2::uuid`, conversaID, solicitante).Scan(&caminho)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrSemFoto
+	}
+	if err != nil {
+		return nil, err
+	}
+	return f.Storage.Baixar(ctx, caminho)
+}
+
+// ConsultarParticipanteDoacao devolve a foto da outra pessoa de uma doação da
+// qual o solicitante é doador ou donatário.
+func (f Fotos) ConsultarParticipanteDoacao(ctx context.Context, solicitante, doacaoID string) ([]byte, error) {
+	var caminho string
+	err := f.Repo.pool.QueryRow(ctx, `SELECT pf.caminho
+        FROM public.doacao d
+        JOIN public.usuario u ON u.id = CASE WHEN d.doador_id=$2::uuid THEN d.donatario_id ELSE d.doador_id END
+          AND u.status='ATIVA'
+        JOIN public.perfil_foto pf ON pf.usuario_id=u.id
+        WHERE d.id=$1::uuid AND (d.doador_id=$2::uuid OR d.donatario_id=$2::uuid)`, doacaoID, solicitante).Scan(&caminho)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrSemFoto
+	}
+	if err != nil {
+		return nil, err
+	}
+	return f.Storage.Baixar(ctx, caminho)
+}
+
 func (f Fotos) Alterar(ctx context.Context, id string, dados []byte, ext string) (*string, error) {
 	pool := f.Repo.pool
 	var caminho string

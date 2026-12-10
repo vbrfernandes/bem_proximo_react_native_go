@@ -31,7 +31,7 @@ export type Doacao = {
   iniciada_em: string;
   concluida_em: string | null;
   itens: ItemDoacao[];
-  participantes: { id: string; nome: string; papel: string }[];
+  participantes: { id: string; nome: string; papel: string; foto_perfil?: string | null }[];
 };
 export type ContextoDoacao = {
   publicacao_id: string;
@@ -192,6 +192,7 @@ export function resumoDoacao(d: Doacao, usuario?: string) {
     situacao: d.status,
     direcao: d.doador_id === usuario ? "realizada" : "recebida",
     participante: d.participantes.find((p) => p.id !== usuario)?.nome ?? "",
+    participanteFoto: d.participantes.find((p) => p.id !== usuario)?.foto_perfil ?? null,
     quantidade: d.itens
       .map((i) => `${i.quantidade} ${i.unidade} de ${i.nome}`)
       .join(" · "),

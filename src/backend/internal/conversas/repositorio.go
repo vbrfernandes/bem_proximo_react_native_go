@@ -82,6 +82,8 @@ SELECT c.id::text, c.criada_em,
        CASE WHEN uo.status = 'EXCLUIDA' THEN 'Conta excluída'
             ELSE COALESCE(cj.nome_fantasia, cf.nome_completo, 'Usuário') END,
        (i.usuario_cnpj_id IS NOT NULL),
+       (SELECT split_part(pf.caminho, '/', 2) FROM public.perfil_foto pf
+         WHERE pf.usuario_id = outro.usuario_id AND uo.status = 'ATIVA'),
        um.id::text, um.usuario_remetente_id::text, um.conteudo, um.enviada_em, um.lida,
        (SELECT COUNT(*)::int FROM public.mensagem m
          WHERE m.conversa_id = c.id AND m.usuario_remetente_id <> $1::uuid AND NOT m.lida)
@@ -119,6 +121,7 @@ func lerConversa(l linha) (Conversa, error) {
 		&c.ID, &c.CriadaEm,
 		&c.Publicacao.ID, &c.Publicacao.Titulo, &c.Publicacao.Local,
 		&c.Participante.UsuarioID, &c.Participante.Nome, &c.Participante.PerfilVerificado,
+		&c.Participante.FotoPerfil,
 		&msgID, &msgRemetente, &msgConteudo, &msgEnviada, &msgLida,
 		&c.NaoLidas,
 	)

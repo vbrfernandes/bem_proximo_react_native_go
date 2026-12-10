@@ -3328,7 +3328,7 @@ Fila de arquivos de perfil a remover do Storage. O trigger `perfil_foto_descarta
 
 ### Acesso às estruturas da Etapa 4
 
-As novas tabelas (incluindo as de fotos e as filas de limpeza) usam RLS e não permitem acesso direto por `anon` ou `authenticated`; as funções de trigger também têm execução revogada desses papéis. Doações, itens de doação, avaliações e denúncias também têm acesso direto revogado; as operações passam pela API autenticada.
+As novas tabelas (incluindo as de fotos e as filas de limpeza) usam RLS e não permitem acesso direto por `anon` ou `authenticated`; as funções de trigger com revogação explícita também têm execução direta revogada dos papéis indicados nas respectivas migrations. A função `public.impedir_doacao_fotos_pendentes()` é uma exceção à afirmação geral: a migration `20261205210000_fotos_recuperacao.sql` não inclui `REVOKE EXECUTE` explícito para `PUBLIC`, `anon` e `authenticated`; suas permissões efetivas dependem dos privilégios padrão e não foram aferidas aqui. Doações, itens de doação, avaliações e denúncias também têm acesso direto revogado; as operações passam pela API autenticada.
 
 ---
 

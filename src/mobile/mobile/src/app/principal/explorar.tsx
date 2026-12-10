@@ -393,7 +393,8 @@ function ConsultaExplorar({ proximidadeInicial, filtrosAbertosInicialmente }: {
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => {
-                      if (preferencias.usar_localizacao) void obterPosicao();
+                      if (preferencias.usar_localizacao)
+                        void obterPosicao({ pedirAjustes: true });
                       else router.push("/autenticacao/permissao-localizacao");
                     }}
                   >

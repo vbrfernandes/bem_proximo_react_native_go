@@ -1,0 +1,23 @@
+[
+  {
+    "tipo": "NECESSIDADE",
+    "id": "a6bfe144-c6f7-4bd7-9b3d-6c18501cf880",
+    "titulo": "CT28 UI - Necessidade",
+    "http": 201,
+    "status": "ATIVA"
+  },
+  {
+    "tipo": "OFERTA",
+    "id": "97840b96-0d1a-442d-91bf-4a6be80eb797",
+    "titulo": "CT28 UI - Oferta",
+    "http": 201,
+    "status": "ATIVA"
+  },
+  {
+    "tipo": "CAMPANHA",
+    "id": "35ee9b7b-e8b9-4f10-9f30-90c9a8dce1ed",
+    "titulo": "CT28 UI - Campanha",
+    "http": 201,
+    "status": "ATIVA"
+  }
+]

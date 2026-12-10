@@ -1,0 +1,74 @@
+{
+  "data_local": "2026-12-10T14:03:48.982127-03:00",
+  "relogio": "time.monotonic_ns",
+  "registros": [
+    {
+      "id": "filtro-m305m-complemento-20261210",
+      "cenario": "filtro",
+      "dispositivo": "m305m",
+      "repeticao": 3,
+      "estado_inicial": "Ofertas selecionado; busca vazia",
+      "acao_inicio_ns": 74830040766300,
+      "acao_retorno_ns": 74830627323900,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-antes.png",
+        "inicio_ns": 74829160355800,
+        "fim_ns": 74830039421600,
+        "bytes": 327580
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-01.png",
+          "inicio_ns": 74830627342600,
+          "fim_ns": 74831448443700,
+          "bytes": 177220
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-02.png",
+          "inicio_ns": 74831449261800,
+          "fim_ns": 74832264749900,
+          "bytes": 177220
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-03.png",
+          "inicio_ns": 74832265512700,
+          "fim_ns": 74833105240600,
+          "bytes": 250666
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-04.png",
+          "inicio_ns": 74833124298800,
+          "fim_ns": 74833967822700,
+          "bytes": 250666
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-05.png",
+          "inicio_ns": 74835621822100,
+          "fim_ns": 74836562410800,
+          "bytes": 250666
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-06.png",
+          "inicio_ns": 74836626380000,
+          "fim_ns": 74837494007000,
+          "bytes": 250666
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-07.png",
+          "inicio_ns": 74837498307500,
+          "fim_ns": 74838349079300,
+          "bytes": 250666
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-08.png",
+          "inicio_ns": 74838353634900,
+          "fim_ns": 74839244179700,
+          "bytes": 250666
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-08.png",
+      "limite_superior_s": 9.2034134
+    }
+  ]
+}

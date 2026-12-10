@@ -1,0 +1,222 @@
+{
+  "data_local": "2026-12-09T20:05:14.706163-03:00",
+  "cenario": "prova ampliada detalhes CT32",
+  "dispositivo": "SM-S908E",
+  "relogio": "time.monotonic_ns",
+  "acao_inicio_ns": 10108876269800,
+  "acao_retorno_ns": 10108972398600,
+  "acao_codigo": 0,
+  "capturas": [
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-01.png",
+      "inicio_ns": 10108972402200,
+      "fim_ns": 10109640357900,
+      "retorno": 0,
+      "bytes": 282048
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-02.png",
+      "inicio_ns": 10109641205200,
+      "fim_ns": 10110160101700,
+      "retorno": 0,
+      "bytes": 97361
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-03.png",
+      "inicio_ns": 10110160744300,
+      "fim_ns": 10110709173300,
+      "retorno": 0,
+      "bytes": 94792
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-04.png",
+      "inicio_ns": 10110709742000,
+      "fim_ns": 10111251255500,
+      "retorno": 0,
+      "bytes": 189626
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-05.png",
+      "inicio_ns": 10111252133500,
+      "fim_ns": 10111839749800,
+      "retorno": 0,
+      "bytes": 189626
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-06.png",
+      "inicio_ns": 10111840801500,
+      "fim_ns": 10112439397100,
+      "retorno": 0,
+      "bytes": 189626
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-07.png",
+      "inicio_ns": 10112453247300,
+      "fim_ns": 10113054502500,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-08.png",
+      "inicio_ns": 10113055415700,
+      "fim_ns": 10113942958700,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-09.png",
+      "inicio_ns": 10113944249900,
+      "fim_ns": 10114620338000,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-10.png",
+      "inicio_ns": 10114621704500,
+      "fim_ns": 10115210698700,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-11.png",
+      "inicio_ns": 10115211536600,
+      "fim_ns": 10115812330000,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-12.png",
+      "inicio_ns": 10115812880600,
+      "fim_ns": 10116391861900,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-13.png",
+      "inicio_ns": 10116394834500,
+      "fim_ns": 10116969671700,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-14.png",
+      "inicio_ns": 10116970324700,
+      "fim_ns": 10117574781300,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-15.png",
+      "inicio_ns": 10117575418900,
+      "fim_ns": 10118177313800,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-16.png",
+      "inicio_ns": 10118178099000,
+      "fim_ns": 10118754582500,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-17.png",
+      "inicio_ns": 10118756427900,
+      "fim_ns": 10119384488100,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-18.png",
+      "inicio_ns": 10119385088300,
+      "fim_ns": 10119990654200,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-19.png",
+      "inicio_ns": 10119991390900,
+      "fim_ns": 10120573474400,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-20.png",
+      "inicio_ns": 10120574168600,
+      "fim_ns": 10121177166700,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-21.png",
+      "inicio_ns": 10121178271200,
+      "fim_ns": 10121750889000,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-22.png",
+      "inicio_ns": 10121751449100,
+      "fim_ns": 10122373628000,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-23.png",
+      "inicio_ns": 10122374282900,
+      "fim_ns": 10122960804800,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-24.png",
+      "inicio_ns": 10122961626100,
+      "fim_ns": 10123536612000,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-25.png",
+      "inicio_ns": 10123537732600,
+      "fim_ns": 10124101400100,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-26.png",
+      "inicio_ns": 10124101973900,
+      "fim_ns": 10124695923600,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-27.png",
+      "inicio_ns": 10124696490900,
+      "fim_ns": 10125281435600,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-28.png",
+      "inicio_ns": 10125282078200,
+      "fim_ns": 10125870428600,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-29.png",
+      "inicio_ns": 10125872616200,
+      "fim_ns": 10126478439000,
+      "retorno": 0,
+      "bytes": 189893
+    },
+    {
+      "arquivo": "screenshots/instrumentacao-prova-ampliada/captura-30.png",
+      "inicio_ns": 10126479122000,
+      "fim_ns": 10127066644700,
+      "retorno": 0,
+      "bytes": 189893
+    }
+  ],
+  "resultado": "aguardando inspeção visual"
+}

@@ -1,0 +1,835 @@
+# Inventário de evidências da issue #338
+
+Arquivos: 477. Inclui evidências, diagnósticos e derivados; nada foi excluído.
+
+## Categorias (quantidade e bytes)
+Capturas das provas: 38 arquivo(s), 6650259 bytes
+Capturas instrumentadas e mosaicos: 317 arquivo(s), 104743356 bytes
+Matriz, CSV, manifesto e inventário: 4 arquivo(s), 235377 bytes
+Miniaturas: 16 arquivo(s), 1004177 bytes
+Outras capturas e diagnósticos: 80 arquivo(s), 29816528 bytes
+Registros e logs de instrumentação: 6 arquivo(s), 84427 bytes
+Vídeos: 16 arquivo(s), 87965655 bytes
+
+## Conteúdo idêntico: 41 grupos SHA-256
+Capturas idênticas podem representar momentos distintos e permanecem vinculadas a seus horários.
+
+SHA-256 00d465aff433af67be678d18d708b91a10f64bc0494b4dfe055fda3adf0830d9:
+  screenshots/instrumentacao-intervalos/filtro-s908e-1-07.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-1-08.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-2-02.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-2-03.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-2-04.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-2-05.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-2-06.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-2-07.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-2-08.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-2-antes.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-3-03.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-3-04.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-3-05.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-3-06.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-3-07.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-3-08.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-3-antes.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-1-antes.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-2-antes.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-3-antes.png
+SHA-256 0211d7f4f04be89382c8969bf20f6d7aaa04f8421d4fa4924f54be909e5c8497:
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-1-01.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-2-01.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-3-01.png
+SHA-256 02287a5f88140d6214776f751d7b1b0f6686848241ff02b8a4a3d0d65ec2e4a3:
+  screenshots/instrumentacao-explorar-m305m.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-1-01.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-1-antes.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-2-01.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-2-antes.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-3-antes.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-antes.png
+SHA-256 03468a0f175ffd35c92d114f76921166d833dd9bcddc9771bd9dab9a692aea34:
+  screenshots/restaurar-preferencia-antes.png
+  screenshots/restaurar-preferencia-final.png
+SHA-256 054ff8967669e5154d5d23ab9316160e24c9c0889c69a274814fb86530a2a323:
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-2-03.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-2-04.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-2-05.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-3-03.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-3-04.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-3-05.png
+SHA-256 14048d3d70b3567309b5c0b942a256209a7265de3554095b3d16d924662dd72b:
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-1-05.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-1-06.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-1-07.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-1-08.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-2-06.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-2-07.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-2-08.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-3-06.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-3-07.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-3-08.png
+SHA-256 1686a161ba6cc01ae1487e47aa3c6d04c54380c7ebfd10e3dccbcfdff68620ba:
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-02.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-04.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-05.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-07.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-04.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-06.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-03.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-05.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-06.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-08.png
+SHA-256 16a6d3a8153a43ecf133738a9a40590e7b0cc96b4a0599578bd2bc9dfa926cc8:
+  screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-01.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-02.png
+SHA-256 1ba15a2bcc617df03c8a4820082989e3d35a187b7e2b8691d88602b7743d5a0b:
+  screenshots/instrumentacao-prova-ampliada/captura-07.png
+  screenshots/instrumentacao-prova-ampliada/captura-08.png
+  screenshots/instrumentacao-prova-ampliada/captura-09.png
+  screenshots/instrumentacao-prova-ampliada/captura-10.png
+  screenshots/instrumentacao-prova-ampliada/captura-11.png
+  screenshots/instrumentacao-prova-ampliada/captura-12.png
+  screenshots/instrumentacao-prova-ampliada/captura-13.png
+  screenshots/instrumentacao-prova-ampliada/captura-14.png
+  screenshots/instrumentacao-prova-ampliada/captura-15.png
+  screenshots/instrumentacao-prova-ampliada/captura-16.png
+  screenshots/instrumentacao-prova-ampliada/captura-17.png
+  screenshots/instrumentacao-prova-ampliada/captura-18.png
+  screenshots/instrumentacao-prova-ampliada/captura-19.png
+  screenshots/instrumentacao-prova-ampliada/captura-20.png
+  screenshots/instrumentacao-prova-ampliada/captura-21.png
+  screenshots/instrumentacao-prova-ampliada/captura-22.png
+  screenshots/instrumentacao-prova-ampliada/captura-23.png
+  screenshots/instrumentacao-prova-ampliada/captura-24.png
+  screenshots/instrumentacao-prova-ampliada/captura-25.png
+  screenshots/instrumentacao-prova-ampliada/captura-26.png
+  screenshots/instrumentacao-prova-ampliada/captura-27.png
+  screenshots/instrumentacao-prova-ampliada/captura-28.png
+  screenshots/instrumentacao-prova-ampliada/captura-29.png
+  screenshots/instrumentacao-prova-ampliada/captura-30.png
+SHA-256 1ff0fb40967a7821ea5967abd9d5b8b6301a0edaf4f47b5eb6f28449df6518ed:
+  screenshots/instrumentacao-intervalos/mapa-m305m-2-antes.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-3-antes.png
+SHA-256 23c20b7eb48532d1bf071089733149a242a4b56eaaf8ecdc0b71c487013575f3:
+  screenshots/instrumentacao-prova/prova-detalhes-s908e-posterior.png
+  screenshots/instrumentacao-prova-ampliada/captura-04.png
+  screenshots/instrumentacao-prova-ampliada/captura-05.png
+  screenshots/instrumentacao-prova-ampliada/captura-06.png
+SHA-256 242482fe08ebf09c89a3d77756210639b6edec0557e329d5b7bf6cbac2d715f9:
+  screenshots/ct35-investigacao-mapa-estado-m305m.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-1-03.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-1-04.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-1-05.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-1-06.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-1-07.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-1-08.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-2-03.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-2-04.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-2-05.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-2-06.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-2-07.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-2-08.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-3-03.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-3-04.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-3-05.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-3-06.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-3-07.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-3-08.png
+SHA-256 3686cbe69c1c44df8eb5f5e3937e986ecad1b434dc3308e85e9fa3d7d060f7fb:
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-2-02.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-3-02.png
+SHA-256 3719b6353004c5160b77062d47bffd76f7930b2fcd57ca241540a5b77df7d340:
+  screenshots/instrumentacao-intervalos/detalhes-s908e-1-antes.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-2-antes.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-3-antes.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-1-antes.png
+SHA-256 3a1af38783a517f2a305719d67dd8ccc30cfea5cdf3f24a823e5b0659c67a5aa:
+  screenshots/instrumentacao-intervalos/mapa-m305m-1-02.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-3-02.png
+SHA-256 3d2a9098ec733ac0e98559c59912696b60ebd2a19ca781733a7f4e96b3bab467:
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-folha.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-folha.png
+SHA-256 43a76e35046a340eb56c3a43df709ccd24efe37b05b9d659478a1b6dd7433748:
+  screenshots/instrumentacao-intervalos/antes-mapa-s908e.png
+  screenshots/instrumentacao-intervalos/resultados-filtro-s908e.png
+SHA-256 44e787f64a53725ca57f11e3a02895204914847a8f02c222354deda739907e9d:
+  screenshots/ct35-marcador-video-40.png
+  screenshots/ct35-marcador-video-50.png
+SHA-256 487d46f3312831f292f3a621e00351ac475d13bf9e09948090317d0ce465afed:
+  screenshots/ct35-marcador-video-54.png
+  screenshots/ct35-marcador-video-56.png
+SHA-256 56e7603eaf16645e0f91a04151b10967d94cfc8b892504dfe53abd71abcaa8ae:
+  screenshots/instrumentacao-intervalos/mapa-s908e-1-03.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-1-04.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-1-05.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-1-06.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-1-07.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-1-08.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-2-03.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-2-04.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-2-05.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-2-06.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-2-07.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-2-08.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-3-03.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-3-04.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-3-05.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-3-06.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-3-07.png
+  screenshots/instrumentacao-intervalos/mapa-s908e-3-08.png
+SHA-256 583efdacc05225c4f62cb5a5974892b02741514ea8dd8963822bb3a0f9154c61:
+  screenshots/mapa-massa-conclusao-opcoes.png
+  screenshots/mapa-massa-envio-final.png
+SHA-256 5c24398f7bc2c3e75d2c58177b3df416662a76330aee5ac87c8c0d3bdc281ab7:
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-1-01.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-2-01.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-3-01.png
+SHA-256 6f1997a6eb3c486641cb02853ac3db05ceb07e27c7c887af0aceffceffd22a08:
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-03.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-06.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-08.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-02.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-03.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-05.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-07.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-08.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-02.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-04.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-07.png
+SHA-256 7fdc7e4e0f584b718a357673e37ed7041be53f5f91437ab44bc8c5e9a772b466:
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-1-antes.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-2-antes.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-3-antes.png
+SHA-256 802b8581d852e7e571d5dce584f57ca178394da00f4fb12af44961253ffa0def:
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-02.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-02.png
+SHA-256 82c06befb84db41b9ed7ce51d89999f2c2a71f85e09358de5e9433a52b2966d9:
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-02.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-03.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-04.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-05.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-06.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-07.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-08.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-02.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-03.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-04.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-05.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-06.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-07.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-08.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-antes.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-3-03.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-3-04.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-3-05.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-3-06.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-3-07.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-3-08.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-3-antes.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-04.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-05.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-06.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-07.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-08.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-antes.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-03.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-04.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-05.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-06.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-07.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-08.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-03.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-04.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-05.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-06.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-07.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-08.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-1-antes.png
+SHA-256 83e239825b3964b4b6c3fa763c929c6bf47fe7f748ab67e70a8f52ae447d4c82:
+  screenshots/instrumentacao-intervalos/mapa-m305m-2-01.png
+  screenshots/instrumentacao-intervalos/mapa-m305m-3-01.png
+SHA-256 8e6ea30642ea35a2679d32b0187565b827d77761e8ab184943437ea87cc1425a:
+  screenshots/estado-retomada-20261210-m305m.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-03.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-04.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-05.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-06.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-07.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-08.png
+SHA-256 93d97b4e8f4269573a8b2917f32074b97cee027b508bd85a7ce7fae978d4dcf6:
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-1-antes.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-2-antes.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-3-antes.png
+SHA-256 9c8ecede881d388377d00b54ce7ea1b7cd2b846d53948e0c951ccbffcf43e76c:
+  screenshots/instrumentacao-intervalos/detalhes-s908e-1-03.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-1-04.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-1-05.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-1-06.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-1-07.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-1-08.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-2-03.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-2-04.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-2-05.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-2-06.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-2-07.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-2-08.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-3-03.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-3-04.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-3-05.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-3-06.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-3-07.png
+  screenshots/instrumentacao-intervalos/detalhes-s908e-3-08.png
+SHA-256 9fe443816fa44770aff3ef793731be6dfa5899334f446f4abc20406113acaede:
+  screenshots/instrumentacao-intervalos/filtro-s908e-2-01.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-3-01.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-3-02.png
+SHA-256 a8c10f4f7a4d5698fb8935dafa4882e59971d2b40178660501537382aa64ffe6:
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-01.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-01.png
+SHA-256 b637e9f37c9bcf914e4c4dea6f19e58aaa574eae0e6ec1b8e0df461ccf3a6329:
+  screenshots/instrumentacao-intervalos/detalhes-m305m-1-03.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-2-03.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-3-03.png
+SHA-256 bc450207242e201d8e9c22f8aae93cfb2cbc73347e5a329bd88336115650351d:
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-1-04.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-1-06.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-2-04.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-2-07.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-3-04.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-3-06.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-3-08.png
+SHA-256 d637d9527f07d6f70be60a24cc65fe814de78cce4bb196ee16dd821a17175a88:
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-1-03.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-1-05.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-1-07.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-1-08.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-2-03.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-2-05.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-2-06.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-2-08.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-3-03.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-3-05.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-3-07.png
+SHA-256 d6b62551e1800202b8e7330ed196c79908aa7cb9e29ddbe5e3021ffe7f672021:
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-1-02.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-1-03.png
+  screenshots/instrumentacao-intervalos/pesquisa-m305m-1-04.png
+SHA-256 d7993d8e83061b1aab9dcd981f16fd26cbd71b4fb33f3f480c5d4e6c90dca5a8:
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-08-mosaico.png
+  screenshots/instrumentacao-intervalos/resultados-filtro-m305m.png
+SHA-256 dcc68ca8eafb9521f0ecccaf7d2720d884c24b61ba08e6fac53cefc4e2d1e580:
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-1-02.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-2-02.png
+  screenshots/instrumentacao-intervalos/pesquisa-s908e-3-02.png
+SHA-256 e32ac7e2c3ad50137b233b6137dec1297cd54e270550d8f97caec55bd30ceece:
+  screenshots/instrumentacao-intervalos/detalhes-m305m-1-04.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-1-05.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-1-06.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-1-07.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-1-08.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-2-04.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-2-05.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-2-06.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-2-07.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-2-08.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-3-04.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-3-05.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-3-06.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-3-07.png
+  screenshots/instrumentacao-intervalos/detalhes-m305m-3-08.png
+SHA-256 ec64e144e3409f40ecde28d3f92e070c4c90c1075967c3715d741df4bb758a4c:
+  screenshots/instrumentacao-intervalos/filtro-m305m-1-01.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-2-01.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-3-01.png
+  screenshots/instrumentacao-intervalos/filtro-m305m-3-02.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-01.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-02.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-03.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-01.png
+  screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-01.png
+SHA-256 fb33e570ee79c69369a11ba0bdb26b7ff329150449082218942ef580b57bd198:
+  screenshots/instrumentacao-intervalos/filtro-s908e-1-02.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-1-03.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-1-04.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-1-05.png
+  screenshots/instrumentacao-intervalos/filtro-s908e-1-06.png
+
+## Arquivos por categoria
+
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-01.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-02.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-03.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-04.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-05.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-06.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-07.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-08.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-09.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-10.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-11.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-12.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-13.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-14.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-15.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-16.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-17.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-18.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-19.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-20.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-21.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-22.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-23.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-24.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-25.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-26.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-27.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-28.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-29.png
+[Capturas das provas] screenshots/instrumentacao-prova-ampliada/captura-30.png
+[Capturas das provas] screenshots/instrumentacao-prova/prova-detalhes-s908e-1.png
+[Capturas das provas] screenshots/instrumentacao-prova/prova-detalhes-s908e-2.png
+[Capturas das provas] screenshots/instrumentacao-prova/prova-detalhes-s908e-3.png
+[Capturas das provas] screenshots/instrumentacao-prova/prova-detalhes-s908e-4.png
+[Capturas das provas] screenshots/instrumentacao-prova/prova-detalhes-s908e-5.png
+[Capturas das provas] screenshots/instrumentacao-prova/prova-detalhes-s908e-6.png
+[Capturas das provas] screenshots/instrumentacao-prova/prova-detalhes-s908e-7.png
+[Capturas das provas] screenshots/instrumentacao-prova/prova-detalhes-s908e-posterior.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/antes-detalhes-m305m.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/antes-detalhes-s908e.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/antes-filtro-m305m.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/antes-filtro-s908e.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/antes-mapa-m305m.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/antes-mapa-s908e.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-1-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-2-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-m305m-3-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-1-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-2-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/detalhes-s908e-3-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-1-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-2-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-3-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-08-mosaico.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-m305m-antes-mosaico.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-08-mosaico.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-reteste-s908e-antes-mosaico.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-1-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-2-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/filtro-s908e-3-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-1-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-2-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-m305m-3-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-1-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-2-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/mapa-s908e-3-folha.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-08-mosaico.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-m305m-antes-mosaico.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-08-mosaico.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-1-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-1-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-1-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-1-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-1-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-1-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-1-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-1-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-1-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-2-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-2-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-2-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-2-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-2-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-2-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-2-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-2-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-2-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-3-01.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-3-02.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-3-03.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-3-04.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-3-05.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-3-06.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-3-07.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-3-08.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-3-antes.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/pesquisa-s908e-antes-mosaico.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/resultados-detalhes-m305m.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/resultados-detalhes-s908e.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/resultados-filtro-m305m.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/resultados-filtro-s908e.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/resultados-mapa-m305m.png
+[Capturas instrumentadas e mosaicos] screenshots/instrumentacao-intervalos/resultados-mapa-s908e.png
+[Matriz, CSV, manifesto e inventário] inventario-arquivos.txt
+[Matriz, CSV, manifesto e inventário] manifesto-evidencias.json
+[Matriz, CSV, manifesto e inventário] matriz-ct35.json
+[Matriz, CSV, manifesto e inventário] medicoes-ct35.csv
+[Miniaturas] miniaturas/CT35-01-pesquisa-m305m.png
+[Miniaturas] miniaturas/CT35-01-pesquisa-s908e.png
+[Miniaturas] miniaturas/CT35-02-filtros-m305m.png
+[Miniaturas] miniaturas/CT35-02-filtros-s908e.png
+[Miniaturas] miniaturas/CT35-03-detalhes-m305m.png
+[Miniaturas] miniaturas/CT35-03-detalhes-s908e.png
+[Miniaturas] miniaturas/CT35-04-mapa-m305m.png
+[Miniaturas] miniaturas/CT35-04-mapa-s908e.png
+[Miniaturas] miniaturas/CT35-04-marcador-ficticio-s908e-20261210.png
+[Miniaturas] miniaturas/ct35-piloto-pointer-20261209-m305m.png
+[Miniaturas] miniaturas/ct35-piloto-tap-20261209-m305m.png
+[Miniaturas] miniaturas/ct35-piloto-tap-20261209-s908e.png
+[Miniaturas] miniaturas/ct35-piloto-toque-20261209-m305m.png
+[Miniaturas] miniaturas/ct35-piloto-toque-20261209-s908e.png
+[Miniaturas] miniaturas/diagnostico-marcador-toque-m305m.png
+[Miniaturas] miniaturas/diagnostico-pesquisa-m305m-limpeza.png
+[Outras capturas e diagnósticos] screenshots/CT35-01-pesquisa-m305m-amostra.png
+[Outras capturas e diagnósticos] screenshots/CT35-01-pesquisa-m305m-segundos.png
+[Outras capturas e diagnósticos] screenshots/CT35-01-pesquisa-s908e-amostra.png
+[Outras capturas e diagnósticos] screenshots/CT35-01-pesquisa-s908e-segundos.png
+[Outras capturas e diagnósticos] screenshots/CT35-02-filtros-m305m-amostra.png
+[Outras capturas e diagnósticos] screenshots/CT35-02-filtros-m305m-segundos.png
+[Outras capturas e diagnósticos] screenshots/CT35-02-filtros-s908e-amostra.png
+[Outras capturas e diagnósticos] screenshots/CT35-02-filtros-s908e-segundos.png
+[Outras capturas e diagnósticos] screenshots/CT35-03-detalhes-m305m-amostra.png
+[Outras capturas e diagnósticos] screenshots/CT35-03-detalhes-m305m-segundos.png
+[Outras capturas e diagnósticos] screenshots/CT35-03-detalhes-s908e-amostra.png
+[Outras capturas e diagnósticos] screenshots/CT35-03-detalhes-s908e-segundos.png
+[Outras capturas e diagnósticos] screenshots/CT35-03-m305m-primeira-025s.png
+[Outras capturas e diagnósticos] screenshots/CT35-04-mapa-m305m-amostra.png
+[Outras capturas e diagnósticos] screenshots/CT35-04-mapa-m305m-segundos.png
+[Outras capturas e diagnósticos] screenshots/CT35-04-mapa-s908e-amostra.png
+[Outras capturas e diagnósticos] screenshots/CT35-04-mapa-s908e-segundos.png
+[Outras capturas e diagnósticos] screenshots/ct35-investigacao-mapa-estado-m305m.png
+[Outras capturas e diagnósticos] screenshots/ct35-investigacao-mapa-tu08-m305m.png
+[Outras capturas e diagnósticos] screenshots/ct35-mapa-busca-teste-20261209.png
+[Outras capturas e diagnósticos] screenshots/ct35-mapa-busca-tu08-20261209.png
+[Outras capturas e diagnósticos] screenshots/ct35-marcador-video-10.png
+[Outras capturas e diagnósticos] screenshots/ct35-marcador-video-20.png
+[Outras capturas e diagnósticos] screenshots/ct35-marcador-video-30.png
+[Outras capturas e diagnósticos] screenshots/ct35-marcador-video-40.png
+[Outras capturas e diagnósticos] screenshots/ct35-marcador-video-50.png
+[Outras capturas e diagnósticos] screenshots/ct35-marcador-video-54.png
+[Outras capturas e diagnósticos] screenshots/ct35-marcador-video-56.png
+[Outras capturas e diagnósticos] screenshots/ct35-piloto-m305m-zoom.png
+[Outras capturas e diagnósticos] screenshots/ct35-piloto-pointer-m305m.png
+[Outras capturas e diagnósticos] screenshots/ct35-piloto-s908e-zoom.png
+[Outras capturas e diagnósticos] screenshots/ct35-piloto-tap-m305m-zoom.png
+[Outras capturas e diagnósticos] screenshots/ct35-piloto-tap-s908e-zoom.png
+[Outras capturas e diagnósticos] screenshots/ct35-piloto-toque-20261209-m305m-contato.png
+[Outras capturas e diagnósticos] screenshots/ct35-piloto-toque-20261209-s908e-contato.png
+[Outras capturas e diagnósticos] screenshots/diagnostico-marcador-amostra.png
+[Outras capturas e diagnósticos] screenshots/diagnostico-toque-m305m.png
+[Outras capturas e diagnósticos] screenshots/estado-inicial-reteste-20261209-m305m.png
+[Outras capturas e diagnósticos] screenshots/estado-inicial-reteste-20261209-s908e.png
+[Outras capturas e diagnósticos] screenshots/estado-retomada-20261210-m305m.png
+[Outras capturas e diagnósticos] screenshots/filtro-20261210-estado-ofertas.png
+[Outras capturas e diagnósticos] screenshots/instrumentacao-explorar-m305m.png
+[Outras capturas e diagnósticos] screenshots/instrumentacao-explorar-s908e.png
+[Outras capturas e diagnósticos] screenshots/instrumentacao-inicial-m305m.png
+[Outras capturas e diagnósticos] screenshots/instrumentacao-inicial-s908e.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-abrir-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-acessos-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-apos-expo-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-busca-unica.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-carregamento-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-categoria-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-categoria-opcoes.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-conclusao-opcoes.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-config-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-continuar-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-endereco-opcoes.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-envio-final.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-envio-preparo.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-envio-resultado.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-escolha-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-form-sem-teclado.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-formulario-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-inicio-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-item-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-item-rolado.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-marcador-aberto.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-menu-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-perfil-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-perfil-menu-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-preferencia-original-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-preferencia-temporaria-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-retomada-ui-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-s908e-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-s908e-mapa-20261210.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-urgencia.png
+[Outras capturas e diagnósticos] screenshots/mapa-massa-voltar.png
+[Outras capturas e diagnósticos] screenshots/restaurar-preferencia-acessos.png
+[Outras capturas e diagnósticos] screenshots/restaurar-preferencia-antes.png
+[Outras capturas e diagnósticos] screenshots/restaurar-preferencia-final.png
+[Outras capturas e diagnósticos] screenshots/restaurar-preferencia-menu.png
+[Registros e logs de instrumentação] instrumentacao-filtro-complemento-20261210.json
+[Registros e logs de instrumentação] instrumentacao-filtro-reteste-20261209.json
+[Registros e logs de instrumentação] instrumentacao-intervalos-20261209.json
+[Registros e logs de instrumentação] instrumentacao-pesquisa-20261209.json
+[Registros e logs de instrumentação] instrumentacao-prova-20261209.json
+[Registros e logs de instrumentação] instrumentacao-prova-ampliada-20261209.json
+[Vídeos] VIDEOS-FINAIS/CT-35/CT35-01-pesquisa-m305m.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/CT35-01-pesquisa-s908e.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/CT35-02-filtros-m305m.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/CT35-02-filtros-s908e.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/CT35-03-detalhes-m305m.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/CT35-03-detalhes-s908e.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/CT35-04-mapa-m305m.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/CT35-04-mapa-s908e.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/CT35-04-marcador-ficticio-s908e-20261210.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/ct35-piloto-pointer-20261209-m305m.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/ct35-piloto-tap-20261209-m305m.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/ct35-piloto-tap-20261209-s908e.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/ct35-piloto-toque-20261209-m305m.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/ct35-piloto-toque-20261209-s908e.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/diagnostico-marcador-toque-m305m.mp4
+[Vídeos] VIDEOS-FINAIS/CT-35/diagnostico-pesquisa-m305m-limpeza.mp4

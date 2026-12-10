@@ -1,0 +1,1218 @@
+{
+  "data_local": "2026-12-09T20:09:59.736587-03:00",
+  "relogio": "time.monotonic_ns",
+  "registros": [
+    {
+      "id": "detalhes-m305m-1",
+      "cenario": "detalhes",
+      "dispositivo": "m305m",
+      "repeticao": 1,
+      "estado_inicial": "Explorar sem busca, lista geral",
+      "acao_inicio_ns": 10196774721700,
+      "acao_retorno_ns": 10197345710600,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-antes.png",
+        "inicio_ns": 10195948061100,
+        "fim_ns": 10196774058800,
+        "bytes": 252522
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-01.png",
+          "inicio_ns": 10197345731000,
+          "fim_ns": 10198137362500,
+          "bytes": 252522
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-02.png",
+          "inicio_ns": 10198163813400,
+          "fim_ns": 10198952380600,
+          "bytes": 75193
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-03.png",
+          "inicio_ns": 10198953167700,
+          "fim_ns": 10199768958600,
+          "bytes": 183358
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-04.png",
+          "inicio_ns": 10199769539000,
+          "fim_ns": 10200584961600,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-05.png",
+          "inicio_ns": 10200587670600,
+          "fim_ns": 10201406376000,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-06.png",
+          "inicio_ns": 10201407027000,
+          "fim_ns": 10202230562300,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-07.png",
+          "inicio_ns": 10202231171400,
+          "fim_ns": 10203058127700,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-08.png",
+          "inicio_ns": 10203058782800,
+          "fim_ns": 10203885090800,
+          "bytes": 183028
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-08.png",
+      "limite_superior_s": 7.1103691
+    },
+    {
+      "id": "detalhes-m305m-2",
+      "cenario": "detalhes",
+      "dispositivo": "m305m",
+      "repeticao": 2,
+      "estado_inicial": "Explorar sem busca, lista geral",
+      "acao_inicio_ns": 10209253230500,
+      "acao_retorno_ns": 10209805573800,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-antes.png",
+        "inicio_ns": 10208422774900,
+        "fim_ns": 10209252496900,
+        "bytes": 252522
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-01.png",
+          "inicio_ns": 10209805591600,
+          "fim_ns": 10210575083000,
+          "bytes": 252522
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-02.png",
+          "inicio_ns": 10210575866500,
+          "fim_ns": 10211355246000,
+          "bytes": 75504
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-03.png",
+          "inicio_ns": 10211356401600,
+          "fim_ns": 10212177708900,
+          "bytes": 183358
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-04.png",
+          "inicio_ns": 10212178504300,
+          "fim_ns": 10213008457800,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-05.png",
+          "inicio_ns": 10213009104300,
+          "fim_ns": 10213828844800,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-06.png",
+          "inicio_ns": 10213829521500,
+          "fim_ns": 10214635912400,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-07.png",
+          "inicio_ns": 10214636820300,
+          "fim_ns": 10215423425500,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-08.png",
+          "inicio_ns": 10215424214200,
+          "fim_ns": 10216251362000,
+          "bytes": 183028
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-08.png",
+      "limite_superior_s": 6.9981315
+    },
+    {
+      "id": "detalhes-m305m-3",
+      "cenario": "detalhes",
+      "dispositivo": "m305m",
+      "repeticao": 3,
+      "estado_inicial": "Explorar sem busca, lista geral",
+      "acao_inicio_ns": 10221655748900,
+      "acao_retorno_ns": 10222204929700,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-antes.png",
+        "inicio_ns": 10220808240000,
+        "fim_ns": 10221655007200,
+        "bytes": 252522
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-01.png",
+          "inicio_ns": 10222204956400,
+          "fim_ns": 10222996757100,
+          "bytes": 251408
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-02.png",
+          "inicio_ns": 10222997374800,
+          "fim_ns": 10223785835000,
+          "bytes": 75061
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-03.png",
+          "inicio_ns": 10223786441300,
+          "fim_ns": 10224609004900,
+          "bytes": 183358
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-04.png",
+          "inicio_ns": 10224610497600,
+          "fim_ns": 10225401229300,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-05.png",
+          "inicio_ns": 10225401930300,
+          "fim_ns": 10226224570900,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-06.png",
+          "inicio_ns": 10226225711900,
+          "fim_ns": 10227056763600,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-07.png",
+          "inicio_ns": 10227057416100,
+          "fim_ns": 10227883956700,
+          "bytes": 183028
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-08.png",
+          "inicio_ns": 10227884782300,
+          "fim_ns": 10228710737700,
+          "bytes": 183028
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-08.png",
+      "limite_superior_s": 7.0549888
+    },
+    {
+      "id": "filtro-m305m-1",
+      "cenario": "filtro",
+      "dispositivo": "m305m",
+      "repeticao": 1,
+      "estado_inicial": "Explorar sem busca, lista geral",
+      "acao_inicio_ns": 10234349626500,
+      "acao_retorno_ns": 10234928242300,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-1-antes.png",
+        "inicio_ns": 10233263916600,
+        "fim_ns": 10234348513400,
+        "bytes": 252522
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-1-01.png",
+          "inicio_ns": 10234928261300,
+          "fim_ns": 10235744758300,
+          "bytes": 174836
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-1-02.png",
+          "inicio_ns": 10235745872000,
+          "fim_ns": 10236593157800,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-1-03.png",
+          "inicio_ns": 10236594067200,
+          "fim_ns": 10237443004300,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-1-04.png",
+          "inicio_ns": 10237443842200,
+          "fim_ns": 10238289156200,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-1-05.png",
+          "inicio_ns": 10238379518200,
+          "fim_ns": 10239206428900,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-1-06.png",
+          "inicio_ns": 10239208431000,
+          "fim_ns": 10240047485600,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-1-07.png",
+          "inicio_ns": 10240048274000,
+          "fim_ns": 10240886870400,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-1-08.png",
+          "inicio_ns": 10240887715000,
+          "fim_ns": 10241707253000,
+          "bytes": 252013
+        }
+      ],
+      "resultado": "válido; não usado no resumo por condição inicial diferente"
+    },
+    {
+      "id": "filtro-m305m-2",
+      "cenario": "filtro",
+      "dispositivo": "m305m",
+      "repeticao": 2,
+      "estado_inicial": "Pedidos já selecionado",
+      "acao_inicio_ns": 10247130532200,
+      "acao_retorno_ns": 10247680102700,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-2-antes.png",
+        "inicio_ns": 10246288119700,
+        "fim_ns": 10247129713200,
+        "bytes": 252013
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-2-01.png",
+          "inicio_ns": 10247680122800,
+          "fim_ns": 10248473316600,
+          "bytes": 174836
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-2-02.png",
+          "inicio_ns": 10248474124000,
+          "fim_ns": 10249256719700,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-2-03.png",
+          "inicio_ns": 10249257368500,
+          "fim_ns": 10250088784300,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-2-04.png",
+          "inicio_ns": 10250089581800,
+          "fim_ns": 10250919635000,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-2-05.png",
+          "inicio_ns": 10250920446900,
+          "fim_ns": 10251748955500,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-2-06.png",
+          "inicio_ns": 10251749805100,
+          "fim_ns": 10252582209300,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-2-07.png",
+          "inicio_ns": 10252645804400,
+          "fim_ns": 10253479339600,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-2-08.png",
+          "inicio_ns": 10253480427100,
+          "fim_ns": 10254322991200,
+          "bytes": 252013
+        }
+      ],
+      "resultado": "inválido: sem troca de filtro"
+    },
+    {
+      "id": "filtro-m305m-3",
+      "cenario": "filtro",
+      "dispositivo": "m305m",
+      "repeticao": 3,
+      "estado_inicial": "Pedidos já selecionado",
+      "acao_inicio_ns": 10259715211500,
+      "acao_retorno_ns": 10260276193000,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-3-antes.png",
+        "inicio_ns": 10258878346200,
+        "fim_ns": 10259714254800,
+        "bytes": 252013
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-3-01.png",
+          "inicio_ns": 10260276215300,
+          "fim_ns": 10261090184700,
+          "bytes": 174836
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-3-02.png",
+          "inicio_ns": 10261091289400,
+          "fim_ns": 10261893360100,
+          "bytes": 174836
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-3-03.png",
+          "inicio_ns": 10261894281800,
+          "fim_ns": 10262726231400,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-3-04.png",
+          "inicio_ns": 10262726873500,
+          "fim_ns": 10263570615500,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-3-05.png",
+          "inicio_ns": 10263571220200,
+          "fim_ns": 10264409677700,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-3-06.png",
+          "inicio_ns": 10264410354400,
+          "fim_ns": 10265234569000,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-3-07.png",
+          "inicio_ns": 10265235345000,
+          "fim_ns": 10266060417700,
+          "bytes": 252013
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-m305m-3-08.png",
+          "inicio_ns": 10266061291900,
+          "fim_ns": 10266899215400,
+          "bytes": 252013
+        }
+      ],
+      "resultado": "inválido: sem troca de filtro"
+    },
+    {
+      "id": "mapa-m305m-1",
+      "cenario": "mapa",
+      "dispositivo": "m305m",
+      "repeticao": 1,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia",
+      "acao_inicio_ns": 10272319285200,
+      "acao_retorno_ns": 10272875234400,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-1-antes.png",
+        "inicio_ns": 10271470002800,
+        "fim_ns": 10272318676400,
+        "bytes": 252013
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-1-01.png",
+          "inicio_ns": 10272875253500,
+          "fim_ns": 10273727374000,
+          "bytes": 254523
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-1-02.png",
+          "inicio_ns": 10273728106800,
+          "fim_ns": 10274971599600,
+          "bytes": 992284
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-1-03.png",
+          "inicio_ns": 10274972601900,
+          "fim_ns": 10276245472200,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-1-04.png",
+          "inicio_ns": 10276246939300,
+          "fim_ns": 10277517943600,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-1-05.png",
+          "inicio_ns": 10277519054200,
+          "fim_ns": 10278793611500,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-1-06.png",
+          "inicio_ns": 10278855498700,
+          "fim_ns": 10280106073800,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-1-07.png",
+          "inicio_ns": 10280107053300,
+          "fim_ns": 10281390704200,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-1-08.png",
+          "inicio_ns": 10281391882500,
+          "fim_ns": 10282629122400,
+          "bytes": 1002536
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/mapa-m305m-1-08.png",
+      "limite_superior_s": 10.3098372
+    },
+    {
+      "id": "mapa-m305m-2",
+      "cenario": "mapa",
+      "dispositivo": "m305m",
+      "repeticao": 2,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia",
+      "acao_inicio_ns": 10288033941100,
+      "acao_retorno_ns": 10288760739400,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-2-antes.png",
+        "inicio_ns": 10287202594000,
+        "fim_ns": 10288010202000,
+        "bytes": 252020
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-2-01.png",
+          "inicio_ns": 10288760757900,
+          "fim_ns": 10289649345200,
+          "bytes": 254519
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-2-02.png",
+          "inicio_ns": 10289649948700,
+          "fim_ns": 10290904872600,
+          "bytes": 992107
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-2-03.png",
+          "inicio_ns": 10290905850500,
+          "fim_ns": 10292159582000,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-2-04.png",
+          "inicio_ns": 10292160445500,
+          "fim_ns": 10293435357300,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-2-05.png",
+          "inicio_ns": 10293437027000,
+          "fim_ns": 10294951584700,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-2-06.png",
+          "inicio_ns": 10294952498400,
+          "fim_ns": 10296252579400,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-2-07.png",
+          "inicio_ns": 10296253898600,
+          "fim_ns": 10297504583100,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-2-08.png",
+          "inicio_ns": 10297505747900,
+          "fim_ns": 10298765284400,
+          "bytes": 1002536
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/mapa-m305m-2-08.png",
+      "limite_superior_s": 10.7313433
+    },
+    {
+      "id": "mapa-m305m-3",
+      "cenario": "mapa",
+      "dispositivo": "m305m",
+      "repeticao": 3,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia",
+      "acao_inicio_ns": 10304504050600,
+      "acao_retorno_ns": 10305040883400,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-3-antes.png",
+        "inicio_ns": 10303643409100,
+        "fim_ns": 10304503112800,
+        "bytes": 252020
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-3-01.png",
+          "inicio_ns": 10305040915200,
+          "fim_ns": 10305876939500,
+          "bytes": 254519
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-3-02.png",
+          "inicio_ns": 10305877658000,
+          "fim_ns": 10307129230600,
+          "bytes": 992284
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-3-03.png",
+          "inicio_ns": 10307130276900,
+          "fim_ns": 10308432790600,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-3-04.png",
+          "inicio_ns": 10308434196500,
+          "fim_ns": 10309739303900,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-3-05.png",
+          "inicio_ns": 10309740824600,
+          "fim_ns": 10311074276000,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-3-06.png",
+          "inicio_ns": 10311075549000,
+          "fim_ns": 10312353372400,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-3-07.png",
+          "inicio_ns": 10312354821000,
+          "fim_ns": 10313648177400,
+          "bytes": 1002536
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-m305m-3-08.png",
+          "inicio_ns": 10313649147900,
+          "fim_ns": 10314932406900,
+          "bytes": 1002536
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/mapa-m305m-3-08.png",
+      "limite_superior_s": 10.4283563
+    },
+    {
+      "id": "detalhes-s908e-1",
+      "cenario": "detalhes",
+      "dispositivo": "s908e",
+      "repeticao": 1,
+      "estado_inicial": "Explorar sem busca, lista geral",
+      "acao_inicio_ns": 10320130321200,
+      "acao_retorno_ns": 10320248356300,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-antes.png",
+        "inicio_ns": 10319516749600,
+        "fim_ns": 10320129641500,
+        "bytes": 269019
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-01.png",
+          "inicio_ns": 10320248375600,
+          "fim_ns": 10320901158500,
+          "bytes": 290421
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-02.png",
+          "inicio_ns": 10320902047300,
+          "fim_ns": 10321442369900,
+          "bytes": 98029
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-03.png",
+          "inicio_ns": 10321443024000,
+          "fim_ns": 10322057403200,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-04.png",
+          "inicio_ns": 10322058372800,
+          "fim_ns": 10322646019300,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-05.png",
+          "inicio_ns": 10322646771000,
+          "fim_ns": 10323269295500,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-06.png",
+          "inicio_ns": 10323270436100,
+          "fim_ns": 10323835882800,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-07.png",
+          "inicio_ns": 10323836505800,
+          "fim_ns": 10324407037900,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-08.png",
+          "inicio_ns": 10324407670600,
+          "fim_ns": 10324995363300,
+          "bytes": 190333
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-08.png",
+      "limite_superior_s": 4.8650421
+    },
+    {
+      "id": "detalhes-s908e-2",
+      "cenario": "detalhes",
+      "dispositivo": "s908e",
+      "repeticao": 2,
+      "estado_inicial": "Explorar sem busca, lista geral",
+      "acao_inicio_ns": 10329714356400,
+      "acao_retorno_ns": 10329821825900,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-antes.png",
+        "inicio_ns": 10329119901300,
+        "fim_ns": 10329698541300,
+        "bytes": 269019
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-01.png",
+          "inicio_ns": 10329821843400,
+          "fim_ns": 10330525805100,
+          "bytes": 290429
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-02.png",
+          "inicio_ns": 10330526645800,
+          "fim_ns": 10331061607200,
+          "bytes": 181424
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-03.png",
+          "inicio_ns": 10331062286700,
+          "fim_ns": 10331637336800,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-04.png",
+          "inicio_ns": 10331637928500,
+          "fim_ns": 10332201295600,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-05.png",
+          "inicio_ns": 10332202684000,
+          "fim_ns": 10332796764200,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-06.png",
+          "inicio_ns": 10332797384700,
+          "fim_ns": 10333399763100,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-07.png",
+          "inicio_ns": 10333400746100,
+          "fim_ns": 10333979278500,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-08.png",
+          "inicio_ns": 10333980847900,
+          "fim_ns": 10334577952900,
+          "bytes": 190333
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-08.png",
+      "limite_superior_s": 4.8635965
+    },
+    {
+      "id": "detalhes-s908e-3",
+      "cenario": "detalhes",
+      "dispositivo": "s908e",
+      "repeticao": 3,
+      "estado_inicial": "Explorar sem busca, lista geral",
+      "acao_inicio_ns": 10339295251500,
+      "acao_retorno_ns": 10339416375800,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-antes.png",
+        "inicio_ns": 10338696834800,
+        "fim_ns": 10339293524600,
+        "bytes": 269019
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-01.png",
+          "inicio_ns": 10339416408000,
+          "fim_ns": 10340098244400,
+          "bytes": 255396
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-02.png",
+          "inicio_ns": 10340098923300,
+          "fim_ns": 10340648338100,
+          "bytes": 97771
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-03.png",
+          "inicio_ns": 10340693370500,
+          "fim_ns": 10341255890800,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-04.png",
+          "inicio_ns": 10341257161400,
+          "fim_ns": 10341848834000,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-05.png",
+          "inicio_ns": 10341849528600,
+          "fim_ns": 10342439764700,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-06.png",
+          "inicio_ns": 10342440538300,
+          "fim_ns": 10343034586600,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-07.png",
+          "inicio_ns": 10343035364100,
+          "fim_ns": 10343589276700,
+          "bytes": 190333
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-08.png",
+          "inicio_ns": 10343590203000,
+          "fim_ns": 10344181507000,
+          "bytes": 190333
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-08.png",
+      "limite_superior_s": 4.8862555
+    },
+    {
+      "id": "filtro-s908e-1",
+      "cenario": "filtro",
+      "dispositivo": "s908e",
+      "repeticao": 1,
+      "estado_inicial": "Explorar sem busca, lista geral",
+      "acao_inicio_ns": 10348861143800,
+      "acao_retorno_ns": 10348997539000,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-1-antes.png",
+        "inicio_ns": 10348286501200,
+        "fim_ns": 10348860390200,
+        "bytes": 269019
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-1-01.png",
+          "inicio_ns": 10348997561900,
+          "fim_ns": 10349552836700,
+          "bytes": 203686
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-1-02.png",
+          "inicio_ns": 10349553474800,
+          "fim_ns": 10350117264100,
+          "bytes": 268403
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-1-03.png",
+          "inicio_ns": 10350119255200,
+          "fim_ns": 10350697375300,
+          "bytes": 268403
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-1-04.png",
+          "inicio_ns": 10350698335400,
+          "fim_ns": 10351283197100,
+          "bytes": 268403
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-1-05.png",
+          "inicio_ns": 10351283872700,
+          "fim_ns": 10351882502700,
+          "bytes": 268403
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-1-06.png",
+          "inicio_ns": 10351883214800,
+          "fim_ns": 10352484406600,
+          "bytes": 268403
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-1-07.png",
+          "inicio_ns": 10352485386400,
+          "fim_ns": 10353075627700,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-1-08.png",
+          "inicio_ns": 10353076854800,
+          "fim_ns": 10353836916600,
+          "bytes": 268415
+        }
+      ],
+      "resultado": "válido; não usado no resumo por condição inicial diferente"
+    },
+    {
+      "id": "filtro-s908e-2",
+      "cenario": "filtro",
+      "dispositivo": "s908e",
+      "repeticao": 2,
+      "estado_inicial": "Pedidos já selecionado",
+      "acao_inicio_ns": 10358817064800,
+      "acao_retorno_ns": 10358933340000,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-2-antes.png",
+        "inicio_ns": 10358208493300,
+        "fim_ns": 10358816343000,
+        "bytes": 268415
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-2-01.png",
+          "inicio_ns": 10358933363700,
+          "fim_ns": 10359507171200,
+          "bytes": 203700
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-2-02.png",
+          "inicio_ns": 10359507808100,
+          "fim_ns": 10360091271100,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-2-03.png",
+          "inicio_ns": 10360092150600,
+          "fim_ns": 10360757407000,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-2-04.png",
+          "inicio_ns": 10360759095400,
+          "fim_ns": 10361372794200,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-2-05.png",
+          "inicio_ns": 10361374093600,
+          "fim_ns": 10361982868600,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-2-06.png",
+          "inicio_ns": 10361983807400,
+          "fim_ns": 10362599757600,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-2-07.png",
+          "inicio_ns": 10362600970300,
+          "fim_ns": 10363206295400,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-2-08.png",
+          "inicio_ns": 10363207072000,
+          "fim_ns": 10363817084900,
+          "bytes": 268415
+        }
+      ],
+      "resultado": "inválido: sem troca de filtro"
+    },
+    {
+      "id": "filtro-s908e-3",
+      "cenario": "filtro",
+      "dispositivo": "s908e",
+      "repeticao": 3,
+      "estado_inicial": "Pedidos já selecionado",
+      "acao_inicio_ns": 10368549678800,
+      "acao_retorno_ns": 10368659835500,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-3-antes.png",
+        "inicio_ns": 10367940093600,
+        "fim_ns": 10368549023800,
+        "bytes": 268415
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-3-01.png",
+          "inicio_ns": 10368659854900,
+          "fim_ns": 10369202972200,
+          "bytes": 203700
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-3-02.png",
+          "inicio_ns": 10369203623500,
+          "fim_ns": 10369728093700,
+          "bytes": 203700
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-3-03.png",
+          "inicio_ns": 10369728836600,
+          "fim_ns": 10370328456800,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-3-04.png",
+          "inicio_ns": 10370329450300,
+          "fim_ns": 10370943580500,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-3-05.png",
+          "inicio_ns": 10370944335800,
+          "fim_ns": 10371545109200,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-3-06.png",
+          "inicio_ns": 10371545954100,
+          "fim_ns": 10372185496900,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-3-07.png",
+          "inicio_ns": 10372186280500,
+          "fim_ns": 10372774576100,
+          "bytes": 268415
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/filtro-s908e-3-08.png",
+          "inicio_ns": 10372775576900,
+          "fim_ns": 10373383361000,
+          "bytes": 268415
+        }
+      ],
+      "resultado": "inválido: sem troca de filtro"
+    },
+    {
+      "id": "mapa-s908e-1",
+      "cenario": "mapa",
+      "dispositivo": "s908e",
+      "repeticao": 1,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia",
+      "acao_inicio_ns": 10378205557400,
+      "acao_retorno_ns": 10378331688700,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-1-antes.png",
+        "inicio_ns": 10377572337800,
+        "fim_ns": 10378204823600,
+        "bytes": 268415
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-1-01.png",
+          "inicio_ns": 10378331711400,
+          "fim_ns": 10378914103500,
+          "bytes": 271246
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-1-02.png",
+          "inicio_ns": 10378914860800,
+          "fim_ns": 10379883550200,
+          "bytes": 965328
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-1-03.png",
+          "inicio_ns": 10379991156400,
+          "fim_ns": 10381033798700,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-1-04.png",
+          "inicio_ns": 10381034792300,
+          "fim_ns": 10382055184800,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-1-05.png",
+          "inicio_ns": 10382056047600,
+          "fim_ns": 10383077742500,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-1-06.png",
+          "inicio_ns": 10383078787900,
+          "fim_ns": 10384182081200,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-1-07.png",
+          "inicio_ns": 10384183255400,
+          "fim_ns": 10385271433000,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-1-08.png",
+          "inicio_ns": 10385272410300,
+          "fim_ns": 10386352949900,
+          "bytes": 978787
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/mapa-s908e-1-08.png",
+      "limite_superior_s": 8.1473925
+    },
+    {
+      "id": "mapa-s908e-2",
+      "cenario": "mapa",
+      "dispositivo": "s908e",
+      "repeticao": 2,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia",
+      "acao_inicio_ns": 10391110055600,
+      "acao_retorno_ns": 10391263669600,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-2-antes.png",
+        "inicio_ns": 10390481827100,
+        "fim_ns": 10391109167000,
+        "bytes": 268415
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-2-01.png",
+          "inicio_ns": 10391263697100,
+          "fim_ns": 10391887448700,
+          "bytes": 222945
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-2-02.png",
+          "inicio_ns": 10391888956900,
+          "fim_ns": 10392891050800,
+          "bytes": 965543
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-2-03.png",
+          "inicio_ns": 10392892354300,
+          "fim_ns": 10393961878300,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-2-04.png",
+          "inicio_ns": 10393963003300,
+          "fim_ns": 10395060902400,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-2-05.png",
+          "inicio_ns": 10395061781100,
+          "fim_ns": 10396097154900,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-2-06.png",
+          "inicio_ns": 10396098008900,
+          "fim_ns": 10397199571100,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-2-07.png",
+          "inicio_ns": 10397200595700,
+          "fim_ns": 10398273457800,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-2-08.png",
+          "inicio_ns": 10398274512000,
+          "fim_ns": 10399330738600,
+          "bytes": 978787
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/mapa-s908e-2-08.png",
+      "limite_superior_s": 8.220683
+    },
+    {
+      "id": "mapa-s908e-3",
+      "cenario": "mapa",
+      "dispositivo": "s908e",
+      "repeticao": 3,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia",
+      "acao_inicio_ns": 10404070835400,
+      "acao_retorno_ns": 10404196143100,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-3-antes.png",
+        "inicio_ns": 10403455840000,
+        "fim_ns": 10404069955900,
+        "bytes": 268415
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-3-01.png",
+          "inicio_ns": 10404196170200,
+          "fim_ns": 10404770650300,
+          "bytes": 222905
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-3-02.png",
+          "inicio_ns": 10404771717700,
+          "fim_ns": 10405804775800,
+          "bytes": 965343
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-3-03.png",
+          "inicio_ns": 10405805816000,
+          "fim_ns": 10406816601700,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-3-04.png",
+          "inicio_ns": 10406817991200,
+          "fim_ns": 10407916228700,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-3-05.png",
+          "inicio_ns": 10407917623400,
+          "fim_ns": 10408927518000,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-3-06.png",
+          "inicio_ns": 10408928581800,
+          "fim_ns": 10410016878300,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-3-07.png",
+          "inicio_ns": 10410017803600,
+          "fim_ns": 10411056289300,
+          "bytes": 978787
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/mapa-s908e-3-08.png",
+          "inicio_ns": 10411058553400,
+          "fim_ns": 10412097182100,
+          "bytes": 978787
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/mapa-s908e-3-08.png",
+      "limite_superior_s": 8.0263467
+    }
+  ]
+}

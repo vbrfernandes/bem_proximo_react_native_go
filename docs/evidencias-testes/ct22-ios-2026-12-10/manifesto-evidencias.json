@@ -1,0 +1,61 @@
+[
+  {
+    "arquivo": "VIDEOS-FINAIS/ct22-01-publico-pf.mp4",
+    "duracao_s": 73.0,
+    "resolucao": "720x1558",
+    "fps": "30/1",
+    "audio": false,
+    "decodificacao_integral": "ffmpeg exit 0, sem erros",
+    "origem": "simctl iPhone 16e/iOS 26.3",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente.",
+    "tamanho_bytes": 684474,
+    "sha256": "a6233e8f17ebdd875233735cb9e46e460a4c89b7bc7eff9e5ec209b4e3ca08eb"
+  },
+  {
+    "arquivo": "VIDEOS-FINAIS/ct22-02-necessidades-concluidas.mp4",
+    "duracao_s": 86.866667,
+    "resolucao": "720x1558",
+    "fps": "30/1",
+    "audio": false,
+    "decodificacao_integral": "ffmpeg exit 0, sem erros",
+    "origem": "simctl iPhone 16e/iOS 26.3",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente.",
+    "tamanho_bytes": 958891,
+    "sha256": "91b7e3c312ba1965c613dd44737e3afd2bf8e5720b6c02bf844d78e2553f6c47"
+  },
+  {
+    "arquivo": "miniaturas/ct22-01.png",
+    "origem": "Derivado da sessão ou SELECT somente de leitura",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente.",
+    "tamanho_bytes": 116581,
+    "sha256": "641b5c048eadfa4e35b0629a2e27d4adaa9d3b5199758369cc6a38b5e0547092"
+  },
+  {
+    "arquivo": "miniaturas/ct22-02.png",
+    "origem": "Derivado da sessão ou SELECT somente de leitura",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente.",
+    "tamanho_bytes": 81903,
+    "sha256": "2af5d1dd3e51090591f8946984ef857155c8bee8fdaa89dbce1987073a1a9224"
+  },
+  {
+    "arquivo": "screenshots/ct22-estado-institucional.png",
+    "origem": "Derivado da sessão ou SELECT somente de leitura",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente.",
+    "tamanho_bytes": 239100,
+    "sha256": "a84bead4de6166e81132ced75c23780bb375ff5586258086ceafac2d2f13fbb3"
+  },
+  {
+    "arquivo": "screenshots/ct22-oferta-disponivel.png",
+    "origem": "Derivado da sessão ou SELECT somente de leitura",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente.",
+    "tamanho_bytes": 900199,
+    "sha256": "ed6c4e77591965fe106b6094a8eae86b9c089f3cafd363416036c807a0c6c94c"
+  },
+  {
+    "arquivo": "massa-estados-esperados.json",
+    "origem": "Derivado da sessão ou SELECT somente de leitura",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente.",
+    "tamanho_bytes": 2031,
+    "sha256": "92fe1016a7d86ac72e73303cb07e381019ef74e283857f340566653beffd52b1"
+  }
+]

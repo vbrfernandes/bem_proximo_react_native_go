@@ -44,7 +44,7 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 
 | Prévia clicável | Cenário | Resultado e arquivo |
 | --- | --- | --- |
-| [![CT05-N01](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-01.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-01-codigo-invalido-reenvio.mp4) | Código inválido e reenvio | PARCIAL global. [Assistir / baixar MP4](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-01-codigo-invalido-reenvio.mp4) |
+| [Assistir ao vídeo](./evidencias-testes/videos-teste-CT-05/CT-05-01-codigo-invalido-reenvio-ios.mp4) | Código inválido e reenvio | PARCIAL global. [Assistir / baixar MP4](./evidencias-testes/videos-teste-CT-05/CT-05-01-codigo-invalido-reenvio-ios.mp4) |
 
 Cópia final 720 pixels de largura, 30 fps, sem áudio. Faixa preta em y=1000..1399 do original durante todo o vídeo para ocultar o endereço de e-mail; sem cortes temporais solicitados. Originais somente locais. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
 
@@ -60,8 +60,8 @@ A usuária informou que conseguiu redefinir a senha. A definição e o código r
 
 | Prévia clicável | Cenário | Arquivo |
 | --- | --- | --- |
-| [![CT05-N03](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-02.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-02-senha-anterior.mp4) | Rejeição da senha anterior | [Assistir / baixar](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-02-senha-anterior.mp4) |
-| [![CT05-N04](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-03.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4) | Login com senha redefinida e sessão ativa | [Assistir / baixar](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4) |
+| [Assistir ao vídeo](./evidencias-testes/videos-teste-CT-05/CT-05-02-senha-anterior-ios.mp4) | Rejeição da senha anterior | [Assistir / baixar](./evidencias-testes/videos-teste-CT-05/CT-05-02-senha-anterior-ios.mp4) |
+| [Assistir ao vídeo](./evidencias-testes/videos-teste-CT-05/CT-05-03-login-nova-senha-ios.mp4) | Login com senha redefinida e sessão ativa | [Assistir / baixar](./evidencias-testes/videos-teste-CT-05/CT-05-03-login-nova-senha-ios.mp4) |
 
 Tratamento adicional: vídeo 02 recebeu faixa opaca y=800..1099 do original para ocultar o e-mail. Vídeo 03 recebeu faixa y=800..1549 para ocultar o e-mail no login e no aviso de atualização do preenchimento automático; foto de perfil oculta em x=950..1149, y=150..359. O aviso do sistema foi dispensado por Agora Não, sem salvar a nova senha no preenchimento automático. Captura complementar de reenvio retirada desta entrega por apontamento de exposição residual; demais mídias não reinspecionadas nesta revisão. Não há valores de senha nem códigos reais neste registro. Originais somente locais. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
 
@@ -90,13 +90,13 @@ Sessão assistida no simulador iPhone 16e (iOS 26.3), com navegação automatiza
 | Satisfação | A observadora atribuiu **5/5**, em resposta real nesta conversa. |
 | Situação | **PARCIAL** — objetivo de localização exercitado no iOS no escopo assistido. A condição original de participante diferente de quem preparou o teste não foi exercitada de forma independente. |
 | Limitações e encaminhamento | Usada publicação fictícia já existente, sem executar SQL. As oito publicações da preparação #341 não foram verificadas neste ambiente. O tempo inclui automação. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação. |
-| Evidência | [Vídeo](./evidencias-testes/tu03-ios-2026-12-10/VIDEOS-FINAIS/tu03-01-localizacao-necessidade.mp4); [matriz](./evidencias-testes/tu03-ios-2026-12-10/matriz-cenarios.json) e [manifesto](./evidencias-testes/tu03-ios-2026-12-10/manifesto-evidencias.json). Issue #236. |
+| Evidência | [Vídeo](./evidencias-testes/videos-teste-TU-03/TU-03-01-localizacao-necessidade-ios.mp4); [matriz](evidencias-testes/evidencias-tecnicas/TU-03/matriz-cenarios.json) e [manifesto](evidencias-testes/evidencias-tecnicas/TU-03/manifesto-evidencias.json). Issue #236. |
 
 ##### Evidências em vídeo
 
 | Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
 | --- | --- | --- |
-| [![Prévia TU03-01](./evidencias-testes/tu03-ios-2026-12-10/miniaturas/tu03-01.png)](./evidencias-testes/tu03-ios-2026-12-10/VIDEOS-FINAIS/tu03-01-localizacao-necessidade.mp4) | Localização de necessidades, sessão assistida | PARCIAL. [Assistir / baixar MP4](./evidencias-testes/tu03-ios-2026-12-10/VIDEOS-FINAIS/tu03-01-localizacao-necessidade.mp4) · 70.766667 s · 884951 bytes |
+| [Assistir ao vídeo](./evidencias-testes/videos-teste-TU-03/TU-03-01-localizacao-necessidade-ios.mp4) | Localização de necessidades, sessão assistida | PARCIAL. [Assistir / baixar MP4](./evidencias-testes/videos-teste-TU-03/TU-03-01-localizacao-necessidade-ios.mp4) · 70.766667 s · 884951 bytes |
 
 Cópia final em 720 pixels de largura, 30 fps, sem áudio. Sem cortes temporais solicitados; pausas da ferramenta preservadas. Originais somente locais. Metadados e decodificação integral no manifesto. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
 
@@ -113,7 +113,7 @@ Cópia final em 720 pixels de largura, 30 fps, sem áudio. Sem cortes temporais 
 | Ajuda | Sessão assistida, sem intervenção durante a execução. |
 | Satisfação | **5/5.**  |
 | Situação | **PARCIAL — execução reportada sem falhas.** Metadados da sessão e contagem integral observada não confirmados; estimativa separada do resultado observado. A avaliação não representa uma amostra de múltiplos usuários. Aferição real e identificação completa da sessão permanecem pendentes; recuperar os dados do executor ou realizar reteste documentado para atender integralmente à #236. |
-| Evidência | [Vídeo da sessão TU-04 no emulador Android](evidencias-testes/TU-04-FILTRO-PESQUISA.mp4). |
+| Evidência | [Vídeo da sessão TU-04 no emulador Android](evidencias-testes/videos-teste-TU-04/TU-04-filtro-pesquisa.mp4). |
 
 ## TU-05 — Consulta de detalhes e mapa
 
@@ -132,13 +132,13 @@ Sessão assistida no simulador iPhone 16e (iOS 26.3), com navegação automatiza
 | Satisfação | A observadora atribuiu **5/5**. |
 | Situação | **PARCIAL** — detalhes, perfil e mapa exercitados no iOS no escopo assistido; feedback real registrado. Limitações de conta e método preservadas. |
 | Limitações e encaminhamento | Foi visitado o próprio perfil institucional, sem verificar outra conta. Massa diferente da preparação da #366, consultada antes do teste. Não houve SQL de preparação. Sem medição humana independente. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação. |
-| Evidência | [Vídeo](./evidencias-testes/tu05-ios-2026-12-10/VIDEOS-FINAIS/tu05-01-detalhes-mapa-perfil.mp4); [matriz](./evidencias-testes/tu05-ios-2026-12-10/matriz-cenarios.json) e [manifesto](./evidencias-testes/tu05-ios-2026-12-10/manifesto-evidencias.json). Issue #236. |
+| Evidência | [Vídeo](./evidencias-testes/videos-teste-TU-05/TU-05-01-detalhes-mapa-perfil-ios.mp4); [matriz](evidencias-testes/evidencias-tecnicas/TU-05/matriz-cenarios.json) e [manifesto](evidencias-testes/evidencias-tecnicas/TU-05/manifesto-evidencias.json). Issue #236. |
 
 ##### Evidências em vídeo
 
 | Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
 | --- | --- | --- |
-| [![Prévia TU05-01](./evidencias-testes/tu05-ios-2026-12-10/miniaturas/tu05-01.png)](./evidencias-testes/tu05-ios-2026-12-10/VIDEOS-FINAIS/tu05-01-detalhes-mapa-perfil.mp4) | Consulta de detalhes e mapa, sessão assistida | PARCIAL. [Assistir / baixar MP4](./evidencias-testes/tu05-ios-2026-12-10/VIDEOS-FINAIS/tu05-01-detalhes-mapa-perfil.mp4) · 515.8 s · 5373660 bytes |
+| [Assistir ao vídeo](./evidencias-testes/videos-teste-TU-05/TU-05-01-detalhes-mapa-perfil-ios.mp4) | Consulta de detalhes e mapa, sessão assistida | PARCIAL. [Assistir / baixar MP4](./evidencias-testes/videos-teste-TU-05/TU-05-01-detalhes-mapa-perfil-ios.mp4) · 515.8 s · 5373660 bytes |
 
 Cópia final em 720 pixels de largura, 30 fps, sem áudio. Sem cortes temporais solicitados; pausas da ferramenta preservadas. Originais somente locais. Metadados e decodificação integral no manifesto. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
 
@@ -158,7 +158,7 @@ Cópia final em 720 pixels de largura, 30 fps, sem áudio. Sem cortes temporais 
 | Ajuda | A tarefa foi concluída sem orientação de navegação ou preenchimento. |
 | Satisfação | **4/5.** Fluxo simples e formulário claro, com os campos opcionais bem identificados. A nota foi reduzida porque “Preciso receber” já vem selecionado e foi preciso trocar para “Quero doar”, além de rolar a tela para encontrar os botões de continuar e publicar. |
 | Situação | **Executado com melhoria identificada.** A oferta foi publicada na primeira tentativa, sem ajuda. |
-| Evidência | [Vídeo integral do TU-06](evidencias-testes/tu06-criacao-publicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 1min41s, 3 345 949 bytes. |
+| Evidência | [Vídeo integral do TU-06](evidencias-testes/videos-teste-TU-06/TU-06-criacao-publicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 1min41s, 3 345 949 bytes. |
 
 ## TU-07 — Criação de campanha
 
@@ -177,17 +177,17 @@ Sessão assistida no simulador iPhone 16e (iOS 26.3), com navegação automatiza
 | Satisfação | A observadora atribuiu **5/5**. |
 | Situação | **PARCIAL** — criação, confirmação integrada e reconsulta exercitadas no iOS no escopo assistido, com feedback real. Conta usada do tipo instituição religiosa, distinta da ONG prevista no roteiro. |
 | Limitações e encaminhamento | Início e descrição não foram reabertos no editor após a criação; confirmação e detalhe foram conferidos. Sem Android, consulta SQL ou métricas humanas independentes. Vídeo recebeu máscara de privacidade entre 35 e 50 s devido à falha de clipboard, sem corte temporal solicitado. Revisão visual integral da cópia final confirmada pela usuária em 10/12/2026. |
-| Evidência | [Vídeo](./evidencias-testes/tu07-ios-2026-12-10/VIDEOS-FINAIS/tu07-01-criacao-campanha.mp4); [matriz](./evidencias-testes/tu07-ios-2026-12-10/matriz-cenarios.json) e [manifesto](./evidencias-testes/tu07-ios-2026-12-10/manifesto-evidencias.json). Issue #236. |
+| Evidência | [Vídeo](./evidencias-testes/videos-teste-TU-07/TU-07-01-criacao-campanha-ios.mp4); [matriz](evidencias-testes/evidencias-tecnicas/TU-07/matriz-cenarios.json) e [manifesto](evidencias-testes/evidencias-tecnicas/TU-07/manifesto-evidencias.json). Issue #236. |
 
 ### Evidências em vídeo — TU-07
 
 | Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
 | --- | --- | --- |
-| [![Prévia TU07-01](./evidencias-testes/tu07-ios-2026-12-10/miniaturas/tu07-01.png)](./evidencias-testes/tu07-ios-2026-12-10/VIDEOS-FINAIS/tu07-01-criacao-campanha.mp4) | Criação de campanha, sessão assistida | PARCIAL. [Assistir / baixar MP4](./evidencias-testes/tu07-ios-2026-12-10/VIDEOS-FINAIS/tu07-01-criacao-campanha.mp4) · 152.466667 s · 2069790 bytes |
+| [Assistir ao vídeo](./evidencias-testes/videos-teste-TU-07/TU-07-01-criacao-campanha-ios.mp4) | Criação de campanha, sessão assistida | PARCIAL. [Assistir / baixar MP4](./evidencias-testes/videos-teste-TU-07/TU-07-01-criacao-campanha-ios.mp4) · 152.466667 s · 2069790 bytes |
 
 Cópia final em 720 pixels de largura, 30 fps, sem áudio. Sem cortes temporais solicitados; pausas da ferramenta preservadas. Originais somente locais. Metadados e decodificação integral no manifesto. Revisão visual integral da cópia final confirmada pela usuária em 10/12/2026; imagens complementares e miniatura inspecionadas pelo agente.
 
-Integração: [logs sanitizados](./evidencias-testes/tu07-ios-2026-12-10/logs-api-sanitizados.txt), com POST 201 e GETs de listagem e detalhe 200. Durações do handler não equivalem a latência pura de rede ou banco.
+Integração: [logs sanitizados](evidencias-testes/evidencias-tecnicas/TU-07/logs-api-sanitizados.txt), com POST 201 e GETs de listagem e detalhe 200. Durações do handler não equivalem a latência pura de rede ou banco.
 
 ## TU-08 — Gerenciamento de publicações
 
@@ -200,12 +200,12 @@ Integração: [logs sanitizados](./evidencias-testes/tu07-ios-2026-12-10/logs-ap
 | Obtido — Cancelamento e desistência | Nos detalhes, Mariana abriu **Cancelar publicação**. O aviso informou que a publicação deixaria de aparecer para outras pessoas e que a ação não poderia ser desfeita nesse fluxo. Ela escolheu **Manter publicação**. Ao reabrir o formulário, conferiu `TESTE TU08` ao fim da descrição e, ao voltar à lista, encontrou a oferta **Disponível** em **Ativas**. |
 | Toques | **Toques: 13 (navegação 10, preenchimento 2, envio 1)**. **3 rolagens** à parte. A contagem cobre o reteste e exclui a digitação e as teclas do Android. |
 | Dificuldade observada | **Leve.** Foi preciso rolar o formulário para localizar **Salvar alterações** e retornar à descrição para corrigir o ponto de inserção do texto. No formulário, **Cancelar edição** e **Cancelar publicação** ficam um abaixo do outro e os textos começam da mesma forma. Quem quer só desistir da edição pode tocar em **Cancelar publicação** por engano. O aviso de confirmação evita o cancelamento imediato. A tarefa foi concluída sem ajuda. |
-| Observação da primeira tentativa | Na oferta `TESTE TU10 Cadernos`, que já tinha uma doação vinculada, **Editar publicação** aparecia desabilitado. A regra de bloqueio é intencional, mas a tela não indicava o motivo. **Observação leve de clareza da interface.** [Vídeo da primeira tentativa](evidencias-testes/tu08-gerenciamento-publicacoes-tentativa-inicial-android-2026-12-08.mp4) |
+| Observação da primeira tentativa | Na oferta `TESTE TU10 Cadernos`, que já tinha uma doação vinculada, **Editar publicação** aparecia desabilitado. A regra de bloqueio é intencional, mas a tela não indicava o motivo. **Observação leve de clareza da interface.** [Vídeo da primeira tentativa](evidencias-testes/videos-teste-TU-08/TU-08-gerenciamento-publicacoes-tentativa-inicial-android-2026-12-08.mp4) |
 | Tempo | **3min34s** no vídeo do reteste, incluindo as pausas de leitura e anotação. |
 | Ajuda | Nenhuma orientação foi necessária durante o reteste. |
 | Satisfação | **4/5.** Foi fácil encontrar a publicação, editar e desistir do cancelamento, e o aviso de confirmação deixa claro o que acontece. A nota foi reduzida porque foi preciso rolar até **Salvar alterações**, os botões de **Cancelar edição** e **Cancelar publicação** ficam juntos e parecidos, e **Editar publicação** aparece desabilitado sem explicar o motivo quando já há doação vinculada. |
 | Situação | **Executado com melhoria identificada.** Edição, desistência e permanência da oferta em **Ativas** verificadas no reteste. |
-| Evidência | [Reteste, evidência principal](evidencias-testes/tu08-gerenciamento-publicacoes-android-2026-12-08.mp4) · 3min33,50s, 4 516 076 bytes. [Primeira tentativa](evidencias-testes/tu08-gerenciamento-publicacoes-tentativa-inicial-android-2026-12-08.mp4) · 2min20,10s, 1 764 824 bytes. Ambos integrais, sem cortes, em MP4 vertical, 720 × 1600, 30 fps, com toques visíveis. |
+| Evidência | [Reteste, evidência principal](evidencias-testes/videos-teste-TU-08/TU-08-gerenciamento-publicacoes-android-2026-12-08.mp4) · 3min33,50s, 4 516 076 bytes. [Primeira tentativa](evidencias-testes/videos-teste-TU-08/TU-08-gerenciamento-publicacoes-tentativa-inicial-android-2026-12-08.mp4) · 2min20,10s, 1 764 824 bytes. Ambos integrais, sem cortes, em MP4 vertical, 720 × 1600, 30 fps, com toques visíveis. |
 
 ## TU-09 — Comunicação entre usuários
 
@@ -223,7 +223,7 @@ Integração: [logs sanitizados](./evidencias-testes/tu07-ios-2026-12-10/logs-ap
 | Ajuda | Nenhuma orientação foi necessária para enviar a mensagem ou reencontrar a conversa. |
 | Satisfação | **5/5.** Fluxo tranquilo: foi fácil encontrar o chat, enviar a mensagem e localizar a conversa depois. |
 | Situação | **Executado com melhoria identificada (acessibilidade).** |
-| Evidência | [Vídeo integral do TU-09](evidencias-testes/tu09-comunicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 2min06,50s, 2 405 232 bytes. |
+| Evidência | [Vídeo integral do TU-09](evidencias-testes/videos-teste-TU-09/TU-09-comunicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 2min06,50s, 2 405 232 bytes. |
 
 ## TU-10 — Acompanhamento de doações
 
@@ -241,7 +241,7 @@ Integração: [logs sanitizados](./evidencias-testes/tu07-ios-2026-12-10/logs-ap
 | Ajuda | Nenhuma orientação foi necessária para João concluir a tarefa. |
 | Satisfação | **4/5.** As etapas da doação são fáceis de acompanhar e a confirmação do recebimento é clara, com o histórico separado em abas. A nota foi reduzida pela data que não aceita digitação sem barras e pela falha ao salvar a combinação, que exigiu nova tentativa. |
 | Situação | **Executado com melhoria identificada** no preenchimento da data. |
-| Evidência | [João — negociação e acompanhamento](evidencias-testes/tu10-acompanhamento-doacoes-joao-negociacao-android-2026-12-06.mp4) · 4min47,70s, 4 877 560 bytes. [Mariana — apoio](evidencias-testes/tu10-acompanhamento-doacoes-mariana-apoio-android-2026-12-08.mp4) · 47s, 788 604 bytes. [João — recebimento e histórico](evidencias-testes/tu10-acompanhamento-doacoes-joao-recebimento-android-2026-12-08.mp4) · 2min23,75s, 2 539 096 bytes. Três vídeos integrais em MP4 vertical, 720 × 1600, 30 fps, com toques visíveis. Os logins ficaram fora das gravações. |
+| Evidência | [João — negociação e acompanhamento](evidencias-testes/videos-teste-TU-10/TU-10-acompanhamento-doacoes-joao-negociacao-android-2026-12-06.mp4) · 4min47,70s, 4 877 560 bytes. [Mariana — apoio](evidencias-testes/videos-teste-TU-10/TU-10-acompanhamento-doacoes-mariana-apoio-android-2026-12-08.mp4) · 47s, 788 604 bytes. [João — recebimento e histórico](evidencias-testes/videos-teste-TU-10/TU-10-acompanhamento-doacoes-joao-recebimento-android-2026-12-08.mp4) · 2min23,75s, 2 539 096 bytes. Três vídeos integrais em MP4 vertical, 720 × 1600, 30 fps, com toques visíveis. Os logins ficaram fora das gravações. |
 
 ## TU-11 — Avaliação e reporte
 
@@ -260,7 +260,7 @@ Integração: [logs sanitizados](./evidencias-testes/tu07-ios-2026-12-10/logs-ap
 | Ajuda | Nenhuma orientação foi necessária para concluir as tarefas. |
 | Satisfação | **5/5.** As três tarefas foram diretas: os botões de avaliar e reportar têm nomes claros, as opções são fáceis de entender e cada envio mostra uma confirmação. O único ponto foi precisar rolar os detalhes para encontrar Reportar publicação. |
 | Situação | **Executado com melhoria identificada** na localização da ação de reporte. |
-| Evidência | [Avaliação da doação](evidencias-testes/tu11-avaliacao-doacao-android-2026-12-08.mp4) · 1min22,21s, 1 540 141 bytes. [Avaliação da instituição](evidencias-testes/tu11-avaliacao-instituicao-android-2026-12-08.mp4) · 1min07,90s, 1 342 513 bytes. [Denúncia da publicação](evidencias-testes/tu11-denuncia-android-2026-12-08.mp4) · 1min32,60s, 1 707 683 bytes. Três MP4 integrais, sem cortes, em 720 × 1600 e 30 fps, com toques visíveis. |
+| Evidência | [Avaliação da doação](evidencias-testes/videos-teste-TU-11/TU-11-avaliacao-doacao-android-2026-12-08.mp4) · 1min22,21s, 1 540 141 bytes. [Avaliação da instituição](evidencias-testes/videos-teste-TU-11/TU-11-avaliacao-instituicao-android-2026-12-08.mp4) · 1min07,90s, 1 342 513 bytes. [Denúncia da publicação](evidencias-testes/videos-teste-TU-11/TU-11-denuncia-android-2026-12-08.mp4) · 1min32,60s, 1 707 683 bytes. Três MP4 integrais, sem cortes, em 720 × 1600 e 30 fps, com toques visíveis. |
 
 ## TU-12 — Gerenciamento de conta
 
@@ -278,7 +278,7 @@ Integração: [logs sanitizados](./evidencias-testes/tu07-ios-2026-12-10/logs-ap
 | Ajuda | Nenhuma orientação foi necessária durante a jornada. |
 | Satisfação | **4/5.** As opções de conta são fáceis de entender, e os avisos da exclusão deixam claro que a ação é permanente, com a saída por **Manter minha conta** bem visível. A nota foi reduzida porque foi preciso rolar o perfil para encontrar segurança, privacidade e exclusão, e porque o perfil e as preferências falharam ao carregar na primeira tentativa. |
 | Situação | **Executado.** A exclusão foi avaliada em execução complementar, depois de habilitada no ambiente. |
-| Evidência | [Vídeo inicial do TU-12](evidencias-testes/tu12-gerenciamento-conta-android-2026-12-06.mp4) · 5min39,13s, 5 084 616 bytes. [Vídeo complementar da exclusão](evidencias-testes/tu12-gerenciamento-conta-exclusao-android-2026-12-06.mp4) · 26,13s, 696 137 bytes. Ambos integrais, sem cortes. |
+| Evidência | [Vídeo inicial do TU-12](evidencias-testes/videos-teste-TU-12/TU-12-gerenciamento-conta-android-2026-12-06.mp4) · 5min39,13s, 5 084 616 bytes. [Vídeo complementar da exclusão](evidencias-testes/videos-teste-TU-12/TU-12-gerenciamento-conta-exclusao-android-2026-12-06.mp4) · 26,13s, 696 137 bytes. Ambos integrais, sem cortes. |
 
 ## Cenários ainda em implementação
 

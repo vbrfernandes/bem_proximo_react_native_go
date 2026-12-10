@@ -49,7 +49,7 @@ Problemas encontrados: severidade, recomendação e issue corretiva, a preencher
 
 ## Verificação técnica (não é sessão de usuário)
 Executada pelo assistente no ambiente local, na versão `656ec66`, em web (Edge), apenas para confirmar que a tarefa é possível:
-- Busca por "camiseta" em Explorar: retornou "TU03 Roupas: Camiseta TU03". Captura em [tu03-verificacao-busca-camiseta.png](evidencias-testes/tu03-verificacao-busca-camiseta.png).
+- Busca por "camiseta" em Explorar: retornou "TU03 Roupas: Camiseta TU03". Captura em [tu03-verificacao-busca-camiseta.png](evidencias-testes/evidencias-tecnicas/TU-03/tu03-verificacao-busca-camiseta.png).
 - Aba Pedidos em Explorar: listou as publicações TU03 de Higiene, Alimentos (Feijão), Brinquedos, Móveis, Outros e Roupas (primeiras linhas da captura).
 - Início: exibiu "TU03 Higiene: Sabonete" e "TU03 Alimentos: Feijão" entre as necessidades.
 

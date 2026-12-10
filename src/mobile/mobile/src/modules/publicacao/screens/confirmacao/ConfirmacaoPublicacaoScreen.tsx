@@ -1,8 +1,8 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppButton } from '@/components/ui/AppButton';
 import { UI, radius, spacing } from '@/styles/tokens';
 
 export type TipoPublicacao = 'necessidade' | 'oferta' | 'campanha';
@@ -26,6 +26,7 @@ type Props = {
 export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <AppHeader onBack={() => router.dismissTo('/principal')} />
       <ScrollView contentContainerStyle={styles.conteudo}>
         <Text style={styles.selo}>{ROTULO_TIPO[tipo]}</Text>
         <Text style={styles.titulo} accessibilityRole="header">{titulo}</Text>
@@ -40,7 +41,6 @@ export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
           Sua publicação já está ativa e pode ser encontrada por outras pessoas.
         </Text>
 
-        <AppButton title="Voltar ao início" onPress={() => router.dismissTo('/principal')} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -48,7 +48,7 @@ export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: UI.background },
-  conteudo: { flex: 1, padding: spacing.xl, justifyContent: 'center', gap: spacing.md },
+  conteudo: { flexGrow: 1, padding: spacing.xl, justifyContent: 'center', gap: spacing.md },
   selo: { color: UI.teal, fontWeight: '700', fontSize: 14 },
   titulo: { color: UI.navy, fontSize: 26, fontWeight: '700' },
   resumo: {

@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -229,9 +230,10 @@ function ConversaScreen({ id }: { id?: string }) {
   if (naoEncontrada) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <View style={styles.naoEncontrada}>
           <Text style={styles.estadoTitulo}>Conversa não encontrada.</Text>
-          <AppButton title="Voltar para mensagens" variant="outline" onPress={voltar} />
+
         </View>
       </SafeAreaView>
     );
@@ -240,6 +242,7 @@ function ConversaScreen({ id }: { id?: string }) {
   if (!conversa) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <View style={styles.centro}>
           {erroConversa ? (
             <>
@@ -252,7 +255,7 @@ function ConversaScreen({ id }: { id?: string }) {
                   setTentativa((valor) => valor + 1);
                 }}
               />
-              <AppButton title="Voltar para mensagens" variant="outline" onPress={voltar} />
+
             </>
           ) : (
             <ActivityIndicator size="large" color={UI.teal} accessibilityLabel="Carregando conversa" />
@@ -276,25 +279,14 @@ function ConversaScreen({ id }: { id?: string }) {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={voltar} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        {/* Cabeçalho: voltar e participante */}
+        {/* Identidade da contraparte e ações da conversa */}
         <View style={styles.cabecalho}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar para mensagens"
-            onPress={voltar}
-            hitSlop={8}
-            style={({ pressed }) => [styles.botaoVoltar, pressed && styles.pressed]}
-          >
-            <SymbolView
-              name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
-              size={22}
-              tintColor={UI.navy}
-            />
-          </Pressable>
+
           <Avatar tamanho={40} />
           <View style={styles.participante}>
             <Text style={styles.nome} numberOfLines={1} accessibilityRole="header">
@@ -307,7 +299,7 @@ function ConversaScreen({ id }: { id?: string }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Reportar publicação"
-            style={({ pressed }) => [styles.botaoVoltar, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.botaoAcao, pressed && styles.pressed]}
             onPress={() => router.push({
               pathname: '/oportunidades/[tipo]/[id]/denunciar',
               params: { tipo: 'conversa', id: conversa.publicacao.id, conversaId: conversa.id },

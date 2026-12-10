@@ -1,10 +1,10 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 
-import { SymbolView } from 'expo-symbols';
 import { router, useLocalSearchParams } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import {
   Alert,
-  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -12,7 +12,7 @@ import {
   ScrollView,
   Text,
   TextInput,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -312,6 +312,7 @@ export default function CadastroOrganizacaoScreen() {
   return (
     <>
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} backDisabled={enviando} backLabel="Voltar" />
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -323,38 +324,6 @@ export default function CadastroOrganizacaoScreen() {
           >
             <View style={styles.content}>
               {/* Cabeçalho */}
-              <View style={styles.navigationHeader}>
-                <Pressable
-                  onPress={voltar}
-                  disabled={enviando}
-                  accessibilityRole="button"
-                  accessibilityLabel="Voltar"
-                  accessibilityState={{ disabled: enviando }}
-                  style={({ pressed }) => [
-                    styles.backButton,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <SymbolView
-                    name={{
-                      ios: 'chevron.left',
-                      android: 'arrow_back',
-                      web: 'arrow_back',
-                    }}
-                    size={24}
-                    tintColor={UI.navy}
-                  />
-                </Pressable>
-
-                <Image
-                  source={require(
-                    '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png'
-                  )}
-                  style={styles.logo}
-                  resizeMode="contain"
-                  accessibilityLabel="Bem Próximo"
-                />
-              </View>
 
               {/* Apresentação */}
               <View style={styles.header}>

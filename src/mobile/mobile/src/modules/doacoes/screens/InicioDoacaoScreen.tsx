@@ -1,23 +1,22 @@
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { randomUUID } from "expo-crypto";
-import { useCallback, useMemo, useRef, useState } from "react";
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { AppButton } from "@/components/ui/AppButton";
 import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
-import { abrirConversaDaPublicacao } from "@/modules/mensagens/services/conversas";
 import {
   contextoDoacao,
   iniciarDoacao,
   type ContextoDoacao,
 } from "@/modules/doacoes/service";
+import { abrirConversaDaPublicacao } from "@/modules/mensagens/services/conversas";
+import { randomUUID } from "expo-crypto";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  ScrollView,
+  Text,
+  TextInput,
+  View
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./doacoes.styles";
 export default function InicioDoacaoScreen() {
   const { sessao } = useSessao();
@@ -129,23 +128,9 @@ function InicioDoacaoContexto() {
   }
   return (
     <SafeAreaView style={styles.safeArea}>
+      <AppHeader onBack={voltar} backLabel="Voltar" />
       <ScrollView contentContainerStyle={styles.conteudo}>
-        <View style={styles.cabecalho}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar"
-            onPress={voltar}
-            style={styles.botaoVoltar}
-          >
-            <Text style={styles.setaVoltar}>‹</Text>
-          </Pressable>
-          <Image
-            source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-            style={styles.logo}
-            resizeMode="contain"
-            accessibilityLabel="Bem Próximo"
-          />
-        </View>
+
         <Text style={styles.tituloTela}>Iniciar doação</Text>
         <Text style={styles.subtituloTela}>
           Selecione os itens e quantidades para combinar com a outra pessoa.
@@ -193,7 +178,7 @@ function InicioDoacaoContexto() {
             disabled={ocupado}
           />
         )}
-        <AppButton title="Voltar" variant="outline" onPress={voltar} />
+
       </ScrollView>
     </SafeAreaView>
   );

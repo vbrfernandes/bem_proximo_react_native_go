@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useRef, useState } from 'react';
@@ -9,8 +10,8 @@ import { AvisoPerfil } from '@/modules/perfil/components/AvisoPerfil';
 import { UI } from '@/styles/tokens';
 import type { EnderecoUsuario } from '@/types/api';
 
-import { CabecalhoTela } from '../../components/CabecalhoTela';
 import { EnderecoCard } from '../../components/EnderecoCard';
+import { TituloTela } from '../../components/TituloTela';
 import {
   consumirAviso,
   EnderecosServiceError,
@@ -88,21 +89,20 @@ export default function EnderecosScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={voltar} backLabel={modoSelecao? 'Voltar para a publicação':'Voltar ao perfil'} />
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          <CabecalhoTela
-            titulo={modoSelecao ? 'Escolher endereço' : 'Meus endereços'}
+          <TituloTela
+            titulo={modoSelecao? 'Escolher endereço':'Meus endereços'}
             subtitulo={
               modoSelecao
                 ? 'Toque no endereço que será usado na publicação.'
-                : 'Gerencie os endereços usados nas suas doações e pedidos.'
+                :'Gerencie os endereços usados nas suas doações e pedidos.'
             }
-            rotuloVoltar={modoSelecao ? 'Voltar para a publicação' : 'Voltar ao perfil'}
-            onVoltar={voltar}
           />
 
           {(aviso || erro) && (

@@ -1,6 +1,7 @@
 import { AvatarProprio } from "@/modules/perfil/components/AvatarProprio";
-import { SymbolView } from "expo-symbols";
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import {
   useCallback,
   useEffect,
@@ -11,32 +12,31 @@ import {
 } from "react";
 import {
   ActivityIndicator,
-  Image,
   Linking,
   Pressable,
   ScrollView,
   Text,
   TextInput,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import WebView from "react-native-webview";
 
-import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
-import { styles } from "./mapa.styles";
-import { EstadoMapa } from "./EstadoMapa";
-import { iconesMapa } from "./iconesMapa";
 import { AppButton } from "@/components/ui/AppButton";
 import FiltrosExplorar, {
   filtrosIniciais,
   type OpcoesFiltros,
 } from "@/modules/explorar/FiltrosExplorar";
+import PublicacaoCard from "@/modules/explorar/PublicacaoCard";
 import { CreditoGeocodificacao } from "@/modules/localizacao/CreditoGeocodificacao";
 import { useLocalizacao, type Posicao } from "@/modules/localizacao/LocalizacaoContext";
 import { listarOportunidades } from "@/modules/oportunidades/service";
 import type { Oportunidade } from "@/modules/oportunidades/types";
-import { leafletJS, leafletCSS } from "../../vendor/leaflet";
 import { UI } from "@/styles/tokens";
+import { leafletCSS, leafletJS } from "../../vendor/leaflet";
+import { EstadoMapa } from "./EstadoMapa";
+import { iconesMapa } from "./iconesMapa";
+import { styles } from "./mapa.styles";
 
 const origemMapa = "https://bemproximo.local/";
 const identificacao =
@@ -277,28 +277,20 @@ export default function MapaScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+      <AppHeader rightAction={<Pressable
+        style={styles.perfil}
+        accessibilityRole="button"
+        accessibilityLabel="Abrir meu perfil"
+        onPress={() => router.navigate("/principal/perfil")}
+      >
+        <AvatarProprio />
+      </Pressable>} />
       <ScrollView
         contentContainerStyle={styles.rolagem}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.conteudo}>
-          <View style={styles.cabecalho}>
-            <Image
-              source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityLabel="Bem Próximo"
-            />
-            <Pressable
-              style={styles.perfil}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir meu perfil"
-              onPress={() => router.navigate("/principal/perfil")}
-            >
-              <AvatarProprio />
-            </Pressable>
-          </View>
 
           <View style={styles.barraBusca}>
             <SymbolView

@@ -1,0 +1,10 @@
+[
+  {
+    "cenario": "TU03-01",
+    "esperado": "Localizar necessidade de arroz e abrir o detalhe",
+    "observado": "3 oportunidades por arroz, 2 em Pedidos; detalhe Preciso de arroz aberto",
+    "situacao": "PARCIAL",
+    "evidencia": "VIDEOS-FINAIS/tu03-01-localizacao-necessidade.mp4",
+    "limitacoes": "Agente operador e observadora; sem massa SQL original; feedback positivo da observadora, satisfação 5/5; tempo inclui ferramenta."
+  }
+]

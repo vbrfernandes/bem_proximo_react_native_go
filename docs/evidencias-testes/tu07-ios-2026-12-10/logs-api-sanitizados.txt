@@ -1,0 +1,4 @@
+Trechos observados no terminal do backend na sessão TU07 (10/12/2026). Não são latência pura de banco ou rede; duração do handler no servidor.
+POST /publicacoes 201 6.03915325s
+GET /usuarios/me/publicacoes 200 2.416136834s
+GET /usuarios/me/publicacoes/<campanha-ficticia> 200 4.076473416s

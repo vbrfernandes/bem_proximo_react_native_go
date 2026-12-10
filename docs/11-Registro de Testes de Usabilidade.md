@@ -30,6 +30,24 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Situação | **Login aferido.** A recuperação de senha e os demais aspectos do TU-02 ainda estão em implementação e não foram avaliados por completo. |
 | Evidência | [CT-04 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md). |
 
+## TU-06 — Criação de publicação
+
+| Campo | Registro |
+| --- | --- |
+| Sessão e participante | 06/12/2026 · Integrante da equipe no perfil pessoa física doadora (persona Mariana Costa). Aplicativo integrado com backend local, emulador `sdk_gphone64_x86_64`, Android 17 e Expo Go 57.0.9. Branch `task-TEST-TU06-registro-criacao-publicacao`, commit `7705a1f`. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236) |
+| Tarefa | Criar uma oferta de três cadernos novos que sobraram de uma compra, com retirada a combinar. Título `TESTE TU06 Cadernos para doacao`. |
+| Obtido | **1/1 tarefa concluída sem ajuda.** Mariana abriu **Doar ou receber**, selecionou **Quero doar** e preencheu título, descrição, categoria **Educação**, item **Caderno**, quantidade **3** e condição **Novo**. A confirmação exibiu **Oferta publicada**, com o título e a quantidade informados. |
+| Tentativas e erros de preenchimento | **1 tentativa de publicação** e **0 erros de preenchimento observados**. |
+| Validações exibidas | Nenhum aviso de validação de campo foi exibido durante o preenchimento ou no envio. |
+| Facilidade e clareza | Nenhum campo gerou dúvida observável. **Condição**, **Local de retirada** e **Fotos da publicação** estavam identificados como opcionais. Mariana selecionou **Novo** e deixou localização e fotos em branco. |
+| Dificuldade observada | Ao abrir **Nova publicação**, **Preciso receber** já vinha marcado (0:14 do vídeo). Foi preciso trocar para **Quero doar**, com risco de publicar o tipo errado caso a seleção inicial passe despercebida. Também foi preciso rolar a tela inicial para encontrar **Doar ou receber**, a seleção de tipo para acessar **Continuar** e o formulário para chegar a **Publicar oferta**. **Severidade leve**. A tarefa foi concluída sem ajuda. |
+| Tempo | 1min41s, incluindo as pausas de leitura e anotação durante a execução. |
+| Toques | **Toques: 12 (navegação 2, preenchimento 9, envio 1)**. Contagem inferida pelas mudanças visíveis na gravação, sem incluir digitação ou teclas do Android. Foram observadas **3 rolagens**, contabilizadas à parte. |
+| Ajuda | A tarefa foi concluída sem orientação de navegação ou preenchimento. |
+| Satisfação | **4/5.** Fluxo simples e formulário claro, com os campos opcionais bem identificados. A nota foi reduzida porque “Preciso receber” já vem selecionado e foi preciso trocar para “Quero doar”, além de rolar a tela para encontrar os botões de continuar e publicar. |
+| Situação | **Executado com melhoria identificada.** A oferta foi publicada na primeira tentativa, sem ajuda. |
+| Evidência | [Vídeo integral do TU-06](evidencias-testes/tu06-criacao-publicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 1min41s, 3 345 949 bytes. |
+
 ## TU-08 — Gerenciamento de publicações
 
 | Campo | Registro |
@@ -48,16 +66,84 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Situação | **Executado com melhoria identificada.** Edição, desistência e permanência da oferta em **Ativas** verificadas no reteste. |
 | Evidência | [Reteste, evidência principal](evidencias-testes/tu08-gerenciamento-publicacoes-android-2026-12-08.mp4) · 3min33,50s, 4 516 076 bytes. [Primeira tentativa](evidencias-testes/tu08-gerenciamento-publicacoes-tentativa-inicial-android-2026-12-08.mp4) · 2min20,10s, 1 764 824 bytes. Ambos integrais, sem cortes, em MP4 vertical, 720 × 1600, 30 fps, com toques visíveis. |
 
+## TU-09 — Comunicação entre usuários
+
+| Campo | Registro |
+| --- | --- |
+| Sessão e participante | 06/12/2026 · Integrante da equipe no perfil pessoa física doadora (persona Mariana Costa). Aplicativo integrado com backend local, emulador `sdk_gphone64_x86_64`, Android 17 e Expo Go 57.0.9. Branch `task-TEST-TU09-registro-comunicacao`, commit `3c7b2d2`. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236) |
+| Tarefa | Perguntar ao responsável pela publicação **Arroz e feijão para as cestas da semana** se o arroz ainda é necessário e localizar novamente a conversa. |
+| Obtido | **1/1 tarefa concluída sem ajuda.** Mariana abriu **Chat** nos detalhes da publicação e enviou `TESTE TU09 - Ola! Voces ainda precisam de arroz?`. Depois, saiu do chat, voltou à navegação principal e abriu **Mensagens**. A conversa apareceu com o título da publicação e a prévia do texto enviado. Ao reabri-la, a mensagem permaneceu visível. |
+| Tentativas e erros | **1 tentativa de envio**, **0 erros de preenchimento**, **0 mensagens de validação** e **1 localização da conversa** pela lista de mensagens. |
+| Facilidade e clareza | O botão **Chat** ficou visível na seção **Contato** após rolar os detalhes. A lista de mensagens mostrou o título da publicação e a prévia da mensagem, permitindo identificar a conversa. |
+| Dificuldade observada | **Achado de acessibilidade de severidade leve.** A seta de volta tem o rótulo “Voltar para mensagens”, anunciado por leitores de tela. Esse texto fica fora da interface visual. A ação retorna aos detalhes da publicação, tela pela qual o chat foi aberto. Esse retorno é o comportamento esperado na navegação visual. |
+| Observação de ambiente | Na preparação, a busca no **Explorar** exibiu **Não foi possível carregar** e retornou resultados após **Tentar novamente**. A gravação da tarefa começa no Explorar, com a publicação escolhida disponível. A falha intermitente está registrada na [#311](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/311). |
+| Tempo | 2min07s, incluindo as pausas de leitura e anotação durante a execução. |
+| Toques | **Toques: 8 (navegação 6, preenchimento 1, envio 1)**. Contagem inferida pelas mudanças visíveis na gravação, sem incluir digitação ou teclas do Android. Foi observada **1 rolagem**, contabilizada à parte. |
+| Ajuda | Nenhuma orientação foi necessária para enviar a mensagem ou reencontrar a conversa. |
+| Satisfação | **5/5.** Fluxo tranquilo: foi fácil encontrar o chat, enviar a mensagem e localizar a conversa depois. |
+| Situação | **Executado com melhoria identificada (acessibilidade).** |
+| Evidência | [Vídeo integral do TU-09](evidencias-testes/tu09-comunicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 2min06,50s, 2 405 232 bytes. |
+
+## TU-10 — Acompanhamento de doações
+
+| Campo | Registro |
+| --- | --- |
+| Sessão e participante | 06 e 08/12/2026 · Integrante da equipe no perfil pessoa física donatária (persona João Alves). Aplicativo integrado com backend local, emulador `sdk_gphone64_x86_64`, Android 17 e Expo Go 57.0.9. Branch `task-TEST-TU10-registro-acompanhamento-doacoes`, commit `be5ff70`. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236) |
+| Tarefa | Iniciar a negociação de 1 caderno da oferta **TESTE TU10 Cadernos**, acompanhar a situação, confirmar o recebimento e localizar a doação concluída no histórico. |
+| Obtido | **1/1 tarefa concluída sem ajuda.** João abriu a oferta no **Explorar**, iniciou a negociação e combinou a retirada para **06/12/2026**. A situação passou para **Aguardando entrega**. Após Mariana informar a entrega, João encontrou a doação em **Aguardando confirmação**, selecionou **Concluída** e confirmou o recebimento. Em **Histórico → Recebidas**, localizou o registro e conferiu novamente a situação **Concluída** nos detalhes. |
+| Passos de apoio | Com a conta B, Mariana publicou a oferta de 3 cadernos novos, categoria **Educação**, com retirada em **Copacabana, Rio de Janeiro**. A preparação ocorreu fora da gravação da tarefa. Em trecho separado, Mariana informou a entrega de 1 caderno. A data combinada foi preservada, e a situação passou para **Aguardando confirmação**. |
+| Toques — João | **Toques: 25 (navegação 14, preenchimento 5, envio 6)**. Iniciar negociação, **4**. Acompanhar a situação e combinar retirada, **12**. Confirmar recebimento, **6**. Consultar histórico, **3**. Foram registradas **8 rolagens** à parte. A contagem começa no resultado do **Explorar** e exclui a digitação e as teclas do Android. |
+| Toques — apoio de Mariana | **Toques: 3 (navegação 2, preenchimento 0, envio 1)**. Abertura da doação e do diálogo de atualização, seguida da confirmação da entrega. Contagem separada da tarefa de João. |
+| Dificuldade observada | O campo de data aceitou `06122026` sem inserir as barras e exibiu **Data inválida** ao salvar. O aviso indicou `DD/MM/AAAA`, e João corrigiu o valor para `06/12/2026`. **Severidade leve.** A tarefa prosseguiu sem ajuda. |
+| Observação de ambiente | Após o primeiro envio da combinação exibir “Não foi possível atualizar”, a tela mostrou “Doação indisponível — Não foi possível concluir a operação” por cerca de 1 minuto (2:25 a 3:25 do vídeo de negociação), até **Tentar novamente** recuperar os detalhes. O envio seguinte salvou a combinação. A causa não foi identificada porque o log do backend não estava sendo gravado nessa sessão. |
+| Tempo | **7min11s** nos dois vídeos de João, incluindo as pausas de leitura e anotação. O trecho de apoio de Mariana durou **47s**. Os intervalos entre as gravações ficaram fora da medição. |
+| Ajuda | Nenhuma orientação foi necessária para João concluir a tarefa. |
+| Satisfação | **4/5.** As etapas da doação são fáceis de acompanhar e a confirmação do recebimento é clara, com o histórico separado em abas. A nota foi reduzida pela data que não aceita digitação sem barras e pela falha ao salvar a combinação, que exigiu nova tentativa. |
+| Situação | **Executado com melhoria identificada** no preenchimento da data. |
+| Evidência | [João — negociação e acompanhamento](evidencias-testes/tu10-acompanhamento-doacoes-joao-negociacao-android-2026-12-06.mp4) · 4min47,70s, 4 877 560 bytes. [Mariana — apoio](evidencias-testes/tu10-acompanhamento-doacoes-mariana-apoio-android-2026-12-08.mp4) · 47s, 788 604 bytes. [João — recebimento e histórico](evidencias-testes/tu10-acompanhamento-doacoes-joao-recebimento-android-2026-12-08.mp4) · 2min23,75s, 2 539 096 bytes. Três vídeos integrais em MP4 vertical, 720 × 1600, 30 fps, com toques visíveis. Os logins ficaram fora das gravações. |
+
+## TU-11 — Avaliação e reporte
+
+| Campo | Registro |
+| --- | --- |
+| Sessão e participante | 08/12/2026 · Integrante da equipe no perfil pessoa física donatária (persona João Alves). Aplicativo integrado com backend local, emulador `sdk_gphone64_x86_64`, Android 17 e Expo Go 57.0.9. Branch `task-TEST-TU11-registro-avaliacao-denuncia`, commit `4f9b84d`. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236) |
+| Tarefa | Avaliar uma doação concluída, avaliar uma instituição e denunciar uma publicação de teste de outra conta, em três tarefas separadas. |
+| Obtido — Avaliação da doação | João localizou em **Histórico → Recebidas** a doação concluída de **1 caderno** da oferta `TESTE TU10 Cadernos`. Abriu **Avaliar doação**, selecionou **5 estrelas** e escreveu `TESTE TU11 - Avaliacao ficticia da doacao de um caderno`. O app exibiu **Avaliação registrada com sucesso**. |
+| Obtido — Avaliação da instituição | João localizou **ONG Teste Principal 2211** pelo filtro **Instituições**, abriu **Avaliar instituição**, selecionou **4 estrelas** e escreveu `TESTE TU11 - Avaliacao ficticia da instituicao`. O app exibiu **Avaliação registrada com sucesso**. |
+| Obtido — Denúncia | João encontrou `TESTE TU10 Cadernos` no **Explorar**, abriu **Reportar publicação**, selecionou **Outro** e escreveu `TESTE TU11 - Relato ficticio para validar o reporte`. O app exibiu **Denúncia registrada com sucesso**. |
+| Tentativas e erros | **3/3 tarefas concluídas sem ajuda**, com **1 envio por tarefa**. Nenhuma mensagem de validação de campo ou erro de envio foi observada. |
+| Toques | Doação — **Toques: 7 (navegação 4, preenchimento 2, envio 1)**. Instituição — **Toques: 7 (navegação 3, preenchimento 3, envio 1)**. Denúncia — **Toques: 7 (navegação 2, preenchimento 4, envio 1)**. **Toques: 21 (navegação 9, preenchimento 9, envio 3)** no total. A digitação e as teclas do Android ficaram fora da contagem. À parte, houve **1 rolagem** na doação, **0** na instituição e **2 gestos de rolagem** na denúncia, um deles durante o carregamento dos detalhes. |
+| Facilidade e clareza | As duas telas de avaliação identificaram o comentário como opcional. Na denúncia, os motivos foram apresentados antes do campo de detalhes. As três telas mostraram uma confirmação após o envio. |
+| Dificuldade observada | **Reportar publicação** ficou abaixo da área inicialmente visível nos detalhes da oferta. Foi preciso rolar após o carregamento para encontrar a ação. **Severidade leve.** A tarefa prosseguiu sem ajuda. |
+| Tempo | Doação, **1min22s**. Instituição, **1min08s**. Denúncia, **1min33s**. As durações incluem as pausas de leitura e anotação. |
+| Ajuda | Nenhuma orientação foi necessária para concluir as tarefas. |
+| Satisfação | **5/5.** As três tarefas foram diretas: os botões de avaliar e reportar têm nomes claros, as opções são fáceis de entender e cada envio mostra uma confirmação. O único ponto foi precisar rolar os detalhes para encontrar Reportar publicação. |
+| Situação | **Executado com melhoria identificada** na localização da ação de reporte. |
+| Evidência | [Avaliação da doação](evidencias-testes/tu11-avaliacao-doacao-android-2026-12-08.mp4) · 1min22,21s, 1 540 141 bytes. [Avaliação da instituição](evidencias-testes/tu11-avaliacao-instituicao-android-2026-12-08.mp4) · 1min07,90s, 1 342 513 bytes. [Denúncia da publicação](evidencias-testes/tu11-denuncia-android-2026-12-08.mp4) · 1min32,60s, 1 707 683 bytes. Três MP4 integrais, sem cortes, em 720 × 1600 e 30 fps, com toques visíveis. |
+
+## TU-12 — Gerenciamento de conta
+
+| Campo | Registro |
+| --- | --- |
+| Sessão e participante | 06/12/2026 · Integrante da equipe no perfil pessoa física doadora (persona Mariana Costa). Aplicativo integrado com backend local, emulador `sdk_gphone64_x86_64`, Android 17 e Expo Go 57.0.9. Branch `task-TEST-TU12-registro-gerenciamento-conta`, commit `3c7b2d2`. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236) |
+| Tarefa | Editar um dado reversível do perfil, localizar as opções de segurança, alterar e restaurar a preferência de localização e abrir a exclusão de conta para desistir antes de confirmar. |
+| Obtido — Perfil e segurança | Mariana alterou um dígito do telefone fictício, salvou e reabriu o formulário para conferir o valor. Em seguida, restaurou o telefone original e confirmou o valor em **Meu perfil**. Localizou **Alterar senha** e **Alterar e-mail** em **Acessos rápidos**. |
+| Obtido — Privacidade e localização | **Usar minha localização** e **Aparecer no mapa** estavam desligados. Mariana ativou **Usar minha localização** com permissão aproximada e pontual no Android e depois desligou a opção. Ao reabrir a tela, conferiu que ambas estavam desligadas. |
+| Obtido — Exclusão e desistência | Na gravação inicial, a tela informou que a exclusão estava desabilitada no ambiente. Na execução complementar, com a funcionalidade habilitada, Mariana abriu **Excluir conta** a partir de **Meu perfil**. A tela avisou que a ação é irreversível, que as publicações ativas deixariam de aparecer e que a conta perderia acesso ao histórico. Ao encontrar o campo de senha e a caixa de ciência de que a ação é permanente, Mariana escolheu **Manter minha conta**, sem preencher a senha, marcar a caixa ou confirmar a exclusão. O app retornou ao perfil, e a tela **Início** confirmou que a sessão permanecia ativa. |
+| Dificuldade observada | Foi preciso rolar **Meu perfil** para localizar os atalhos de segurança, privacidade e exclusão. **Severidade leve.** A navegação prosseguiu sem ajuda. |
+| Observação de ambiente | No primeiro carregamento, **Meu perfil** exibiu “Serviço de autenticação temporariamente indisponível” e **Privacidade e localização** exibiu “Não foi possível acessar suas preferências”. As duas telas carregaram após **Tentar novamente**. Falha intermitente registrada na [#311](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/311). |
+| Tempo | 5min39s no vídeo inicial, incluindo cerca de 25 s de erro de carregamento e as pausas de leitura e anotação; 26 s no vídeo complementar da exclusão. |
+| Toques | Vídeo inicial — **Toques: 18 (navegação 10, preenchimento 6, envio 2)**, com **2 gestos de rolagem** à parte (um revelou **Acessos rápidos** e o outro foi feito com a seção já visível). Vídeo complementar — **Toques: 3 (navegação 3, preenchimento 0, envio 0)**, com **0 rolagens**. Total — **Toques: 21 (navegação 13, preenchimento 6, envio 2)**. Contagem inferida pelas mudanças visíveis nas gravações, sem incluir digitação ou teclas do Android. No vídeo inicial, **2 toques em Tentar novamente** foram contabilizados à parte, fora do total da tarefa. |
+| Ajuda | Nenhuma orientação foi necessária durante a jornada. |
+| Satisfação | **4/5.** As opções de conta são fáceis de entender, e os avisos da exclusão deixam claro que a ação é permanente, com a saída por **Manter minha conta** bem visível. A nota foi reduzida porque foi preciso rolar o perfil para encontrar segurança, privacidade e exclusão, e porque o perfil e as preferências falharam ao carregar na primeira tentativa. |
+| Situação | **Executado.** A exclusão foi avaliada em execução complementar, depois de habilitada no ambiente. |
+| Evidência | [Vídeo inicial do TU-12](evidencias-testes/tu12-gerenciamento-conta-android-2026-12-06.mp4) · 5min39,13s, 5 084 616 bytes. [Vídeo complementar da exclusão](evidencias-testes/tu12-gerenciamento-conta-exclusao-android-2026-12-06.mp4) · 26,13s, 696 137 bytes. Ambos integrais, sem cortes. |
+
 ## Cenários ainda em implementação
 
 | Cenários | Situação |
 | --- | --- |
-| TU-03 — Localização de necessidades | Em implementação. |
+| TU-03 — Localização de necessidades | Preparado — pendente de execução. Ver [preparação](tu-03-preparacao.md); acompanhamento na [issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236). |
 | TU-04 — Pesquisa e filtros | Em implementação. |
 | TU-05 — Consulta de detalhes e mapa | Em implementação. |
-| TU-06 — Criação de publicação | Em implementação. |
 | TU-07 — Criação de campanha | Em implementação. |
-| TU-09 — Comunicação entre usuários | Em implementação. |
-| TU-10 — Acompanhamento de doações | Em implementação. |
-| TU-11 — Avaliação e reporte | Em implementação. |
-| TU-12 — Gerenciamento de conta | Integração do perfil e gerenciamento da conta ainda em implementação. |

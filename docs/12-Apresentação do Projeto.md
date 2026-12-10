@@ -12,7 +12,9 @@ Conjunto de slides em um arquivo PowerPoint ou PDF com a apresentação do proje
 
 A apresentação do projeto foi gravada em vídeo (cerca de 5 minutos): apresentação do problema, da solução e do processo de desenvolvimento, seguida da demonstração do aplicativo em funcionamento (perfil da instituição, criação de publicação, busca com filtros, chat, doação e acompanhamento, avaliação e mapa).
 
-- [Assistir ao vídeo](../presentation/apresentacao-bem-proximo.mp4)
+<video src="https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/raw/main/presentation/apresentacao-bem-proximo.mp4" controls width="100%"></video>
+
+[Abrir o vídeo em outra aba](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/raw/main/presentation/apresentacao-bem-proximo.mp4)
 
 ## Identidade Visual (Marca, Design)
 

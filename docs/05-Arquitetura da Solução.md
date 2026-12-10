@@ -1218,7 +1218,7 @@ As entidades do Modelo Entidade-Relacionamento do **Bem Próximo** representam o
 | **Avaliações e Denúncias** | `AVALIACAO` | Representa a avaliação realizada por um usuário sobre outro usuário, podendo estar relacionada a uma doação realizada na plataforma. |
 | **Avaliações e Denúncias** | `DENUNCIA` | Representa o registro de uma denúncia realizada por um usuário sobre uma publicação, armazenando motivo, descrição, status e data de criação. |
 
-Ao todo, o modelo apresenta **19 entidades**, distribuídas entre seis grupos funcionais: **Usuários e Contas**, **Publicações**, **Itens e Categorias**, **Doações**, **Comunicação** e **Avaliações e Denúncias**.
+Ao todo, o modelo apresenta **19 entidades de domínio**, distribuídas entre seis grupos funcionais: **Usuários e Contas**, **Publicações**, **Itens e Categorias**, **Doações**, **Comunicação** e **Avaliações e Denúncias**. Além delas, o modelo físico possui tabelas de apoio operacional (`INICIO_DOACAO`, `PREFERENCIA_LOCALIZACAO`, `GEOCODIFICACAO_COTA`, `PUBLICACAO_EVENTO`, `PUBLICACAO_FOTO`, `PUBLICACAO_FOTO_ENVIO`, `PUBLICACAO_FOTO_OPERACAO`, `PERFIL_FOTO` e as filas de limpeza), que não alteram as regras de negócio do DER.
 
 ## Principais Cardinalidades
 
@@ -1700,11 +1700,45 @@ erDiagram
         TIMESTAMPTZ registrado_em
         TEXT motivo
     }
+    PUBLICACAO_FOTO {
+        UUID id PK
+        UUID publicacao_id FK
+        TEXT caminho_storage
+        VARCHAR tipo_mime
+        BIGINT tamanho_bytes
+        SMALLINT ordem
+        TIMESTAMPTZ criado_em
+    }
+    PUBLICACAO_FOTO_ENVIO {
+        UUID publicacao_id PK, FK
+        UUID solicitacao_id PK
+        UUID foto_id
+        TEXT hash_sha256
+        TIMESTAMPTZ criado_em
+    }
+    PUBLICACAO_FOTO_OPERACAO {
+        UUID publicacao_id PK, FK
+        UUID chave PK
+        TEXT operacao
+        TEXT alvo
+        TEXT estado
+        JSONB foto
+        TEXT hash_sha256
+        TIMESTAMPTZ criado_em
+    }
+    PERFIL_FOTO {
+        UUID usuario_id PK, FK
+        TEXT caminho
+    }
     USUARIO ||--o{ INICIO_DOACAO : "solicita"
     CONVERSA ||--o{ INICIO_DOACAO : "identifica"
     DOACAO ||--o{ INICIO_DOACAO : "retoma"
     USUARIO ||--o| PREFERENCIA_LOCALIZACAO : "configura"
     PUBLICACAO ||--o{ PUBLICACAO_EVENTO : "registra"
+    PUBLICACAO ||--o{ PUBLICACAO_FOTO : "possui até 5"
+    PUBLICACAO ||--o{ PUBLICACAO_FOTO_ENVIO : "registra envio"
+    PUBLICACAO ||--o{ PUBLICACAO_FOTO_OPERACAO : "registra operação"
+    USUARIO ||--o| PERFIL_FOTO : "possui"
 ```
 
 ### Como interpretar as cardinalidades
@@ -2518,7 +2552,7 @@ No modelo físico PostgreSQL, essas restrições poderão ser implementadas util
 
 ---
 
-As tabelas de apoio `INICIO_DOACAO`, `PREFERENCIA_LOCALIZACAO`, `GEOCODIFICACAO_COTA` e `PUBLICACAO_EVENTO` e suas restrições estão detalhadas no Modelo Físico abaixo.
+As tabelas de apoio `INICIO_DOACAO`, `PREFERENCIA_LOCALIZACAO`, `GEOCODIFICACAO_COTA`, `PUBLICACAO_EVENTO`, `PUBLICACAO_FOTO`, `PUBLICACAO_FOTO_ENVIO`, `PUBLICACAO_FOTO_OPERACAO` e `PERFIL_FOTO` (além das filas internas de limpeza de arquivos) e suas restrições estão detalhadas no Modelo Físico abaixo.
 
 ### Representação Consolidada
 
@@ -2714,6 +2748,8 @@ Além de documentar tabelas e tipos, este documento registra decisões de implem
 ---
 
 Conferência de 29/11/2026: 27 migrations registradas no banco. Os arquivos já aplicados de doações, avaliações, localização e histórico foram preservados com o conteúdo original. A presença do esquema não comprova a conclusão das integrações do aplicativo.
+
+Revisão de 10/12/2026 (branch `release`): o diretório `src/supabase/migrations/` possui **31 migrations**. As quatro posteriores à conferência de 29/11 acrescentam fotos de publicações (`20261204214500`, `20261204233000`), recuperação do envio inicial de fotos (`20261205210000`) e foto de perfil (`20261206234847`), descritas nas seções `publicacao_foto`, `publicacao_foto_envio`, `publicacao_foto_operacao`, `perfil_foto` e filas de limpeza deste modelo físico.
 
 ## Tecnologias e padrões
 
@@ -2963,6 +2999,8 @@ CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180);
 | `criado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 | `atualizado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
 | `motivo_cancelamento` | `VARCHAR(150)` | opcional; não vazio e somente com status `CANCELADA` |
+| `fotos_pendentes` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE`; indica envio inicial de fotos ainda não finalizado e bloqueia o início de doações (trigger `trg_doacao_fotos_pendentes`) |
+| `fotos_versao` | `BIGINT` | `NOT NULL`, `DEFAULT 0`, maior ou igual a zero; versão do conjunto de fotos usada no controle de concorrência (`X-Fotos-Versao`) |
 
 ---
 
@@ -3219,9 +3257,78 @@ Contador operacional diário, sem endereços ou coordenadas.
 
 O trigger registra criação e mudança de status; a API registra as mudanças de situação derivadas de doações. Registros legados preservam a data de criação sem inventar transições anteriores. Há no máximo um evento de criação por publicação.
 
+## `publicacao_foto`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | `UUID` | PK, `DEFAULT gen_random_uuid()` |
+| `publicacao_id` | `UUID` | `NOT NULL`, FK → `publicacao.id`, `ON DELETE CASCADE` |
+| `caminho_storage` | `TEXT` | `NOT NULL`, único, não vazio; caminho relativo no bucket privado de publicações |
+| `tipo_mime` | `VARCHAR(50)` | `NOT NULL`; `image/jpeg`, `image/png` ou `image/webp` |
+| `tamanho_bytes` | `BIGINT` | `NOT NULL`; maior que zero e até 5 MiB (5.242.880 bytes) |
+| `ordem` | `SMALLINT` | `NOT NULL`; de 1 a 5, única por publicação |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+Armazena apenas os metadados; o arquivo fica no bucket privado `publicacoes-fotos` do Supabase Storage, provisionado no ambiente (ver `src/backend/README-fotos-publicacoes.md`). A primeira foto (menor `ordem`) é a capa da publicação.
+
+## `publicacao_foto_limpeza`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `caminho_storage` | `TEXT` | PK, não vazio |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+| `tentar_apos` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+Fila privada de arquivos a excluir do Storage. O trigger `trg_publicacao_foto_limpeza` (AFTER DELETE OR UPDATE OF `caminho_storage` em `publicacao_foto`) enfileira o caminho anterior, de modo que uma falha na remoção do arquivo possa ser repetida.
+
+## `publicacao_foto_envio`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `publicacao_id` | `UUID` | PK composta, FK → `publicacao.id`, `ON DELETE CASCADE` |
+| `solicitacao_id` | `UUID` | PK composta; identifica a tentativa de envio |
+| `foto_id` | `UUID` | `NOT NULL`; foto criada pela solicitação |
+| `hash_sha256` | `TEXT` | `NOT NULL`, 64 caracteres hexadecimais em minúsculas |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+Torna idempotente a inclusão de fotos: repetir a mesma solicitação não duplica a imagem.
+
+## `publicacao_foto_operacao`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `publicacao_id` | `UUID` | PK composta, FK → `publicacao.id`, `ON DELETE CASCADE` |
+| `chave` | `UUID` | PK composta; chave da operação |
+| `operacao` | `TEXT` | `NOT NULL`; `adicionar`, `substituir` ou `remover` |
+| `alvo` | `TEXT` | `NOT NULL`; vazio na inclusão, UUID da foto nas demais |
+| `estado` | `TEXT` | `NOT NULL`; `CONFIRMADA` ou `REJEITADA` |
+| `foto` | `JSONB` | opcional; metadados devolvidos ao reconciliar |
+| `hash_sha256` | `TEXT` | `NOT NULL`, `DEFAULT ''`; vazio ou 64 caracteres hexadecimais |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+Permite ao aplicativo reconciliar uma operação de foto cujo resultado não chegou (queda de conexão) por meio de `POST /usuarios/me/publicacoes/:id/fotos/reconciliar/:chave`. O trigger `trg_doacao_fotos_pendentes` (BEFORE INSERT em `doacao`) recusa novas doações enquanto `publicacao.fotos_pendentes` for verdadeiro.
+
+## `perfil_foto`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `usuario_id` | `UUID` | PK, FK → `usuario.id`, `ON DELETE CASCADE` |
+| `caminho` | `TEXT` | `NOT NULL`, único; formato `{usuario_id}/{uuid}.jpg` ou `.png`, com o prefixo igual ao próprio usuário |
+
+Uma foto de perfil por usuário (RF-03). O arquivo fica no bucket privado `fotos-perfil` (JPEG ou PNG, até 5 MiB), criado pela migration quando o schema `storage` existe, com política restritiva que impede acesso direto de `anon` e `authenticated`.
+
+## `perfil_foto_limpeza`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `caminho` | `TEXT` | PK |
+| `tentar_apos` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT now()`; índice para varredura |
+
+Fila de arquivos de perfil a remover do Storage. O trigger `perfil_foto_descartada` enfileira o caminho antigo ao trocar ou excluir a foto, e `perfil_foto_exclusao` apaga a foto quando `usuario.status` passa a `EXCLUIDA`.
+
 ### Acesso às estruturas da Etapa 4
 
-As novas tabelas usam RLS e não permitem acesso direto por `anon` ou `authenticated`. Doações, itens de doação, avaliações e denúncias também têm acesso direto revogado; as operações passam pela API autenticada.
+As novas tabelas (incluindo as de fotos e as filas de limpeza) usam RLS e não permitem acesso direto por `anon` ou `authenticated`; as funções de trigger também têm execução revogada desses papéis. Doações, itens de doação, avaliações e denúncias também têm acesso direto revogado; as operações passam pela API autenticada.
 
 ---
 
@@ -3265,6 +3372,8 @@ Esta relação apresenta **os índices efetivamente criados pelas migrations**, 
 | `idx_denuncia_reenvio` | `denuncia(usuario_id, publicacao_id, motivo)` | BTREE |
 | `idx_publicacao_evento_ordem` | `publicacao_evento(publicacao_id, id)` | BTREE |
 | `idx_publicacao_evento_criacao` | `publicacao_evento(publicacao_id)` para criação atual ou legada | BTREE único |
+| `idx_publicacao_foto_limpeza_pendentes` | `publicacao_foto_limpeza(tentar_apos, criado_em)` | BTREE |
+| *(índice sem nome explícito)* | `perfil_foto_limpeza(tentar_apos)` | BTREE |
 
 Os índices `idx_conversa_publicacao_id`, `idx_conversa_participante_usuario_id` e `idx_mensagem_conversa_enviada_em` constavam na proposta anterior, mas **não estão criados nas migrations atuais**. Devem ser considerados somente em uma etapa de otimização, após avaliação das consultas reais.
 
@@ -3399,7 +3508,7 @@ USING GIST(localizacao);
 24. Triggers
 ```
 
-As migrations posteriores acrescentam endereço principal, catálogo fixo, motivo de cancelamento, dados de negociação e `inicio_doacao`, feedback e índices de avaliações, preferências/geocodificação e `publicacao_evento`.
+As migrations posteriores acrescentam endereço principal, catálogo fixo, motivo de cancelamento, dados de negociação e `inicio_doacao`, feedback e índices de avaliações, preferências/geocodificação, `publicacao_evento`, fotos de publicações com filas de limpeza, idempotência e recuperação do envio inicial (`publicacao_foto`, `publicacao_foto_envio`, `publicacao_foto_operacao`) e foto de perfil (`perfil_foto`).
 
 ---
 

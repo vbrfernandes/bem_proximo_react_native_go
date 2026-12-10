@@ -1,16 +1,16 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 
-import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import {
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Text,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -79,11 +79,9 @@ export default function LoginScreen() {
     Alert.alert('Não foi possível entrar', resultado.mensagem);
   }
 
-
   function handleEsqueciSenha() {
     router.push('/autenticacao/recuperar-senha');
   }
-
 
   function handleGoogle() {
     Alert.alert(
@@ -94,6 +92,7 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <AppHeader onBack={() => router.replace('/boas-vindas')} backDisabled={entrando} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -105,16 +104,6 @@ export default function LoginScreen() {
         >
           <View style={styles.content}>
             {/* Identidade visual */}
-            <View style={styles.logoContainer}>
-              <Image
-                source={require(
-                  '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png'
-                )}
-                style={styles.logo}
-                resizeMode="contain"
-                accessibilityLabel="Bem Próximo"
-              />
-            </View>
 
             {/* Apresentação */}
             <View style={styles.header}>

@@ -1,0 +1,1 @@
+Transação somente leitura; título TESTE CT32 336 RETESTE 20261208 224501; conta C; antes do envio: quantidade 0; após falha de rede e antes da recuperação: quantidade: 0

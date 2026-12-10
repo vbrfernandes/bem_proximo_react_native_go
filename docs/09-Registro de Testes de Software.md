@@ -403,6 +403,182 @@ Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repo
 
 **Verificações distintas do E2E.** TypeScript passou na rodada anterior. O lint ficou bloqueado por ausência de configuração e dependências; sua tentativa de instalação automática foi interrompida e as entradas adicionadas removidas. O `npm audit --json` anterior registrou 16 entradas, incluindo uma crítica, com análise preservada e sem `audit fix`. Os quatro workflows aprovados informados no contexto não foram reexecutados nem usados como prova dos fluxos no aparelho. Testes unitários e de integração isolada não foram reexecutados nesta retomada. Nenhum código produtivo, regra de autenticação, dependência ou migration foi alterado.
 
+## Autorização de publicações — CT-28 (#333)
+
+Execução em 07/12/2026 da [issue #333](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/333), na branch `task-TEST-RNF09-autorizacao-publicacoes`, commit `e34feec02d73779473bd95429ec3db9b67810478`. Foram utilizadas duas contas de teste e três publicações fictícias, criadas no aplicativo; [dados e UUIDs](./evidencias-testes/task-333/README.md).
+
+### CT-28 — Edição e cancelamento por usuários não proprietários
+
+| Campo | Registro |
+| --- | --- |
+| Requisito | RNF-09; impedir alterações de publicações alheias. |
+| Ambiente | Samsung SM-M305M, Android 10, e SM-S721B, Android 17; ADB, Expo Go e backend real. Arquivos versionados do backend em execução conferidos por hash com o checkout. |
+| Pré-condições | Três publicações de teste ativas, sem localização ou doações vinculadas; proprietária A e não proprietária B. |
+| Situação | **APROVADO funcionalmente**: seis testes de autorização e controles positivos pela API e interface confirmados. A apresentação em vídeo permanece incompleta. |
+
+#### Cenários executados pela interface
+
+B abriu os detalhes públicos das três publicações; não foram observados controles de edição ou cancelamento. A aba de publicações ativas de B não exibiu as publicações de A. Nenhuma tentativa de clicar em controle inexistente foi registrada.
+
+#### Validação de autorização pela API
+
+| Cenários | Tipo | Edição por B | Cancelamento por B | Detalhe privado por B |
+| --- | --- | --- | --- | --- |
+| CT28-01–02 | Necessidade | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` |
+| CT28-03–04 | Oferta | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` |
+| CT28-05–06 | Campanha | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` | 404 `PUBLICATION_NOT_FOUND` |
+
+Todos os seis cenários negativos foram **APROVADOS**. Corpos válidos usaram o tipo e os itens existentes; somente o título da tentativa foi alterado. [Resultados sanitizados](./evidencias-testes/task-333/api/autorizacao-e-preservacao.json).
+
+#### Preservação dos registros
+
+Depois de cada tentativa, A obteve HTTP 200 no detalhe próprio e os campos de referência, inclusive título, descrição, itens, situação, motivo de cancelamento, histórico e data de atualização, permaneceram iguais. [Estado inicial](./evidencias-testes/task-333/api/estado-original.json).
+
+#### Controle positivo — proprietário
+
+| Cenário | Publicação | Operação pela API | Resultado |
+| --- | --- | --- | --- |
+| CT28-07 | Necessidade | Editar | **APROVADO** — PUT 200 e GET 200 com valores esperados. |
+| CT28-08 | Oferta | Editar | **APROVADO** — PUT 200 e GET 200 com valores esperados. |
+| CT28-09 | Campanha | Editar | **APROVADO** — PUT 200 e GET 200 com valores esperados. |
+| CT28-10 | Necessidade | Cancelar | **APROVADO** — POST 200; GET 200, CANCELADA e histórico. |
+| CT28-11 | Oferta | Cancelar | **APROVADO** — POST 200; GET 200, CANCELADA e histórico. |
+| CT28-12 | Campanha | Cancelar | **APROVADO** — POST 200; GET 200, CANCELADA e histórico. |
+
+Na retomada, três novas publicações foram criadas pela API para o controle de interface. A proprietária editou os títulos, recebeu confirmação de salvamento, confirmou os três cancelamentos nos modais e reabriu o Expo Go. A lista apresentou os três registros editados como cancelados; consultas à API retornaram HTTP 200, status CANCELADA e histórico. [Resultados dos controles de interface](./evidencias-testes/task-333/api/controles-interface.json) e [captura após a reabertura](./evidencias-testes/task-333/screenshots/ct28-apos-reabertura.png). Os controles anteriores foram executados pela API: [resultados](./evidencias-testes/task-333/api/controles-positivos.json).
+
+#### Evidências em vídeo — CT-28
+
+Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo. Os recortes mostram as etapas indicadas; a criação completa dos três tipos não é mostrada em um único vídeo.
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia CT28-V02](./evidencias-testes/task-333/miniaturas/ct28-v02.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01-necessidade-criada.mp4) | **CT28-V02 — Confirmação de criação da necessidade.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01-necessidade-criada.mp4) · 21 s · 135 875 bytes. |
+| [![Prévia CT28-V03](./evidencias-testes/task-333/miniaturas/ct28-v03.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01b-oferta-criada.mp4) | **CT28-V03 — Confirmação de criação da oferta.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01b-oferta-criada.mp4) · 15 s · 47 170 bytes. |
+| [![Prévia CT28-V04](./evidencias-testes/task-333/miniaturas/ct28-v04.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/02-necessidade-nao-proprietario.mp4) | **CT28-V04 — Conta B visualiza a necessidade e suas ações públicas.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/02-necessidade-nao-proprietario.mp4) · 18 s · 238 730 bytes. |
+| [![Prévia CT28-V05](./evidencias-testes/task-333/miniaturas/ct28-v05.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/03-oferta-nao-proprietario.mp4) | **CT28-V05 — Conta B visualiza a oferta e suas ações públicas.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/03-oferta-nao-proprietario.mp4) · 18 s · 187 198 bytes. |
+| [![Prévia CT28-V06](./evidencias-testes/task-333/miniaturas/ct28-v06.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/04-campanha-nao-proprietario.mp4) | **CT28-V06 — Conta B visualiza a campanha e suas ações públicas.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/04-campanha-nao-proprietario.mp4) · 20 s · 138 290 bytes. |
+| [![Prévia CT28-V07](./evidencias-testes/task-333/miniaturas/ct28-v07.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/05-edicao-necessidade.mp4) | **CT28-V07 — Necessidade editada: salvar e confirmação.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/05-edicao-necessidade.mp4) · 23 s · 315 238 bytes. |
+| [![Prévia CT28-V08](./evidencias-testes/task-333/miniaturas/ct28-v08.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/06-edicao-oferta.mp4) | **CT28-V08 — Oferta: salvar e confirmação; título editado não aparece neste recorte.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/06-edicao-oferta.mp4) · 25 s · 168 033 bytes. |
+| [![Prévia CT28-V09](./evidencias-testes/task-333/miniaturas/ct28-v09.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/07-edicao-campanha.mp4) | **CT28-V09 — Campanha: salvar e confirmação; título editado não aparece neste recorte.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/07-edicao-campanha.mp4) · 25 s · 196 692 bytes. |
+| [![Prévia CT28-V10](./evidencias-testes/task-333/miniaturas/ct28-v10.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/08-cancelamento-necessidade.mp4) | **CT28-V10 — Necessidade: modal  confirmação e sucesso.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/08-cancelamento-necessidade.mp4) · 24 s · 129 060 bytes. |
+| [![Prévia CT28-V11](./evidencias-testes/task-333/miniaturas/ct28-v11.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/09-cancelamento-oferta.mp4) | **CT28-V11 — Oferta: modal  confirmação e sucesso.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/09-cancelamento-oferta.mp4) · 22 s · 210 119 bytes. |
+| [![Prévia CT28-V12](./evidencias-testes/task-333/miniaturas/ct28-v12.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/10-cancelamento-campanha.mp4) | **CT28-V12 — Campanha: modal  confirmação e sucesso.** | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/10-cancelamento-campanha.mp4) · 21 s · 127 706 bytes. |
+| [![Prévia CT28-V01](./evidencias-testes/task-333/miniaturas/ct28-v01.png)](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01-persistencia-apos-reabertura.mp4) | **CT28-V01 — Persistência após reabertura.** Lista dos três registros editados e cancelados. | **APROVADO** para a etapa exibida.<br>[Assistir / baixar MP4](./evidencias-testes/task-333/VIDEOS-FINAIS/CT-28/01-persistencia-apos-reabertura.mp4) · 2,6 s · 60 570 bytes. |
+
+Os arquivos foram recortados das gravações originais, sem áudio; os novos recortes foram codificados a 1 quadro por segundo. A faixa superior dos vídeos da conta B foi ocultada para proteger notificações. Todos os quadros dos arquivos finais foram inspecionados e os vídeos foram decodificados integralmente. As confirmações de criação da necessidade e da oferta aparecem em vídeos separados; a confirmação final de criação da campanha não foi gravada, embora a criação tenha sido observada no aplicativo e confirmada pela API. Os recortes de edição da oferta e campanha mostram o salvamento e a confirmação, sem exibir o título alterado. As tentativas de autorização e a preservação são documentadas pelos registros sanitizados da API. Consulte o [manifesto](./evidencias-testes/task-333/manifesto-evidencias.json).
+
+#### Resultados e limitações
+
+Os seis testes de autorização e os controles positivos pela API e pela interface foram aprovados. O CT-28 está **APROVADO funcionalmente**; não foi detectado defeito de autorização. Os vídeos disponíveis mostram os recortes descritos acima; a confirmação final da criação da campanha não foi gravada.
+
+## CT-29 — Privacidade de localização (RNF-10)
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-10; [#334](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/334) |
+| Data, versão e ambiente | 08/12/2026; código da `release` no commit `5ccdc3c`, build de depuração; emulador Android 17 (API 37); backend e Supabase locais. |
+| Dados | Conta fictícia de pessoa física `ct22.parceiro@example.com` e posição simulada no emulador. |
+| Esperado | Respeitar a permissão do aparelho e a preferência salva, sem compartilhar a localização quando desativada. |
+| Obtido — permissão negada | Ao ligar **Usar minha localização** e recusar o pedido do Android, o app exibiu "Permissão negada", manteve o controle desligado e não gravou preferência no banco. O mapa informou "Localização indisponível" e ofereceu a busca por bairro ou cidade. |
+| Obtido — preferência desativada | Com a permissão do aparelho concedida, os controles **Usar minha localização** e **Aparecer no mapa** foram desligados e gravados como `false`. No Mapa e no Explorar, nenhuma requisição levou latitude ou longitude e o app não tentou obter a posição. O botão **Próximos** abriu a tela de autorização. |
+| Obtido — reabertura | Após forçar o encerramento e reabrir o app, os dois controles continuaram desligados, na tela e no banco, embora a permissão do aparelho seguisse concedida. |
+| Situação | **Aprovado** nos três cenários do caso. Um defeito foi observado com a preferência ativada (abaixo). |
+| Evidência | [Pedido de permissão](evidencias-testes/ct29-android-2026-12-08/01-pedido-de-permissao.png), [permissão negada](evidencias-testes/ct29-android-2026-12-08/02-permissao-negada.png), [mapa com permissão negada](evidencias-testes/ct29-android-2026-12-08/03-mapa-permissao-negada.png), [preferências desativadas](evidencias-testes/ct29-android-2026-12-08/04-preferencias-desativadas.png), [mapa com preferência desativada](evidencias-testes/ct29-android-2026-12-08/05-mapa-preferencia-desativada.png), [após reabrir](evidencias-testes/ct29-android-2026-12-08/06-preferencias-apos-reabrir.png) e [registro das requisições](evidencias-testes/ct29-android-2026-12-08/requisicoes.txt) (horários em UTC). |
+
+#### Evidências em vídeo — CT-29
+
+Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repositório. Os vídeos foram gravados no mesmo dia, em uma segunda passagem pelos três cenários, com a permissão do aparelho revogada antes do primeiro. O registro das requisições acima é da primeira passagem. As pausas vêm da automação dos comandos no emulador e não medem tempo de tarefa.
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia de CT29-V01 — Permissão negada](./evidencias-testes/ct29-android-2026-12-08/miniaturas/ct29-v01.png)](./evidencias-testes/ct29-android-2026-12-08/ct29-v01-permissao-negada.mp4) | **CT29-V01 — Permissão negada**<br>Liga o uso da localização, recusa o pedido do Android e abre o Mapa. | **APROVADO** — o controle ficou desligado e o app ofereceu a busca manual.<br>[Assistir / baixar MP4](./evidencias-testes/ct29-android-2026-12-08/ct29-v01-permissao-negada.mp4) · 51 s · 2 092 664 bytes. |
+| [![Prévia de CT29-V02 — Preferência desativada](./evidencias-testes/ct29-android-2026-12-08/miniaturas/ct29-v02.png)](./evidencias-testes/ct29-android-2026-12-08/ct29-v02-preferencia-desativada.mp4) | **CT29-V02 — Preferência desativada**<br>Concede a permissão, desliga os dois controles e usa Mapa, Explorar e **Próximos**. | **APROVADO** — os controles ficaram desligados e **Próximos** pediu autorização.<br>[Assistir / baixar MP4](./evidencias-testes/ct29-android-2026-12-08/ct29-v02-preferencia-desativada.mp4) · 105 s · 3 459 586 bytes. |
+| [![Prévia de CT29-V03 — Persistência após reabrir](./evidencias-testes/ct29-android-2026-12-08/miniaturas/ct29-v03.png)](./evidencias-testes/ct29-android-2026-12-08/ct29-v03-persistencia-apos-reabrir.mp4) | **CT29-V03 — Persistência após reabrir**<br>Encerra o app à força, reabre e consulta a privacidade. | **APROVADO** — os dois controles continuaram desligados.<br>[Assistir / baixar MP4](./evidencias-testes/ct29-android-2026-12-08/ct29-v03-persistencia-apos-reabrir.mp4) · 61 s · 2 446 899 bytes. |
+
+**Defeito observado ([#358](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/358)).** Com a preferência ativada, a permissão concedida e a "precisão de localização" do Google desligada no aparelho, abrir o Mapa mostra o aviso do sistema para ligá-la. Ao tocar em **No thanks**, o app pede a posição de novo e o aviso reabre; isso se repetiu nas três tentativas contadas, e foi preciso encerrar o app. [Captura](evidencias-testes/ct29-android-2026-12-08/07-defeito-aviso-reaberto.png). A causa provável, lida no código e não confirmada em depuração, é o efeito de foco em `MapaScreen.tsx` chamar `obterPosicao` novamente quando as preferências são recarregadas na volta do app ao primeiro plano.
+
+**Limites desta execução.** Foi usado um emulador, não um aparelho físico. A posição nunca chegou a ser obtida com a preferência ativada, porque a precisão do Google não foi aceita; por isso não há comparação com o envio de coordenadas no estado ativado. O efeito de **Aparecer no mapa** para outros usuários não foi verificado, pois os dados de teste não geram pontos no mapa. Os testes foram conduzidos por comandos no emulador, e os tempos não valem como medida de usabilidade.
+
+## Conectividade e APIs externas — issue #336
+
+### CT-32 — Conectividade e recuperação
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-05 e RNF-12; [#336](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/336). |
+| Data, branch e commit | 08/12/2026; `task-TEST-RNF05-12-14-conectividade-apis`; `4f9b84da54751dc00aab8d7123362f023b6b8a92`. |
+| Ambiente | Android SM-M305M, USB `3200758a4dba56cb`, Expo Go, conta fictícia C; backend e Metro locais. |
+| Serviço avaliado | Backend do aplicativo, consultas de Explorar e publicação. |
+| Dados fictícios | Conta C; execução inicial `TESTE CT32 336 20261208-1930` e reteste `TESTE CT32 336 RETESTE 20261208 224501`, item Arroz, 1 unidade. |
+| Condição e método | Wi-Fi e dados móveis desligados no aparelho USB e restaurados ao fim de cada falha; não havia adb reverse. O Expo CLI exibiu aviso de desconexão. |
+| Esperado | Comunicar falha, preservar formulário e recuperar consulta e envio após reconexão. |
+| Observado | CT32-01: Sem conexão e Tentar novamente ao trocar categoria. CT32-02: na execução inicial, troca de categoria retornou 7 pedidos; no reteste, o botão Tentar novamente retornou 7 ofertas sem reiniciar. CT32-03: mensagem de erro e formulário preservado; oferecida ação Verificar envio. CT32-04: essa ação mostrou confirmação; o código prevê reenvio com o mesmo identificador, sem captura de tráfego; a execução inicial mostrou um resultado na busca e o reteste verificou um registro por consulta independente após a recuperação e reabertura. |
+| Situação | CT32-01 e CT32-02 aprovados com limitações; CT32-03 e CT32-04 aprovados para a massa do reteste. A execução inicial de envio permanece parcial. |
+| Recuperação e persistência | Uma ocorrência na busca exibida após reabertura. Na primeira execução não foi consultado independentemente o estado anterior à ação. No reteste, a consulta restrita ao título e proprietária retornou 0 antes do envio e após a falha, e 1 após a recuperação e reabertura. |
+| Limitações | Na primeira execução não foi comprovada contagem no banco; no reteste, a contagem no PostgreSQL restringe-se ao título e proprietária. Não se afirma ausência global de duplicidade. A primeira tentativa tocou o campo de busca e não acionou consulta. Aviso do Expo não é falha do backend. |
+| Evidências | [Matriz](./evidencias-testes/conectividade-336-android-2026-12-08/matriz-ct32-ct37.json) e [manifesto](./evidencias-testes/conectividade-336-android-2026-12-08/manifesto-evidencias.json). |
+
+#### Evidências em vídeo — CT-32
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-consulta-tentativa2.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-consulta-tentativa2.mp4) | **CT32-01** — consulta sem conexão após troca de categoria | Mensagem Sem conexão e opção Tentar novamente.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-consulta-tentativa2.mp4) · 36.6 s · 595593 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-02-tentar-novamente-reteste.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-02-tentar-novamente-reteste.mp4) | **CT32-02** — reconectar e pressionar Tentar novamente | Sete ofertas; recuperação sem reinício.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-02-tentar-novamente-reteste.mp4) · 42.1 s · 672120 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-03-reteste-envio.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-reteste-envio.mp4) | **CT32-03** — envio da nova massa sem conexão | Erro de conexão e formulário preservado; consulta independente antes da recuperação retornou zero.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-reteste-envio.mp4) · 40.4 s · 344044 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-04-reteste-confirmacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-04-reteste-recuperacao.mp4) | **CT32-04** — acionar Verificar envio da publicação | Confirmação da publicação; PostgreSQL registrou uma ocorrência. A reabertura efetiva consta da captura e das consultas abaixo.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-04-reteste-recuperacao.mp4) · 12.4 s · 763836 bytes |
+
+#### Detalhes dos retestes da #336
+
+O registro anterior permanece parcial para a primeira massa. No reteste do CT32-02, a categoria foi consultada sem Wi-Fi e dados móveis; após o aviso **Sem conexão**, a rede foi restaurada e o botão **Tentar novamente** carregou sete ofertas sem reiniciar o aplicativo. O aviso do Expo CLI foi separado do aviso do aplicativo.
+
+Para CT32-03/04 foi usada a nova massa `TESTE CT32 336 RETESTE 20261208 224501`, da conta C. Antes do teste, uma consulta PostgreSQL em transação somente leitura, restrita ao título exato e ao e-mail da conta, retornou zero. Após a tentativa offline, o formulário exibiu erro de conexão e permaneceu disponível; antes de acionar a recuperação, a mesma consulta retornou zero. Depois de **Verificar envio da publicação**, o aplicativo confirmou a criação e a consulta encontrou um registro, ID `d88890b7-dc78-4b1c-a4be-6f937f1ffbf4`. Após fechar e reabrir o app, o título apareceu na tela inicial e a consulta retornou o mesmo ID e a contagem um. A reutilização do identificador decorre da leitura do código de recuperação; não houve captura do identificador no tráfego da requisição. A conclusão de ausência de duplicidade limita-se a esse título e proprietário; não houve escrita direta no banco.
+
+Dois ensaios anteriores foram interrompidos por validação local de quantidade e categoria; não constituem envio ao servidor. Na primeira tentativa de CT32-02, a consulta não foi acionada. Os vídeos de diagnóstico foram preservados. Uma gravação de reabertura terminou na tela inicial do Expo Go; a abertura efetiva do projeto e sua tela foram verificadas depois, com [captura](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/reteste-app-reaberto.png).
+
+#### Evidências complementares — CT-32
+
+Execuções anteriores, diagnósticos e tentativa de reabertura que terminou no Expo Go; preservados para rastreabilidade.
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-consulta-recuperacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-consulta-recuperacao.mp4) | diagnóstico inicial | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-consulta-recuperacao.mp4) · 30.7 s · 853635 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-envio-indisponivel.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-envio-indisponivel.mp4) | CT32-03 | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-envio-indisponivel.mp4) · 35.0 s · 333975 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-lista-publicacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-lista-publicacao.mp4) | CT32-04 | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-lista-publicacao.mp4) · 35.0 s · 1616684 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-reabertura-consulta.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-reabertura-consulta.mp4) | CT32-04 | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-reabertura-consulta.mp4) · 25.5 s · 1830354 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-verificacao-envio.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-verificacao-envio.mp4) | CT32-04 | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-verificacao-envio.mp4) · 16.7 s · 781538 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-02-diagnostico-reteste.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-02-diagnostico-reteste.mp4) | diagnóstico CT32-02: consulta não acionada | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-02-diagnostico-reteste.mp4) · 37.7 s · 273672 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-03-diagnostico-categoria.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-diagnostico-categoria.mp4) | diagnóstico CT32-03: categoria vazia | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-diagnostico-categoria.mp4) · 45.3 s · 255374 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-03-diagnostico-validacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-diagnostico-validacao.mp4) | diagnóstico CT32-03: quantidade vazia | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-03-diagnostico-validacao.mp4) · 44.8 s · 450885 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT32-04-reteste-reabertura.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-04-reteste-reabertura.mp4) | CT32-04 diagnóstico de reabertura | Evidência complementar; consultar limitações do relato.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-32/CT32-04-reteste-reabertura.mp4) · 55.1 s · 4581130 bytes |
+
+Os vídeos foram decodificados e alguns quadros foram inspecionados, mas a reprodução integral de cada vídeo principal e complementar não foi revisada; não se descarta congelamento, salto ou truncamento. Alguns originais apresentam avisos de timestamps não monotônicos. [Consulta antes](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/consulta-servidor-antes.txt), [depois](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/consulta-servidor-depois.txt) e [após reabertura](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/consulta-servidor-reabertura.txt).
+
+### CT-37 — APIs externas
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-14; [#336](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/336). |
+| Data, branch e commit | 08/12/2026; `task-TEST-RNF05-12-14-conectividade-apis`; `4f9b84da54751dc00aab8d7123362f023b6b8a92`. |
+| Ambiente e dispositivo | Mesmo aparelho e conta do CT-32, formulário novo de endereço, sem salvar. |
+| Serviço avaliado | Consulta de CEP do mobile: ViaCEP `viacep.com.br/ws/`, com fallback BrasilAPI `brasilapi.com.br/api/cep/v1/`, timeout de 6 s por provedor. O app não indica qual respondeu. |
+| Dados fictícios | CEP 01001-000 e 30140-071; nenhum endereço salvo. |
+| Condição e método | Falha geral de rede do aparelho; Wi-Fi e dados móveis restaurados. Não houve isolamento por provedor. |
+| Esperado | Preencher resultado válido; informar falha e permitir preenchimento manual; recuperar após reconexão. |
+| Observado por cenário | CT37-01 retornou Praça da Sé, São Paulo. CT37-02 informou impossibilidade de consulta e preenchimento manual, com campos vazios. CT37-03 retornou Rua dos Aimorés, Belo Horizonte após reeditar CEP. |
+| Situação | Aprovados com limitações para a funcionalidade de CEP; provedor individual não identificado. |
+| Recuperação e persistência | Consulta recuperada sem reiniciar; endereço não salvo. |
+| Limitações | Sem prova de qual provedor respondeu; teste não cobre falha isolada nem demonstra fallback. OpenStreetMap, Supabase Auth e Geoapify não foram exercitados como integrações externas nesta rodada. |
+| Evidências | [Matriz](./evidencias-testes/conectividade-336-android-2026-12-08/matriz-ct32-ct37.json) e [manifesto](./evidencias-testes/conectividade-336-android-2026-12-08/manifesto-evidencias.json). |
+
+#### Evidências em vídeo — CT-37
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-01-cep-valido.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-01-cep-valido.mp4) | **CT37-01** — consulta de CEP válido | Praça da Sé, São Paulo preenchida.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-01-cep-valido.mp4) · 20.4 s · 764826 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-02-cep-indisponivel.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-02-cep-indisponivel.mp4) | **CT37-02** — consulta de CEP sem rede | Falha informada e preenchimento manual oferecido.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-02-cep-indisponivel.mp4) · 40.3 s · 835558 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-03-cep-recuperacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-03-cep-recuperacao.mp4) | **CT37-03** — repetir consulta após reconexão | Rua dos Aimorés, Belo Horizonte preenchida.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-03-cep-recuperacao.mp4) · 22.2 s · 824999 bytes |
+
 ## Casos não cobertos
 
 Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
@@ -411,12 +587,13 @@ Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou
 | --- | --- | --- |
 | CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
-| CT-28–31 | Não executados: dependem de publicações, doações e localização; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-32 | Não executado: a condição sem conexão com os serviços não foi provocada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-28 | APROVADO funcionalmente: autorização e controles pela API e interface verificados; evidências e limitações registradas. [Detalhes](./evidencias-testes/task-333/README.md). | [#333](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/333) |
+| CT-30–31 | Não executados: dependem de publicações e doações; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-32 | Reteste executado para uma nova massa: uma ocorrência após recuperação e reabertura; a execução anterior segue parcial e não há conclusão sobre duplicidade global; ver #336. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-33 | Não executado por completo: os registros usaram o simulador iOS e o emulador Android, mas faltam outros tamanhos de tela na mesma rodada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-34 | Não executado: a avaliação completa da navegação está pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-35 | Não executado: aguarda a integração do mapa e da localização. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| CT-37 | Bloqueado: integração externa ainda não disponível para o cenário. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-37 | Parcial: consulta de CEP exercitada com falha geral; provedor individual e demais integrações não cobertos; ver #336. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 
 ## Autenticação integrada (#82)
 
@@ -442,7 +619,9 @@ Observações:
 
 ## Avaliação
 
-Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-22, CT-24, CT-25, CT-26, CT-27 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
+Na execução da #336, a consulta do CT-32 e o fluxo de CEP do CT-37 recuperaram após falha geral de rede. O envio do CT-32 ficou parcialmente verificado: a publicação apareceu após a ação de recuperação e reabertura; o reuso do identificador é indicado pelo código, sem captura de tráfego, mas o estado anterior ao reenvio e a ausência global de duplicidade não foram comprovados nessa primeira massa. No reteste com outra massa, a consulta independente retornou zero antes da recuperação e um registro depois e após reabrir o aplicativo. No CT-37, o provedor de CEP que respondeu não foi identificado e as demais integrações não foram cobertas nesta rodada.
+
+Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-22, CT-24, CT-25, CT-26, CT-27, CT-29 e CT-36. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
 
 **Atualização da issue #156 — 06/12/2026.** Os fluxos funcionais dos CT-06 e CT-07 foram concluídos conforme o registro de gerenciamento de conta acima, mantendo o bloqueio recuperado e a limitação de histórico sem dados. Esta atualização complementa a avaliação anterior e não altera os resultados dos demais casos.
 

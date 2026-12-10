@@ -1,13 +1,14 @@
-import { useCallback, useRef, useState } from "react";
+import { AvatarProprio } from "@/modules/perfil/components/AvatarProprio";
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   ScrollView,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -144,34 +145,22 @@ export default function InicioPrincipalScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <AppHeader rightAction={<Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Abrir meu perfil"
+        onPress={() => router.navigate("/principal/perfil")}
+        style={({ pressed }) => [
+          styles.perfilAtalho,
+          pressed&&styles.pressed,
+        ]}
+      >
+        <AvatarProprio />
+      </Pressable>} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          <View style={styles.brandRow}>
-            <Image
-              source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityLabel="Bem Próximo"
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Abrir meu perfil"
-              onPress={() => router.navigate("/principal/perfil")}
-              style={({ pressed }) => [
-                styles.perfilAtalho,
-                pressed && styles.pressed,
-              ]}
-            >
-              <SymbolView
-                name={{ ios: "person.fill", android: "person", web: "person" }}
-                size={23}
-                tintColor={UI.teal}
-              />
-            </Pressable>
-          </View>
 
           <Text style={styles.secaoTitulo} accessibilityRole="header">
             {nome ? `Olá, ${nome}!` : "Olá!"}
@@ -328,7 +317,6 @@ export default function InicioPrincipalScreen() {
   }
   style={styles.campanhaImagem}
 />
-
 
                           <View style={styles.campanhaTopo}>
                             <Text style={styles.campanhaTitulo}>

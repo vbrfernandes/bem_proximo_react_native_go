@@ -16,6 +16,7 @@ export interface AvaliacaoInstitucional {
 }
 
 export interface PerfilPublicoInstituicao {
+  foto_perfil?: string | null;
   id: string;
   nome: string;
   descricao: string;
@@ -92,4 +93,11 @@ export async function obterPerfilPublicoInstituicao(id: string, signal?: AbortSi
     clearTimeout(timer);
     signal?.removeEventListener('abort', onAbort);
   }
+}
+
+export async function fonteFotoInstituicao(id: string) {
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session) throw new ErroPerfilInstitucional(401, 'Faça login para consultar a foto.');
+  return { uri: montarUrlApi(`/instituicoes/${encodeURIComponent(id)}/foto`),
+    headers: { Authorization: `Bearer ${data.session.access_token}` } };
 }

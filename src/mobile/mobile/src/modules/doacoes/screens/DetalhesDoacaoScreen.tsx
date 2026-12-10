@@ -1,29 +1,30 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Text,
   TextInput,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { FotoPublicacaoImagem } from "@/modules/publicacao/components/FotoPublicacaoImagem";
 import { AppButton } from "@/components/ui/AppButton";
 import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import {
   alterarDoacao,
   type Doacao,
-  situacaoEtapaDoacao,
-  useDoacoes,
   resumoDoacao,
   rotuloSituacao,
+  situacaoEtapaDoacao,
+  useDoacoes,
 } from "@/modules/doacoes/service";
 import { styles } from "./doacoes.styles";
 
@@ -205,6 +206,7 @@ export default function DetalhesDoacaoScreen() {
   if (!doacao && carregando) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <View
           style={styles.estadoVazio}
           accessibilityRole="progressbar"
@@ -220,6 +222,7 @@ export default function DetalhesDoacaoScreen() {
   if (!doacao) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
         <View style={styles.estadoVazio}>
           <Text style={styles.tituloTela}>Doação indisponível</Text>
 
@@ -232,7 +235,7 @@ export default function DetalhesDoacaoScreen() {
             variant="outline"
             onPress={recarregar}
           />
-          <AppButton title="Voltar" variant="outline" onPress={voltar} />
+
         </View>
       </SafeAreaView>
     );
@@ -293,6 +296,7 @@ export default function DetalhesDoacaoScreen() {
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={voltar} backLabel="Voltar" />
       <KeyboardAvoidingView
         style={styles.scroll}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -304,31 +308,6 @@ export default function DetalhesDoacaoScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {/* CABEÇALHO */}
-          <View style={styles.cabecalho}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Voltar"
-              onPress={voltar}
-              style={styles.botaoVoltar}
-            >
-              <SymbolView
-                name={{
-                  ios: "chevron.left",
-                  android: "arrow_back_ios_new",
-                  web: "arrow_back_ios_new",
-                }}
-                size={23}
-                tintColor="#05182C"
-              />
-            </Pressable>
-
-            <Image
-              source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityLabel="Bem Próximo"
-            />
-          </View>
 
           <Text style={styles.tituloTela} accessibilityRole="header">
             Detalhes da doação
@@ -338,7 +317,7 @@ export default function DetalhesDoacaoScreen() {
             Acompanhe o status, os participantes e as informações desta doação.
           </Text>
 
-          {/* FOTO ILUSTRATIVA */}
+          {/* Foto atual da publicação vinculada à doação. */}
           <View style={styles.capa}>
             <View style={styles.situacaoBadge}>
               <SymbolView
@@ -354,19 +333,14 @@ export default function DetalhesDoacaoScreen() {
               <Text style={styles.situacaoBadgeTexto}>{situacao}</Text>
             </View>
 
-            <View style={styles.capaCentro}>
-              <SymbolView
-                name={{
-                  ios: "photo",
-                  android: "image",
-                  web: "image",
-                }}
-                size={23}
-                tintColor="#5B6F80"
-              />
-
-              <Text style={styles.capaTexto}>foto da doação</Text>
-            </View>
+            <FotoPublicacaoImagem
+              publicacaoId={registro.publicacao_id}
+              fotoId={registro.foto_capa_id ?? undefined}
+              metadadosDisponiveis={registro.foto_capa_id !== undefined}
+              rotulo="Foto da publicação vinculada à doação"
+              permitirNovaTentativa
+              style={{ width: '100%', height: '100%' }}
+            />
           </View>
 
           {/* INFORMAÇÕES DA DOAÇÃO */}

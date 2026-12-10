@@ -20,19 +20,6 @@ export const styles = StyleSheet.create({
     maxWidth: 460,
   },
 
-  brandRow: {
-    minHeight: 70,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
-
-  logo: {
-    width: 160,
-    height: 60,
-  },
-
   perfilAtalho: {
     position: "absolute",
     right: 0,

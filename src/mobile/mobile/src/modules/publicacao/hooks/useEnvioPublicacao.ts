@@ -42,6 +42,8 @@ export function useEnvioPublicacao() {
   const chavesConfirmadas =
     useRef(new Set<string>());
 
+  const [confirmadas, setConfirmadas] = useState<ReadonlySet<string>>(new Set());
+
   const emCurso = useRef(false);
 
   const [enviando, setEnviando] = useState(false);
@@ -126,6 +128,7 @@ export function useEnvioPublicacao() {
             foto.chaveEnvio,
           );
 
+          setConfirmadas(new Set(chavesConfirmadas.current));
           setFotosEnviadas(
             chavesConfirmadas.current.size,
           );
@@ -331,7 +334,7 @@ export function useEnvioPublicacao() {
     camposApi,
     limparCampoApi,
 
-    fotos: publicacaoCriada ? fotos.filter((f) => !chavesConfirmadas.current.has(f.chaveEnvio)) : fotos,
+    fotos: publicacaoCriada ? fotos.filter((f) => !confirmadas.has(f.chaveEnvio)) : fotos,
     setFotos: (novas: FotoSelecionada[]) => {
       if (emCurso.current || fotoIncertaRef.current || semResposta.current) return;
       if (novas.length + chavesConfirmadas.current.size > 5) return;

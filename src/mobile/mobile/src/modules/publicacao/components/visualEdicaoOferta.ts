@@ -24,22 +24,6 @@ export const visualStyles = StyleSheet.create({
   },
 
   // Cabeçalho
-  navegacao: {
-    height: 54,
-    marginBottom: 10,
-  },
-
-  voltar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-  },
-
-  logo: {
-    width: 140,
-    height: 52,
-  },
 
   cabecalho: {
     gap: 5,

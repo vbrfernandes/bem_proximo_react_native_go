@@ -8,7 +8,11 @@ import type {
 } from "@/types/api";
 import type { Oportunidade } from "@/modules/oportunidades/types";
 export type StatusPublicacao =
-  "ATIVA" | "PAUSADA" | "CONCLUIDA" | "CANCELADA" | "EXPIRADA";
+  | "ATIVA"
+  | "PAUSADA"
+  | "CONCLUIDA"
+  | "CANCELADA"
+  | "EXPIRADA";
 export type SituacaoPublicacao = "ativa" | "concluida" | "cancelada";
 type SemId<T> = T extends unknown ? Omit<T, "id"> : never;
 export type DadosEdicao = SemId<NovaPublicacaoApi>;
@@ -50,7 +54,10 @@ type DetalheApi = PublicacaoApi & {
   interessados: Interessado[];
   arrecadacao: { item_publicacao_id: string; arrecadado: number }[];
 };
-export type PublicacaoPropria = Omit<Oportunidade, "itens" | "status"> & {
+export type PublicacaoPropria = Omit<
+  Oportunidade,
+  "itens" | "status" | "doacoes_em_andamento"
+> & {
   fotosPendentes?: boolean;
   status: StatusPublicacao;
   historico: EventoPublicacao[];

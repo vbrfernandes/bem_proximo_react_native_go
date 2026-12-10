@@ -1,14 +1,14 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Text,
   TextInput,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -225,6 +225,7 @@ export default function ConfirmarAlteracaoEmailScreen() {
 
   return (
     <SafeAreaView style={base.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={cancelar} backDisabled={ocupado} />
       <KeyboardAvoidingView
         style={base.scroll}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -236,14 +237,6 @@ export default function ConfirmarAlteracaoEmailScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={base.content}>
-            <View style={base.logoContainer}>
-              <Image
-                source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
-                style={base.logo}
-                resizeMode="contain"
-                accessibilityLabel="Bem Próximo"
-              />
-            </View>
 
             <View style={base.main}>
               <View style={base.iconCircle}>

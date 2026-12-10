@@ -18,13 +18,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   conteudo: { flexGrow: 1, width: "100%", maxWidth: 460, alignSelf: "center" },
-  cabecalho: {
-    minHeight: 70,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
-  logo: { width: 160, height: 60 },
+
   perfil: {
     position: "absolute",
     right: 0,

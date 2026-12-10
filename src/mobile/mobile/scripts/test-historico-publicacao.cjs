@@ -1,4 +1,3 @@
-/* global __dirname */
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -245,6 +244,7 @@ function hook() {
           },
         ];
       },
+      useMemo: (fn) => fn(),
       useCallback: (cb, deps) => {
         cb.deps = deps;
         return cb;
@@ -336,15 +336,16 @@ test("hook distingue erro, carregamento e retry e ignora resposta após perder f
   assert.equal(h.render().publicacao.id, "pub-a");
 });
 
-function tela(consulta) {
+function tela(consulta, router = {}) {
   const jsx = (type, props, key) => ({ type, props: props || {}, key });
   const screen = carregar("screens/detalhes/DetalhesPublicacaoScreen.tsx", {
     "@/assets/images/bem_proximo_imagens/logo_bem_proximo.png": 1,
     "react/jsx-runtime": { jsx, jsxs: jsx },
+    "@/components/navigation/AppHeader": { AppHeader: "AppHeader" },
     react: { useState: (valor) => [valor, () => {}] },
     "expo-router": {
       useLocalSearchParams: () => ({ id: "pub-real" }),
-      router: {},
+      router,
     },
     "expo-symbols": { SymbolView: "SymbolView" },
     "react-native": {
@@ -440,4 +441,17 @@ test("interface distingue carregamento e erro com retry de histórico vazio", ()
     ),
   );
   assert.ok(!nos.includes("Nenhum evento registrado."));
+});
+
+test("publicação não encontrada retorna diretamente a minhas publicações", () => {
+  const navegacoes = [];
+  const nos = tela({ carregando: false, publicacao: null }, {
+    canGoBack: () => true,
+    back: () => navegacoes.push("back"),
+    replace: (rota) => navegacoes.push(rota),
+  });
+  const header = nos.find((no) => no.type === "AppHeader");
+  assert.ok(header);
+  header.props.onBack();
+  assert.deepEqual(navegacoes, ["/publicacao/minhas"]);
 });

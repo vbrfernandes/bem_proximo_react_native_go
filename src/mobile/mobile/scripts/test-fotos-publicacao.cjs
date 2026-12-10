@@ -1,5 +1,4 @@
 
-/* global __dirname */
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -907,7 +906,9 @@ function ambienteEdicao(modo, opcoes = {}) {
     ActivityIndicator: 'ActivityIndicator',
     AppButton: 'AppButton',
     AvisoPublicacao: 'AvisoPublicacao',
-    CabecalhoPublicacao: 'CabecalhoPublicacao',
+    AppHeader: 'AppHeader',
+    TituloPublicacao: 'TituloPublicacao',
+    useEffectEvent: (fn) => fn,
     EditorFotosPublicacao: 'EditorFotosPublicacao',
     ConfirmarCancelamentoModal: 'ConfirmarCancelamentoModal',
 

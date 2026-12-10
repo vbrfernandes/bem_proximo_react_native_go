@@ -1,8 +1,8 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AppButton } from "@/components/ui/AppButton";
 import { usePublicacaoPropria } from "@/modules/publicacao/hooks/usePublicacaoPropria";
 import { UI } from "@/styles/tokens";
 
@@ -35,6 +35,7 @@ export default function AcaoPublicacaoScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <AppHeader onBack={voltar} />
       <View style={styles.container}>
         <Text style={styles.titulo} accessibilityRole="header">
           {dadosAcao?.titulo ?? "Ação indisponível"}
@@ -50,8 +51,6 @@ export default function AcaoPublicacaoScreen() {
             : "Não foi possível identificar a publicação ou a ação solicitada."}
         </Text>
 
-
-        <AppButton title="Voltar" onPress={voltar} />
       </View>
     </SafeAreaView>
   );

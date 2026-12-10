@@ -1,20 +1,32 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Image as Foto } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { abrirConversaDaPublicacao, ConversasServiceError } from '@/modules/mensagens/services/conversas';
 import { useSessao } from '@/modules/autenticacao/contexts/SessaoContext';
-import { obterPerfilPublicoInstituicao, type PerfilPublicoInstituicao } from '@/modules/instituicoes/service';
-import { UI } from '@/styles/tokens';
 import { rotuloTipoInstituicao } from '@/modules/instituicoes/rotulos';
-
+import { fonteFotoInstituicao, obterPerfilPublicoInstituicao, type PerfilPublicoInstituicao } from '@/modules/instituicoes/service';
+import { abrirConversaDaPublicacao, ConversasServiceError } from '@/modules/mensagens/services/conversas';
+import { UI } from '@/styles/tokens';
 
 const tipoPublicacao = { pedido: 'Pedido', oferta: 'Oferta', campanha: 'Campanha' } as const;
 const cores = { avatar: '#E8E3D3', etiqueta: '#DCEBF2', amarelo: '#FFF0C7', verde: '#176B38', estrelaVazia: '#C9C4B4', azul: '#003750' };
 
-function AvatarInstituicao({ tamanho }: { tamanho: number }) {
+function AvatarInstituicao({ tamanho, id, versao }: { tamanho: number; id?: string; versao?: string | null }) {
+  const [fonte, setFonte] = useState<Awaited<ReturnType<typeof fonteFotoInstituicao>>>();
+  const [falhou, setFalhou] = useState(false);
+  useEffect(() => {
+    let atual = true;
+    if (id && versao) void fonteFotoInstituicao(id).then(f => { if (atual) setFonte(f); })
+      .catch(() => { if (atual) setFalhou(true); });
+    return () => { atual = false; };
+  }, [id, versao]);
+  if (fonte && !falhou) return <Foto source={fonte} cachePolicy="none" recyclingKey={id + (versao ?? '')}
+    accessibilityLabel="Foto da instituição" contentFit="cover" onError={() => setFalhou(true)}
+    style={{ width: tamanho, height: tamanho, borderRadius: tamanho / 2 }} />;
   return <View style={[styles.avatar, { width: tamanho, height: tamanho, borderRadius: tamanho / 2 }]}
     accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     <SymbolView name={{ ios: 'person', android: 'person_outline', web: 'person_outline' }} size={tamanho * 0.5} tintColor={UI.muted} />
@@ -34,6 +46,7 @@ export default function PerfilPublicoInstituicaoScreen() {
   const foco = useRef<AbortSignal | null>(null);
   const abrindoConversa = useRef(false);
 
+  const consulta = useMemo(() => ({ id, revisao, usuarioId: sessao?.user.id, token: sessao?.access_token }), [id, revisao, sessao?.user.id, sessao?.access_token]);
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
     foco.current = controller.signal;
@@ -41,7 +54,7 @@ export default function PerfilPublicoInstituicaoScreen() {
     setCarregando(true);
     setErro(null);
     setEscolherPublicacao(false);
-    void obterPerfilPublicoInstituicao(id, controller.signal)
+    void obterPerfilPublicoInstituicao(consulta.id, controller.signal)
       .then((resultado) => { if (!controller.signal.aborted) setPerfil(resultado); })
       .catch((e: unknown) => {
         if (!controller.signal.aborted) setErro(e instanceof Error ? e.message : 'Não foi possível carregar o perfil.');
@@ -49,8 +62,7 @@ export default function PerfilPublicoInstituicaoScreen() {
       .finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
     // Reconsulta após falha ou troca de sessão, sem reaproveitar o perfil anterior.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, revisao, sessao?.user.id]));
+  }, [consulta]));
 
   function voltar() {
     if (router.canGoBack()) router.back();
@@ -88,13 +100,8 @@ export default function PerfilPublicoInstituicaoScreen() {
 
   return (
     <SafeAreaView style={styles.tela}>
-      <View style={styles.navegacao}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={voltar} style={styles.voltar}>
-          <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} size={22} tintColor={UI.navy} />
-        </Pressable>
-        <Image source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
-          resizeMode="contain" style={styles.logo} accessibilityLabel="Bem Próximo" />
-      </View>
+      <AppHeader onBack={voltar} backLabel="Voltar" />
+
       <ScrollView style={styles.scroll} contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
         {carregando ? (
           <View style={styles.estado}>
@@ -111,7 +118,7 @@ export default function PerfilPublicoInstituicaoScreen() {
         ) : (
           <>
             <View style={styles.identidade}>
-              <AvatarInstituicao tamanho={88} />
+              <AvatarInstituicao key={id + (perfil.foto_perfil ?? "") + sessao?.access_token} tamanho={88} id={id} versao={perfil.foto_perfil} />
               <Text style={styles.titulo} accessibilityRole="header">{perfil.nome}</Text>
               <View style={styles.identificadores}>
                 <Text style={styles.etiqueta}>{rotuloTipoInstituicao(perfil.tipo)}</Text>
@@ -215,9 +222,7 @@ export default function PerfilPublicoInstituicaoScreen() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: UI.background },
-  navegacao: { marginHorizontal: 20, height: 70, alignItems: 'center', justifyContent: 'center' },
-  voltar: { position: 'absolute', left: 0, width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: UI.border, backgroundColor: UI.surface, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 130, height: 48 },
+
   scroll: { flex: 1 },
   conteudo: { paddingHorizontal: 20, paddingBottom: 16, gap: 12 },
   identidade: { backgroundColor: UI.surface, borderWidth: 1, borderColor: UI.border, borderRadius: 16, alignItems: 'center', padding: 16, gap: 8 },

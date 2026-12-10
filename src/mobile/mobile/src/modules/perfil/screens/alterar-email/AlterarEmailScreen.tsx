@@ -1,15 +1,14 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -93,6 +92,7 @@ export default function AlterarEmailScreen() {
 
   return (
     <SafeAreaView style={base.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={voltar} backDisabled={enviando} backLabel="Voltar ao perfil" />
       <KeyboardAvoidingView
         style={base.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -104,28 +104,6 @@ export default function AlterarEmailScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={base.content}>
-            <View style={base.navigationHeader}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Voltar ao perfil"
-                onPress={voltar}
-                disabled={enviando}
-                hitSlop={8}
-                style={({ pressed }) => [base.backButton, pressed && base.pressed]}
-              >
-                <SymbolView
-                  name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
-                  size={24}
-                  tintColor={UI.navy}
-                />
-              </Pressable>
-              <Image
-                source={require('@/assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
-                style={base.logo}
-                resizeMode="contain"
-                accessibilityLabel="Bem Próximo"
-              />
-            </View>
 
             <View style={base.header}>
               <Text style={base.title} accessibilityRole="header">

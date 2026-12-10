@@ -47,7 +47,9 @@ export function useBuscaCep(
   const camposEditados = useRef(new Set<keyof EnderecoDoCep>());
 
   const preencherRef = useRef(preencher);
-  preencherRef.current = preencher;
+  useEffect(() => {
+    preencherRef.current = preencher;
+  }, [preencher]);
 
   useEffect(() => {
     montado.current = true;

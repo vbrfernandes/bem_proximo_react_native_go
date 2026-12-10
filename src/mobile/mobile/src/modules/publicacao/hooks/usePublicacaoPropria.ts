@@ -1,6 +1,6 @@
 import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { buscarPropria, type PublicacaoPropria } from "../services/proprias";
 export function usePublicacaoPropria(id: string) {
   const { sessao } = useSessao();
@@ -13,8 +13,10 @@ export function usePublicacaoPropria(id: string) {
     erro: string | null;
   }>({ id, usuarioId, publicacao: null, carregando: true, erro: null });
   const [tentativa, setTentativa] = useState(0);
+  const consulta = useMemo(() => ({ id, usuarioId, tentativa }), [id, usuarioId, tentativa]);
   useFocusEffect(
     useCallback(() => {
+      const { id, usuarioId } = consulta;
       let ativo = true;
       setEstado({ id, usuarioId, publicacao: null, carregando: true, erro: null });
       if (!id || !usuarioId) {
@@ -27,7 +29,7 @@ export function usePublicacaoPropria(id: string) {
         });
         return;
       }
-      buscarPropria(id).then(
+      buscarPropria(consulta.id).then(
         (publicacao) => {
           if (ativo)
             setEstado({ id, usuarioId, publicacao, carregando: false, erro: null });
@@ -49,7 +51,7 @@ export function usePublicacaoPropria(id: string) {
       return () => {
         ativo = false;
       };
-    }, [id, usuarioId, tentativa]),
+    }, [consulta]),
   );
   return {
     ...(estado.id === id && estado.usuarioId === usuarioId

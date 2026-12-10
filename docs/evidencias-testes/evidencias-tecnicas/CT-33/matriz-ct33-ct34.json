@@ -1,0 +1,262 @@
+{
+  "data": "2026-12-08",
+  "cenarios": [
+    {
+      "cenario": "CT33-01",
+      "tela_fluxo": "Telas públicas no SM-M305M",
+      "ambiente": "dois aparelhos Android; ver matriz de ambientes",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "Retomada nos dois Android, conta C: início, explorar, filtros, detalhe fictício, mapa, perfil, edição, lista de publicações e novo formulário; histórico de doação e lista de mensagens consultados sem gravação de terceiros.",
+      "resultado": "parcial",
+      "evidencias": [
+        "../../videos-teste-CT-33/CT-33-01-03-04-acesso-sm-m305m.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-m305m.mp4"
+      ],
+      "limitacoes": "iOS e conversa com participantes comprovadamente fictícios não executados; cobertura de tamanhos limitada; análise de reprodução integral pendente.",
+      "historico_execucao_anterior": "boas-vindas, login e escolha de conta; sem autenticação"
+    },
+    {
+      "cenario": "CT33-02",
+      "tela_fluxo": "Telas públicas no SM-S721B",
+      "ambiente": "dois aparelhos Android; ver matriz de ambientes",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "Retomada nos dois Android, conta C: início, explorar, filtros, detalhe fictício, mapa, perfil, edição, lista de publicações e novo formulário; histórico de doação e lista de mensagens consultados sem gravação de terceiros.",
+      "resultado": "parcial",
+      "evidencias": [
+        "../../videos-teste-CT-33/CT-33-02-03-04-acesso-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-s721b.mp4"
+      ],
+      "limitacoes": "iOS e conversa com participantes comprovadamente fictícios não executados; cobertura de tamanhos limitada; análise de reprodução integral pendente.",
+      "historico_execucao_anterior": "mesmo roteiro público; sem autenticação"
+    },
+    {
+      "cenario": "CT33-03",
+      "tela_fluxo": "Formulário, teclado e rolagem em ambos",
+      "ambiente": "dois aparelhos Android; ver matriz de ambientes",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "Retomada nos dois Android, conta C: início, explorar, filtros, detalhe fictício, mapa, perfil, edição, lista de publicações e novo formulário; histórico de doação e lista de mensagens consultados sem gravação de terceiros. O botão Publicar não ficou visível com teclado durante as rolagens testadas; no SM-S721B ficou visível após ocultar o teclado (DIV-337-02).",
+      "resultado": "parcial",
+      "evidencias": [
+        "../../videos-teste-CT-34/CT-34-formulario-retorno-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-div337-02-complemento-sm-m305m-2026-12-09.mp4"
+      ],
+      "limitacoes": "iOS e conversa com participantes comprovadamente fictícios não executados; cobertura de tamanhos limitada; análise de reprodução integral pendente.",
+      "historico_execucao_anterior": "nome fictício longo, teclado e retorno; ação principal com teclado não verificada",
+      "complemento_2026-12-09": "SM-M305M: botão apareceu ao ocultar teclado; título e descrição fictícios preservados; formulário descartado sem publicar. Ver DIV-337-02."
+    },
+    {
+      "cenario": "CT33-04",
+      "tela_fluxo": "Áreas seguras, modais e barras",
+      "ambiente": "dois aparelhos Android; ver matriz de ambientes",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "Retomada nos dois Android, conta C: início, explorar, filtros, detalhe fictício, mapa, perfil, edição, lista de publicações e novo formulário; histórico de doação e lista de mensagens consultados sem gravação de terceiros.",
+      "resultado": "parcial",
+      "evidencias": [
+        "../../videos-teste-CT-33/CT-33-02-03-04-acesso-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-m305m.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-s721b.mp4"
+      ],
+      "limitacoes": "iOS e conversa com participantes comprovadamente fictícios não executados; cobertura de tamanhos limitada; análise de reprodução integral pendente.",
+      "historico_execucao_anterior": "header e navegação do sistema nas telas públicas; barra inferior autenticada não examinada"
+    },
+    {
+      "cenario": "CT33-05",
+      "tela_fluxo": "iOS",
+      "ambiente": "iOS indisponível",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "nenhum simulador ou aparelho iOS acessível neste ambiente",
+      "resultado": "bloqueado",
+      "evidencias": [],
+      "limitacoes": "Sem dispositivo ou simulador iOS disponível; navegador e Android não substituem iOS.",
+      "historico_execucao_anterior": "nenhum simulador ou aparelho iOS acessível neste ambiente"
+    },
+    {
+      "cenario": "CT34-01",
+      "tela_fluxo": "Navegação",
+      "ambiente": "dois aparelhos Android; ver matriz de ambientes",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "Retomada nos dois Android, conta C: início, explorar, filtros, detalhe fictício, mapa, perfil, edição, lista de publicações e novo formulário; histórico de doação e lista de mensagens consultados sem gravação de terceiros.",
+      "resultado": "parcial",
+      "evidencias": [
+        "../../videos-teste-CT-33/CT-33-01-03-04-acesso-sm-m305m.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-m305m.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-s721b.mp4"
+      ],
+      "limitacoes": "iOS e conversa com participantes comprovadamente fictícios não executados; cobertura de tamanhos limitada; análise de reprodução integral pendente.",
+      "historico_execucao_anterior": "entrar, voltar pelo aplicativo e Android; abas e fluxos internos não testados"
+    },
+    {
+      "cenario": "CT34-02",
+      "tela_fluxo": "Header e barra inferior",
+      "ambiente": "dois aparelhos Android; ver matriz de ambientes",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "Retomada nos dois Android, conta C: início, explorar, filtros, detalhe fictício, mapa, perfil, edição, lista de publicações e novo formulário; histórico de doação e lista de mensagens consultados sem gravação de terceiros.",
+      "resultado": "parcial",
+      "evidencias": [
+        "../../videos-teste-CT-33/CT-33-02-03-04-acesso-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-m305m.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-s721b.mp4"
+      ],
+      "limitacoes": "iOS e conversa com participantes comprovadamente fictícios não executados; cobertura de tamanhos limitada; análise de reprodução integral pendente.",
+      "historico_execucao_anterior": "header central nas telas públicas; abas internas não verificadas"
+    },
+    {
+      "cenario": "CT34-03",
+      "tela_fluxo": "Campos e botões",
+      "ambiente": "dois aparelhos Android; ver matriz de ambientes",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "Retomada nos dois Android, conta C: início, explorar, filtros, detalhe fictício, mapa, perfil, edição, lista de publicações e novo formulário; histórico de doação e lista de mensagens consultados sem gravação de terceiros. O botão Publicar não ficou visível com teclado durante as rolagens testadas; no SM-S721B ficou visível após ocultar o teclado (DIV-337-02).",
+      "resultado": "parcial",
+      "evidencias": [
+        "../../videos-teste-CT-33/CT-33-01-03-04-acesso-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-div337-02-complemento-sm-m305m-2026-12-09.mp4"
+      ],
+      "limitacoes": "iOS e conversa com participantes comprovadamente fictícios não executados; cobertura de tamanhos limitada; análise de reprodução integral pendente.",
+      "historico_execucao_anterior": "rótulos, ação entrar, validação local e teclado observados; outros estados não avaliados",
+      "complemento_2026-12-09": "SM-M305M: botão apareceu ao ocultar teclado; título e descrição fictícios preservados; formulário descartado sem publicar. Ver DIV-337-02."
+    },
+    {
+      "cenario": "CT34-04",
+      "tela_fluxo": "Legibilidade e organização",
+      "ambiente": "dois aparelhos Android; ver matriz de ambientes",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "Retomada nos dois Android, conta C: início, explorar, filtros, detalhe fictício, mapa, perfil, edição, lista de publicações e novo formulário; histórico de doação e lista de mensagens consultados sem gravação de terceiros. O botão Publicar não ficou visível com teclado durante as rolagens testadas; no SM-S721B ficou visível após ocultar o teclado (DIV-337-02).",
+      "resultado": "parcial",
+      "evidencias": [
+        "../../videos-teste-CT-34/CT-34-formulario-retorno-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-m305m.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-m305m.mp4",
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-s721b.mp4",
+        "../../videos-teste-CT-34/CT-34-div337-02-complemento-sm-m305m-2026-12-09.mp4"
+      ],
+      "limitacoes": "iOS e conversa com participantes comprovadamente fictícios não executados; cobertura de tamanhos limitada; análise de reprodução integral pendente.",
+      "historico_execucao_anterior": "amostra pública, sem avaliação formal de contraste; nome longo rola no campo",
+      "complemento_2026-12-09": "SM-M305M: botão apareceu ao ocultar teclado; título e descrição fictícios preservados; formulário descartado sem publicar. Ver DIV-337-02."
+    },
+    {
+      "cenario": "CT34-05",
+      "tela_fluxo": "Consistência visual",
+      "ambiente": "dois aparelhos Android; ver matriz de ambientes",
+      "passos": "roteiro público de login e cadastro, sem envio",
+      "referencia": "docs/04-Projeto de Interface.md; componentes/navigation/README.md; issue #304",
+      "esperado": "conteúdo organizado, navegação e controles utilizáveis",
+      "observado": "Retomada nos dois Android, conta C: início, explorar, filtros, detalhe fictício, mapa, perfil, edição, lista de publicações e novo formulário; histórico de doação e lista de mensagens consultados sem gravação de terceiros.",
+      "resultado": "parcial",
+      "evidencias": [
+        "../../videos-teste-CT-34/CT-34-formulario-retorno-sm-m305m.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-m305m.mp4",
+        "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-s721b.mp4"
+      ],
+      "limitacoes": "iOS e conversa com participantes comprovadamente fictícios não executados; cobertura de tamanhos limitada; análise de reprodução integral pendente.",
+      "historico_execucao_anterior": "amostra de login e cadastro com paleta observada; comparação completa com protótipo pendente"
+    }
+  ],
+  "divergencias": [
+    {
+      "id": "DIV-337-01",
+      "tipo": "divergência documental, sem defeito confirmado",
+      "tela": "login público",
+      "referencia": "docs/04 afirma acesso às cinco áreas a partir de qualquer tela; README de navegação limita abas ao layout principal",
+      "observado": "login público sem barra inferior; essa ausência pode ser intencional antes da autenticação",
+      "impacto": "texto de referência é mais amplo que a regra do componente; não é possível concluir defeito visual",
+      "evidencia": "histórico: screenshots/comparacao-amostras.png"
+    },
+    {
+      "id": "DIV-337-02",
+      "tipo": "divergência de usabilidade observada; alcance limitado",
+      "tela": "Preciso receber — novo pedido",
+      "ambiente": "SM-M305M Android 10; SM-S721B Android 17",
+      "passos": "Abrir novo pedido, focar título, manter teclado aberto e deslizar para o fim quatro vezes.",
+      "referencia": "Roteiro CT33-03 / CT34-03 solicita acesso à ação principal com teclado; sem critério numérico de acessibilidade.",
+      "esperado": "Ação principal visível ou acessível no estado com teclado aberto.",
+      "observado": "Na sequência gravada, a área de fotos permaneceu sobre o teclado e Publicar pedido não ficou visível; ao fechar o teclado no SM-S721B, o botão apareceu. Não se esgotaram outros gestos ou configurações.",
+      "impacto": "O usuário pode precisar ocultar o teclado para visualizar a ação; impossibilidade absoluta não demonstrada.",
+      "screenshot": [
+        "../CT-34/screenshots/CT34-retomada-teclado-acao-m305m-12s.png",
+        "../CT-34/screenshots/CT34-retomada-teclado-acao-s721b-12s.png"
+      ],
+      "video_instante": [
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-m305m.mp4 (~8–16 s)",
+        "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-s721b.mp4 (~8–16 s)"
+      ],
+      "complemento_2026-12-09": {
+        "ambiente": "SM-M305M, Android 10, fonte 1.1, retrato",
+        "campos_antes": {
+          "titulo": "TESTE CT337 DIV02 20261209",
+          "descricao": "Descricao ficticia para verificar preservacao."
+        },
+        "observado": "Após quatro rolagens com teclado aberto, Publicar pedido não apareceu na sequência testada; após ocultar teclado, o botão apareceu. Ao retornar ao início, título e descrição mantiveram os valores.",
+        "comparacao": "O botão também apareceu após ocultar teclado no SM-S721B em 08/12/2026.",
+        "acao_final": "Sem publicar; gravação encerrada; formulário descartado pelo diálogo.",
+        "limite": "Não foram esgotados todos os gestos/configurações; não se conclui inacessibilidade absoluta.",
+        "video": "../../videos-teste-CT-34/CT-34-div337-02-complemento-sm-m305m-2026-12-09.mp4",
+        "miniatura": "histórico: miniaturas/CT34-div337-02-complemento-m305m-2026-12-09.png",
+        "quadros": [
+          "screenshots/DIV-337-02-complemento-teclado-2026-12-09.png",
+          "screenshots/DIV-337-02-complemento-acao-2026-12-09.png"
+        ]
+      }
+    }
+  ]
+}

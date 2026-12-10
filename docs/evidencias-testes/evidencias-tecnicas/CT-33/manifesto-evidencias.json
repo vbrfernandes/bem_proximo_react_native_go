@@ -1,0 +1,359 @@
+{
+  "data": "2026-12-08",
+  "videos": [
+    {
+      "arquivo": "../../videos-teste-CT-33/CT-33-01-03-04-acesso-sm-m305m.mp4",
+      "cenarios": [
+        "CT33-01",
+        "CT33-03",
+        "CT33-04",
+        "CT34-01",
+        "CT34-03"
+      ],
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "duracao_segundos": 18.0665,
+      "resolucao": "1080x2340",
+      "bytes": 1808990,
+      "sha256": "c56981f30430bf73ab53b62cbaec3022d33d841d9104ff895968e39f7e46f8da",
+      "miniatura": "histórico: miniaturas/CT33-01-03-04-acesso-sm-m305m.png",
+      "instante_quadro_segundos": 8,
+      "tratamento": "original screenrecord, sem conversão"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-33/CT-33-02-03-04-acesso-sm-s721b.mp4",
+      "cenarios": [
+        "CT33-02",
+        "CT33-03",
+        "CT33-04",
+        "CT34-01",
+        "CT34-03"
+      ],
+      "ambiente": "SM-S721B",
+      "data": "2026-12-08",
+      "duracao_segundos": 39.663756,
+      "resolucao": "1080x2340",
+      "bytes": 2757835,
+      "sha256": "d3c29f1a458e08fb4c40d7cac4d8dbbb29623383838b46bbe531417c41f7700f",
+      "miniatura": "histórico: miniaturas/CT33-02-03-04-acesso-sm-s721b.png",
+      "instante_quadro_segundos": 8,
+      "tratamento": "original screenrecord, sem conversão"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-formulario-retorno-sm-m305m.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "duracao_segundos": 30.384589,
+      "resolucao": "1080x2340",
+      "bytes": 2299306,
+      "sha256": "5f85f4b16d747d0b2e4b08db9dfc8884fb47854b380e24fa2af2aa5841ef3b3b",
+      "miniatura": "histórico: miniaturas/CT34-formulario-retorno-sm-m305m.png",
+      "instante_quadro_segundos": 8,
+      "tratamento": "original screenrecord, sem conversão"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-formulario-retorno-sm-s721b.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-S721B",
+      "data": "2026-12-08",
+      "duracao_segundos": 17.514444,
+      "resolucao": "1080x2340",
+      "bytes": 2341472,
+      "sha256": "387aca2c79c9defd012348a12865506426e76f1602e992813ce7cd9e80f00a4d",
+      "miniatura": "histórico: miniaturas/CT34-formulario-retorno-sm-s721b.png",
+      "instante_quadro_segundos": 8,
+      "tratamento": "original screenrecord, sem conversão"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+      "cenarios": [
+        "CT33-02",
+        "CT33-04",
+        "CT34-01",
+        "CT34-02",
+        "CT34-04",
+        "CT34-05"
+      ],
+      "ambiente": "SM-S721B",
+      "data": "2026-12-08",
+      "duracao_segundos": 34.517078,
+      "resolucao": "1080x2340",
+      "bytes": 8096636,
+      "sha256": "ef5db4d822f8f260389062716ce3becd8a67a5b968b1690f15a0afeee58552e7",
+      "miniatura": "histórico: miniaturas/CT33-retomada-c-detalhe-mapa-perfil-s721b.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+      "cenarios": [
+        "CT33-01",
+        "CT33-04",
+        "CT34-01",
+        "CT34-02",
+        "CT34-04",
+        "CT34-05"
+      ],
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "duracao_segundos": 37.853689,
+      "resolucao": "1080x2340",
+      "bytes": 6482806,
+      "sha256": "a33336642c8c1f70ad245ce406f14caf7deefc70d0aabf75774d7a87e5bc0f18",
+      "miniatura": "histórico: miniaturas/CT33-retomada-c-detalhe-mapa-perfil.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-m305m.mp4",
+      "cenarios": [
+        "CT33-01",
+        "CT33-04",
+        "CT34-01",
+        "CT34-02",
+        "CT34-04",
+        "CT34-05"
+      ],
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "duracao_segundos": 19.852567,
+      "resolucao": "1080x2340",
+      "bytes": 3180310,
+      "sha256": "0488bcf5d1ffd4292556cef6e8089c4241461d4b593302e2e2afaf4c3bbb55fb",
+      "miniatura": "histórico: miniaturas/CT33-retomada-c-inicio-m305m.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-s721b.mp4",
+      "cenarios": [
+        "CT33-02",
+        "CT33-04",
+        "CT34-01",
+        "CT34-02",
+        "CT34-04",
+        "CT34-05"
+      ],
+      "ambiente": "SM-S721B",
+      "data": "2026-12-08",
+      "duracao_segundos": 15.099756,
+      "resolucao": "1080x2340",
+      "bytes": 2875614,
+      "sha256": "a10afa868c59c6905ee1c5301a0248c6067d2b22923e9142b99558d46ec1e41c",
+      "miniatura": "histórico: miniaturas/CT33-retomada-c-inicio-s721b.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-m305m.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "duracao_segundos": 6.9289,
+      "resolucao": "1080x2340",
+      "bytes": 1368164,
+      "sha256": "a2bc0389227828d593f048b6d565c3a08f520c416047da40f5ddfcfda1191a91",
+      "miniatura": "histórico: miniaturas/CT34-retomada-c-descarte-m305m.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-retomada-c-descarte-sm-s721b.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-S721B",
+      "data": "2026-12-08",
+      "duracao_segundos": 8.952722,
+      "resolucao": "1080x2340",
+      "bytes": 2227851,
+      "sha256": "6e97dc92d9abab409057e31ee23ef0803e0f8b1cb66dc631f8f07a9a0be353f3",
+      "miniatura": "histórico: miniaturas/CT34-retomada-c-descarte-s721b.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-m305m.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "duracao_segundos": 13.0584,
+      "resolucao": "1080x2340",
+      "bytes": 2109328,
+      "sha256": "88b9145d38fc052095d2b4669717b839f9570350ccf10dd462e60058720614af",
+      "miniatura": "histórico: miniaturas/CT34-retomada-c-edicao-perfil-m305m.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-s721b.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-S721B",
+      "data": "2026-12-08",
+      "duracao_segundos": 11.285333,
+      "resolucao": "1080x2340",
+      "bytes": 2027503,
+      "sha256": "b1630b3a77db8319596c41b33b306c0e66d09474914209084ba1e6f511c1a94b",
+      "miniatura": "histórico: miniaturas/CT34-retomada-c-edicao-perfil-s721b.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-m305m.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "duracao_segundos": 52.633367,
+      "resolucao": "1080x2340",
+      "bytes": 5597355,
+      "sha256": "77d7b3ec38e69a698f9d0ea03db693414d9dc6ac9b0f3fd154ebdd47c32ed758",
+      "miniatura": "histórico: miniaturas/CT34-retomada-c-publicacoes-formulario-m305m.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-s721b.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-S721B",
+      "data": "2026-12-08",
+      "duracao_segundos": 65.268256,
+      "resolucao": "1080x2340",
+      "bytes": 6310134,
+      "sha256": "48d85c0cef22f81c62b51103c8c834ce4496d8859da24a1cd7e784c321df64f7",
+      "miniatura": "histórico: miniaturas/CT34-retomada-c-publicacoes-formulario-s721b.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-m305m.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "duracao_segundos": 16.384611,
+      "resolucao": "1080x2340",
+      "bytes": 3339933,
+      "sha256": "fc545cbae241db76378c45ed17039630e19ec1346a9647f8dda1a0342b75935d",
+      "miniatura": "histórico: miniaturas/CT34-retomada-teclado-acao-m305m.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-retomada-teclado-acao-sm-s721b.mp4",
+      "cenarios": [
+        "CT33-03",
+        "CT34-01",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-S721B",
+      "data": "2026-12-08",
+      "duracao_segundos": 30.456767,
+      "resolucao": "1080x2340",
+      "bytes": 5447662,
+      "sha256": "f1e023407ab9da3daf0b17f70f79b189be88e36c3b5a6fa607b59578e9ea461a",
+      "miniatura": "histórico: miniaturas/CT34-retomada-teclado-acao-s721b.png",
+      "instante_quadro_segundos": 4,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "quadros amostrados; reprodução integral não verificada"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-34/CT-34-div337-02-complemento-sm-m305m-2026-12-09.mp4",
+      "cenarios": [
+        "DIV-337-02",
+        "CT33-03",
+        "CT34-03",
+        "CT34-04"
+      ],
+      "ambiente": "SM-M305M",
+      "data": "2026-12-09",
+      "duracao_segundos": 70.228411,
+      "resolucao": "1080x2340",
+      "bytes": 5674841,
+      "sha256": "1c98479e7ad92a9e0d2f9815e4fc700444ae19c48e16691be2f84c2a42fa17f2",
+      "miniatura": "histórico: miniaturas/CT34-div337-02-complemento-m305m-2026-12-09.png",
+      "instante_quadro_segundos": 20,
+      "tratamento": "original screenrecord, sem conversão",
+      "revisao": "decodificado e quadros amostrados; reprodução integral não verificada; FFmpeg reportou timestamps não monotônicos"
+    }
+  ],
+  "ensaios": [
+    {
+      "arquivo": "../../videos-teste-CT-33-CT-34-complementares/ensaio-gravacao.mp4",
+      "resultado": "ensaio estático; duração não identificada; não usado como prova de cenário",
+      "bytes": 84394,
+      "sha256": "394e4bb0658c4c58353d437620f4453fe3043e919fd8d01e3331a2f071b75335",
+      "resolucao": "1080x2340",
+      "duracao_segundos": null,
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "tratamento": "original; sem conversão"
+    },
+    {
+      "arquivo": "../../videos-teste-CT-33-CT-34-complementares/ensaio-gravacao-2.mp4",
+      "resultado": "arquivo decodificado, duração 10,208 s; reprodução visual integral não confirmada",
+      "bytes": 1260209,
+      "sha256": "36e64c9801b97cf4de4ae78d879cf3d70ba812d3f2062a680e77b29329bac2d7",
+      "resolucao": "1080x2340",
+      "duracao_segundos": 10.208022,
+      "ambiente": "SM-M305M",
+      "data": "2026-12-08",
+      "tratamento": "original; sem conversão"
+    }
+  ],
+  "limites": "A retomada ampliou a cobertura autenticada. Quadros amostrados e decodificação não substituem revisão integral; durações inferiores ao limite programado não provam corte. Não há vídeo das listas com identidades de terceiros não confirmadas."
+}

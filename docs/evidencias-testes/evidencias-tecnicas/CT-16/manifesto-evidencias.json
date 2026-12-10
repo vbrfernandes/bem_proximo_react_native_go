@@ -1,0 +1,36 @@
+[
+  {
+    "arquivo": "../../videos-teste-CT-16/CT-16-01-distancias-ios.mp4",
+    "tamanho_bytes": 4155813,
+    "sha256": "919be5fc4771d4548c4ff3caf6ac8cc41a492fff067e906b2de3b3599e481b2a",
+    "origem": "simctl iPhone 16e, iOS 26.3; derivado local",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente.",
+    "duracao_s": 358.633333,
+    "resolucao": "720x1558",
+    "fps": "30/1",
+    "audio": false,
+    "decodificacao_integral": "ffmpeg sem erros, exit 0",
+    "tratamento": "720 pixels de largura, 30 fps; sem cortes, duração preservada"
+  },
+  {
+    "arquivo": "histórico: miniaturas/ct16-01.png",
+    "tamanho_bytes": 139560,
+    "sha256": "40893bb0664188ad59708fb82d22e71da6a1ce98fa1c083f04021d275cb93ee4",
+    "origem": "simctl iPhone 16e, iOS 26.3; derivado local",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente."
+  },
+  {
+    "arquivo": "screenshots/ct16-distancias-observadas.png",
+    "tamanho_bytes": 280408,
+    "sha256": "9e6a3d3357e47d279312335a3b3057785c1051ddb32a74c633d8950b18efba9a",
+    "origem": "simctl iPhone 16e, iOS 26.3; derivado local",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente."
+  },
+  {
+    "arquivo": "distancias-esperadas.json",
+    "origem": "SELECT somente de leitura, dados fictícios",
+    "tamanho_bytes": 4568,
+    "sha256": "9f01c79450542737b49a5ea14ab51c535c5ec9e1b6fdef9954660699ff084ee4",
+    "revisao_privacidade": "REVISADO: usuária confirmou revisão integral das cópias finais em 10/12/2026; miniaturas inspecionadas pelo agente."
+  }
+]

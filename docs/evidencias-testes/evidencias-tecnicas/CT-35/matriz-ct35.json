@@ -1,0 +1,373 @@
+{
+  "issue": 338,
+  "ct": "CT-35",
+  "requisito": "RNF-07",
+  "data": "2026-12-09",
+  "branch": "task-TEST-RNF07-desempenho-consultas",
+  "commit": "4f9b84da54751dc00aab8d7123362f023b6b8a92",
+  "ambiente": "Expo Go 57.0.9; Wi-Fi; backend Docker e health disponíveis; sessões autenticadas antes da gravação",
+  "dispositivos": [
+    {
+      "modelo": "SM-M305M",
+      "android": "10",
+      "resolucao": "1080x2340",
+      "densidade_dpi": 420,
+      "escala_fonte": 1.1
+    },
+    {
+      "modelo": "SM-S908E",
+      "android": "16",
+      "resolucao": "1080x2316",
+      "densidade_dpi": 450,
+      "escala_fonte": 1.0
+    }
+  ],
+  "massa": {
+    "conta": "C fictícia",
+    "termo": "TESTE CT32 336 RETESTE",
+    "publicacao": "TESTE CT32 336 RETESTE 20261208 224501",
+    "visiveis_sem_filtro": 20,
+    "abrangencia": "itens apresentados na lista, não total do banco",
+    "regiao_mapa": "Belo Horizonte",
+    "filtro": "Pedidos"
+  },
+  "cenarios": [
+    {
+      "id": "CT35-01",
+      "origem_identificador": "local; plano CT-35 não detalha subcenários",
+      "esperado": "pesquisar e apresentar resultado",
+      "observado": "Termo apresentou uma publicação fictícia correspondente; retornou à listagem.",
+      "situacao": "fluxo observado; avaliação de tempo limitada",
+      "repeticoes_por_aparelho": 3,
+      "medicoes_csv": "medicoes-ct35.csv",
+      "evidencias": [
+        "../../videos-teste-CT-35/CT-35-01-pesquisa-sm-m305m-android.mp4",
+        "../../videos-teste-CT-35/CT-35-01-pesquisa-sm-s908e-android.mp4"
+      ],
+      "limitacoes": "Estimativas de pesquisa com amostragem de 1 s; gatilho real não identificado."
+    },
+    {
+      "id": "CT35-02",
+      "origem_identificador": "local; plano CT-35 não detalha subcenários",
+      "esperado": "aplicar filtro e atualizar resultados",
+      "observado": "Filtro Pedidos atualizou a listagem; controles permitiram limpar e repetir.",
+      "situacao": "fluxo observado; avaliação de tempo limitada",
+      "repeticoes_por_aparelho": 3,
+      "medicoes_csv": "medicoes-ct35.csv",
+      "evidencias": [
+        "../../videos-teste-CT-35/CT-35-02-filtros-sm-m305m-android.mp4",
+        "../../videos-teste-CT-35/CT-35-02-filtros-sm-s908e-android.mp4"
+      ],
+      "limitacoes": "Instante do toque não identificável; duração não determinada."
+    },
+    {
+      "id": "CT35-03",
+      "origem_identificador": "local; plano CT-35 não detalha subcenários",
+      "esperado": "abrir detalhes e retornar",
+      "observado": "Publicação fictícia abriu detalhes e retornou à lista em cada repetição.",
+      "situacao": "fluxo observado; avaliação de tempo limitada",
+      "repeticoes_por_aparelho": 3,
+      "medicoes_csv": "medicoes-ct35.csv",
+      "evidencias": [
+        "../../videos-teste-CT-35/CT-35-03-detalhes-sm-m305m-android.mp4",
+        "../../videos-teste-CT-35/CT-35-03-detalhes-sm-s908e-android.mp4"
+      ],
+      "limitacoes": "Instante do toque não identificável; duração não determinada."
+    },
+    {
+      "id": "CT35-04",
+      "origem_identificador": "local; plano CT-35 não detalha subcenários",
+      "esperado": "abrir mapa, observar elementos e consultar marcador quando viável",
+      "observado": "Mapa-base e pontos apareceram; retorno à lista e reabertura. Não foi consultado marcador identificável da massa fictícia. Complemento 10/12: publicação fictícia com endereço associado resultou em um ponto; cartão confirmou o título.",
+      "situacao": "mapa visual observado em ambos; marcador identificado e aberto no SM-S908E",
+      "repeticoes_por_aparelho": 3,
+      "medicoes_csv": "medicoes-ct35.csv",
+      "evidencias": [
+        "../../videos-teste-CT-35/CT-35-04-mapa-sm-m305m-android.mp4",
+        "../../videos-teste-CT-35/CT-35-04-mapa-sm-s908e-android.mp4",
+        "../../videos-teste-CT-35/CT-35-04-marcador-ficticio-sm-s908e-20261210-android.mp4"
+      ],
+      "limitacoes": "Limites superiores para mapa visual; tempo até interação e marcador não medidos. Marcador observado uma vez no SM-S908E."
+    }
+  ],
+  "diagnosticos": [
+    "../../videos-teste-CT-35/CT-35-diagnostico-marcador-toque-sm-m305m-android.mp4",
+    "../../videos-teste-CT-35/CT-35-diagnostico-pesquisa-sm-m305m-limpeza-android.mp4"
+  ],
+  "limitacoes_gerais": [
+    "Sem limite temporal no RNF-07; não configura aprovação de desempenho.",
+    "Sem benchmark controlado; estado de cache não comprovado.",
+    "Vídeos revisados por quadros amostrados e decodificação; reprodução integral pendente.",
+    "SM-S721B não estava disponível; SM-S908E foi usado como segundo aparelho."
+  ],
+  "complemento_2026-12-09": {
+    "debounce_pesquisa_ms": 350,
+    "fonte_debounce": "src/mobile/mobile/src/app/principal/explorar.tsx",
+    "pilotos": [
+      "../../videos-teste-CT-35/CT-35-piloto-pointer-20261209-sm-m305m-android.mp4",
+      "../../videos-teste-CT-35/CT-35-piloto-tap-20261209-sm-m305m-android.mp4",
+      "../../videos-teste-CT-35/CT-35-piloto-tap-20261209-sm-s908e-android.mp4",
+      "../../videos-teste-CT-35/CT-35-piloto-toque-20261209-sm-m305m-android.mp4",
+      "../../videos-teste-CT-35/CT-35-piloto-toque-20261209-sm-s908e-android.mp4"
+    ],
+    "resultado": "Indicação de toque injetado não comprovada; indicador alternativo não estabeleceu marco inicial confiável. Não executadas novas repetições cronometradas.",
+    "mapa": "Busca TESTE TU08 e busca TESTE retornaram zero pontos; não prova ausência global de massa fictícia geolocalizada.",
+    "screenshots": [
+      "screenshots/ct35-mapa-busca-tu08-20261209.png",
+      "screenshots/ct35-mapa-busca-teste-20261209.png"
+    ],
+    "restauracao": "show_touches: SM-M305M null, SM-S908E 0; pointer_location SM-M305M null."
+  },
+  "instrumentacao_20261209": {
+    "metodo": "limite superior monotônico entre antes do envio ADB e fim da oitava captura; inclui ADB, digitação quando aplicável, espera e captura",
+    "resultados": [
+      {
+        "id": "detalhes-m305m-1",
+        "cenario": "CT35-03",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 7.2,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/detalhes-m305m-1-08.png",
+        "estado_inicial": "Explorar sem busca, lista geral"
+      },
+      {
+        "id": "detalhes-m305m-2",
+        "cenario": "CT35-03",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 7.0,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/detalhes-m305m-2-08.png",
+        "estado_inicial": "Explorar sem busca, lista geral"
+      },
+      {
+        "id": "detalhes-m305m-3",
+        "cenario": "CT35-03",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 7.1,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/detalhes-m305m-3-08.png",
+        "estado_inicial": "Explorar sem busca, lista geral"
+      },
+      {
+        "id": "mapa-m305m-1",
+        "cenario": "CT35-04",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 10.4,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/mapa-m305m-1-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia"
+      },
+      {
+        "id": "mapa-m305m-2",
+        "cenario": "CT35-04",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 10.8,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/mapa-m305m-2-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia"
+      },
+      {
+        "id": "mapa-m305m-3",
+        "cenario": "CT35-04",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 10.5,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/mapa-m305m-3-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia"
+      },
+      {
+        "id": "detalhes-s908e-1",
+        "cenario": "CT35-03",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 4.9,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/detalhes-s908e-1-08.png",
+        "estado_inicial": "Explorar sem busca, lista geral"
+      },
+      {
+        "id": "detalhes-s908e-2",
+        "cenario": "CT35-03",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 4.9,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/detalhes-s908e-2-08.png",
+        "estado_inicial": "Explorar sem busca, lista geral"
+      },
+      {
+        "id": "detalhes-s908e-3",
+        "cenario": "CT35-03",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 4.9,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/detalhes-s908e-3-08.png",
+        "estado_inicial": "Explorar sem busca, lista geral"
+      },
+      {
+        "id": "mapa-s908e-1",
+        "cenario": "CT35-04",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 8.2,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/mapa-s908e-1-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia"
+      },
+      {
+        "id": "mapa-s908e-2",
+        "cenario": "CT35-04",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 8.3,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/mapa-s908e-2-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia"
+      },
+      {
+        "id": "mapa-s908e-3",
+        "cenario": "CT35-04",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 8.1,
+        "registro": "instrumentacao-intervalos-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/mapa-s908e-3-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia"
+      },
+      {
+        "id": "pesquisa-m305m-1",
+        "cenario": "CT35-01",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 8.3,
+        "registro": "instrumentacao-pesquisa-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto"
+      },
+      {
+        "id": "pesquisa-m305m-2",
+        "cenario": "CT35-01",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 8.2,
+        "registro": "instrumentacao-pesquisa-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto"
+      },
+      {
+        "id": "pesquisa-m305m-3",
+        "cenario": "CT35-01",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 8.1,
+        "registro": "instrumentacao-pesquisa-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto"
+      },
+      {
+        "id": "pesquisa-s908e-1",
+        "cenario": "CT35-01",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 4.4,
+        "registro": "instrumentacao-pesquisa-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto"
+      },
+      {
+        "id": "pesquisa-s908e-2",
+        "cenario": "CT35-01",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 4.4,
+        "registro": "instrumentacao-pesquisa-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto"
+      },
+      {
+        "id": "pesquisa-s908e-3",
+        "cenario": "CT35-01",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 4.4,
+        "registro": "instrumentacao-pesquisa-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-08.png",
+        "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto"
+      },
+      {
+        "id": "filtro-reteste-m305m-2",
+        "cenario": "CT35-02",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 7.1,
+        "registro": "instrumentacao-filtro-reteste-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-2-08.png",
+        "estado_inicial": "Explorar; Ofertas selecionado; busca vazia"
+      },
+      {
+        "id": "filtro-reteste-m305m-3",
+        "cenario": "CT35-02",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 7.3,
+        "registro": "instrumentacao-filtro-reteste-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/filtro-reteste-m305m-3-08.png",
+        "estado_inicial": "Explorar; Ofertas selecionado; busca vazia"
+      },
+      {
+        "id": "filtro-reteste-s908e-1",
+        "cenario": "CT35-02",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 5.1,
+        "registro": "instrumentacao-filtro-reteste-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-1-08.png",
+        "estado_inicial": "Explorar; Ofertas selecionado; busca vazia"
+      },
+      {
+        "id": "filtro-reteste-s908e-2",
+        "cenario": "CT35-02",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 5.0,
+        "registro": "instrumentacao-filtro-reteste-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-2-08.png",
+        "estado_inicial": "Explorar; Ofertas selecionado; busca vazia"
+      },
+      {
+        "id": "filtro-reteste-s908e-3",
+        "cenario": "CT35-02",
+        "dispositivo": "s908e",
+        "limite_superior_s_arredondado_para_cima": 5.0,
+        "registro": "instrumentacao-filtro-reteste-20261209.json",
+        "captura": "screenshots/instrumentacao-intervalos/filtro-reteste-s908e-3-08.png",
+        "estado_inicial": "Explorar; Ofertas selecionado; busca vazia"
+      },
+      {
+        "id": "filtro-m305m-complemento-20261210",
+        "cenario": "CT35-02",
+        "dispositivo": "m305m",
+        "limite_superior_s_arredondado_para_cima": 9.3,
+        "registro": "instrumentacao-filtro-complemento-20261210.json",
+        "captura": "screenshots/instrumentacao-intervalos/filtro-m305m-complemento-20261210-08.png",
+        "estado_inicial": "Ofertas selecionado; busca vazia"
+      }
+    ],
+    "invalidas": [
+      "filtro-m305m-2",
+      "filtro-m305m-3",
+      "filtro-s908e-2",
+      "filtro-s908e-3",
+      "filtro-reteste-m305m-1"
+    ],
+    "limitacoes": [
+      "Oitava captura conferida; não necessariamente a primeira com resultado.",
+      "Mapa e pontos visíveis não comprovam tempo até interação.",
+      "Terceiro filtro no SM-M305M em 10/12; Expo e backend haviam sido reiniciados, logo ambiente não idêntico.",
+      "Sem benchmark controlado.",
+      "Os registros não armazenam o comando ADB completo nem as coordenadas; as imagens mostram estados antes e depois, sem o instante físico do toque."
+    ]
+  },
+  "investigacao_mapa_20261210": {
+    "consulta_banco": "Transação somente leitura restrita a três contas fictícias: três endereços, três com coordenadas, nenhuma preferência de aparecer no mapa ativa no momento da consulta; sem publicar coordenadas.",
+    "publicacoes_consultadas_20261209": "Dez registros das contas fictícias, nenhum com endereço associado contendo coordenadas; não é prova global.",
+    "geocodificacao": "GEOCODIFICACAO_URL e GEOAPIFY_API_KEY ausentes no container observado, sem expor valores.",
+    "estado": "marcador fictício identificado e aberto no SM-S908E",
+    "publicacao": "TESTE CT35 338 MAPA 20261210",
+    "procedimento": "Conta fictícia C; preferência aparecer_mapa temporariamente ativada; pedido criado pelo app com endereço fictício existente geocodificado, status ativo, categoria Alimentos, urgência baixa; pesquisa de título completo sem filtro de categoria ou raio, um ponto; cartão mostra o mesmo título.",
+    "resultado": "marcador e cartão associados ao título; não cronometrado",
+    "evidencia": "../../videos-teste-CT-35/CT-35-04-marcador-ficticio-sm-s908e-20261210-android.mp4",
+    "preferencia_final": "restaurada para false; consulta agregada somente leitura confirmou zero contas das três com preferência ativada",
+    "timeout_tela_final_ms": 30000,
+    "limitacoes": [
+      "Uma abertura de marcador em um aparelho; sem três medições de marcador.",
+      "Conta fictícia não aparece no mapa após restauração da preferência original.",
+      "Revisão integral do vídeo pendente."
+    ]
+  }
+}

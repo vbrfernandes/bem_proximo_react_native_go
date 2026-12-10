@@ -2,7 +2,7 @@
 
 Baseado no [Plano de Testes de Usabilidade](10-Plano%20de%20Testes%20de%20Usabilidade.md). Acompanhamento: [issue #127](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/127).
 
-## Sessão e participantes
+## Sessão e participantes — TU-01 e TU-02
 
 Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e duas personas fictícias: pessoa física e ONG. Os tempos correspondem às gravações; os cliques, ao roteiro assistido.
 
@@ -34,22 +34,22 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 
 | Campo | Registro |
 | --- | --- |
+| Sessão e participante | Sessão assistida com uma participante adulta de 26 anos, em emulador Android. A data de execução, versão/commit do aplicativo, modelo do emulador, perfil da conta e tipo de ambiente (integrado ou simulado) não foram confirmados no registro original; permanecem pendentes de confirmação pelo executor. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236). |
 | Tarefa | Pesquisar no Explorar a publicação de uma ONG e a publicação de uma cesta, e limpar os filtros aplicados. |
 | Conclusão observada | **3/3 tarefas concluídas sem erro:** localizar a publicação da ONG, localizar a publicação da cesta e limpar os filtros, com a lista retornando ao estado original. |
 | Facilidade e clareza | A participante, de 26 anos, achou a navegação didática e fluida. |
 | Dificuldade observada | Nenhuma dificuldade observada nesta sessão. |
-| Tempo e cliques | Tempo: **[56 segundos]**. Cliques: **[5]**, sendo 3 para login, 1 para abrir o Explorar e 1 para acessar a barra de pesquisa, além dos toques de pesquisa, filtros e limpeza. |
-| Ajuda | Sessão assistida. sem intervenção durante a execução" |
+| Tempo e cliques | Tempo informado: **56 segundos**. Contagem parcial informada: **5 toques** (3 de login, 1 para abrir o Explorar e 1 para acessar a barra de pesquisa). Os toques de pesquisa, aplicação e limpeza dos filtros não foram contabilizados; total da tarefa pendente de aferição pela gravação. |
+| Ajuda | Sessão assistida, sem intervenção durante a execução. |
 | Satisfação | **5/5.**  |
-| Situação | **Executado sem falhas.** A avaliação não representa uma amostra de múltiplos usuários. |
-| Evidência | Vídeo da sessão no emulador Android do app Bem Próximo: [tu04-pesquisa-filtros-android-2026-12-06.mp4](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/commit/be5ff705add470ef0a3cdf3a84f222ff4d9d655f). |
+| Situação | **Execução reportada sem falhas; registro pendente de validação.** Faltam os metadados da sessão e a contagem integral de toques. A avaliação não representa uma amostra de múltiplos usuários. |
+| Evidência | [Vídeo da sessão TU-04 no emulador Android](evidencias-testes/TU-04-FILTRO-PESQUISA.mp4). |
 
 ## Cenários ainda em implementação
 
 | Cenários | Situação |
 | --- | --- |
 | TU-03 — Localização de necessidades | Em implementação. |
-| TU-04 — Pesquisa e filtros | Em implementação. |
 | TU-05 — Consulta de detalhes e mapa | Em implementação. |
 | TU-06 — Criação de publicação | Em implementação. |
 | TU-07 — Criação de campanha | Em implementação. |

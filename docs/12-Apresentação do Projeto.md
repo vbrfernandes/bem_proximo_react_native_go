@@ -6,7 +6,13 @@ Conjunto de slides em um arquivo PowerPoint ou PDF com a apresentação do proje
 
 ## Título do Projeto
 
-Nome e marca do projeto
+**Bem Próximo** — aplicativo móvel que conecta pessoas e instituições que precisam de ajuda a quem quer doar, com foco na proximidade.
+
+## Vídeo da Apresentação
+
+A apresentação do projeto foi gravada em vídeo (cerca de 5 minutos): apresentação do problema, da solução e do processo de desenvolvimento, seguida da demonstração do aplicativo em funcionamento (perfil da instituição, criação de publicação, busca com filtros, chat, doação e acompanhamento, avaliação e mapa).
+
+- [Assistir ao vídeo](../presentation/apresentacao-bem-proximo.mp4)
 
 ## Identidade Visual (Marca, Design)
 

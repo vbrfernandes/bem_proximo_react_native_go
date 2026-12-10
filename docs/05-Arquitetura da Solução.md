@@ -3497,7 +3497,18 @@ Esta relação apresenta **os índices efetivamente criados pelas migrations**, 
 **Como reproduzir a validação.** O procedimento é o mesmo do workflow `.github/workflows/supabase-security.yml`: um PostgreSQL com PostGIS, as fixtures de simulação do Supabase, as 31 migrations em ordem e os scripts DML (cada um termina em `ROLLBACK`).
 
 ```bash
+set -euo pipefail   # interrompe no primeiro comando que falhar
+
 docker run -d --name bp-valida -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=bemproximo_ci postgis/postgis:17-3.6
+trap 'docker rm -f bp-valida >/dev/null' EXIT   # remove o contêiner mesmo se algo falhar
+
+# Aguarda o PostgreSQL aceitar conexões TCP (a inicialização da imagem usa um servidor temporário só por socket)
+for i in $(seq 1 60); do
+  docker exec bp-valida pg_isready -h 127.0.0.1 -U postgres -d bemproximo_ci -q && break
+  [ "$i" -eq 60 ] && { echo "PostgreSQL não ficou disponível"; exit 1; }
+  sleep 1
+done
+
 P="docker exec -i bp-valida psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1"
 $P < src/supabase/tests/fixtures/ci_auth.sql
 for f in src/supabase/migrations/*.sql; do
@@ -3505,9 +3516,10 @@ for f in src/supabase/migrations/*.sql; do
   $P < "$f"
 done
 for f in src/supabase/dml/*.sql; do $P < "$f"; done   # cada script imprime "OK: ..."
-docker exec -i bp-valida psql -U postgres -d bemproximo_ci -c '\d+ public.doacao'   # conferência de colunas, constraints e índices
-docker rm -f bp-valida
+docker exec -i bp-valida psql -X -U postgres -d bemproximo_ci -c '\d+ public.doacao'   # conferência de colunas, constraints e índices
 ```
+
+O `set -e` faz o shell parar quando qualquer fixture, migration ou script DML retorna erro (o `ON_ERROR_STOP=1` faz o `psql` sair com código diferente de zero, e o `set -e` impede que os comandos seguintes sejam executados).
 
 O workflow é a referência executável. Em 10/12/2026 as 31 migrations e os 4 scripts DML (`01` a `04`) executaram sem erro.
 

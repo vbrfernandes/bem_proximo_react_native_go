@@ -1,27 +1,11 @@
-# Apresentação
+# Apresentação do Projeto
 
-<span style="color:red">Pré-requisitos: Todos os demais artefatos</span>
+## Bem Próximo
 
-Conjunto de slides em um arquivo PowerPoint ou PDF com a apresentação do projeto contemplando todos os itens trabalhados nos demais artefatos.
+Aplicativo móvel que conecta quem quer doar itens a pessoas e instituições que precisam recebê-los, com foco na proximidade.
 
-## Título do Projeto
+## Vídeo da apresentação
 
-Nome e marca do projeto
+Em 4 minutos e 58 segundos, a equipe apresenta o problema, a solução, o desenvolvimento do projeto e a demonstração do aplicativo, incluindo publicações, busca com filtros, chat, doações, avaliações e mapa.
 
-## Identidade Visual (Marca, Design)
-
-O grupo deve ter o cuidado em utilizar figuras, imagens, e cores dentro do contexto da solução proposta, de forma a manter a temática do problema.
-
-> **Links Úteis**:
-> - [10 dicas de design para slides](https://rockcontent.com/blog/design-para-slides/)
-> - [7 dicas de design para criar apresentações de PowerPoint incríveis e eficientes](https://www.shutterstock.com/pt/blog/7-dicas-de-design-para-criar-apresentacoes-de-powerpoint-incriveis-e-eficientes)
-> - [Especialista do TED dá 10 dicas para criar slides eficazes e bonitos](https://soap.com.br/blog/especialista-do-ted-da-10-dicas-para-criar-slides-eficazes-e-bonitos)
-
-## Conjunto de Slides (Estrutura)
-
-O grupo deve distribuir de forma coerente o conteúdo a ser apresentado, dentro do tempo determinado. Importante ressaltar a importância da descrição clara de todo o andamento do projeto, insumos gerados e requisitos atendidos.
- 
-> **Links Úteis**:
-> - [A regra 10-20-30 para apresentações de sucesso](https://revistapegn.globo.com/Noticias/noticia/2014/07/regra-10-20-30-para-apresentacoes-de-sucesso.html)
-> - [Top Tips for Effective Presentations](https://www.skillsyouneed.com/present/presentation-tips.html)
-> - [How to make a great presentation](https://www.ted.com/playlists/574/how_to_make_a_great_presentation)
+https://github.com/user-attachments/assets/a0d0e1d8-be8b-4e2e-8a30-a1e04e4eb930

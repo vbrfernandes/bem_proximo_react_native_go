@@ -117,7 +117,7 @@ Para o acompanhamento do desenvolvimento do projeto, a equipe utilizou a metodol
 
 O acompanhamento do Bem Próximo é realizado por meio do GitHub Projects, que permite organizar as atividades, distribuir responsabilidades e acompanhar o progresso das entregas. As issues são utilizadas para registrar as tarefas, enquanto os pull requests permitem acompanhar as alterações realizadas pelos integrantes e sua integração ao repositório.
 
-Os registros apresentados a seguir documentam o acompanhamento das Etapas 1 a 4 do projeto, a distribuição das atividades, o andamento das entregas e as contribuições individuais dos integrantes da equipe, considerando os registros históricos e as evidências de cada etapa.
+Os registros apresentados a seguir documentam o acompanhamento das Etapas 1 a 5 do projeto, a distribuição das atividades, o andamento das entregas e as contribuições individuais dos integrantes da equipe, considerando os registros históricos e as evidências de cada etapa.
 
 #### Acompanhamento das atividades - etapa 1 e 2
 O GitHub Projects é utilizado como quadro de acompanhamento, permitindo visualizar as atividades de acordo com seu estágio de desenvolvimento. As tarefas são organizadas entre as colunas Backlog, To Do, Doing, Review e Done, conforme o fluxo de trabalho estabelecido pela equipe.
@@ -180,7 +180,7 @@ As contribuições da equipe são registradas no repositório por meio de commit
 
 A figura a seguir apresenta o histórico de pull requests do projeto, incluindo entregas realizadas pelos integrantes durante o desenvolvimento.
 
-![Pull requests da equipe](img/DOC-ACOMP01/Captura de tela 2026-11-07 161119.png)
+![Pull requests da equipe](img/DOC-ACOMP01/pull-requests-equipe-etapa-2.png)
 
 *Figura – Registro das contribuições da equipe por meio dos pull requests.*
 
@@ -362,22 +362,41 @@ Assim como nas etapas anteriores, a coluna Done reúne entregas acumuladas ao lo
 
 #### Distribuição das responsabilidades e andamento das atividades — Etapa 5
 
-A distribuição das responsabilidades é registrada nas issues do GitHub, enquanto os pull requests permitem acompanhar as alterações propostas e sua integração. As atividades de validação incluíram autorização de publicações, privacidade de localização, integridade das quantidades, conectividade, APIs externas, compatibilidade da interface e desempenho das consultas. Os registros disponíveis incluem avaliações em ambientes Android e iOS, com os limites descritos nas evidências de execução.
+A distribuição das responsabilidades é registrada nas issues do GitHub, enquanto os pull requests permitem acompanhar as alterações propostas e sua integração. As atividades foram organizadas em torno do desenvolvimento e da integração das funcionalidades, da padronização das interfaces e da navegação, e da correção de problemas e regras de negócio.
+
+A validação reuniu testes funcionais, não funcionais e de usabilidade, além da documentação dos resultados e da organização das evidências. As atividades incluíram autorização de publicações, privacidade de localização, integridade das quantidades, conectividade, APIs externas, compatibilidade da interface e desempenho das consultas. Os registros disponíveis incluem avaliações em ambientes Android e iOS, com os limites descritos nas evidências de execução.
+
+As responsabilidades também foram compartilhadas entre integrantes em atividades relacionadas, como a verificação dos fluxos de doação, situações e histórico, e a integração de fotos de perfil e instituições. A revisão técnica e o acompanhamento das entregas complementaram o trabalho de implementação e validação; atribuição, autoria e revisão representam formas distintas de participação.
 
 #### Registro das entregas e contribuições — Etapa 5
 
-A tabela apresenta um recorte das autorias e situações informadas na consulta prévia de 10/12/2026. Não foi possível reconfirmar os registros no GitHub nesta atualização; autoria de pull request não equivale necessariamente à atribuição da issue, à revisão ou à integração da entrega.
+As descrições a seguir apresentam as áreas de atuação e as responsabilidades identificadas nos registros de acompanhamento e na consulta ao GitHub de 10/12/2026.
 
-| Integrante | Contribuições identificadas na consulta prévia | Evidências |
-|---|---|---|
-| Anna Flávia | Navegação, telas e lint; modelo físico e imagens; recuperação de senha e recursos no iOS. | [PR #332](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/332), [#371](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/371), [#375](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/375), [#376](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/376), [#377](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/377) |
-| Arthur Vieira | Indicação de doações em andamento. | [PR #329](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/329) |
-| Diego Alencar | Testes de confirmação de doação, acompanhamento de situações e privacidade de localização; correção do aviso de localização. | [PR #320](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/320), [#323](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/323), [#357](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/357), [#359](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/359) |
-| Helena Bretas | Testes de denúncias e avaliações e de usabilidade no acompanhamento de doações, avaliação, denúncia e gerenciamento de publicações. | [PR #322](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/322), [#362](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/362), [#363](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/363), [#364](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/364) |
-| Rodrigo Duarte | Não foram identificadas evidências específicas da Etapa 5 nos materiais locais consultados; essa limitação não permite concluir que não houve participação. | Registros históricos nas [issues #155](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/155) e [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156), anteriores à Etapa 5. |
-| Vitor de Barros | Fotos de publicações, perfil e instituição; testes de mensagens, autorização, quantidades, conectividade, APIs e interface; avaliação exploratória de desempenho; padronização dos registros de testes. | [PR #330](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/330), [#347](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/347), [#354](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/354), [#355](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/355), [#360](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/360), [#361](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/361), [#365](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/365), [#370](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/370), [#378](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/378) |
+**Anna Flávia Nunes Rodrigues**
 
-Segundo a consulta prévia, as PRs listadas estavam integradas à `release`, exceto a PR #378, aberta em 10/12/2026. A integração de uma PR de testes não comprova a aprovação integral dos cenários.
+Atuou na consolidação das funcionalidades da aplicação, na integração entre os componentes do sistema e na padronização das interfaces e da navegação. Também contribuiu para a correção de problemas, a validação da aplicação em ambiente iOS e a atualização dos artefatos de documentação e apresentação do projeto. Sua atuação esteve relacionada à consistência funcional e visual da solução e à preparação das entregas finais.
+
+**Arthur Moreira Vieira**
+
+Atuou na validação das funcionalidades da aplicação, com responsabilidades relacionadas aos fluxos de doação, ao acompanhamento das situações das publicações e à apresentação das informações aos usuários. Também contribuiu para as correções identificadas durante o desenvolvimento e para a documentação dos testes de usabilidade, colaborando com Diego nas responsabilidades relacionadas à qualidade dos fluxos de doação.
+
+**Diego Alencar Chaves**
+
+Atuou na validação dos fluxos de doação, no acompanhamento das situações das publicações e nos recursos de localização e privacidade. Também contribuiu para a identificação e correção de problemas relacionados às regras de negócio, para a preparação e documentação dos testes e para as atividades compartilhadas com Arthur na verificação do comportamento da aplicação.
+
+**Helena Bretas**
+
+Atuou principalmente na qualidade de software e na avaliação da experiência de utilização da aplicação. Suas contribuições envolveram a execução e documentação de testes funcionais e de usabilidade, a identificação de problemas durante a utilização dos recursos e a realização de ajustes relacionados aos fluxos de interação entre os usuários. Essas atividades contribuíram para a validação das funcionalidades e para a identificação de oportunidades de melhoria.
+
+**Rodrigo Duarte Galvão de Ireno**
+
+Permaneceu associado às responsabilidades compartilhadas de implementação dos layouts das principais telas. Suas contribuições registradas nas etapas anteriores incluem o planejamento técnico e a elaboração dos planos de testes funcionais e de usabilidade, que serviram de referência para as validações da aplicação. Os registros disponíveis não permitem individualizar novas entregas durante a Etapa 5.
+
+**Vitor de Barros Rigueira Fernandes**
+
+Atuou na integração das funcionalidades entre aplicativo mobile, backend e serviços de persistência, no aprimoramento dos recursos de gerenciamento de contas e na correção de problemas identificados durante o desenvolvimento. Também contribuiu para a execução e documentação dos testes funcionais e não funcionais, para a revisão técnica das entregas e para a organização dos registros e evidências de acompanhamento do projeto.
+
+Os registros de acompanhamento foram atualizados considerando a consulta ao GitHub realizada em 10/12/2026. A integração das entregas relacionadas aos testes não comprova, isoladamente, a aprovação integral dos cenários avaliados.
 
 Os registros de CT-33 e CT-34 apresentam cobertura parcial, com pendências descritas na documentação. CT-35 representa uma avaliação exploratória, sem aprovação temporal de desempenho. A execução assistida de CT-05 e TU-02 no iOS tem resultado parcial, com etapa sensível realizada fora da gravação.
 

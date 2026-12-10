@@ -6,7 +6,7 @@ Pré-requisitos: [Projeto de Interface](04-Projeto%20de%20Interface.md) e [Plano
 
 Os primeiros testes foram realizados em 08/11/2026 no simulador iPhone 16e (iOS 26.3); os registros posteriores indicam a data e a plataforma usadas. Os cadastros usaram dados fictícios e e-mails temporários do Invertexto. As evidências estão indicadas em cada CT.
 
-## Casos aprovados
+## Casos de teste
 
 ### CT-01 — Cadastrar pessoa física
 
@@ -113,6 +113,79 @@ VIDEOS-FINAIS/ct05-02-senha-anterior.mp4: 24.4 s; 215987 bytes.
 
 VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4: 62.3 s; 504995 bytes.
 
+### CT-06 — Visualizar e editar perfil, alterar senha e confirmar troca de e-mail
+
+**Gerenciamento de conta — CT-06 e CT-07 (#156)**
+
+Execução de 06/12/2026 da [issue #156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156), com retomada das evidências existentes. O registro anterior indicava esses casos como não executados e relacionava o impedimento à [#288](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/288). A correção da [PR #318](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/318) está integrada; o histórico desse defeito permanece nas referências. A combinação de flags desativadas não foi novamente exercitada.
+
+**Consolidação original preservada.** Foram registradas **38 verificações aprovadas**, **13 arquivos de vídeo validados** e **241 hashes verificados sem divergências**. Houve **um bloqueio de carregamento posteriormente recuperado** e **uma verificação histórica não executada por ausência de dados**. Esses números descrevem a execução original; a geração de miniaturas e a conferência atual dos arquivos não adicionam testes ou aprovações.
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-03 · [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
+| Ambiente | 06/12/2026 · Celular físico Samsung Galaxy S24 FE, SM-S721B, Android 17/API 37, 1080×2340, 450 dpi, Expo Go e backend Go em Docker integrado ao PostgreSQL e Supabase Auth reais. Automação por ADB, UI Automator e Scrcpy. Branch `task-TEST-RF03-registro-gerenciamento-conta`, commit `656ec66a0b0ef8b2d0091ff44f6f24fff1f8822a`. |
+| Dados de teste | Conta A de controle e conta C temporária para e-mail, fornecidas pelo operador. Identidades e UUIDs conferidos no relatório local. A senha inicial de A foi restaurada; C terminou no endereço original. |
+| Esperado | Visualizar e editar o perfil, persistir alterações válidas, alterar senha e confirmar a troca de e-mail no endereço atual e no novo, permitindo acesso pelas credenciais atualizadas. |
+| Obtido — Perfil | Login válido abriu o perfil correspondente. Nome e telefone estavam editáveis; documento e e-mail, somente leitura nesse formulário. Descartar preservou o nome original. Nome de um caractere e telefone de um dígito foram rejeitados. O nome válido salvo reapareceu ao retornar ao perfil e após encerrar e reabrir o Expo Go. A API registrou PATCH e novas consultas com HTTP 200. |
+| Obtido — Senha | Campos vazios, senha fraca, confirmação divergente e senha atual incorreta foram rejeitados. A alteração válida foi confirmada; a senha anterior foi recusada e a nova abriu a área autenticada. Depois, a senha inicial da conta de controle foi restaurada. |
+| Obtido — E-mail | A troca inicial de C para o endereço alternativo teve confirmação manual do operador. Na retomada, o retorno foi automatizado pelo app: o operador apenas forneceu os dois códigos recentes. Após confirmar o primeiro, o Auth manteve o endereço atual e `email_change_confirm_status=1`. Após o segundo, Auth e perfil persistido passaram ao endereço original, sem alteração pendente. Logout e novo login com esse endereço funcionaram no celular. Nenhuma caixa de e-mail foi acessada pelo agente. |
+| Situação | **APROVADO** para os cenários funcionais descritos. A ocorrência complementar de carregamento abaixo ficou **BLOQUEADA** naquela tentativa; a conclusão posterior não comprova robustez diante de falhas do Auth. |
+| Ocorrência e recuperação | A tela **Alterar e-mail** permaneceu em **Carregando e-mail atual**, com envio desabilitado por mais de 40 s, inclusive após reentrada. A causa não foi isolada. Reiniciar somente o Expo Go recuperou o fluxo, sem reiniciar serviços. O trecho de carregamento em `AlterarEmailScreen.tsx:40–49`, sua apresentação em `:142` e o bloqueio em `:185` são pontos de investigação para tratamento de erro, timeout e nova tentativa. Código produtivo não foi alterado. |
+| Screenshots | [Confirmação da senha](./evidencias-testes/rf03-156-android-2026-12-06/ct06-senha-confirmada.png), [perfil com e-mail restaurado, com dados ocultos](./evidencias-testes/rf03-156-android-2026-12-06/ct06-email-restaurado.png) e [carregamento observado](./evidencias-testes/rf03-156-android-2026-12-06/ct06-carregamento-observado.png). As duas confirmações e as verificações de persistência estão descritas neste registro; os vídeos abaixo demonstram a interface sem expor os códigos. |
+
+#### Evidências em vídeo — CT-06
+
+Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repositório. Os identificadores com `V` numeram os arquivos; os códigos da matriz identificam os cenários originais.
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia de CT06-V01 — Senha atual incorreta](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v01.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/01%20-%20Altera%C3%A7%C3%A3o%20rejeitada%20com%20senha%20atual%20incorreta.mp4) | **CT06-V01 — Senha atual incorreta**<br>Matriz: `CT06-12`.<br>Tenta alterar a senha informando uma senha atual incorreta. | **APROVADO** — a senha atual foi recusada e a alteração não foi confirmada.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/01%20-%20Altera%C3%A7%C3%A3o%20rejeitada%20com%20senha%20atual%20incorreta.mp4) · 29 s · 210 721 bytes. |
+| [![Prévia de CT06-V02 — Alteração válida de senha](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v02.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/02%20-%20Altera%C3%A7%C3%A3o%20de%20senha%20confirmada.mp4) | **CT06-V02 — Alteração válida de senha**<br>Matriz: `CT06-13`.<br>Envia uma nova senha válida e apresenta a confirmação de salvamento. | **APROVADO** — o app confirmou a nova senha salva.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/02%20-%20Altera%C3%A7%C3%A3o%20de%20senha%20confirmada.mp4) · 19 s · 526 863 bytes. |
+| [![Prévia de CT06-V03 — Senha anterior rejeitada](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v03.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/03%20-%20Login%20com%20senha%20anterior%20rejeitado.mp4) | **CT06-V03 — Senha anterior rejeitada**<br>Matriz: `CT06-14`.<br>Tenta entrar com a senha anterior após a alteração. | **APROVADO** — o login com a senha anterior foi rejeitado.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/03%20-%20Login%20com%20senha%20anterior%20rejeitado.mp4) · 24 s · 906 343 bytes. |
+| [![Prévia de CT06-V04 — Login com nova senha](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v04.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/04%20-%20Login%20com%20nova%20senha%20aprovado.mp4) | **CT06-V04 — Login com nova senha**<br>Matriz: `CT06-15`.<br>Entra com a senha recém-alterada. | **APROVADO** — a área autenticada foi aberta.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/04%20-%20Login%20com%20nova%20senha%20aprovado.mp4) · 24 s · 1 993 833 bytes. |
+| [![Prévia de CT06-V05 — Solicitação de retorno ao e-mail original](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v05.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/05%20-%20Solicita%C3%A7%C3%A3o%20de%20retorno%20ao%20e-mail%20original.mp4) | **CT06-V05 — Solicitação de retorno ao e-mail original**<br>Matriz: `CT06-RETORNO-01`.<br>Solicita a restauração do endereço original e abre a confirmação por dois códigos. | **APROVADO** para a solicitação; a confirmação dos códigos não aparece neste trecho.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/05%20-%20Solicita%C3%A7%C3%A3o%20de%20retorno%20ao%20e-mail%20original.mp4) · 24 s · 265 806 bytes. |
+| [![Prévia de CT06-V06 — Cópia recuperada da solicitação de e-mail](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v06.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/06%20-%20Retorno%20ao%20e-mail%20original%20-%20c%C3%B3pia%20recuperada.mp4) | **CT06-V06 — Cópia recuperada da solicitação de e-mail**<br>Matriz: `CT06-RETORNO-01`.<br>Apresenta a cópia recuperada do mesmo arquivo de CT06-V05, sem segundo crop. | Mesmo conteúdo e SHA-256 de CT06-V05; não é outro teste nem outra aprovação.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/06%20-%20Retorno%20ao%20e-mail%20original%20-%20c%C3%B3pia%20recuperada.mp4) · 24 s · 265 806 bytes. |
+| [![Prévia de CT06-V07 — Solicitação de e-mail na retomada](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v07.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/07%20-%20Solicita%C3%A7%C3%A3o%20de%20troca%20de%20e-mail%20na%20retomada.mp4) | **CT06-V07 — Solicitação de e-mail na retomada**<br>Matriz: `CT06-RETOMADA-SOLICITACAO`.<br>Solicita novamente o retorno ao endereço original na retomada controlada. | **APROVADO** para a solicitação. Os códigos foram confirmados separadamente, sem gravá-los.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/07%20-%20Solicita%C3%A7%C3%A3o%20de%20troca%20de%20e-mail%20na%20retomada.mp4) · 24 s · 249 611 bytes. |
+| [![Prévia de CT06-V08 — Login com e-mail restaurado](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v08.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/08%20-%20Login%20com%20e-mail%20restaurado%20aprovado.mp4) | **CT06-V08 — Login com e-mail restaurado**<br>Matriz: `CT06-20`.<br>Entra com o endereço original restaurado e a senha vigente. | **APROVADO** — o acesso funcionou após as duas confirmações de e-mail.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/08%20-%20Login%20com%20e-mail%20restaurado%20aprovado.mp4) · 14 s · 886 643 bytes. |
+
+### CT-07 — Desistir e confirmar a exclusão da conta
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-03 · [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
+| Ambiente | Mesmo celular físico, branch, commit e serviços do CT-06. Exclusão habilitada no backend e efetivamente carregada pelo mobile; nenhuma flag foi alterada durante os testes. |
+| Dados de teste | Somente a conta B expressamente autorizada para exclusão. O UUID retornado por autenticação real coincidiu com o perfil da API; o e-mail da conta autenticada no app foi conferido antes de abrir a exclusão. A conta A de controle e a conta C do e-mail foram preservadas. |
+| Esperado | Desistir deve preservar a conta; confirmar deve executar a exclusão, encerrar a sessão e impedir novo acesso. |
+| Obtido — Validações e desistência | O app apresentou as consequências da ação permanente. O botão ficou desabilitado sem senha, mesmo com ciência marcada, e com senha sem ciência marcada. **Manter minha conta** cancelou a operação; novo login válido confirmou a conta ativa. Senha incorreta foi rejeitada e outro login válido confirmou sua preservação. Senha válida abriu o aviso final, cujo cancelamento também não excluiu a conta. |
+| Obtido — Exclusão confirmada | A confirmação final pelo app produziu **DELETE /usuarios/me HTTP 204**, registrado no backend. A sessão foi encerrada e a tela de login apareceu. Nova tentativa com as credenciais vigentes antes da exclusão foi rejeitada no celular; autenticação de diagnóstico também respondeu HTTP 400. |
+| Obtido — Persistência e outras contas | SELECTs mostraram `public.usuario.status=EXCLUIDA`, `excluido_em` e `auth.users.deleted_at` preenchidos para o UUID autorizado, com zero sessões restantes. O endereço e o registro `usuario_cnpj` vinculados foram mantidos. Controle e conta de e-mail continuaram ATIVAS; o controle ainda autenticou com HTTP 200 e consultou o perfil com HTTP 200. Nenhuma escrita SQL nem exclusão administrativa direta foi usada pelo agente. |
+| Situação | **APROVADO** para desistência, validações, reautenticação, exclusão real, encerramento da sessão e bloqueio de acesso. |
+| Limitação do histórico | **NÃO EXECUTADO** para preservação de conteúdo de doações, mensagens e publicações: a conta não tinha esses registros antes da exclusão. Contagens zero não demonstram preservação de conteúdo histórico; não foram criados dados para simular essa verificação. |
+| Screenshots | [Avisos e formulário](./evidencias-testes/rf03-156-android-2026-12-06/ct07-aviso.png), [confirmação final](./evidencias-testes/rf03-156-android-2026-12-06/ct07-confirmacao.png) e [retorno ao login](./evidencias-testes/rf03-156-android-2026-12-06/ct07-retorno-login.png). Os vídeos abaixo complementam as capturas e estão associados à matriz consolidada. |
+
+#### Evidências em vídeo — CT-07
+
+Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repositório. Os identificadores com `V` numeram os arquivos; os códigos da matriz identificam os cenários originais.
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia de CT07-V01 — Avisos e campos obrigatórios](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v01.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/01%20-%20Avisos%20e%20valida%C3%A7%C3%A3o%20dos%20campos%20obrigat%C3%B3rios.mp4) | **CT07-V01 — Avisos e campos obrigatórios**<br>Matriz: `CT07-01`.<br>Exibe as consequências da exclusão e verifica a obrigatoriedade da senha e da ciência. | **APROVADO** — a exclusão permaneceu desabilitada sem os requisitos.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/01%20-%20Avisos%20e%20valida%C3%A7%C3%A3o%20dos%20campos%20obrigat%C3%B3rios.mp4) · 29 s · 228 909 bytes. |
+| [![Prévia de CT07-V02 — Senha incorreta na exclusão](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v02.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/02%20-%20Exclus%C3%A3o%20rejeitada%20por%20senha%20incorreta.mp4) | **CT07-V02 — Senha incorreta na exclusão**<br>Matriz: `CT07-03`.<br>Tenta confirmar a exclusão com uma senha incorreta. | **APROVADO** — a reautenticação foi rejeitada sem concluir a exclusão.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/02%20-%20Exclus%C3%A3o%20rejeitada%20por%20senha%20incorreta.mp4) · 14 s · 272 091 bytes. |
+| [![Prévia de CT07-V03 — Reautenticação e cancelamento final](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v03.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/03%20-%20Reautentica%C3%A7%C3%A3o%20e%20cancelamento%20da%20confirma%C3%A7%C3%A3o%20final.mp4) | **CT07-V03 — Reautenticação e cancelamento final**<br>Matriz: `CT07-05`, `CT07-06`.<br>Confirma uma senha válida, abre o aviso final e cancela a ação. | **APROVADO** — o aviso final foi cancelado e a conta foi preservada.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/03%20-%20Reautentica%C3%A7%C3%A3o%20e%20cancelamento%20da%20confirma%C3%A7%C3%A3o%20final.mp4) · 25 s · 1 034 572 bytes. |
+| [![Prévia de CT07-V04 — Exclusão e retorno ao login](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v04.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/04%20-%20Exclus%C3%A3o%20confirmada%20e%20retorno%20ao%20login.mp4) | **CT07-V04 — Exclusão e retorno ao login**<br>Matriz: `CT07-07`, `CT07-08`.<br>Confirma a exclusão da conta autorizada e retorna à tela de login. | **APROVADO** — sessão encerrada; HTTP 204 e exclusão lógica verificados separadamente no registro.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/04%20-%20Exclus%C3%A3o%20confirmada%20e%20retorno%20ao%20login.mp4) · 34 s · 1 707 610 bytes. |
+| [![Prévia de CT07-V05 — Login da conta excluída](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v05.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/05%20-%20Login%20da%20conta%20exclu%C3%ADda%20rejeitado.mp4) | **CT07-V05 — Login da conta excluída**<br>Matriz: `CT07-11`.<br>Tenta autenticar novamente com as credenciais anteriores à exclusão. | **APROVADO** — o acesso à conta excluída foi rejeitado.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/05%20-%20Login%20da%20conta%20exclu%C3%ADda%20rejeitado.mp4) · 24 s · 979 140 bytes. |
+
+**Origem e tratamento das evidências.** Os 13 arquivos MP4 e os seis screenshots desta apresentação estão no [diretório de evidências](./evidencias-testes/rf03-156-android-2026-12-06/), divididos entre [CT-06](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/) e [CT-07](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/). O [manifesto de evidências](./evidencias-testes/rf03-156-android-2026-12-06/manifesto-evidencias.json) registra cenários, tamanhos, SHA-256, quadros usados nas miniaturas e a origem das cópias. A [matriz consolidada](./evidencias-testes/rf03-156-android-2026-12-06/matriz-rf03-consolidada.json) preserva os resultados originais com identidades anonimizadas. Os vídeos originais foram preservados fora do repositório; somente três cópias de publicação foram anonimizadas, e os seis screenshots foram preservados; as miniaturas foram extraídas dos próprios MP4. CT06-V06 é a cópia recuperada de CT06-V05, com o mesmo hash, e não representa nova execução. Nenhum teste foi repetido para preparar esta apresentação.
+
+**Acesso e tamanho para o GitHub.** A apresentação usa [imagens e links relativos suportados pelo Markdown do GitHub](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#relative-links), sem depender de player embutido ou publicação de anexos. As miniaturas têm 144×282 px; os links textuais permitem abrir ou baixar os MP4. Os vídeos somam **9 527 948 bytes**; o maior tem **1 993 833 bytes**. A pasta completa, incluindo seis screenshots, 13 miniaturas e os dois metadados JSON, soma **10 949 375 bytes** (10,44 MiB). Todos os arquivos ficam abaixo do limite de 25 MiB para inclusão pelo navegador e do limite de 100 MiB por arquivo em Git comum; não foi necessário Git LFS; somente as três cópias anonimizadas foram recodificadas. Consulte os [limites oficiais de arquivos do GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github).
+
+**Privacidade das evidências.** As versões de publicação CT06-V05, CT06-V06 e CT06-V07 receberam uma faixa opaca em toda a largura, entre as linhas 600 e 1899, durante todos os quadros, ocultando os endereços de e-mail tanto no formulário quanto na confirmação. A região central fica intencionalmente oculta para impedir exposição dos dados; os nomes e links foram mantidos. Os originais foram preservados fora do repositório. As miniaturas e os screenshots associados permanecem com os dados ocultos. As três cópias processadas passaram por decodificação integral, com duração preservada e hashes atualizados no manifesto. A pendência de privacidade desses endereços foi resolvida, sem repetir testes funcionais.
+
+**Recuperação do vídeo.** O vídeo recuperado da solicitação de e-mail possui 1080×2112 e 24 s e já saiu recortado do Scrcpy. Foi decodificado e reproduzido integralmente, preservando o original e uma cópia separada sem segundo crop. As dimensões de textura relatadas não foram tratadas como resolução do MP4. Os logs localizados não demonstram a causa do erro de crop informado; essa causa permanece **inconclusiva**. A retomada produziu nova evidência da solicitação e do login com e-mail restaurado. Não foi necessário instalar FFmpeg.
+
+**Verificações distintas do E2E.** TypeScript passou na rodada anterior. O lint ficou bloqueado por ausência de configuração e dependências; sua tentativa de instalação automática foi interrompida e as entradas adicionadas removidas. O `npm audit --json` anterior registrou 16 entradas, incluindo uma crítica, com análise preservada e sem `audit fix`. Os quatro workflows aprovados informados no contexto não foram reexecutados nem usados como prova dos fluxos no aparelho. Testes unitários e de integração isolada não foram reexecutados nesta retomada. Nenhum código produtivo, regra de autenticação, dependência ou migration foi alterado.
+
 ### CT-08 — Cadastrar necessidade
 
 | Campo | Registro |
@@ -182,6 +255,22 @@ VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4: 62.3 s; 504995 bytes.
 
 **Tratamento das evidências dos CT-11 e CT-12.** As gravações começam em **Minhas publicações**. As pausas sem ação foram encurtadas para no máximo 1,5 s, com todos os passos preservados. Durante a execução, essas pausas correspondiam ao tempo que o agente usava para ler a tela e decidir a próxima ação. As durações acima descrevem os arquivos editados e ficam fora das métricas de tempo de tarefa, desempenho do app e hesitação, inclusive no TU-08.
 
+### CT-13 — Consulta de detalhes das publicações
+
+**Registro a completar**
+
+O CT-13 mantém o modelo de registro; os campos Obtido e Evidência ainda devem ser preenchidos com a execução ([#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161)).
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-08; [#161](https://github.com/orgs/ICEI-PUC-Minas-PMV-ADS/projects/3005/views/1?pane=issue&itemId=287757672&issue=ICEI-PUC-Minas-PMV-ADS%7Cpmv-ads-2026-2-e3-proj-mov-t4-bemproximo%7C161) |
+| Esperado | Permitir a consulta dos detalhes de necessidades, ofertas e campanhas, apresentando corretamente as informações dos itens e suas quantidades, os dados do responsável, a localização e a situação atual da publicação. As informações devem corresponder aos dados cadastrados nas publicações de teste. |
+| Obtido | A preencher após a execução, registrando as informações efetivamente exibidas, incluindo itens, quantidades, responsável, localização e situação da publicação selecionada.|
+| Situação | **Aprovado** |
+| Evidência | Vídeo da execução do CT-13 dos detalhes consultados. |
+
+https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
+
 ### CT-14 — Listar publicações e instituições
 
 | Campo | Registro |
@@ -199,6 +288,137 @@ VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4: 62.3 s; 504995 bytes.
 
 **Tratamento da evidência do CT-14.** As duas gravações foram unidas. As pausas sem ação foram encurtadas para no máximo 1,5 s, e o trecho em que um termo de busca inválido foi digitado por engano foi removido. Todos os passos do teste foram preservados.
 
+### CT-15 — Pesquisa e filtros de publicações
+
+**Casos executados em versões em revisão**
+
+Os casos abaixo foram executados em versões ainda em revisão; o reteste após a integração está pendente.
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
+| Esperado | Pesquisar publicações por palavra-chave e aplicar filtros por categoria, prioridade e localização, apresentando resultados compatíveis com os critérios selecionados. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias. A pesquisa pela palavra-chave `CT15ZEBRA` retornou apenas as 3 publicações correspondentes, sem o registro de contraste. Os filtros de categoria (Alimentos), prioridade (Urgente), localização (Savassi) e a combinação deles retornaram só os registros esperados; sem correspondência, o app exibiu “Nenhuma oportunidade encontrada”, e “Limpar” restaurou a listagem geral (12 itens). O filtro de categoria também lista “Vestuário” e “ONG”, que não fazem parte das sete categorias existentes. |
+| Situação | **Aprovado**. |
+| Evidência | [Vídeo da execução do CT-15 das pesquisas e filtros](evidencias-testes/ct15-pesquisa-filtros-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-16 — Ordenação por proximidade
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
+| Esperado | Ordenar publicações por proximidade e limpar os filtros aplicados, retornando à listagem geral quando os filtros forem removidos. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias, com a posição definida no simulador (Belo Horizonte). “Mais próximos” ordenou em ordem crescente de distância as publicações que tinham distância, também combinado ao filtro de categoria, e “Limpar” voltou à listagem geral. As publicações criadas para o teste não exibiram distância, então não foi possível comparar com distâncias conhecidas. |
+| Situação | **Bloqueado** na comparação com distâncias conhecidas; ordenação e limpeza observadas. |
+| Evidência | [Vídeo da execução do CT-16 da ordenação por proximidade](evidencias-testes/ct16-ordenacao-proximidade-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+#### Complemento iOS — 10/12/2026
+
+| Campo | Registro |
+| --- | --- |
+| Requisito/issue | RF-10 / #163 |
+| Data/versão | 10/12/2026; release b4ad19131c7ae06f55ea581ab93ce243fff29ea6; backend reiniciado nessa versão |
+| Ambiente | iPhone 16e, iOS 26.3, Expo Go; API 8091 e Metro 8082; conta PF fictícia |
+| Massa e método | 26 registros consultados somente por SELECT; 11 pontos públicos distintos. Distâncias calculadas com ST_Distance geography e a mesma regra de ponto público da implementação. Nenhuma escrita no banco |
+| Posição solicitada no simulador | Latitude -19.92, longitude -43.94 |
+| Esperado | Ordem crescente e valores compatíveis com as distâncias calculadas para a posição efetivamente usada pelo app |
+| Obtido | O app mostrou Mais próximos e distâncias, porém não foi possível confirmar que a posição solicitada foi a efetivamente utilizada. Calças jeans femininas tamanho 38: esperado 3482,251 m para a posição solicitada; exibido 2,4 km. Agasalho Solidário: esperado 4670,002 m; exibido 3,5 km. O valor da publicação intermediária ficou truncado |
+| Retentativa | Alternada ordenação Mais recentes → Mais próximos para solicitar nova posição; valores permaneceram. Tentativa preservada no vídeo |
+| Situação | BLOQUEADO na comparação quantitativa: origem da coordenada usada pelo app não confirmada. Não é conclusão de defeito nem aprovação do cálculo |
+| O que falta | Confirmar a coordenada efetivamente entregue ao app e então comparar pelo menos três pontos; não repetir somente ordenação/limpeza já registradas |
+| Evidências | Vídeo, miniatura, captura, distancias-esperadas.json, matriz e manifesto nesta pasta |
+
+| Prévia clicável | Cenário | Resultado e arquivo |
+| --- | --- | --- |
+| [![CT16-01](./evidencias-testes/ct16-ios-2026-12-10/miniaturas/ct16-01.png)](./evidencias-testes/ct16-ios-2026-12-10/VIDEOS-FINAIS/ct16-01-distancias.mp4) | Tentativa de comparação quantitativa e retentativa | BLOQUEADO. [Assistir / baixar](./evidencias-testes/ct16-ios-2026-12-10/VIDEOS-FINAIS/ct16-01-distancias.mp4). Metadados no manifesto |
+
+Sem credenciais na gravação. Revisão visual integral da cópia final confirmada pela usuária em 10/12/2026. Não altera o registro histórico nem declara aprovação global.
+
+Ao final, a interface mostrou **Mais recentes (sem GPS)** e a orientação para ativar a localização/tentar novamente. Isso reforça o impedimento de confirmar a posição efetiva; os valores anteriores não são prova de erro de cálculo.
+
+Arquivo VIDEOS-FINAIS/ct16-01-distancias.mp4: 358.633333 s; 4155813 bytes.
+
+[Matriz de cenários](./evidencias-testes/ct16-ios-2026-12-10/matriz-cenarios.json) · [Manifesto de evidências](./evidencias-testes/ct16-ios-2026-12-10/manifesto-evidencias.json).
+
+
+### CT-17 — Mapa com localização autorizada
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
+| Esperado | Exibir o mapa com a localização autorizada pelo usuário, com os marcadores das publicações ativas e acesso ao detalhe de cada uma. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias, com a posição definida no simulador. O app pediu o consentimento e, em seguida, a permissão do sistema, concedida durante o uso. O mapa exibiu os marcadores das publicações (7 pontos, com um grupo de 4), e o marcador aberto mostrou o título, a distância (1,5 km) e o detalhe correspondente. O mapa não desenha a posição do usuário, apenas a usa para distâncias e filtros. |
+| Situação | **Aprovado**. |
+| Evidência | [Vídeo da execução do CT-17 do mapa com localização autorizada](evidencias-testes/ct17-mapa-localizacao-autorizada-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-18 — Localização negada
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
+| Esperado | Respeitar a negativa de localização, orientando o usuário e sem usar a posição atual; a busca manual deve continuar disponível. |
+| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias. Com a permissão do sistema negada, o app orientou “Permissão negada. Você pode continuar pela busca manual…” e seguiu sem localização. A busca manual por “Savassi” no mapa retornou a publicação, sem distância, e o detalhe abriu normalmente. Após fechar e reabrir o app, a negativa foi mantida, sem novo pedido. O app também detectou a permissão revogada e desligou o uso da localização. |
+| Situação | **Aprovado**. |
+| Evidência | [Vídeo da execução do CT-18 da localização negada](evidencias-testes/ct18-localizacao-negada-ios-2026-11-29.mp4). |
+
+<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
+
+### CT-19 — Iniciar uma conversa e enviar mensagens
+
+**Conversas e mensagens — CT-19 e CT-20 (#165)**
+
+Execução de 07/12/2026 da [issue #165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165), RF-12, em dois aparelhos físicos Android, com três contas e publicação fictícias. Branch `task-TEST-RF12-registro-conversas`, commit `e34feec02d73779473bd95429ec3db9b67810478`. A preparação das miniaturas não representa novas execuções.
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-12 · [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| Ambiente | Samsung SM-M305M Android 10 e SM-S721B Android 17; Expo Go, backend em execução, ADB e scrcpy. |
+| Esperado | Registrar e apresentar mensagens na conversa da publicação. |
+| Obtido | B abriu a conversa da publicação de teste; A recebeu e respondeu; B recebeu e enviou outra mensagem. Ao reabrir, o histórico apresentou remetentes e ordem. |
+| Ressalva | A primeira mensagem teve texto adicional por erro de entrada ADB e foi digitada sem acentos; o texto efetivamente enviado apareceu na conversa. |
+| Situação | **APROVADO**, com a ressalva de procedimento. |
+
+#### Evidências em vídeo — CT-19
+
+Os vídeos estão retidos no backup privado; duas imagens estáticas foram revisadas e recuperadas, sem liberar seus vídeos; veja o [manifesto](./evidencias-testes/task-165/manifesto-evidencias.json).
+
+| Prévia | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![CT19-V01](./evidencias-testes/task-165/miniaturas/ct19-v01.png)](./evidencias-testes/task-165/miniaturas/ct19-v01.png) | **CT19-V01 — Conta A.** Histórico de três mensagens. | **APROVADO** · 180,39 s · 1 184 530 bytes. Vídeo retido para revisão de privacidade. |
+| Miniatura retida para revisão de privacidade | **CT19-V02 — Conta B.** Reabertura do histórico. | **APROVADO** · 180,03 s · 4 347 211 bytes. Vídeo retido: notificação de outro aplicativo no início. |
+
+### CT-20 — Independência e privacidade das conversas
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-12 · [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| Esperado | Conversas independentes para interessados distintos na mesma publicação. |
+| Obtido | A viu duas conversas e respondeu separadamente; B e C receberam suas respostas e viram suas respectivas conversas. As etapas observadas no aparelho A após o início não possuem gravação identificada. |
+| Situação | **APROVADO** na execução funcional observada. |
+| Limitação da gravação | O arquivo denominado `CT-20-dispositivo-A.mp4`, anteriormente descrito como aparelho A no início A–B, mostra na verdade a conta B no aparelho Wi-Fi, enviando o marcador A–B. Não há gravação identificada do aparelho A no CT-20. |
+
+#### Evidências em vídeo — CT-20
+
+| Prévia | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![CT20-V01](./evidencias-testes/task-165/miniaturas/ct20-v01.png)](./evidencias-testes/task-165/miniaturas/ct20-v01.png) | **CT20-V01 — Início A–B.** Arquivo originalmente rotulado dispositivo A; a tela é da conta B. | **APROVADO** para a etapa exibida · 20,75 s · 564 492 bytes. Vídeo retido para revisão de privacidade. |
+| Miniatura retida para revisão de privacidade | **CT20-V02 — Conta B.** Resposta exclusiva após retorno à sessão. | **APROVADO** para a etapa exibida · 25,14 s · 621 987 bytes. Vídeo retido para revisão de privacidade. |
+| Miniatura retida para revisão de privacidade | **CT20-V03 — Conta C.** Marcador e resposta exclusivos A–C. | **APROVADO** para a etapa exibida · 132,79 s · 3 711 744 bytes. Vídeo retido: dados de perfil aparecem ao final. |
+
+### Validação de autorização pela API
+
+| Consulta | Participante autorizado | Não participante |
+| --- | --- | --- |
+| `GET /conversas/{id}` | B em A–B e C em A–C: HTTP 200 | B em A–C e C em A–B: HTTP 404 `CONVERSATION_NOT_FOUND` |
+| `GET /conversas/{id}/mensagens` | B em A–B e C em A–C: HTTP 200 | B em A–C e C em A–B: HTTP 404 `CONVERSATION_NOT_FOUND` |
+
+**APROVADO.** Foram usadas sessões legítimas e IDs obtidos das listagens das contas de teste, sem registrar tokens. Os vídeos foram decodificados integralmente; a revisão visual foi amostrada, não integral. Avisos de timestamps foram emitidos pelo FFmpeg. Durações, hashes, quadros e limites da revisão constam no [manifesto](./evidencias-testes/task-165/manifesto-evidencias.json) e no [README](./evidencias-testes/task-165/README.md).
 ### CT-21 — Registro da entrega e confirmação do recebimento
 
 | Campo | Registro |
@@ -367,241 +587,11 @@ Sobreposições excluídas: validações de perfil/senha já documentadas no CT-
 | Situação | **Aprovado** para o critério de armazenamento e exposição de senha previsto no plano. A sessão de autenticação é persistida no `AsyncStorage`; o armazenamento de tokens merece revisão de segurança separada. |
 | Evidência | Inspeção de `cadastro.ts`, `login.ts`, `supabaseClient.ts` e do rascunho de cadastro; consulta de leitura ao Supabase. Não é teste de interface, portanto não há vídeo do simulador. |
 
-### CT-36 — Organização dos módulos
+### CT-28 — Edição e cancelamento por usuários não proprietários
 
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RNF-13; [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
-| Esperado | Aplicativo e backend separados em módulos com responsabilidades identificáveis, facilitando testes e manutenção. |
-| Obtido | O mobile separa rotas, módulos de autenticação, perfil e tela principal; o backend Go separa autenticação, configuração, API HTTP, perfil, usuários e validação. `go test ./...` e `tsc --noEmit` concluíram sem erros. O comando de lint do mobile não pôde ser executado porque a configuração e as dependências de ESLint ainda não estão presentes. |
-| Situação | **Aprovado** para organização e separação de responsabilidades. A configuração do lint fica pendente para melhorar a verificação automática. |
-| Evidência | Revisão do código na `release` e execução dos comandos técnicos; não se aplica vídeo de interface. |
-
-## Registro a completar
-
-O CT-13 mantém o modelo de registro; os campos Obtido e Evidência ainda devem ser preenchidos com a execução ([#161](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/161)).
-
-### CT-13 — Consulta de detalhes das publicações
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-08; [#161](https://github.com/orgs/ICEI-PUC-Minas-PMV-ADS/projects/3005/views/1?pane=issue&itemId=287757672&issue=ICEI-PUC-Minas-PMV-ADS%7Cpmv-ads-2026-2-e3-proj-mov-t4-bemproximo%7C161) |
-| Esperado | Permitir a consulta dos detalhes de necessidades, ofertas e campanhas, apresentando corretamente as informações dos itens e suas quantidades, os dados do responsável, a localização e a situação atual da publicação. As informações devem corresponder aos dados cadastrados nas publicações de teste. |
-| Obtido | A preencher após a execução, registrando as informações efetivamente exibidas, incluindo itens, quantidades, responsável, localização e situação da publicação selecionada.|
-| Situação | **Aprovado** |
-| Evidência | Vídeo da execução do CT-13 dos detalhes consultados. |
-
-https://github.com/user-attachments/assets/01b0d272-4852-4413-af63-8fd454ae5ada
-
-## Casos executados em versões em revisão
-
-Os casos abaixo foram executados em versões ainda em revisão; o reteste após a integração está pendente.
-
-### CT-15 — Pesquisa e filtros de publicações
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
-| Esperado | Pesquisar publicações por palavra-chave e aplicar filtros por categoria, prioridade e localização, apresentando resultados compatíveis com os critérios selecionados. |
-| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias. A pesquisa pela palavra-chave `CT15ZEBRA` retornou apenas as 3 publicações correspondentes, sem o registro de contraste. Os filtros de categoria (Alimentos), prioridade (Urgente), localização (Savassi) e a combinação deles retornaram só os registros esperados; sem correspondência, o app exibiu “Nenhuma oportunidade encontrada”, e “Limpar” restaurou a listagem geral (12 itens). O filtro de categoria também lista “Vestuário” e “ONG”, que não fazem parte das sete categorias existentes. |
-| Situação | **Aprovado**. |
-| Evidência | [Vídeo da execução do CT-15 das pesquisas e filtros](evidencias-testes/ct15-pesquisa-filtros-ios-2026-11-29.mp4). |
-
-<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
-
-### CT-16 — Ordenação por proximidade
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-10; [#163](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/163) |
-| Esperado | Ordenar publicações por proximidade e limpar os filtros aplicados, retornando à listagem geral quando os filtros forem removidos. |
-| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias, com a posição definida no simulador (Belo Horizonte). “Mais próximos” ordenou em ordem crescente de distância as publicações que tinham distância, também combinado ao filtro de categoria, e “Limpar” voltou à listagem geral. As publicações criadas para o teste não exibiram distância, então não foi possível comparar com distâncias conhecidas. |
-| Situação | **Bloqueado** na comparação com distâncias conhecidas; ordenação e limpeza observadas. |
-| Evidência | [Vídeo da execução do CT-16 da ordenação por proximidade](evidencias-testes/ct16-ordenacao-proximidade-ios-2026-11-29.mp4). |
-
-<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
-
-#### Complemento iOS — 10/12/2026
-
-| Campo | Registro |
-| --- | --- |
-| Requisito/issue | RF-10 / #163 |
-| Data/versão | 10/12/2026; release b4ad19131c7ae06f55ea581ab93ce243fff29ea6; backend reiniciado nessa versão |
-| Ambiente | iPhone 16e, iOS 26.3, Expo Go; API 8091 e Metro 8082; conta PF fictícia |
-| Massa e método | 26 registros consultados somente por SELECT; 11 pontos públicos distintos. Distâncias calculadas com ST_Distance geography e a mesma regra de ponto público da implementação. Nenhuma escrita no banco |
-| Posição solicitada no simulador | Latitude -19.92, longitude -43.94 |
-| Esperado | Ordem crescente e valores compatíveis com as distâncias calculadas para a posição efetivamente usada pelo app |
-| Obtido | O app mostrou Mais próximos e distâncias, porém não foi possível confirmar que a posição solicitada foi a efetivamente utilizada. Calças jeans femininas tamanho 38: esperado 3482,251 m para a posição solicitada; exibido 2,4 km. Agasalho Solidário: esperado 4670,002 m; exibido 3,5 km. O valor da publicação intermediária ficou truncado |
-| Retentativa | Alternada ordenação Mais recentes → Mais próximos para solicitar nova posição; valores permaneceram. Tentativa preservada no vídeo |
-| Situação | BLOQUEADO na comparação quantitativa: origem da coordenada usada pelo app não confirmada. Não é conclusão de defeito nem aprovação do cálculo |
-| O que falta | Confirmar a coordenada efetivamente entregue ao app e então comparar pelo menos três pontos; não repetir somente ordenação/limpeza já registradas |
-| Evidências | Vídeo, miniatura, captura, distancias-esperadas.json, matriz e manifesto nesta pasta |
-
-| Prévia clicável | Cenário | Resultado e arquivo |
-| --- | --- | --- |
-| [![CT16-01](./evidencias-testes/ct16-ios-2026-12-10/miniaturas/ct16-01.png)](./evidencias-testes/ct16-ios-2026-12-10/VIDEOS-FINAIS/ct16-01-distancias.mp4) | Tentativa de comparação quantitativa e retentativa | BLOQUEADO. [Assistir / baixar](./evidencias-testes/ct16-ios-2026-12-10/VIDEOS-FINAIS/ct16-01-distancias.mp4). Metadados no manifesto |
-
-Sem credenciais na gravação. Revisão visual integral da cópia final confirmada pela usuária em 10/12/2026. Não altera o registro histórico nem declara aprovação global.
-
-Ao final, a interface mostrou **Mais recentes (sem GPS)** e a orientação para ativar a localização/tentar novamente. Isso reforça o impedimento de confirmar a posição efetiva; os valores anteriores não são prova de erro de cálculo.
-
-Arquivo VIDEOS-FINAIS/ct16-01-distancias.mp4: 358.633333 s; 4155813 bytes.
-
-[Matriz de cenários](./evidencias-testes/ct16-ios-2026-12-10/matriz-cenarios.json) · [Manifesto de evidências](./evidencias-testes/ct16-ios-2026-12-10/manifesto-evidencias.json).
-
-
-### CT-17 — Mapa com localização autorizada
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
-| Esperado | Exibir o mapa com a localização autorizada pelo usuário, com os marcadores das publicações ativas e acesso ao detalhe de cada uma. |
-| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias, com a posição definida no simulador. O app pediu o consentimento e, em seguida, a permissão do sistema, concedida durante o uso. O mapa exibiu os marcadores das publicações (7 pontos, com um grupo de 4), e o marcador aberto mostrou o título, a distância (1,5 km) e o detalhe correspondente. O mapa não desenha a posição do usuário, apenas a usa para distâncias e filtros. |
-| Situação | **Aprovado**. |
-| Evidência | [Vídeo da execução do CT-17 do mapa com localização autorizada](evidencias-testes/ct17-mapa-localizacao-autorizada-ios-2026-11-29.mp4). |
-
-<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
-
-### CT-18 — Localização negada
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-11; [#164](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/164) |
-| Esperado | Respeitar a negativa de localização, orientando o usuário e sem usar a posição atual; a busca manual deve continuar disponível. |
-| Obtido | Em 29/11/2026, no iPhone 16e (simulador), com contas e publicações fictícias. Com a permissão do sistema negada, o app orientou “Permissão negada. Você pode continuar pela busca manual…” e seguiu sem localização. A busca manual por “Savassi” no mapa retornou a publicação, sem distância, e o detalhe abriu normalmente. Após fechar e reabrir o app, a negativa foi mantida, sem novo pedido. O app também detectou a permissão revogada e desligou o uso da localização. |
-| Situação | **Aprovado**. |
-| Evidência | [Vídeo da execução do CT-18 da localização negada](evidencias-testes/ct18-localizacao-negada-ios-2026-11-29.mp4). |
-
-<!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
-
-## Gerenciamento de conta — CT-06 e CT-07 (#156)
-
-Execução de 06/12/2026 da [issue #156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156), com retomada das evidências existentes. O registro anterior indicava esses casos como não executados e relacionava o impedimento à [#288](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/288). A correção da [PR #318](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/pull/318) está integrada; o histórico desse defeito permanece nas referências. A combinação de flags desativadas não foi novamente exercitada.
-
-**Consolidação original preservada.** Foram registradas **38 verificações aprovadas**, **13 arquivos de vídeo validados** e **241 hashes verificados sem divergências**. Houve **um bloqueio de carregamento posteriormente recuperado** e **uma verificação histórica não executada por ausência de dados**. Esses números descrevem a execução original; a geração de miniaturas e a conferência atual dos arquivos não adicionam testes ou aprovações.
-
-### CT-06 — Visualizar e editar perfil, alterar senha e confirmar troca de e-mail
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-03 · [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
-| Ambiente | 06/12/2026 · Celular físico Samsung Galaxy S24 FE, SM-S721B, Android 17/API 37, 1080×2340, 450 dpi, Expo Go e backend Go em Docker integrado ao PostgreSQL e Supabase Auth reais. Automação por ADB, UI Automator e Scrcpy. Branch `task-TEST-RF03-registro-gerenciamento-conta`, commit `656ec66a0b0ef8b2d0091ff44f6f24fff1f8822a`. |
-| Dados de teste | Conta A de controle e conta C temporária para e-mail, fornecidas pelo operador. Identidades e UUIDs conferidos no relatório local. A senha inicial de A foi restaurada; C terminou no endereço original. |
-| Esperado | Visualizar e editar o perfil, persistir alterações válidas, alterar senha e confirmar a troca de e-mail no endereço atual e no novo, permitindo acesso pelas credenciais atualizadas. |
-| Obtido — Perfil | Login válido abriu o perfil correspondente. Nome e telefone estavam editáveis; documento e e-mail, somente leitura nesse formulário. Descartar preservou o nome original. Nome de um caractere e telefone de um dígito foram rejeitados. O nome válido salvo reapareceu ao retornar ao perfil e após encerrar e reabrir o Expo Go. A API registrou PATCH e novas consultas com HTTP 200. |
-| Obtido — Senha | Campos vazios, senha fraca, confirmação divergente e senha atual incorreta foram rejeitados. A alteração válida foi confirmada; a senha anterior foi recusada e a nova abriu a área autenticada. Depois, a senha inicial da conta de controle foi restaurada. |
-| Obtido — E-mail | A troca inicial de C para o endereço alternativo teve confirmação manual do operador. Na retomada, o retorno foi automatizado pelo app: o operador apenas forneceu os dois códigos recentes. Após confirmar o primeiro, o Auth manteve o endereço atual e `email_change_confirm_status=1`. Após o segundo, Auth e perfil persistido passaram ao endereço original, sem alteração pendente. Logout e novo login com esse endereço funcionaram no celular. Nenhuma caixa de e-mail foi acessada pelo agente. |
-| Situação | **APROVADO** para os cenários funcionais descritos. A ocorrência complementar de carregamento abaixo ficou **BLOQUEADA** naquela tentativa; a conclusão posterior não comprova robustez diante de falhas do Auth. |
-| Ocorrência e recuperação | A tela **Alterar e-mail** permaneceu em **Carregando e-mail atual**, com envio desabilitado por mais de 40 s, inclusive após reentrada. A causa não foi isolada. Reiniciar somente o Expo Go recuperou o fluxo, sem reiniciar serviços. O trecho de carregamento em `AlterarEmailScreen.tsx:40–49`, sua apresentação em `:142` e o bloqueio em `:185` são pontos de investigação para tratamento de erro, timeout e nova tentativa. Código produtivo não foi alterado. |
-| Screenshots | [Confirmação da senha](./evidencias-testes/rf03-156-android-2026-12-06/ct06-senha-confirmada.png), [perfil com e-mail restaurado, com dados ocultos](./evidencias-testes/rf03-156-android-2026-12-06/ct06-email-restaurado.png) e [carregamento observado](./evidencias-testes/rf03-156-android-2026-12-06/ct06-carregamento-observado.png). As duas confirmações e as verificações de persistência estão descritas neste registro; os vídeos abaixo demonstram a interface sem expor os códigos. |
-
-#### Evidências em vídeo — CT-06
-
-Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repositório. Os identificadores com `V` numeram os arquivos; os códigos da matriz identificam os cenários originais.
-
-| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
-| --- | --- | --- |
-| [![Prévia de CT06-V01 — Senha atual incorreta](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v01.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/01%20-%20Altera%C3%A7%C3%A3o%20rejeitada%20com%20senha%20atual%20incorreta.mp4) | **CT06-V01 — Senha atual incorreta**<br>Matriz: `CT06-12`.<br>Tenta alterar a senha informando uma senha atual incorreta. | **APROVADO** — a senha atual foi recusada e a alteração não foi confirmada.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/01%20-%20Altera%C3%A7%C3%A3o%20rejeitada%20com%20senha%20atual%20incorreta.mp4) · 29 s · 210 721 bytes. |
-| [![Prévia de CT06-V02 — Alteração válida de senha](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v02.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/02%20-%20Altera%C3%A7%C3%A3o%20de%20senha%20confirmada.mp4) | **CT06-V02 — Alteração válida de senha**<br>Matriz: `CT06-13`.<br>Envia uma nova senha válida e apresenta a confirmação de salvamento. | **APROVADO** — o app confirmou a nova senha salva.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/02%20-%20Altera%C3%A7%C3%A3o%20de%20senha%20confirmada.mp4) · 19 s · 526 863 bytes. |
-| [![Prévia de CT06-V03 — Senha anterior rejeitada](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v03.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/03%20-%20Login%20com%20senha%20anterior%20rejeitado.mp4) | **CT06-V03 — Senha anterior rejeitada**<br>Matriz: `CT06-14`.<br>Tenta entrar com a senha anterior após a alteração. | **APROVADO** — o login com a senha anterior foi rejeitado.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/03%20-%20Login%20com%20senha%20anterior%20rejeitado.mp4) · 24 s · 906 343 bytes. |
-| [![Prévia de CT06-V04 — Login com nova senha](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v04.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/04%20-%20Login%20com%20nova%20senha%20aprovado.mp4) | **CT06-V04 — Login com nova senha**<br>Matriz: `CT06-15`.<br>Entra com a senha recém-alterada. | **APROVADO** — a área autenticada foi aberta.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/04%20-%20Login%20com%20nova%20senha%20aprovado.mp4) · 24 s · 1 993 833 bytes. |
-| [![Prévia de CT06-V05 — Solicitação de retorno ao e-mail original](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v05.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/05%20-%20Solicita%C3%A7%C3%A3o%20de%20retorno%20ao%20e-mail%20original.mp4) | **CT06-V05 — Solicitação de retorno ao e-mail original**<br>Matriz: `CT06-RETORNO-01`.<br>Solicita a restauração do endereço original e abre a confirmação por dois códigos. | **APROVADO** para a solicitação; a confirmação dos códigos não aparece neste trecho.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/05%20-%20Solicita%C3%A7%C3%A3o%20de%20retorno%20ao%20e-mail%20original.mp4) · 24 s · 265 806 bytes. |
-| [![Prévia de CT06-V06 — Cópia recuperada da solicitação de e-mail](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v06.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/06%20-%20Retorno%20ao%20e-mail%20original%20-%20c%C3%B3pia%20recuperada.mp4) | **CT06-V06 — Cópia recuperada da solicitação de e-mail**<br>Matriz: `CT06-RETORNO-01`.<br>Apresenta a cópia recuperada do mesmo arquivo de CT06-V05, sem segundo crop. | Mesmo conteúdo e SHA-256 de CT06-V05; não é outro teste nem outra aprovação.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/06%20-%20Retorno%20ao%20e-mail%20original%20-%20c%C3%B3pia%20recuperada.mp4) · 24 s · 265 806 bytes. |
-| [![Prévia de CT06-V07 — Solicitação de e-mail na retomada](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v07.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/07%20-%20Solicita%C3%A7%C3%A3o%20de%20troca%20de%20e-mail%20na%20retomada.mp4) | **CT06-V07 — Solicitação de e-mail na retomada**<br>Matriz: `CT06-RETOMADA-SOLICITACAO`.<br>Solicita novamente o retorno ao endereço original na retomada controlada. | **APROVADO** para a solicitação. Os códigos foram confirmados separadamente, sem gravá-los.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/07%20-%20Solicita%C3%A7%C3%A3o%20de%20troca%20de%20e-mail%20na%20retomada.mp4) · 24 s · 249 611 bytes. |
-| [![Prévia de CT06-V08 — Login com e-mail restaurado](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct06-v08.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/08%20-%20Login%20com%20e-mail%20restaurado%20aprovado.mp4) | **CT06-V08 — Login com e-mail restaurado**<br>Matriz: `CT06-20`.<br>Entra com o endereço original restaurado e a senha vigente. | **APROVADO** — o acesso funcionou após as duas confirmações de e-mail.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/08%20-%20Login%20com%20e-mail%20restaurado%20aprovado.mp4) · 14 s · 886 643 bytes. |
-
-### CT-07 — Desistir e confirmar a exclusão da conta
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-03 · [#156](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/156) |
-| Ambiente | Mesmo celular físico, branch, commit e serviços do CT-06. Exclusão habilitada no backend e efetivamente carregada pelo mobile; nenhuma flag foi alterada durante os testes. |
-| Dados de teste | Somente a conta B expressamente autorizada para exclusão. O UUID retornado por autenticação real coincidiu com o perfil da API; o e-mail da conta autenticada no app foi conferido antes de abrir a exclusão. A conta A de controle e a conta C do e-mail foram preservadas. |
-| Esperado | Desistir deve preservar a conta; confirmar deve executar a exclusão, encerrar a sessão e impedir novo acesso. |
-| Obtido — Validações e desistência | O app apresentou as consequências da ação permanente. O botão ficou desabilitado sem senha, mesmo com ciência marcada, e com senha sem ciência marcada. **Manter minha conta** cancelou a operação; novo login válido confirmou a conta ativa. Senha incorreta foi rejeitada e outro login válido confirmou sua preservação. Senha válida abriu o aviso final, cujo cancelamento também não excluiu a conta. |
-| Obtido — Exclusão confirmada | A confirmação final pelo app produziu **DELETE /usuarios/me HTTP 204**, registrado no backend. A sessão foi encerrada e a tela de login apareceu. Nova tentativa com as credenciais vigentes antes da exclusão foi rejeitada no celular; autenticação de diagnóstico também respondeu HTTP 400. |
-| Obtido — Persistência e outras contas | SELECTs mostraram `public.usuario.status=EXCLUIDA`, `excluido_em` e `auth.users.deleted_at` preenchidos para o UUID autorizado, com zero sessões restantes. O endereço e o registro `usuario_cnpj` vinculados foram mantidos. Controle e conta de e-mail continuaram ATIVAS; o controle ainda autenticou com HTTP 200 e consultou o perfil com HTTP 200. Nenhuma escrita SQL nem exclusão administrativa direta foi usada pelo agente. |
-| Situação | **APROVADO** para desistência, validações, reautenticação, exclusão real, encerramento da sessão e bloqueio de acesso. |
-| Limitação do histórico | **NÃO EXECUTADO** para preservação de conteúdo de doações, mensagens e publicações: a conta não tinha esses registros antes da exclusão. Contagens zero não demonstram preservação de conteúdo histórico; não foram criados dados para simular essa verificação. |
-| Screenshots | [Avisos e formulário](./evidencias-testes/rf03-156-android-2026-12-06/ct07-aviso.png), [confirmação final](./evidencias-testes/rf03-156-android-2026-12-06/ct07-confirmacao.png) e [retorno ao login](./evidencias-testes/rf03-156-android-2026-12-06/ct07-retorno-login.png). Os vídeos abaixo complementam as capturas e estão associados à matriz consolidada. |
-
-#### Evidências em vídeo — CT-07
-
-Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repositório. Os identificadores com `V` numeram os arquivos; os códigos da matriz identificam os cenários originais.
-
-| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
-| --- | --- | --- |
-| [![Prévia de CT07-V01 — Avisos e campos obrigatórios](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v01.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/01%20-%20Avisos%20e%20valida%C3%A7%C3%A3o%20dos%20campos%20obrigat%C3%B3rios.mp4) | **CT07-V01 — Avisos e campos obrigatórios**<br>Matriz: `CT07-01`.<br>Exibe as consequências da exclusão e verifica a obrigatoriedade da senha e da ciência. | **APROVADO** — a exclusão permaneceu desabilitada sem os requisitos.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/01%20-%20Avisos%20e%20valida%C3%A7%C3%A3o%20dos%20campos%20obrigat%C3%B3rios.mp4) · 29 s · 228 909 bytes. |
-| [![Prévia de CT07-V02 — Senha incorreta na exclusão](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v02.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/02%20-%20Exclus%C3%A3o%20rejeitada%20por%20senha%20incorreta.mp4) | **CT07-V02 — Senha incorreta na exclusão**<br>Matriz: `CT07-03`.<br>Tenta confirmar a exclusão com uma senha incorreta. | **APROVADO** — a reautenticação foi rejeitada sem concluir a exclusão.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/02%20-%20Exclus%C3%A3o%20rejeitada%20por%20senha%20incorreta.mp4) · 14 s · 272 091 bytes. |
-| [![Prévia de CT07-V03 — Reautenticação e cancelamento final](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v03.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/03%20-%20Reautentica%C3%A7%C3%A3o%20e%20cancelamento%20da%20confirma%C3%A7%C3%A3o%20final.mp4) | **CT07-V03 — Reautenticação e cancelamento final**<br>Matriz: `CT07-05`, `CT07-06`.<br>Confirma uma senha válida, abre o aviso final e cancela a ação. | **APROVADO** — o aviso final foi cancelado e a conta foi preservada.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/03%20-%20Reautentica%C3%A7%C3%A3o%20e%20cancelamento%20da%20confirma%C3%A7%C3%A3o%20final.mp4) · 25 s · 1 034 572 bytes. |
-| [![Prévia de CT07-V04 — Exclusão e retorno ao login](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v04.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/04%20-%20Exclus%C3%A3o%20confirmada%20e%20retorno%20ao%20login.mp4) | **CT07-V04 — Exclusão e retorno ao login**<br>Matriz: `CT07-07`, `CT07-08`.<br>Confirma a exclusão da conta autorizada e retorna à tela de login. | **APROVADO** — sessão encerrada; HTTP 204 e exclusão lógica verificados separadamente no registro.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/04%20-%20Exclus%C3%A3o%20confirmada%20e%20retorno%20ao%20login.mp4) · 34 s · 1 707 610 bytes. |
-| [![Prévia de CT07-V05 — Login da conta excluída](./evidencias-testes/rf03-156-android-2026-12-06/miniaturas/ct07-v05.png)](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/05%20-%20Login%20da%20conta%20exclu%C3%ADda%20rejeitado.mp4) | **CT07-V05 — Login da conta excluída**<br>Matriz: `CT07-11`.<br>Tenta autenticar novamente com as credenciais anteriores à exclusão. | **APROVADO** — o acesso à conta excluída foi rejeitado.<br>[Assistir / baixar MP4](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/05%20-%20Login%20da%20conta%20exclu%C3%ADda%20rejeitado.mp4) · 24 s · 979 140 bytes. |
-
-**Origem e tratamento das evidências.** Os 13 arquivos MP4 e os seis screenshots desta apresentação estão no [diretório de evidências](./evidencias-testes/rf03-156-android-2026-12-06/), divididos entre [CT-06](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-06/) e [CT-07](./evidencias-testes/rf03-156-android-2026-12-06/VIDEOS-FINAIS/CT-07/). O [manifesto de evidências](./evidencias-testes/rf03-156-android-2026-12-06/manifesto-evidencias.json) registra cenários, tamanhos, SHA-256, quadros usados nas miniaturas e a origem das cópias. A [matriz consolidada](./evidencias-testes/rf03-156-android-2026-12-06/matriz-rf03-consolidada.json) preserva os resultados originais com identidades anonimizadas. Os vídeos originais foram preservados fora do repositório; somente três cópias de publicação foram anonimizadas, e os seis screenshots foram preservados; as miniaturas foram extraídas dos próprios MP4. CT06-V06 é a cópia recuperada de CT06-V05, com o mesmo hash, e não representa nova execução. Nenhum teste foi repetido para preparar esta apresentação.
-
-**Acesso e tamanho para o GitHub.** A apresentação usa [imagens e links relativos suportados pelo Markdown do GitHub](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#relative-links), sem depender de player embutido ou publicação de anexos. As miniaturas têm 144×282 px; os links textuais permitem abrir ou baixar os MP4. Os vídeos somam **9 527 948 bytes**; o maior tem **1 993 833 bytes**. A pasta completa, incluindo seis screenshots, 13 miniaturas e os dois metadados JSON, soma **10 949 375 bytes** (10,44 MiB). Todos os arquivos ficam abaixo do limite de 25 MiB para inclusão pelo navegador e do limite de 100 MiB por arquivo em Git comum; não foi necessário Git LFS; somente as três cópias anonimizadas foram recodificadas. Consulte os [limites oficiais de arquivos do GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github).
-
-**Privacidade das evidências.** As versões de publicação CT06-V05, CT06-V06 e CT06-V07 receberam uma faixa opaca em toda a largura, entre as linhas 600 e 1899, durante todos os quadros, ocultando os endereços de e-mail tanto no formulário quanto na confirmação. A região central fica intencionalmente oculta para impedir exposição dos dados; os nomes e links foram mantidos. Os originais foram preservados fora do repositório. As miniaturas e os screenshots associados permanecem com os dados ocultos. As três cópias processadas passaram por decodificação integral, com duração preservada e hashes atualizados no manifesto. A pendência de privacidade desses endereços foi resolvida, sem repetir testes funcionais.
-
-**Recuperação do vídeo.** O vídeo recuperado da solicitação de e-mail possui 1080×2112 e 24 s e já saiu recortado do Scrcpy. Foi decodificado e reproduzido integralmente, preservando o original e uma cópia separada sem segundo crop. As dimensões de textura relatadas não foram tratadas como resolução do MP4. Os logs localizados não demonstram a causa do erro de crop informado; essa causa permanece **inconclusiva**. A retomada produziu nova evidência da solicitação e do login com e-mail restaurado. Não foi necessário instalar FFmpeg.
-
-**Verificações distintas do E2E.** TypeScript passou na rodada anterior. O lint ficou bloqueado por ausência de configuração e dependências; sua tentativa de instalação automática foi interrompida e as entradas adicionadas removidas. O `npm audit --json` anterior registrou 16 entradas, incluindo uma crítica, com análise preservada e sem `audit fix`. Os quatro workflows aprovados informados no contexto não foram reexecutados nem usados como prova dos fluxos no aparelho. Testes unitários e de integração isolada não foram reexecutados nesta retomada. Nenhum código produtivo, regra de autenticação, dependência ou migration foi alterado.
-
-## Conversas e mensagens — CT-19 e CT-20 (#165)
-
-Execução de 07/12/2026 da [issue #165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165), RF-12, em dois aparelhos físicos Android, com três contas e publicação fictícias. Branch `task-TEST-RF12-registro-conversas`, commit `e34feec02d73779473bd95429ec3db9b67810478`. A preparação das miniaturas não representa novas execuções.
-
-### CT-19 — Iniciar uma conversa e enviar mensagens
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-12 · [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
-| Ambiente | Samsung SM-M305M Android 10 e SM-S721B Android 17; Expo Go, backend em execução, ADB e scrcpy. |
-| Esperado | Registrar e apresentar mensagens na conversa da publicação. |
-| Obtido | B abriu a conversa da publicação de teste; A recebeu e respondeu; B recebeu e enviou outra mensagem. Ao reabrir, o histórico apresentou remetentes e ordem. |
-| Ressalva | A primeira mensagem teve texto adicional por erro de entrada ADB e foi digitada sem acentos; o texto efetivamente enviado apareceu na conversa. |
-| Situação | **APROVADO**, com a ressalva de procedimento. |
-
-#### Evidências em vídeo — CT-19
-
-Os vídeos estão retidos no backup privado; duas imagens estáticas foram revisadas e recuperadas, sem liberar seus vídeos; veja o [manifesto](./evidencias-testes/task-165/manifesto-evidencias.json).
-
-| Prévia | Cenário e operação demonstrada | Resultado e arquivo |
-| --- | --- | --- |
-| [![CT19-V01](./evidencias-testes/task-165/miniaturas/ct19-v01.png)](./evidencias-testes/task-165/miniaturas/ct19-v01.png) | **CT19-V01 — Conta A.** Histórico de três mensagens. | **APROVADO** · 180,39 s · 1 184 530 bytes. Vídeo retido para revisão de privacidade. |
-| Miniatura retida para revisão de privacidade | **CT19-V02 — Conta B.** Reabertura do histórico. | **APROVADO** · 180,03 s · 4 347 211 bytes. Vídeo retido: notificação de outro aplicativo no início. |
-
-### CT-20 — Independência e privacidade das conversas
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RF-12 · [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
-| Esperado | Conversas independentes para interessados distintos na mesma publicação. |
-| Obtido | A viu duas conversas e respondeu separadamente; B e C receberam suas respostas e viram suas respectivas conversas. As etapas observadas no aparelho A após o início não possuem gravação identificada. |
-| Situação | **APROVADO** na execução funcional observada. |
-| Limitação da gravação | O arquivo denominado `CT-20-dispositivo-A.mp4`, anteriormente descrito como aparelho A no início A–B, mostra na verdade a conta B no aparelho Wi-Fi, enviando o marcador A–B. Não há gravação identificada do aparelho A no CT-20. |
-
-#### Evidências em vídeo — CT-20
-
-| Prévia | Cenário e operação demonstrada | Resultado e arquivo |
-| --- | --- | --- |
-| [![CT20-V01](./evidencias-testes/task-165/miniaturas/ct20-v01.png)](./evidencias-testes/task-165/miniaturas/ct20-v01.png) | **CT20-V01 — Início A–B.** Arquivo originalmente rotulado dispositivo A; a tela é da conta B. | **APROVADO** para a etapa exibida · 20,75 s · 564 492 bytes. Vídeo retido para revisão de privacidade. |
-| Miniatura retida para revisão de privacidade | **CT20-V02 — Conta B.** Resposta exclusiva após retorno à sessão. | **APROVADO** para a etapa exibida · 25,14 s · 621 987 bytes. Vídeo retido para revisão de privacidade. |
-| Miniatura retida para revisão de privacidade | **CT20-V03 — Conta C.** Marcador e resposta exclusivos A–C. | **APROVADO** para a etapa exibida · 132,79 s · 3 711 744 bytes. Vídeo retido: dados de perfil aparecem ao final. |
-
-### Validação de autorização pela API
-
-| Consulta | Participante autorizado | Não participante |
-| --- | --- | --- |
-| `GET /conversas/{id}` | B em A–B e C em A–C: HTTP 200 | B em A–C e C em A–B: HTTP 404 `CONVERSATION_NOT_FOUND` |
-| `GET /conversas/{id}/mensagens` | B em A–B e C em A–C: HTTP 200 | B em A–C e C em A–B: HTTP 404 `CONVERSATION_NOT_FOUND` |
-
-**APROVADO.** Foram usadas sessões legítimas e IDs obtidos das listagens das contas de teste, sem registrar tokens. Os vídeos foram decodificados integralmente; a revisão visual foi amostrada, não integral. Avisos de timestamps foram emitidos pelo FFmpeg. Durações, hashes, quadros e limites da revisão constam no [manifesto](./evidencias-testes/task-165/manifesto-evidencias.json) e no [README](./evidencias-testes/task-165/README.md).
-## Autorização de publicações — CT-28 (#333)
+**Autorização de publicações — CT-28 (#333)**
 
 Execução em 07/12/2026 da [issue #333](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/333), na branch `task-TEST-RNF09-autorizacao-publicacoes`, commit `e34feec02d73779473bd95429ec3db9b67810478`. Foram utilizadas duas contas de teste e três publicações fictícias, criadas no aplicativo; [dados e UUIDs](./evidencias-testes/task-333/README.md).
-
-### CT-28 — Edição e cancelamento por usuários não proprietários
 
 | Campo | Registro |
 | --- | --- |
@@ -666,7 +656,7 @@ Os arquivos foram recortados das gravações originais, sem áudio; os novos rec
 
 Os seis testes de autorização e os controles positivos pela API e pela interface foram aprovados. O CT-28 está **APROVADO funcionalmente**; não foi detectado defeito de autorização. Os vídeos disponíveis mostram os recortes descritos acima; a confirmação final da criação da campanha não foi gravada.
 
-## CT-29 — Privacidade de localização (RNF-10)
+### CT-29 — Privacidade de localização (RNF-10)
 
 | Campo | Registro |
 | --- | --- |
@@ -694,9 +684,9 @@ Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repo
 
 **Limites desta execução.** Foi usado um emulador, não um aparelho físico. A posição nunca chegou a ser obtida com a preferência ativada, porque a precisão do Google não foi aceita; por isso não há comparação com o envio de coordenadas no estado ativado. O efeito de **Aparecer no mapa** para outros usuários não foi verificado, pois os dados de teste não geram pontos no mapa. Os testes foram conduzidos por comandos no emulador, e os tempos não valem como medida de usabilidade.
 
-## Integridade de quantidades — CT-30 e CT-31 (#335)
-
 ### CT-30 — Quantidades inválidas
+
+**Integridade de quantidades — CT-30 e CT-31 (#335)**
 
 | Campo | Registro |
 | --- | --- |
@@ -755,9 +745,9 @@ Os vídeos anteriores de CT30-01 foram preservados: [parte 1](./evidencias-teste
 
 Os arquivos são gravações originais sem edição, decodificadas integralmente pelo FFmpeg com avisos de DTS repetidos na saída null. A inspeção dos pacotes encontrou DTS crescentes em todos os vídeos e intervalos variáveis entre quadros, alguns longos; a decodificação e a inspeção por amostras não garantem reprodução perfeita nem excluem travamentos ou saltos em todos os pontos. As miniaturas foram extraídas dos próprios arquivos. A matriz e o manifesto registram os resultados, metadados e hashes.
 
-## Conectividade e APIs externas — issue #336
-
 ### CT-32 — Conectividade e recuperação
+
+**Conectividade e APIs externas — issue #336**
 
 | Campo | Registro |
 | --- | --- |
@@ -809,34 +799,9 @@ Execuções anteriores, diagnósticos e tentativa de reabertura que terminou no 
 
 Os vídeos foram decodificados e alguns quadros foram inspecionados, mas a reprodução integral de cada vídeo principal e complementar não foi revisada; não se descarta congelamento, salto ou truncamento. Alguns originais apresentam avisos de timestamps não monotônicos. [Consulta antes](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/consulta-servidor-antes.txt), [depois](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/consulta-servidor-depois.txt) e [após reabertura](./evidencias-testes/conectividade-336-android-2026-12-08/screenshots/consulta-servidor-reabertura.txt).
 
-### CT-37 — APIs externas
-
-| Campo | Registro |
-| --- | --- |
-| Requisito e issue | RNF-14; [#336](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/336). |
-| Data, branch e commit | 08/12/2026; `task-TEST-RNF05-12-14-conectividade-apis`; `4f9b84da54751dc00aab8d7123362f023b6b8a92`. |
-| Ambiente e dispositivo | Mesmo aparelho e conta do CT-32, formulário novo de endereço, sem salvar. |
-| Serviço avaliado | Consulta de CEP do mobile: ViaCEP `viacep.com.br/ws/`, com fallback BrasilAPI `brasilapi.com.br/api/cep/v1/`, timeout de 6 s por provedor. O app não indica qual respondeu. |
-| Dados fictícios | CEP 01001-000 e 30140-071; nenhum endereço salvo. |
-| Condição e método | Falha geral de rede do aparelho; Wi-Fi e dados móveis restaurados. Não houve isolamento por provedor. |
-| Esperado | Preencher resultado válido; informar falha e permitir preenchimento manual; recuperar após reconexão. |
-| Observado por cenário | CT37-01 retornou Praça da Sé, São Paulo. CT37-02 informou impossibilidade de consulta e preenchimento manual, com campos vazios. CT37-03 retornou Rua dos Aimorés, Belo Horizonte após reeditar CEP. |
-| Situação | Aprovados com limitações para a funcionalidade de CEP; provedor individual não identificado. |
-| Recuperação e persistência | Consulta recuperada sem reiniciar; endereço não salvo. |
-| Limitações | Sem prova de qual provedor respondeu; teste não cobre falha isolada nem demonstra fallback. OpenStreetMap, Supabase Auth e Geoapify não foram exercitados como integrações externas nesta rodada. |
-| Evidências | [Matriz](./evidencias-testes/conectividade-336-android-2026-12-08/matriz-ct32-ct37.json) e [manifesto](./evidencias-testes/conectividade-336-android-2026-12-08/manifesto-evidencias.json). |
-
-#### Evidências em vídeo — CT-37
-
-| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
-| --- | --- | --- |
-| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-01-cep-valido.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-01-cep-valido.mp4) | **CT37-01** — consulta de CEP válido | Praça da Sé, São Paulo preenchida.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-01-cep-valido.mp4) · 20.4 s · 764826 bytes |
-| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-02-cep-indisponivel.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-02-cep-indisponivel.mp4) | **CT37-02** — consulta de CEP sem rede | Falha informada e preenchimento manual oferecido.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-02-cep-indisponivel.mp4) · 40.3 s · 835558 bytes |
-| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-03-cep-recuperacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-03-cep-recuperacao.mp4) | **CT37-03** — repetir consulta após reconexão | Rua dos Aimorés, Belo Horizonte preenchida.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-03-cep-recuperacao.mp4) · 22.2 s · 824999 bytes |
-
-## Compatibilidade e interface — issue #337 (execução parcial)
-
 ### CT-33 — Compatibilidade mobile
+
+**Compatibilidade e interface — issue #337 (execução parcial)**
 
 | Campo | Registro |
 | --- | --- |
@@ -907,6 +872,41 @@ Os vídeos foram decodificados e alguns quadros foram inspecionados, mas a repro
 | [![Prévia do complemento](./evidencias-testes/interface-337-mobile-2026-12-08/miniaturas/CT34-div337-02-complemento-m305m-2026-12-09.png)](./evidencias-testes/interface-337-mobile-2026-12-08/VIDEOS-FINAIS/CT-34/CT34-div337-02-complemento-m305m-2026-12-09.mp4) | SM-M305M — DIV-337-02, sequência contínua de teclado, botão e preservação dos campos em 09/12/2026. | Botão apareceu ao ocultar o teclado; valores preservados; descarte posterior sem publicar. [Assistir / baixar MP4](./evidencias-testes/interface-337-mobile-2026-12-08/VIDEOS-FINAIS/CT-34/CT34-div337-02-complemento-m305m-2026-12-09.mp4) · 70.2 s · 5674841 bytes. |
 
 Nos vídeos de acesso, quadros amostrados mostram validação local por volta de 4–8 s no SM-M305M e 8–12 s no SM-S721B; teclado por volta de 8–16 s e 12–16 s, respectivamente. Nos vídeos de formulário, os quadros entre 4–12 s mostram o nome fictício e o teclado; o retorno aparece na amostra em torno de 12–16 s. Os MP4 anteriores e novos foram decodificados e quadros amostrados foram inspecionados; a reprodução integral não foi revisada. O complemento de 09/12/2026 também foi inspecionado por quadros, sem revisão integral; o FFmpeg informou timestamps não monotônicos. O primeiro ensaio estático não informou duração e não comprova cenário. Alguns screenrecords terminaram antes do limite programado; os resultados descrevem somente o trecho efetivamente observado.
+
+### CT-36 — Organização dos módulos
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-13; [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| Esperado | Aplicativo e backend separados em módulos com responsabilidades identificáveis, facilitando testes e manutenção. |
+| Obtido | O mobile separa rotas, módulos de autenticação, perfil e tela principal; o backend Go separa autenticação, configuração, API HTTP, perfil, usuários e validação. `go test ./...` e `tsc --noEmit` concluíram sem erros. O comando de lint do mobile não pôde ser executado porque a configuração e as dependências de ESLint ainda não estão presentes. |
+| Situação | **Aprovado** para organização e separação de responsabilidades. A configuração do lint fica pendente para melhorar a verificação automática. |
+| Evidência | Revisão do código na `release` e execução dos comandos técnicos; não se aplica vídeo de interface. |
+
+### CT-37 — APIs externas
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-14; [#336](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/336). |
+| Data, branch e commit | 08/12/2026; `task-TEST-RNF05-12-14-conectividade-apis`; `4f9b84da54751dc00aab8d7123362f023b6b8a92`. |
+| Ambiente e dispositivo | Mesmo aparelho e conta do CT-32, formulário novo de endereço, sem salvar. |
+| Serviço avaliado | Consulta de CEP do mobile: ViaCEP `viacep.com.br/ws/`, com fallback BrasilAPI `brasilapi.com.br/api/cep/v1/`, timeout de 6 s por provedor. O app não indica qual respondeu. |
+| Dados fictícios | CEP 01001-000 e 30140-071; nenhum endereço salvo. |
+| Condição e método | Falha geral de rede do aparelho; Wi-Fi e dados móveis restaurados. Não houve isolamento por provedor. |
+| Esperado | Preencher resultado válido; informar falha e permitir preenchimento manual; recuperar após reconexão. |
+| Observado por cenário | CT37-01 retornou Praça da Sé, São Paulo. CT37-02 informou impossibilidade de consulta e preenchimento manual, com campos vazios. CT37-03 retornou Rua dos Aimorés, Belo Horizonte após reeditar CEP. |
+| Situação | Aprovados com limitações para a funcionalidade de CEP; provedor individual não identificado. |
+| Recuperação e persistência | Consulta recuperada sem reiniciar; endereço não salvo. |
+| Limitações | Sem prova de qual provedor respondeu; teste não cobre falha isolada nem demonstra fallback. OpenStreetMap, Supabase Auth e Geoapify não foram exercitados como integrações externas nesta rodada. |
+| Evidências | [Matriz](./evidencias-testes/conectividade-336-android-2026-12-08/matriz-ct32-ct37.json) e [manifesto](./evidencias-testes/conectividade-336-android-2026-12-08/manifesto-evidencias.json). |
+
+#### Evidências em vídeo — CT-37
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-01-cep-valido.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-01-cep-valido.mp4) | **CT37-01** — consulta de CEP válido | Praça da Sé, São Paulo preenchida.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-01-cep-valido.mp4) · 20.4 s · 764826 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-02-cep-indisponivel.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-02-cep-indisponivel.mp4) | **CT37-02** — consulta de CEP sem rede | Falha informada e preenchimento manual oferecido.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-02-cep-indisponivel.mp4) · 40.3 s · 835558 bytes |
+| [![Prévia](./evidencias-testes/conectividade-336-android-2026-12-08/miniaturas/CT37-03-cep-recuperacao.png)](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-03-cep-recuperacao.mp4) | **CT37-03** — repetir consulta após reconexão | Rua dos Aimorés, Belo Horizonte preenchida.<br>[Assistir / baixar MP4](./evidencias-testes/conectividade-336-android-2026-12-08/VIDEOS-FINAIS/CT-37/CT37-03-cep-recuperacao.mp4) · 22.2 s · 824999 bytes |
 
 ## Casos não cobertos
 

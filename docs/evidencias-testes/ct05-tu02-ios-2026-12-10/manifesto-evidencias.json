@@ -66,9 +66,10 @@
   {
     "arquivo": "screenshots/ct05-reenvio-sanitizado.png",
     "origem": "Derivado sanitizado da sessão",
-    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "revisao_privacidade": "Exposição residual de e-mail apontada pelo revisor; não validado. Histórico Git ainda contém o arquivo.",
     "tamanho_bytes": 127788,
-    "sha256": "304d2dc05f2a11d42f5c63c59bc35f507bea47cbe9e1a5f5d1bbcef7bd111c4e"
+    "sha256": "304d2dc05f2a11d42f5c63c59bc35f507bea47cbe9e1a5f5d1bbcef7bd111c4e",
+    "disponibilidade": "Retirado da árvore proposta; registro histórico, não evidência distribuída nesta versão."
   },
   {
     "arquivo": "screenshots/ct05-senha-anterior-rejeitada.png",

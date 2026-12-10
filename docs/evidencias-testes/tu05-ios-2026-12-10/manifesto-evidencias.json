@@ -1,0 +1,29 @@
+[
+  {
+    "arquivo": "VIDEOS-FINAIS/tu05-01-detalhes-mapa-perfil.mp4",
+    "tamanho_bytes": 5373660,
+    "sha256": "335fed429886d5bf453fd735bf28a6bb1bb127025600eb33ef7ed8b72934427e",
+    "origem": "simctl iPhone 16e, iOS 26.3; derivado local",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "duracao_s": 515.8,
+    "resolucao": "720x1558",
+    "fps": "30/1",
+    "audio": false,
+    "decodificacao_integral": "ffmpeg sem erros, exit 0",
+    "tratamento": "720 pixels de largura, 30 fps; sem cortes, duração preservada"
+  },
+  {
+    "arquivo": "miniaturas/tu05-01.png",
+    "tamanho_bytes": 305819,
+    "sha256": "515b0c7f1af5f992fa5fdaa24098f65d9e00ab74bad207a0ccdbd59a17dcf286",
+    "origem": "simctl iPhone 16e, iOS 26.3; derivado local",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada."
+  },
+  {
+    "arquivo": "screenshots/tu05-detalhe-apos-mapa.png",
+    "tamanho_bytes": 899924,
+    "sha256": "ffecf5bda5e4d48c552e41f5f871283f93bdcec8ec93b7b652748072a423c11e",
+    "origem": "simctl iPhone 16e, iOS 26.3; derivado local",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada."
+  }
+]

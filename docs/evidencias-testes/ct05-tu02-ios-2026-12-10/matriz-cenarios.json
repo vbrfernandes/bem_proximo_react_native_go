@@ -30,5 +30,29 @@
     "situacao": "APROVADO",
     "evidencia": "VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4",
     "limitacoes": "Credenciais preenchidas e conferidas fora da gravação."
+  },
+  {
+    "cenario": "CT05-N05",
+    "esperado": "Rejeitar código expirado",
+    "observado": "Não executado",
+    "situacao": "PENDENTE",
+    "evidencia": null,
+    "limitacoes": "Sem execução ou evidência nesta rodada."
+  },
+  {
+    "cenario": "CT05-N06",
+    "esperado": "Rejeitar reutilização de código",
+    "observado": "Não executado",
+    "situacao": "PENDENTE",
+    "evidencia": null,
+    "limitacoes": "Sem execução ou evidência nesta rodada."
+  },
+  {
+    "cenario": "CT05-N07",
+    "esperado": "Impedir uso de código de outra conta",
+    "observado": "Não executado",
+    "situacao": "PENDENTE",
+    "evidencia": null,
+    "limitacoes": "Sem execução ou evidência nesta rodada."
   }
 ]

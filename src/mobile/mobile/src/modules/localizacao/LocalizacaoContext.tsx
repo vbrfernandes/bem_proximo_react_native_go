@@ -35,7 +35,9 @@ type Valor = {
   atualizar: () => Promise<void>;
   alterarUso: (usar: boolean) => Promise<boolean>;
   alterarMapa: (aparecer: boolean) => Promise<boolean>;
-  obterPosicao: () => Promise<Posicao | null>;
+  // pedirAjustes: só em toque do usuário. Pedidos automáticos não abrem o aviso
+  // de precisão do Android, que ao fechar recarrega o estado e pediria de novo.
+  obterPosicao: (opcoes?: { pedirAjustes?: boolean }) => Promise<Posicao | null>;
 };
 const Contexto = createContext<Valor | null>(null);
 
@@ -296,7 +298,9 @@ function EstadoLocalizacao({
     [salvar],
   );
 
-  const obterPosicao = useCallback(async (): Promise<Posicao | null> => {
+  const obterPosicao = useCallback(async ({
+    pedirAjustes = false,
+  }: { pedirAjustes?: boolean } = {}): Promise<Posicao | null> => {
     const versao = ++geracao.current;
     setPosicao(null);
     if (!atual.current.usar_localizacao || !usuario) return null;
@@ -315,6 +319,7 @@ function EstadoLocalizacao({
       const gps = await Promise.race([
         Location.getCurrentPositionAsync({
           accuracy: Location.Accuracy.Balanced,
+          mayShowUserSettingsDialog: pedirAjustes,
         }),
         new Promise<never>((_, reject) => {
           timer = setTimeout(

@@ -5,6 +5,8 @@ import type { ComponentProps } from "react";
 
 import { UI, spacing } from "@/styles/tokens";
 import type { TipoOportunidade } from "@/modules/oportunidades/types";
+import { FotoPublicacaoImagem } from "@/modules/publicacao/components/FotoPublicacaoImagem";
+import { ordenarFotosPublicacao } from "@/modules/publicacao/components/GaleriaFotosPublicacao";
 
 interface PublicacaoCardData {
   tipo: TipoOportunidade;
@@ -19,9 +21,6 @@ interface PublicacaoCardData {
   id: ComponentProps<typeof FotoPublicacaoImagem>["publicacaoId"];
   fotos?: Parameters<typeof ordenarFotosPublicacao>[0];
 }
-
-import { FotoPublicacaoImagem } from "@/modules/publicacao/components/FotoPublicacaoImagem";
-import { ordenarFotosPublicacao } from "@/modules/publicacao/components/GaleriaFotosPublicacao";
 
 interface Props {
   publicacao: PublicacaoCardData;

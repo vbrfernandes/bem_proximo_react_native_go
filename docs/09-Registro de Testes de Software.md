@@ -68,15 +68,14 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 
 <!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
 
-
 #### Complemento iOS — 10/12/2026
 
 | Campo | Registro |
 | --- | --- |
 | Requisito/issues | RF-02 / #155; TU-02 / #236 |
-| Data/ambiente | 10/12/2026; iPhone 16e / iOS 26.3, Expo Go; backend Go 8091 saudável; Expo 8082 |
+| Data/ambiente | 10/12/2026; simulador iPhone 16e / iOS 26.3, Expo Go; backend Go 8091 saudável; Expo 8082 |
 | Versões | Backend iniciado na release b4ad19131c7ae06f55ea581ab93ce243fff29ea6. Checkout servido pelo Metro na preparação: docs/video-apresentacao-projeto, 2bdfe52d5023d3c0345214feba521409637a37f2. Versões posteriores não foram retestadas nesta gravação |
-| Massa | Conta PF de teste fornecida pela usuária. E-mail oculto na cópia final. Nenhuma senha ou código recebido por e-mail foi gravado |
+| Massa | Conta PF de teste fornecida pela usuária. Máscaras de e-mail aplicadas; captura complementar de reenvio retirada por apontamento de exposição residual. Nenhuma senha ou código recebido por e-mail foi gravado |
 | Obtido — inválido | Código fictício 000000 rejeitado com Código incorreto, expirado ou já utilizado. Confira o e-mail ou peça um novo código. A etapa de nova senha não foi liberada |
 | Obtido — reenvio | Reenviar código exibiu Aguarde e voltou à etapa de código com contador; primeira observação após término mostrou 50s. Configuração do cliente usa 60s |
 | Situação | PARCIAL no CT-05; recuperação concluída com etapa sensível manual não gravada e verificação posterior dos logins |
@@ -104,7 +103,7 @@ A usuária informou que conseguiu redefinir a senha. A definição e o código r
 | [![CT05-N03](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-02.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-02-senha-anterior.mp4) | Rejeição da senha anterior | [Assistir / baixar](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-02-senha-anterior.mp4) |
 | [![CT05-N04](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-03.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4) | Login com senha redefinida e sessão ativa | [Assistir / baixar](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4) |
 
-Tratamento adicional: vídeo 02 recebeu faixa opaca y=800..1099 do original para ocultar o e-mail. Vídeo 03 recebeu faixa y=800..1549 para ocultar o e-mail no login e no aviso de atualização do preenchimento automático; foto de perfil oculta em x=950..1149, y=150..359. O aviso do sistema foi dispensado por Agora Não, sem salvar a nova senha no preenchimento automático. Capturas complementares também sanitizadas. Não há valores de senha nem códigos reais neste registro. Originais somente locais. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
+Tratamento adicional: vídeo 02 recebeu faixa opaca y=800..1099 do original para ocultar o e-mail. Vídeo 03 recebeu faixa y=800..1549 para ocultar o e-mail no login e no aviso de atualização do preenchimento automático; foto de perfil oculta em x=950..1149, y=150..359. O aviso do sistema foi dispensado por Agora Não, sem salvar a nova senha no preenchimento automático. Captura complementar de reenvio retirada desta entrega por apontamento de exposição residual; demais mídias não reinspecionadas nesta revisão. Não há valores de senha nem códigos reais neste registro. Originais somente locais. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
 
 Feedback final da usuária: positivo, satisfação 5/5; vídeos finais integralmente revisados e publicação autorizada em 10/12/2026.
 
@@ -113,7 +112,6 @@ VIDEOS-FINAIS/ct05-01-codigo-invalido-reenvio.mp4: 87.366667 s; 649912 bytes.
 VIDEOS-FINAIS/ct05-02-senha-anterior.mp4: 24.4 s; 215987 bytes.
 
 VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4: 62.3 s; 504995 bytes.
-
 
 ### CT-08 — Cadastrar necessidade
 
@@ -236,6 +234,41 @@ VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4: 62.3 s; 504995 bytes.
 | Registros indisponíveis e limitações | Publicações concluídas, canceladas, pausadas e expiradas não apareceram em “Explorar”; o detalhe público da oferta concluída informou “Publicação indisponível”. Na doação cancelada, o app informa que a etapa anterior ao cancelamento não está disponível. Não foram verificados o mapa, a tela inicial nem as mudanças de situação em tempo real. |
 | Situação | **Aprovado** na versão web, nas telas de acompanhamento (“Minhas publicações”, detalhes e histórico de doações), com a divergência acima nas telas públicas. |
 | Evidência | Minhas publicações: [ativas](evidencias-testes/ct22-01-minhas-publicacoes-ativas.png), [concluídas](evidencias-testes/ct22-02-minhas-publicacoes-concluidas.png), [canceladas](evidencias-testes/ct22-03-minhas-publicacoes-canceladas.png) e [detalhe de oferta em andamento](evidencias-testes/ct22-04-detalhe-oferta-em-andamento.png). Doações: histórico [em andamento](evidencias-testes/ct22-05-historico-em-andamento.png), [realizadas](evidencias-testes/ct22-06-historico-realizadas.png), [recebidas](evidencias-testes/ct22-07-historico-recebidas.png) e [canceladas](evidencias-testes/ct22-08-historico-canceladas.png); detalhe [aguardando confirmação](evidencias-testes/ct22-09-doacao-aguardando-confirmacao.png) e [cancelada](evidencias-testes/ct22-10-doacao-cancelada.png). Telas públicas: [Explorar](evidencias-testes/ct22-11-explorar.png), [oferta em andamento](evidencias-testes/ct22-12-publico-oferta-em-andamento.png), [necessidade em andamento](evidencias-testes/ct22-13-publico-necessidade-em-andamento.png) e [oferta concluída indisponível](evidencias-testes/ct22-14-publico-oferta-concluida-indisponivel.png). [Situações pela API e texto das telas de detalhe](evidencias-testes/ct22-situacoes-2026-12-03.txt). |
+
+
+#### Complemento iOS — 10/12/2026
+
+| Campo | Registro |
+| --- | --- |
+| Requisito/issue | RF-14 / #167 |
+| Data/versão | 10/12/2026; release b4ad19131c7ae06f55ea581ab93ce243fff29ea6 |
+| Ambiente | Simulador iOS (iPhone 16e, iOS 26.3), Expo Go; backend Go 8091 reiniciado na release atual; Metro 8082 |
+| Massa | 13 publicações fictícias das contas PF/PJ consultadas somente por SELECT, sem alterações. Esperados em massa-estados-esperados.json. Credenciais fora das gravações |
+| Esperado | Apresentar situação compatível com o tipo de publicação, respeitando diferenças de rótulos entre telas públicas e privadas |
+| Obtido — Busca pública | Agasalhos para o inverno, necessidade CONCLUIDA no banco, retornou 0 oportunidades; compatível com ausência de publicações concluídas na busca pública |
+| Obtido — Oferta privada | Blusas femininas de meia-estação tamanho M, ATIVA e sem doação em andamento no banco, apareceu em Ativas com detalhe Disponível |
+| Obtido — Necessidade concluída | Agasalhos para o inverno apareceu em Concluídas; detalhe Atendido e Esta publicação foi concluída; editar/cancelar desabilitados; histórico mostrou Publicada, Em andamento e Atendido |
+| Obtido — Campanha | Agasalho Solidário: compartilhe o cuidado, ATIVA no banco, apareceu em Ativas e no detalhe como Aberta, prazo 31/01/2027 |
+| Situação | APROVADO nos quatro cenários observados; CT-22 global PARCIAL. Não houve escrita, edição, cancelamento ou transição de doação nesta rodada |
+| Pendências | Estados pausado, cancelado, expirado e em andamento de publicações ainda sem nova evidência mobile nesta rodada. Selo da #329 não retestado nesta versão; o TU-10/#362 cobre um fluxo específico de doações em Android, sem comprovar todos os estados no iOS |
+
+##### Evidências em vídeo — CT-22
+
+| Prévia clicável | Cenário | Resultado e arquivo |
+| --- | --- | --- |
+| [![CT22-01](./evidencias-testes/ct22-ios-2026-12-10/miniaturas/ct22-01.png)](./evidencias-testes/ct22-ios-2026-12-10/VIDEOS-FINAIS/ct22-01-publico-pf.mp4) | Busca pública sem concluída e navegação à oferta (estado Disponível em captura complementar) | APROVADO no escopo observado. [Assistir / baixar](./evidencias-testes/ct22-ios-2026-12-10/VIDEOS-FINAIS/ct22-01-publico-pf.mp4) |
+| [![CT22-02](./evidencias-testes/ct22-ios-2026-12-10/miniaturas/ct22-02.png)](./evidencias-testes/ct22-ios-2026-12-10/VIDEOS-FINAIS/ct22-02-necessidades-concluidas.mp4) | Necessidade Atendido e campanha Aberta | APROVADO no escopo observado. [Assistir / baixar](./evidencias-testes/ct22-ios-2026-12-10/VIDEOS-FINAIS/ct22-02-necessidades-concluidas.mp4) |
+
+Cópias finais em 720 pixels de largura, 30 fps e sem áudio. Vídeo CT22-01 tem máscara preta integral de 28 a 48 s para ocultar a passagem pelo perfil PF; tempo preservado, sem remover falha do produto. Logins ficaram fora das gravações. CT22-02 preserva tentativa de navegação final interrompida por erro de captura da ferramenta, após a conferência dos estados. Revisão visual integral das cópias finais confirmada pela usuária em 10/12/2026. Originais permanecem somente locais.
+
+A captura screenshots/ct22-oferta-disponivel.png complementa o estado privado da oferta; a miniatura CT22-01 mostra a ausência da necessidade concluída na busca pública.
+
+Arquivo VIDEOS-FINAIS/ct22-01-publico-pf.mp4: 73.0 s; 684474 bytes.
+
+Arquivo VIDEOS-FINAIS/ct22-02-necessidades-concluidas.mp4: 86.866667 s; 958891 bytes.
+
+[Matriz de cenários](./evidencias-testes/ct22-ios-2026-12-10/matriz-cenarios.json) · [Manifesto de evidências](./evidencias-testes/ct22-ios-2026-12-10/manifesto-evidencias.json).
+
 
 ### CT-23 — Histórico de doações
 
@@ -514,6 +547,56 @@ Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repo
 
 **Verificações distintas do E2E.** TypeScript passou na rodada anterior. O lint ficou bloqueado por ausência de configuração e dependências; sua tentativa de instalação automática foi interrompida e as entradas adicionadas removidas. O `npm audit --json` anterior registrou 16 entradas, incluindo uma crítica, com análise preservada e sem `audit fix`. Os quatro workflows aprovados informados no contexto não foram reexecutados nem usados como prova dos fluxos no aparelho. Testes unitários e de integração isolada não foram reexecutados nesta retomada. Nenhum código produtivo, regra de autenticação, dependência ou migration foi alterado.
 
+## Conversas e mensagens — CT-19 e CT-20 (#165)
+
+Execução de 07/12/2026 da [issue #165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165), RF-12, em dois aparelhos físicos Android, com três contas e publicação fictícias. Branch `task-TEST-RF12-registro-conversas`, commit `e34feec02d73779473bd95429ec3db9b67810478`. A preparação das miniaturas não representa novas execuções.
+
+### CT-19 — Iniciar uma conversa e enviar mensagens
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-12 · [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| Ambiente | Samsung SM-M305M Android 10 e SM-S721B Android 17; Expo Go, backend em execução, ADB e scrcpy. |
+| Esperado | Registrar e apresentar mensagens na conversa da publicação. |
+| Obtido | B abriu a conversa da publicação de teste; A recebeu e respondeu; B recebeu e enviou outra mensagem. Ao reabrir, o histórico apresentou remetentes e ordem. |
+| Ressalva | A primeira mensagem teve texto adicional por erro de entrada ADB e foi digitada sem acentos; o texto efetivamente enviado apareceu na conversa. |
+| Situação | **APROVADO**, com a ressalva de procedimento. |
+
+#### Evidências em vídeo — CT-19
+
+Os vídeos estão retidos no backup privado; duas imagens estáticas foram revisadas e recuperadas, sem liberar seus vídeos; veja o [manifesto](./evidencias-testes/task-165/manifesto-evidencias.json).
+
+| Prévia | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![CT19-V01](./evidencias-testes/task-165/miniaturas/ct19-v01.png)](./evidencias-testes/task-165/miniaturas/ct19-v01.png) | **CT19-V01 — Conta A.** Histórico de três mensagens. | **APROVADO** · 180,39 s · 1 184 530 bytes. Vídeo retido para revisão de privacidade. |
+| Miniatura retida para revisão de privacidade | **CT19-V02 — Conta B.** Reabertura do histórico. | **APROVADO** · 180,03 s · 4 347 211 bytes. Vídeo retido: notificação de outro aplicativo no início. |
+
+### CT-20 — Independência e privacidade das conversas
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RF-12 · [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| Esperado | Conversas independentes para interessados distintos na mesma publicação. |
+| Obtido | A viu duas conversas e respondeu separadamente; B e C receberam suas respostas e viram suas respectivas conversas. As etapas observadas no aparelho A após o início não possuem gravação identificada. |
+| Situação | **APROVADO** na execução funcional observada. |
+| Limitação da gravação | O arquivo denominado `CT-20-dispositivo-A.mp4`, anteriormente descrito como aparelho A no início A–B, mostra na verdade a conta B no aparelho Wi-Fi, enviando o marcador A–B. Não há gravação identificada do aparelho A no CT-20. |
+
+#### Evidências em vídeo — CT-20
+
+| Prévia | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![CT20-V01](./evidencias-testes/task-165/miniaturas/ct20-v01.png)](./evidencias-testes/task-165/miniaturas/ct20-v01.png) | **CT20-V01 — Início A–B.** Arquivo originalmente rotulado dispositivo A; a tela é da conta B. | **APROVADO** para a etapa exibida · 20,75 s · 564 492 bytes. Vídeo retido para revisão de privacidade. |
+| Miniatura retida para revisão de privacidade | **CT20-V02 — Conta B.** Resposta exclusiva após retorno à sessão. | **APROVADO** para a etapa exibida · 25,14 s · 621 987 bytes. Vídeo retido para revisão de privacidade. |
+| Miniatura retida para revisão de privacidade | **CT20-V03 — Conta C.** Marcador e resposta exclusivos A–C. | **APROVADO** para a etapa exibida · 132,79 s · 3 711 744 bytes. Vídeo retido: dados de perfil aparecem ao final. |
+
+### Validação de autorização pela API
+
+| Consulta | Participante autorizado | Não participante |
+| --- | --- | --- |
+| `GET /conversas/{id}` | B em A–B e C em A–C: HTTP 200 | B em A–C e C em A–B: HTTP 404 `CONVERSATION_NOT_FOUND` |
+| `GET /conversas/{id}/mensagens` | B em A–B e C em A–C: HTTP 200 | B em A–C e C em A–B: HTTP 404 `CONVERSATION_NOT_FOUND` |
+
+**APROVADO.** Foram usadas sessões legítimas e IDs obtidos das listagens das contas de teste, sem registrar tokens. Os vídeos foram decodificados integralmente; a revisão visual foi amostrada, não integral. Avisos de timestamps foram emitidos pelo FFmpeg. Durações, hashes, quadros e limites da revisão constam no [manifesto](./evidencias-testes/task-165/manifesto-evidencias.json) e no [README](./evidencias-testes/task-165/README.md).
 ## Autorização de publicações — CT-28 (#333)
 
 Execução em 07/12/2026 da [issue #333](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/333), na branch `task-TEST-RNF09-autorizacao-publicacoes`, commit `e34feec02d73779473bd95429ec3db9b67810478`. Foram utilizadas duas contas de teste e três publicações fictícias, criadas no aplicativo; [dados e UUIDs](./evidencias-testes/task-333/README.md).
@@ -831,7 +914,8 @@ Os itens abaixo identificam casos sem execução registrada e verificações com
 
 | Caso | Situação e motivo | Issue |
 | --- | --- | --- |
-| CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| CT-19 | APROVADO com ressalva: troca e reabertura do histórico verificadas; a primeira mensagem teve texto adicional por erro de entrada. [Detalhes e evidências](./evidencias-testes/task-165/README.md). | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
+| CT-20 | APROVADO na execução funcional observada: conversas distintas verificadas na interface e acesso cruzado negado pela API. Não há gravação identificada do aparelho A durante o CT-20. [Detalhes](./evidencias-testes/task-165/README.md). | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
 | CT-28 | APROVADO funcionalmente: autorização e controles pela API e interface verificados; evidências e limitações registradas. [Detalhes](./evidencias-testes/task-333/README.md). | [#333](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/333) |
 | CT-30 / CT-31 | Executados pela interface; pendem verificações complementares: auditoria independente completa dos registros da tentativa excedente e consulta direta ao banco. Rejeição, saldo e estados foram observados pela interface. | [#335](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/335) |
@@ -871,7 +955,7 @@ Na #337, CT-33 e CT-34 foram ampliados para uma amostra autenticada em dois Andr
 
 Na execução da #336, a consulta do CT-32 e o fluxo de CEP do CT-37 recuperaram após falha geral de rede. O envio do CT-32 ficou parcialmente verificado: a publicação apareceu após a ação de recuperação e reabertura; o reuso do identificador é indicado pelo código, sem captura de tráfego, mas o estado anterior ao reenvio e a ausência global de duplicidade não foram comprovados nessa primeira massa. No reteste com outra massa, a consulta independente retornou zero antes da recuperação e um registro depois e após reabrir o aplicativo. No CT-37, o provedor de CEP que respondeu não foi identificado e as demais integrações não foram cobertas nesta rodada.
 
-Foram concluídos como aprovados os casos CT-01 a CT-04 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-22, CT-24, CT-25, CT-26, CT-27, CT-29 e CT-36. O CT-05 permanece parcial na cobertura consolidada, preservando os resultados das execuções anteriores. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
+Foram concluídos como aprovados os casos CT-01 a CT-04 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-24, CT-25, CT-26, CT-27, CT-29 e CT-36. O CT-22 permanece parcial: quatro cenários observados foram aprovados no complemento iOS, preservando os resultados históricos. O CT-05 permanece parcial na cobertura consolidada, preservando os resultados anteriores. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
 
 **Atualização da issue #156 — 06/12/2026.** Os fluxos funcionais dos CT-06 e CT-07 foram concluídos conforme o registro de gerenciamento de conta acima, mantendo o bloqueio recuperado e a limitação de histórico sem dados. Esta atualização complementa a avaliação anterior e não altera os resultados dos demais casos.
 

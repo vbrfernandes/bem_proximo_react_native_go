@@ -117,7 +117,7 @@ Para o acompanhamento do desenvolvimento do projeto, a equipe utilizou a metodol
 
 O acompanhamento do Bem Próximo é realizado por meio do GitHub Projects, que permite organizar as atividades, distribuir responsabilidades e acompanhar o progresso das entregas. As issues são utilizadas para registrar as tarefas, enquanto os pull requests permitem acompanhar as alterações realizadas pelos integrantes e sua integração ao repositório.
 
-Os registros apresentados a seguir documentam o acompanhamento das Etapas 1 a 4 do projeto, a distribuição das atividades, o andamento das entregas e as contribuições individuais dos integrantes da equipe, considerando os registros históricos e as evidências de cada etapa.
+Os registros apresentados a seguir documentam o acompanhamento das Etapas 1 a 5 do projeto, a distribuição das atividades, o andamento das entregas e as contribuições individuais dos integrantes da equipe, considerando os registros históricos e as evidências de cada etapa.
 
 #### Acompanhamento das atividades - etapa 1 e 2
 O GitHub Projects é utilizado como quadro de acompanhamento, permitindo visualizar as atividades de acordo com seu estágio de desenvolvimento. As tarefas são organizadas entre as colunas Backlog, To Do, Doing, Review e Done, conforme o fluxo de trabalho estabelecido pela equipe.
@@ -180,7 +180,7 @@ As contribuições da equipe são registradas no repositório por meio de commit
 
 A figura a seguir apresenta o histórico de pull requests do projeto, incluindo entregas realizadas pelos integrantes durante o desenvolvimento.
 
-![Pull requests da equipe](img/DOC-ACOMP01/Captura de tela 2026-11-07 161119.png)
+![Pull requests da equipe](img/DOC-ACOMP01/pull-requests-equipe-etapa-2.png)
 
 *Figura – Registro das contribuições da equipe por meio dos pull requests.*
 
@@ -333,6 +333,74 @@ Esta atualização está relacionada às issues [#238](https://github.com/ICEI-P
 As evidências complementares de execução das funcionalidades podem ser consultadas no documento [Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md).
 
 
+
+#### Acompanhamento das atividades — Etapa 5
+
+**Data de referência: 10/12/2026.**
+
+Durante a Etapa 5, a equipe manteve o GitHub Projects como ferramenta de acompanhamento das atividades do Bem Próximo, seguindo o fluxo de trabalho estabelecido nas etapas anteriores: Backlog, To Do, Doing, Review e Done.
+
+Nesta etapa, as atividades concentraram-se na consolidação da aplicação, na integração de funcionalidades, na correção de problemas identificados durante os testes, na validação de requisitos funcionais e não funcionais e na preparação da documentação para a entrega final do projeto. Em relação à Etapa 4, os registros indicam avanços na padronização das interfaces e da navegação, no gerenciamento de contas, na integração de imagens, no acompanhamento das doações e na validação de recursos em diferentes ambientes.
+
+As figuras a seguir apresentam os registros de acompanhamento das atividades durante a Etapa 5.
+
+![Quadro de acompanhamento do projeto na Etapa 5](img/DOC-ACOMP01/etapa_5_project1.png)
+
+*Figura – Registro do quadro de acompanhamento do Bem Próximo durante a Etapa 5.*
+
+![Detalhamento das atividades da Etapa 5](img/DOC-ACOMP01/etapa_5_project2.png)
+
+*Figura – Registro complementar das atividades e responsabilidades durante a Etapa 5.*
+
+![Registro do andamento das entregas da Etapa 5](img/DOC-ACOMP01/etapa_5_project3.png)
+
+*Figura – Registro complementar do andamento das entregas do Bem Próximo durante a Etapa 5.*
+
+No momento das capturas, **Backlog** incluía a atualização da Programação de Funcionalidades e da matriz de rastreabilidade da Etapa 4, além de um item de feedback; **To Do** aparecia vazio. Em **Doing** estavam os layouts das principais telas, os registros de testes de software e de usabilidade da Etapa 4 e o registro do teste de desempenho de consultas (CT-35). Em **Review** constavam os registros de testes de conversas e mensagens, integridade de quantidades e doações parciais, conectividade e APIs externas, e compatibilidade e interface. Entre os itens visíveis em **Done** estavam a padronização do cabeçalho e da barra de ações, a correção de lint, os registros de testes de autorização e privacidade, a indicação de doações em andamento e a integração de fotos.
+
+Assim como nas etapas anteriores, a coluna Done reúne entregas acumuladas ao longo do desenvolvimento do projeto, não representando exclusivamente atividades concluídas durante a Etapa 5. As imagens exibem avatares, mas não identificam de forma legível os nomes dos responsáveis; as situações acima se referem ao momento das capturas.
+
+#### Distribuição das responsabilidades e andamento das atividades — Etapa 5
+
+A distribuição das responsabilidades é registrada nas issues do GitHub, enquanto os pull requests permitem acompanhar as alterações propostas e sua integração. As atividades foram organizadas em torno do desenvolvimento e da integração das funcionalidades, da padronização das interfaces e da navegação, e da correção de problemas e regras de negócio.
+
+A validação reuniu testes funcionais, não funcionais e de usabilidade, além da documentação dos resultados e da organização das evidências. As atividades incluíram autorização de publicações, privacidade de localização, integridade das quantidades, conectividade, APIs externas, compatibilidade da interface e desempenho das consultas. Os registros disponíveis incluem avaliações em ambientes Android e iOS, com os limites descritos nas evidências de execução.
+
+As responsabilidades também foram compartilhadas entre integrantes em atividades relacionadas, como a verificação dos fluxos de doação, situações e histórico, e a integração de fotos de perfil e instituições. A revisão técnica e o acompanhamento das entregas complementaram o trabalho de implementação e validação; atribuição, autoria e revisão representam formas distintas de participação.
+
+#### Registro das entregas e contribuições — Etapa 5
+
+As descrições a seguir apresentam as áreas de atuação e as responsabilidades identificadas nos registros de acompanhamento e na consulta ao GitHub de 10/12/2026.
+
+**Anna Flávia Nunes Rodrigues**
+
+Atuou na consolidação das funcionalidades da aplicação, na integração entre os componentes do sistema e na padronização das interfaces e da navegação. Também contribuiu para a correção de problemas, a validação da aplicação em ambiente iOS e a atualização dos artefatos de documentação e apresentação do projeto. Sua atuação esteve relacionada à consistência funcional e visual da solução e à preparação das entregas finais.
+
+**Arthur Moreira Vieira**
+
+Atuou na validação das funcionalidades da aplicação, com responsabilidades relacionadas aos fluxos de doação, ao acompanhamento das situações das publicações e à apresentação das informações aos usuários. Também contribuiu para as correções identificadas durante o desenvolvimento e para a documentação dos testes de usabilidade, colaborando com Diego nas responsabilidades relacionadas à qualidade dos fluxos de doação.
+
+**Diego Alencar Chaves**
+
+Atuou na validação dos fluxos de doação, no acompanhamento das situações das publicações e nos recursos de localização e privacidade. Também contribuiu para a identificação e correção de problemas relacionados às regras de negócio, para a preparação e documentação dos testes e para as atividades compartilhadas com Arthur na verificação do comportamento da aplicação.
+
+**Helena Bretas**
+
+Atuou principalmente na qualidade de software e na avaliação da experiência de utilização da aplicação. Suas contribuições envolveram a execução e documentação de testes funcionais e de usabilidade, a identificação de problemas durante a utilização dos recursos e a realização de ajustes relacionados aos fluxos de interação entre os usuários. Essas atividades contribuíram para a validação das funcionalidades e para a identificação de oportunidades de melhoria.
+
+**Rodrigo Duarte Galvão de Ireno**
+
+Permaneceu associado às responsabilidades compartilhadas de implementação dos layouts das principais telas. Suas contribuições registradas nas etapas anteriores incluem o planejamento técnico e a elaboração dos planos de testes funcionais e de usabilidade, que serviram de referência para as validações da aplicação. Os registros disponíveis não permitem individualizar novas entregas durante a Etapa 5.
+
+**Vitor de Barros Rigueira Fernandes**
+
+Atuou na integração das funcionalidades entre aplicativo mobile, backend e serviços de persistência, no aprimoramento dos recursos de gerenciamento de contas e na correção de problemas identificados durante o desenvolvimento. Também contribuiu para a execução e documentação dos testes funcionais e não funcionais, para a revisão técnica das entregas e para a organização dos registros e evidências de acompanhamento do projeto.
+
+Os registros de acompanhamento foram atualizados considerando a consulta ao GitHub realizada em 10/12/2026. A integração das entregas relacionadas aos testes não comprova, isoladamente, a aprovação integral dos cenários avaliados.
+
+Os registros de CT-33 e CT-34 apresentam cobertura parcial, com pendências descritas na documentação. CT-35 representa uma avaliação exploratória, sem aprovação temporal de desempenho. A execução assistida de CT-05 e TU-02 no iOS tem resultado parcial, com etapa sensível realizada fora da gravação.
+
+As evidências em vídeos, capturas, matrizes e informações dos ambientes podem ser consultadas no [Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md) e no [Registro de Testes de Usabilidade](11-Registro%20de%20Testes%20de%20Usabilidade.md). Esses registros preservam a distinção entre resultados aprovados, parciais, exploratórios e pendentes de validação.
 
 ### Etiquetas
 

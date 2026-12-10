@@ -30,6 +30,24 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Situação | **Login aferido.** A recuperação de senha e os demais aspectos do TU-02 ainda estão em implementação e não foram avaliados por completo. |
 | Evidência | [CT-04 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md). |
 
+## TU-06 — Criação de publicação
+
+| Campo | Registro |
+| --- | --- |
+| Sessão e participante | 06/12/2026 · Integrante da equipe no perfil pessoa física doadora (persona Mariana Costa). Aplicativo integrado com backend local, emulador `sdk_gphone64_x86_64`, Android 17 e Expo Go 57.0.9. Branch `task-TEST-TU06-registro-criacao-publicacao`, commit `7705a1f`. [Issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236) |
+| Tarefa | Criar uma oferta de três cadernos novos que sobraram de uma compra, com retirada a combinar. Título `TESTE TU06 Cadernos para doacao`. |
+| Obtido | **1/1 tarefa concluída sem ajuda.** Mariana abriu **Doar ou receber**, selecionou **Quero doar** e preencheu título, descrição, categoria **Educação**, item **Caderno**, quantidade **3** e condição **Novo**. A confirmação exibiu **Oferta publicada**, com o título e a quantidade informados. |
+| Tentativas e erros de preenchimento | **1 tentativa de publicação** e **0 erros de preenchimento observados**. |
+| Validações exibidas | Nenhum aviso de validação de campo foi exibido durante o preenchimento ou no envio. |
+| Facilidade e clareza | Nenhum campo gerou dúvida observável. **Condição**, **Local de retirada** e **Fotos da publicação** estavam identificados como opcionais. Mariana selecionou **Novo** e deixou localização e fotos em branco. |
+| Dificuldade observada | Ao abrir **Nova publicação**, **Preciso receber** já vinha marcado (0:14 do vídeo). Foi preciso trocar para **Quero doar**, com risco de publicar o tipo errado caso a seleção inicial passe despercebida. Também foi preciso rolar a tela inicial para encontrar **Doar ou receber**, a seleção de tipo para acessar **Continuar** e o formulário para chegar a **Publicar oferta**. **Severidade leve**. A tarefa foi concluída sem ajuda. |
+| Tempo | 1min41s, incluindo as pausas de leitura e anotação durante a execução. |
+| Toques | **Toques: 12 (navegação 2, preenchimento 9, envio 1)**. Contagem inferida pelas mudanças visíveis na gravação, sem incluir digitação ou teclas do Android. Foram observadas **3 rolagens**, contabilizadas à parte. |
+| Ajuda | A tarefa foi concluída sem orientação de navegação ou preenchimento. |
+| Satisfação | **4/5.** Fluxo simples e formulário claro, com os campos opcionais bem identificados. A nota foi reduzida porque “Preciso receber” já vem selecionado e foi preciso trocar para “Quero doar”, além de rolar a tela para encontrar os botões de continuar e publicar. |
+| Situação | **Executado com melhoria identificada.** A oferta foi publicada na primeira tentativa, sem ajuda. |
+| Evidência | [Vídeo integral do TU-06](evidencias-testes/tu06-criacao-publicacao-android-2026-12-06.mp4) · MP4 vertical, 720 × 1600, 30 fps, sem cortes, 1min41s, 3 345 949 bytes. |
+
 ## TU-09 — Comunicação entre usuários
 
 | Campo | Registro |
@@ -55,7 +73,6 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | TU-03 — Localização de necessidades | Preparado — pendente de execução. Ver [preparação](tu-03-preparacao.md); acompanhamento na [issue #236](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/236). |
 | TU-04 — Pesquisa e filtros | Em implementação. |
 | TU-05 — Consulta de detalhes e mapa | Em implementação. |
-| TU-06 — Criação de publicação | Em implementação. |
 | TU-07 — Criação de campanha | Em implementação. |
 | TU-08 — Gerenciamento de publicações | Em implementação. |
 | TU-10 — Acompanhamento de doações | Em implementação. |

@@ -1,15 +1,30 @@
 import { FotoInstituicao } from "@/modules/instituicoes/FotoInstituicao";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { ComponentProps } from "react";
 
 import { UI, spacing } from "@/styles/tokens";
-import type { Oportunidade } from "@/modules/oportunidades/types";
+import type { TipoOportunidade } from "@/modules/oportunidades/types";
+
+interface PublicacaoCardData {
+  tipo: TipoOportunidade;
+  quantidade: number;
+  status: string;
+  doacoes_em_andamento?: boolean;
+  categoria: string;
+  titulo: string;
+  descricao: string;
+  prioridade?: string | null;
+  local: string;
+  id: ComponentProps<typeof FotoPublicacaoImagem>["publicacaoId"];
+  fotos?: Parameters<typeof ordenarFotosPublicacao>[0];
+}
 
 import { FotoPublicacaoImagem } from "@/modules/publicacao/components/FotoPublicacaoImagem";
 import { ordenarFotosPublicacao } from "@/modules/publicacao/components/GaleriaFotosPublicacao";
 
 interface Props {
-  publicacao: Oportunidade;
+  publicacao: PublicacaoCardData;
   onPress?: () => void;
   compact?: boolean;
   resumo?: string;
@@ -189,6 +204,19 @@ export default function PublicacaoCard({
                 </Text>
               </View>
             )}
+
+            {publicacao.doacoes_em_andamento && (
+              <View
+                style={[
+                  styles.compactStatus,
+                  { backgroundColor: UI.softBackground },
+                ]}
+              >
+                <Text style={[styles.compactStatusText, { color: UI.teal }]}>
+                  Doação em andamento
+                </Text>
+              </View>
+            )}
           </View>
 
           {mostrarSeta && (
@@ -259,6 +287,12 @@ export default function PublicacaoCard({
           </Text>
         ) : null}
       </View>
+
+      {publicacao.doacoes_em_andamento ? (
+        <View style={styles.seloDoacao}>
+          <Text style={styles.seloDoacaoTexto}>Doação em andamento</Text>
+        </View>
+      ) : null}
 
       <Text style={styles.titulo}>{publicacao.titulo}</Text>
 
@@ -429,5 +463,18 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+    seloDoacao: {
+    alignSelf: "flex-start",
+    backgroundColor: UI.softBackground,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    marginBottom: spacing.sm,
+  },
+  seloDoacaoTexto: {
+    color: UI.teal,
+    fontSize: 11,
+    fontWeight: "700",
   },
 });

@@ -68,6 +68,51 @@ https://github.com/user-attachments/assets/2c2d6212-01d9-4312-ae8f-3635eb21a4fc
 
 <!-- Substituir este comentário pela URL real do vídeo após upload autorizado. -->
 
+#### Complemento iOS — 10/12/2026
+
+| Campo | Registro |
+| --- | --- |
+| Requisito/issues | RF-02 / #155; TU-02 / #236 |
+| Data/ambiente | 10/12/2026; simulador iPhone 16e / iOS 26.3, Expo Go; backend Go 8091 saudável; Expo 8082 |
+| Versões | Backend iniciado na release b4ad19131c7ae06f55ea581ab93ce243fff29ea6. Checkout servido pelo Metro na preparação: docs/video-apresentacao-projeto, 2bdfe52d5023d3c0345214feba521409637a37f2. Versões posteriores não foram retestadas nesta gravação |
+| Massa | Conta PF de teste fornecida pela usuária. Máscaras de e-mail aplicadas; captura complementar de reenvio retirada por apontamento de exposição residual. Nenhuma senha ou código recebido por e-mail foi gravado |
+| Obtido — inválido | Código fictício 000000 rejeitado com Código incorreto, expirado ou já utilizado. Confira o e-mail ou peça um novo código. A etapa de nova senha não foi liberada |
+| Obtido — reenvio | Reenviar código exibiu Aguarde e voltou à etapa de código com contador; primeira observação após término mostrou 50s. Configuração do cliente usa 60s |
+| Situação | PARCIAL no CT-05; recuperação concluída com etapa sensível manual não gravada e verificação posterior dos logins |
+| Pendências | Código realmente expirado, reutilização e controle de outra conta ainda não executados. Mensagem conjunta do código inválido não comprova esses cenários |
+| TU-02 | Sessão assistida: usuária informou ter validado o código e redefinido a senha pessoalmente, fora de gravação. Agente verificou depois o login com a nova senha e rejeição da anterior. Feedback real: tudo claro, sem dificuldade, satisfação 5/5. Tempo total e toques humanos não aferidos; não inventados. |
+
+| Prévia clicável | Cenário | Resultado e arquivo |
+| --- | --- | --- |
+| [![CT05-N01](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-01.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-01-codigo-invalido-reenvio.mp4) | Código inválido e reenvio | PARCIAL global. [Assistir / baixar MP4](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-01-codigo-invalido-reenvio.mp4) |
+
+Cópia final 720 pixels de largura, 30 fps, sem áudio. Faixa preta em y=1000..1399 do original durante todo o vídeo para ocultar o endereço de e-mail; sem cortes temporais solicitados. Originais somente locais. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
+
+##### Continuação após redefinição manual
+
+A usuária informou que conseguiu redefinir a senha. A definição e o código real ficaram fora da gravação. O agente conferiu o preenchimento exato das credenciais antes de gravar as tentativas, sem expor seus valores nas evidências.
+
+| Cenário | Obtido | Situação |
+| --- | --- | --- |
+| Senha anterior | Não foi possível entrar / E-mail ou senha incorretos | APROVADO no cenário |
+| Senha redefinida | Login abriu Início com Olá, Anna!, sessão ativa | APROVADO no cenário |
+| TU-02, feedback | Usuária relatou que tudo ficou claro, não houve dificuldade; satisfação 5/5 | Recuperação concluída em sessão assistida, com etapa sensível manual não gravada |
+
+| Prévia clicável | Cenário | Arquivo |
+| --- | --- | --- |
+| [![CT05-N03](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-02.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-02-senha-anterior.mp4) | Rejeição da senha anterior | [Assistir / baixar](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-02-senha-anterior.mp4) |
+| [![CT05-N04](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-03.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4) | Login com senha redefinida e sessão ativa | [Assistir / baixar](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4) |
+
+Tratamento adicional: vídeo 02 recebeu faixa opaca y=800..1099 do original para ocultar o e-mail. Vídeo 03 recebeu faixa y=800..1549 para ocultar o e-mail no login e no aviso de atualização do preenchimento automático; foto de perfil oculta em x=950..1149, y=150..359. O aviso do sistema foi dispensado por Agora Não, sem salvar a nova senha no preenchimento automático. Captura complementar de reenvio retirada desta entrega por apontamento de exposição residual; demais mídias não reinspecionadas nesta revisão. Não há valores de senha nem códigos reais neste registro. Originais somente locais. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
+
+Feedback final da usuária: positivo, satisfação 5/5; vídeos finais integralmente revisados e publicação autorizada em 10/12/2026.
+
+VIDEOS-FINAIS/ct05-01-codigo-invalido-reenvio.mp4: 87.366667 s; 649912 bytes.
+
+VIDEOS-FINAIS/ct05-02-senha-anterior.mp4: 24.4 s; 215987 bytes.
+
+VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4: 62.3 s; 504995 bytes.
+
 ### CT-08 — Cadastrar necessidade
 
 | Campo | Registro |
@@ -910,7 +955,7 @@ Na #337, CT-33 e CT-34 foram ampliados para uma amostra autenticada em dois Andr
 
 Na execução da #336, a consulta do CT-32 e o fluxo de CEP do CT-37 recuperaram após falha geral de rede. O envio do CT-32 ficou parcialmente verificado: a publicação apareceu após a ação de recuperação e reabertura; o reuso do identificador é indicado pelo código, sem captura de tráfego, mas o estado anterior ao reenvio e a ausência global de duplicidade não foram comprovados nessa primeira massa. No reteste com outra massa, a consulta independente retornou zero antes da recuperação e um registro depois e após reabrir o aplicativo. No CT-37, o provedor de CEP que respondeu não foi identificado e as demais integrações não foram cobertas nesta rodada.
 
-Foram concluídos como aprovados os casos CT-01 a CT-05 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-24, CT-25, CT-26, CT-27, CT-29 e CT-36. O CT-22 permanece parcial: quatro cenários observados foram aprovados no complemento iOS, preservando os resultados históricos. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
+Foram concluídos como aprovados os casos CT-01 a CT-04 (o CT-03 após a correção), CT-08 a CT-12, CT-14, CT-15, CT-17, CT-18, CT-21, CT-24, CT-25, CT-26, CT-27, CT-29 e CT-36. O CT-22 permanece parcial: quatro cenários observados foram aprovados no complemento iOS, preservando os resultados históricos. O CT-05 permanece parcial na cobertura consolidada, preservando os resultados anteriores. O CT-16 ficou bloqueado na comparação com distâncias conhecidas, e o CT-13 aguarda o preenchimento do registro. O CT-21 foi executado na versão web, com duas mudanças de situação feitas pela API. Os demais casos aguardam execução ou o ambiente necessário.
 
 **Atualização da issue #156 — 06/12/2026.** Os fluxos funcionais dos CT-06 e CT-07 foram concluídos conforme o registro de gerenciamento de conta acima, mantendo o bloqueio recuperado e a limitação de histórico sem dados. Esta atualização complementa a avaliação anterior e não altera os resultados dos demais casos.
 

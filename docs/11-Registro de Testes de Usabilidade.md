@@ -30,6 +30,49 @@ Sessão assistida em 08/11/2026, no simulador iPhone 16e, com uma participante e
 | Situação | **Login aferido.** A recuperação de senha e os demais aspectos do TU-02 ainda estão em implementação e não foram avaliados por completo. |
 | Evidência | [CT-04 no Registro de Testes de Software](09-Registro%20de%20Testes%20de%20Software.md). |
 
+#### Complemento iOS — recuperação assistida em 10/12/2026
+
+| Campo | Registro |
+| --- | --- |
+| Perfil e tarefa | Conta PF fictícia, usuária observadora; recuperar acesso e entrar com a nova senha. Agente conduziu a navegação inicial e verificações posteriores; código real e definição da senha realizados pessoalmente pela usuária, fora de gravação. |
+| Ambiente e versões | simulador iPhone 16e, iOS 26.3, Expo Go; backend Go 8091 em b4ad19131c7ae06f55ea581ab93ce243fff29ea6; frontend servido pelo Metro 8082, checkout docs/video-apresentacao-projeto 2bdfe52d5023d3c0345214feba521409637a37f2. |
+| Conclusão | Recuperação concluída segundo relato da usuária; verificação gravada confirmou rejeição da senha anterior e entrada com a nova. |
+| Clareza, dificuldades e satisfação | Usuária: tudo claro, sem dificuldade, **5/5**. Feedback positivo e revisão dos vídeos confirmados. |
+| Tempo, toques e ajuda | Tempo total e toques humanos não aferidos. Sessão assistida; sem métricas humanas independentes. |
+| Situação e encaminhamento | **PARCIAL** no protocolo de usabilidade: objetivo concluído em sessão assistida, etapa sensível manual não gravada. Sem dificuldade relatada ou severidade atribuída. Preservar distinção entre operação do agente e retorno humano; sessão independente segue fora do escopo. |
+| Evidências | Mesmas gravações do CT-05, reutilizadas sem duplicação; revisão integral confirmada pela usuária. |
+
+| Prévia clicável | Cenário | Resultado e arquivo |
+| --- | --- | --- |
+| [![CT05-N01](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-01.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-01-codigo-invalido-reenvio.mp4) | Código inválido e reenvio | PARCIAL global. [Assistir / baixar MP4](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-01-codigo-invalido-reenvio.mp4) |
+
+Cópia final 720 pixels de largura, 30 fps, sem áudio. Faixa preta em y=1000..1399 do original durante todo o vídeo para ocultar o endereço de e-mail; sem cortes temporais solicitados. Originais somente locais. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
+
+##### Continuação após redefinição manual
+
+A usuária informou que conseguiu redefinir a senha. A definição e o código real ficaram fora da gravação. O agente conferiu o preenchimento exato das credenciais antes de gravar as tentativas, sem expor seus valores nas evidências.
+
+| Cenário | Obtido | Situação |
+| --- | --- | --- |
+| Senha anterior | Não foi possível entrar / E-mail ou senha incorretos | APROVADO no cenário |
+| Senha redefinida | Login abriu Início com Olá, Anna!, sessão ativa | APROVADO no cenário |
+| TU-02, feedback | Usuária relatou que tudo ficou claro, não houve dificuldade; satisfação 5/5 | Recuperação concluída em sessão assistida, com etapa sensível manual não gravada |
+
+| Prévia clicável | Cenário | Arquivo |
+| --- | --- | --- |
+| [![CT05-N03](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-02.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-02-senha-anterior.mp4) | Rejeição da senha anterior | [Assistir / baixar](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-02-senha-anterior.mp4) |
+| [![CT05-N04](./evidencias-testes/ct05-tu02-ios-2026-12-10/miniaturas/ct05-03.png)](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4) | Login com senha redefinida e sessão ativa | [Assistir / baixar](./evidencias-testes/ct05-tu02-ios-2026-12-10/VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4) |
+
+Tratamento adicional: vídeo 02 recebeu faixa opaca y=800..1099 do original para ocultar o e-mail. Vídeo 03 recebeu faixa y=800..1549 para ocultar o e-mail no login e no aviso de atualização do preenchimento automático; foto de perfil oculta em x=950..1149, y=150..359. O aviso do sistema foi dispensado por Agora Não, sem salvar a nova senha no preenchimento automático. Captura complementar de reenvio retirada desta entrega por apontamento de exposição residual; demais mídias não reinspecionadas nesta revisão. Não há valores de senha nem códigos reais neste registro. Originais somente locais. Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026, com autorização de publicação.
+
+Feedback final da usuária: positivo, satisfação 5/5; vídeos finais integralmente revisados e publicação autorizada em 10/12/2026.
+
+VIDEOS-FINAIS/ct05-01-codigo-invalido-reenvio.mp4: 87.366667 s; 649912 bytes.
+
+VIDEOS-FINAIS/ct05-02-senha-anterior.mp4: 24.4 s; 215987 bytes.
+
+VIDEOS-FINAIS/ct05-03-login-nova-senha.mp4: 62.3 s; 504995 bytes.
+
 ## TU-04 — Pesquisa e filtros
 
 | Campo | Registro |

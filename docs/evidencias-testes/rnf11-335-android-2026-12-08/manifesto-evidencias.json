@@ -1,0 +1,245 @@
+[
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-30/ct30-01-parte1.mp4",
+    "cenarios": [
+      "CT30-01"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 180.544556,
+    "resolucao": "1080x2340",
+    "bytes": 14090231,
+    "sha256": "e24deb2f8bb9f4c1b7a29693466877cc48bdfe6d4cdebca363c228a6943e554a",
+    "miniatura": "miniaturas/ct30-01-parte1.png",
+    "tempo_quadro_segundos": 5,
+    "origem": "adb screenrecord, sem edição",
+    "tratamento": "nenhum; ffmpeg reportou timestamps DTS repetidos ao decodificar",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-30/ct30-01-parte2.mp4",
+    "cenarios": [
+      "CT30-01"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 60.491467,
+    "resolucao": "1080x2340",
+    "bytes": 4255525,
+    "sha256": "4cf5ab5274a10ae0fa2dbc7cebfceaa16717697edadd2db0e66f7c3d58fca0f7",
+    "miniatura": "miniaturas/ct30-01-parte2.png",
+    "tempo_quadro_segundos": 2,
+    "origem": "adb screenrecord, sem edição",
+    "tratamento": "nenhum; ffmpeg reportou timestamps DTS repetidos ao decodificar",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-30/ct30-01-reteste.mp4",
+    "cenarios": [
+      "CT30-01"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 89.996511,
+    "resolucao": "1080x2340",
+    "bytes": 21288933,
+    "sha256": "83c8eb41869a964a5c84d4737a6eaa47ec3cbd44053892d6500b5890709fa762",
+    "miniatura": "miniaturas/ct30-01-reteste.png",
+    "tempo_quadro_segundos": 20,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-30/ct30-02-negativo.mp4",
+    "cenarios": [
+      "CT30-02"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 75.391822,
+    "resolucao": "1080x2340",
+    "bytes": 2043854,
+    "sha256": "ec3515e39dbf7d17d1c5be983b6e578a9c2b5defef5692ee500260e2b683da83",
+    "miniatura": "miniaturas/ct30-02-negativo.png",
+    "tempo_quadro_segundos": 20,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-30/ct30-03-vazio.mp4",
+    "cenarios": [
+      "CT30-03"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 44.471456,
+    "resolucao": "1080x2340",
+    "bytes": 7575505,
+    "sha256": "2a3063fc0ce8ffcb050e676ad03bcf4e6e23628df3f8957acac675bc2c154bfb",
+    "miniatura": "miniaturas/ct30-03-vazio.png",
+    "tempo_quadro_segundos": 30,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-31/ct31-01-criacao.mp4",
+    "cenarios": [
+      "CT31-01"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 118.321533,
+    "resolucao": "1080x2340",
+    "bytes": 10073878,
+    "sha256": "23319e52eb34b70416a21ce6e413ac2f8fa26abc7a0d97b5b279336ef0598898",
+    "miniatura": "miniaturas/ct31-01-criacao.png",
+    "tempo_quadro_segundos": 70,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-31/ct31-02-doadora-a.mp4",
+    "cenarios": [
+      "CT31-02"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 165.727956,
+    "resolucao": "1080x2340",
+    "bytes": 7714214,
+    "sha256": "7f38aee2d756c73b26d17e263d5a4245a2fe63d4ce933a08cc85226116a19c8c",
+    "miniatura": "miniaturas/ct31-02-doadora-a.png",
+    "tempo_quadro_segundos": 90,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-31/ct31-03-doadora-b.mp4",
+    "cenarios": [
+      "CT31-02",
+      "CT31-03"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 164.297111,
+    "resolucao": "1080x2340",
+    "bytes": 8776572,
+    "sha256": "7f8f6870b9f6914b688c4bff3b9d09078f33d4989fa7420966507383f1bfd4ca",
+    "miniatura": "miniaturas/ct31-03-doadora-b.png",
+    "tempo_quadro_segundos": 75,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-31/ct31-03-etapas.mp4",
+    "cenarios": [
+      "CT31-03"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 117.618911,
+    "resolucao": "1080x2340",
+    "bytes": 6571626,
+    "sha256": "e00f4c7bc17902877321fb3b087816431393deb584e130b0cfc2ae8bb2f764e5",
+    "miniatura": "miniaturas/ct31-03-etapas.png",
+    "tempo_quadro_segundos": 40,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-31/ct31-confirmacao-c.mp4",
+    "cenarios": [
+      "CT31-03"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 165.630811,
+    "resolucao": "1080x2340",
+    "bytes": 12076502,
+    "sha256": "66764eefbcf695e82b38a066d21568befb6c9e6a02e1058398e64c9fe6c90cb3",
+    "miniatura": "miniaturas/ct31-confirmacao-c.png",
+    "tempo_quadro_segundos": 80,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-31/ct30-04-ct31-04-excesso.mp4",
+    "cenarios": [
+      "CT30-04",
+      "CT31-04"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 178.548522,
+    "resolucao": "1080x2340",
+    "bytes": 12903250,
+    "sha256": "fbf1cd91c8d1d79d80d8430c569ac03552b63ac3bcdf2ac2fe1372fb8450f1f2",
+    "miniatura": "miniaturas/ct30-04-ct31-04-excesso.png",
+    "tempo_quadro_segundos": 65,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-31/ct31-05-persistencia.mp4",
+    "cenarios": [
+      "CT31-05"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 160.088678,
+    "resolucao": "1080x2340",
+    "bytes": 13714597,
+    "sha256": "8d45dc5c8bc692a1ed439adbf656f58c48d9cf2b7c71eb3840d4a1b6f28b10fd",
+    "miniatura": "miniaturas/ct31-05-persistencia.png",
+    "tempo_quadro_segundos": 70,
+    "origem": "adb screenrecord; original preservado fora do conjunto final",
+    "tratamento": "sem edição",
+    "decodificacao_saida": 0,
+    "avisos": "DTS repetidos no muxer null",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  },
+  {
+    "arquivo_relativo": "VIDEOS-FINAIS/CT-31/ct31-05-saldo-apos-reinicio.mp4",
+    "cenarios": [
+      "CT31-05"
+    ],
+    "data": "2026-12-08",
+    "dispositivo": "Samsung SM-S721B, Android 17",
+    "duracao_segundos": 177.403689,
+    "resolucao": "1080x2340",
+    "bytes": 19753449,
+    "sha256": "5dbd33dfeb26b6da801b3dcb2896343f492e75f271484924bf55e03722d4df3a",
+    "miniatura": "miniaturas/ct31-05-saldo-apos-reinicio.png",
+    "tempo_quadro_segundos": 90,
+    "origem": "adb screenrecord, gravação contínua sem edição",
+    "tratamento": "nenhum; sessão B iniciada antes da gravação e restaurada após reinício",
+    "verificacao_temporal": "DTS dos pacotes de vídeo estritamente crescentes; intervalos variáveis entre quadros. Decodificação isolada não garante reprodução perfeita."
+  }
+]

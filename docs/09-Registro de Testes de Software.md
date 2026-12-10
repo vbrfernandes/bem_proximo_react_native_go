@@ -500,6 +500,67 @@ Clique na miniatura ou em **Assistir / baixar MP4** para abrir o arquivo do repo
 
 **Limites desta execução.** Foi usado um emulador, não um aparelho físico. A posição nunca chegou a ser obtida com a preferência ativada, porque a precisão do Google não foi aceita; por isso não há comparação com o envio de coordenadas no estado ativado. O efeito de **Aparecer no mapa** para outros usuários não foi verificado, pois os dados de teste não geram pontos no mapa. Os testes foram conduzidos por comandos no emulador, e os tempos não valem como medida de usabilidade.
 
+## Integridade de quantidades — CT-30 e CT-31 (#335)
+
+### CT-30 — Quantidades inválidas
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-11 · [#335](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/335) |
+| Ambiente | 08/12/2026 · Mobile 1.0.0, Expo 57, Samsung SM-S721B, Android 17; branch `task-TEST-RNF11-integridade-quantidades`, commit `5ccdc3c1242572ced24ff2b446e2a21e9b52d6c6`. |
+| Dados de teste | Conta fictícia C (`kokoyo8124@kruat.com`, Italo Fernild) proprietária; tentativa de excesso pela conta fictícia B (`cepel99604@meetincome.com`, Paula Putnisk) na publicação `TESTE CT31 PARCIAIS 3351208`, com 3 unidades de arroz disponíveis. |
+| Esperado | Impedir quantidades inválidas e rejeitar doação acima do saldo disponível, preservando-o. |
+| Obtido — CT30-01 | Zero foi recusado; a consulta de publicações ativas não mostrou publicação indevida. |
+| Obtido — CT30-02 | O campo removeu o sinal negativo e manteve o dígito positivo 1, que não foi enviado. |
+| Obtido — CT30-03 | Campo vazio foi recusado; a consulta de ativas não mostrou publicação indevida. |
+| Obtido — CT30-04 | Tentativa de doar 4 com 3 disponíveis rejeitada com “A situação ou disponibilidade mudou. Recarregue antes de tentar novamente”; após recarga, continuavam 3 disponíveis. É a mesma execução de CT31-04. |
+| Situação | **Aprovado nos limites da interface e das consultas registradas.** |
+| Limitações | A entrada negativa não foi enviada; os resultados não comprovam validação de backend. A ausência de registro decorrente da tentativa excedente não foi comprovada por auditoria independente completa; não houve consulta direta à API ou ao banco. |
+| Evidências | Vídeos e miniaturas abaixo; [matriz](./evidencias-testes/rnf11-335-android-2026-12-08/matriz-ct30-ct31.json) e [manifesto](./evidencias-testes/rnf11-335-android-2026-12-08/manifesto-evidencias.json). |
+
+#### Evidências em vídeo — CT-30
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia CT30-01 — Zero](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct30-01-reteste.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-30/ct30-01-reteste.mp4) | **CT30-01 — Zero**<br>Campo zero, envio, validação e consulta posterior. | **APROVADO na interface e lista de ativas.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-30/ct30-01-reteste.mp4) · 89.997 s · 21,288,933 bytes. |
+| [![Prévia CT30-02 — Negativa](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct30-02-negativo.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-30/ct30-02-negativo.mp4) | **CT30-02 — Negativa**<br>Tentativa de inserir sinal e dígito; o sinal foi removido, restando 1, que não foi enviado. | **APROVADO para proteção de entrada; backend não testado.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-30/ct30-02-negativo.mp4) · 75.392 s · 2,043,854 bytes. |
+| [![Prévia CT30-03 — Campo vazio](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct30-03-vazio.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-30/ct30-03-vazio.mp4) | **CT30-03 — Campo vazio**<br>Tentativa com campo vazio e mensagem de obrigatoriedade. | **APROVADO na interface e consulta de ativas.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-30/ct30-03-vazio.mp4) · 44.471 s · 7,575,505 bytes. |
+| [![Prévia CT30-04 / CT31-04 — Excesso](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct30-04-ct31-04-excesso.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct30-04-ct31-04-excesso.mp4) | **CT30-04 / CT31-04 — Excesso**<br>Única tentativa de 4 com 3 disponíveis; resposta e recarga. | **APROVADO; rejeição e saldo 3 preservado na tela.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct30-04-ct31-04-excesso.mp4) · 178.549 s · 12,903,250 bytes. |
+
+Os vídeos anteriores de CT30-01 foram preservados: [parte 1](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-30/ct30-01-parte1.mp4) e [parte 2](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-30/ct30-01-parte2.mp4). O reteste é uma nova execução contínua, não a junção das partes.
+
+### CT-31 — Doações parciais e persistência
+
+| Campo | Registro |
+| --- | --- |
+| Requisito e issue | RNF-11 · [#335](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/335) |
+| Ambiente | 08/12/2026 · Mobile 1.0.0, Expo 57, Samsung SM-S721B, Android 17; branch `task-TEST-RNF11-integridade-quantidades`, commit `5ccdc3c1242572ced24ff2b446e2a21e9b52d6c6`. |
+| Dados de teste | Publicação `TESTE CT31 PARCIAIS 3351208`, arroz, sem localização, quantidade original de **10 unidades**; ID não obtido. Conta fictícia C (`kokoyo8124@kruat.com`, Italo Fernild), proprietária; A (`jimococ533@kruat.com`, nova igreja sao jose) e B (`cepel99604@meetincome.com`, Paula Putnisk), doadoras. |
+| Esperado | Registrar as doações parciais, reduzir o saldo disponível, rejeitar excesso e manter estados e disponibilidade após reinício. |
+| Obtido — CT31-01 | Necessidade de 10 unidades criada e consultada novamente; 10 unidades iniciais. |
+| Obtido — CT31-02 | A doou 3 unidades, em negociação; B consultou saldo de 7. |
+| Obtido — CT31-03 | B doou 4 unidades e C concluiu a doação no fluxo fictício; saldo 3 consultado por B. |
+| Obtido — CT31-04 | Tentativa de B de doar 4 com 3 disponíveis foi rejeitada; a recarga mostrou saldo 3. É a única execução compartilhada com CT30-04. |
+| Obtido — CT31-05 | Após reinício, o histórico de C mostrou A com **3 em negociação** e B com **4 concluídas**. Em outra gravação contínua, a sessão de B, autenticada antes de gravar, foi restaurada após reinício e uma nova consulta mostrou **3 disponíveis**. A tela da publicação mostra **10 originais**, não o saldo. Persistência comprovada pela interface. |
+| Situação | **CT31-01 a CT31-05 aprovados pela interface**, com as limitações registradas. |
+| Limitações | No histórico de B havia nenhuma doação em andamento, uma realizada de 4 e nenhuma cancelada ([captura das canceladas](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct31-05-historico-b-canceladas.png)). A ausência de registro adicional decorrente do excesso não foi comprovada por auditoria independente completa. Não houve consulta direta à API ou ao banco. |
+| Evidências | Vídeos e miniaturas abaixo; [matriz](./evidencias-testes/rnf11-335-android-2026-12-08/matriz-ct30-ct31.json) e [manifesto](./evidencias-testes/rnf11-335-android-2026-12-08/manifesto-evidencias.json). |
+
+#### Evidências em vídeo — CT-31
+
+| Prévia clicável | Cenário e operação demonstrada | Resultado e arquivo |
+| --- | --- | --- |
+| [![Prévia CT31-01 — Criação](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct31-01-criacao.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-01-criacao.mp4) | **CT31-01 — Criação**<br>Necessidade de 10 unidades, confirmação e reabertura. | **APROVADO; 10 unidades iniciais.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-01-criacao.mp4) · 118.322 s · 10,073,878 bytes. |
+| [![Prévia CT31-02 — Primeira doação](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct31-02-doadora-a.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-02-doadora-a.mp4) | **CT31-02 — Primeira doação**<br>Conta A inicia doação de 3 de 10 unidades. | **APROVADO; em negociação; saldo 7 consultado em vídeo de B.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-02-doadora-a.mp4) · 165.728 s · 7,714,214 bytes. |
+| [![Prévia CT31-03 — Segunda doação](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct31-03-doadora-b.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-03-doadora-b.mp4) | **CT31-03 — Segunda doação**<br>Conta B consulta 7 disponíveis e inicia doação de 4. | **APROVADO; saldo 3 verificado no vídeo de excesso.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-03-doadora-b.mp4) · 164.297 s · 8,776,572 bytes. |
+| [![Prévia CT31-03 — Etapas B](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct31-03-etapas.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-03-etapas.mp4) | **CT31-03 — Etapas B**<br>Combinação de retirada e atualização da situação. | **Fluxo fictício; confirmação final em vídeo de C.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-03-etapas.mp4) · 117.619 s · 6,571,626 bytes. |
+| [![Prévia CT31-03 — Confirmação C](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct31-confirmacao-c.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-confirmacao-c.mp4) | **CT31-03 — Confirmação C**<br>Proprietária consulta doações e confirma a de B. | **B concluída; A em negociação.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-confirmacao-c.mp4) · 165.631 s · 12,076,502 bytes. |
+| [![Prévia CT30-04 / CT31-04 — Excesso](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct30-04-ct31-04-excesso.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct30-04-ct31-04-excesso.mp4) | **CT30-04 / CT31-04 — Excesso**<br>Única tentativa de 4 com 3 disponíveis; resposta e recarga. | **APROVADO; rejeição e saldo 3 preservado na tela.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct30-04-ct31-04-excesso.mp4) · 178.549 s · 12,903,250 bytes. |
+| [![Prévia CT31-05 — Persistência](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct31-05-persistencia.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-05-persistencia.mp4) | **CT31-05 — Persistência**<br>Fechamento e reabertura; histórico da proprietária e publicação. | **APROVADO: histórico C persistiu; saldo após reinício confirmado no vídeo adicional de B.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-05-persistencia.mp4) · 160.089 s · 13,714,597 bytes. |
+| [![Prévia CT31-05 — Saldo após reinício](./evidencias-testes/rnf11-335-android-2026-12-08/miniaturas/ct31-05-saldo-apos-reinicio.png)](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-05-saldo-apos-reinicio.mp4) | **CT31-05 — Consulta após reinício**<br>Fechamento e reabertura com sessão B restaurada; consulta da publicação e histórico. | **APROVADO; 3 unidades disponíveis após reinício, B concluída com 4.**<br>[Assistir / baixar MP4](./evidencias-testes/rnf11-335-android-2026-12-08/VIDEOS-FINAIS/CT-31/ct31-05-saldo-apos-reinicio.mp4) · 177.404 s · 19,753,449 bytes. |
+
+Os arquivos são gravações originais sem edição, decodificadas integralmente pelo FFmpeg com avisos de DTS repetidos na saída null. A inspeção dos pacotes encontrou DTS crescentes em todos os vídeos e intervalos variáveis entre quadros, alguns longos; a decodificação e a inspeção por amostras não garantem reprodução perfeita nem excluem travamentos ou saltos em todos os pontos. As miniaturas foram extraídas dos próprios arquivos. A matriz e o manifesto registram os resultados, metadados e hashes.
+
 ## Conectividade e APIs externas — issue #336
 
 ### CT-32 — Conectividade e recuperação
@@ -581,14 +642,14 @@ Os vídeos foram decodificados e alguns quadros foram inspecionados, mas a repro
 
 ## Casos não cobertos
 
-Os casos abaixo ainda não têm execução registrada ou dependem de ambiente ou integração adicionais.
+Os itens abaixo identificam casos sem execução registrada e verificações complementares ou dependentes de ambiente ou integração adicionais.
 
 | Caso | Situação e motivo | Issue |
 | --- | --- | --- |
 | CT-19–20 | Não executados: execução pendente. | [#165](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/165) |
 | CT-23 | Não executado: execução pendente. | [#168](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/168) |
 | CT-28 | APROVADO funcionalmente: autorização e controles pela API e interface verificados; evidências e limitações registradas. [Detalhes](./evidencias-testes/task-333/README.md). | [#333](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/333) |
-| CT-30–31 | Não executados: dependem de publicações e doações; execução pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
+| CT-30 / CT-31 | Executados pela interface; pendem verificações complementares: auditoria independente completa dos registros da tentativa excedente e consulta direta ao banco. Rejeição, saldo e estados foram observados pela interface. | [#335](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/335) |
 | CT-32 | Reteste executado para uma nova massa: uma ocorrência após recuperação e reabertura; a execução anterior segue parcial e não há conclusão sobre duplicidade global; ver #336. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-33 | Não executado por completo: os registros usaram o simulador iOS e o emulador Android, mas faltam outros tamanhos de tela na mesma rodada. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
 | CT-34 | Não executado: a avaliação completa da navegação está pendente. | [#125](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/issues/125) |
@@ -618,6 +679,8 @@ Observações:
 - O cadastro com CPF já usado por outra conta criava a conta de autenticação antes da checagem do CPF. Esse caso foi corrigido: o documento passou a ser consultado antes da criação da conta (ver “Validação da correção #249”).
 
 ## Avaliação
+
+**Atualização da issue #335 — 08/12/2026.** CT-30 foi verificado com os limites de interface descritos acima; CT31-01 a CT31-04 foram aprovados. CT31-05 foi aprovado pela consulta da Conta B após reinício: 3 disponíveis, além dos estados das duas doações observados no histórico da proprietária. A ausência de registro adicional da tentativa excedente não foi comprovada por auditoria independente completa.
 
 Na execução da #336, a consulta do CT-32 e o fluxo de CEP do CT-37 recuperaram após falha geral de rede. O envio do CT-32 ficou parcialmente verificado: a publicação apareceu após a ação de recuperação e reabertura; o reuso do identificador é indicado pelo código, sem captura de tráfego, mas o estado anterior ao reenvio e a ausência global de duplicidade não foram comprovados nessa primeira massa. No reteste com outra massa, a consulta independente retornou zero antes da recuperação e um registro depois e após reabrir o aplicativo. No CT-37, o provedor de CEP que respondeu não foi identificado e as demais integrações não foram cobertas nesta rodada.
 

@@ -1,4 +1,3 @@
-/* global __dirname */
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -90,6 +89,7 @@ function tela(tipo = "oferta", consulta) {
   const api = carregar("app/oportunidades/[tipo]/[id].tsx", {
     react: {
       useCallback: (f) => f,
+      useMemo: (fn) => fn(),
       useRef: (valor) => (refs[indiceRef++] ||= { current: valor }),
       useState: (valor) => {
         const i = indiceEstado++;
@@ -115,6 +115,7 @@ function tela(tipo = "oferta", consulta) {
         back: () => navegacoes.push("back"),
       },
     },
+    "@/modules/instituicoes/FotoInstituicao": { FotoInstituicao: "FotoInstituicao" },
     "expo-symbols": { SymbolView: "SymbolView" },
     "react-native": {
       StyleSheet: { create: (v) => v },
@@ -131,6 +132,10 @@ function tela(tipo = "oferta", consulta) {
       ),
     },
     "react-native-safe-area-context": { SafeAreaView: "SafeAreaView" },
+    "@/components/navigation/AppHeader": {
+      AppHeader: ({ onBack, backLabel = "Voltar", backDisabled }) =>
+        jsx("Pressable", { accessibilityLabel: backLabel, onPress: onBack, disabled: backDisabled }),
+    },
     "@/components/ui/AppButton": { AppButton: "AppButton" },
     "@/modules/publicacao/components/GaleriaFotosPublicacao": {
       GaleriaFotosPublicacao: "GaleriaFotosPublicacao",
@@ -177,6 +182,7 @@ function tela(tipo = "oferta", consulta) {
     navegacoes,
     alertas,
     render,
+    fotoAutor: () => todos(render(), n => n.type === "FotoInstituicao")[0]?.props,
     focar: () => efeito(),
     trocar: (tipo, novoId = outroId) => {
       parametros = { tipo, id: novoId };
@@ -211,6 +217,7 @@ for (const tipo of ["oferta", "pedido", "campanha"]) {
     t.focar();
     await tick();
     assert.match(t.texto(), /Publicado por/);
+    assert.equal(t.fotoAutor().id, outroId, "foto deve pertencer à instituição autora, não à publicação ou à sessão");
     assert.match(t.texto(), /Horizonte Testes/);
     assert.doesNotMatch(
       t.texto(),

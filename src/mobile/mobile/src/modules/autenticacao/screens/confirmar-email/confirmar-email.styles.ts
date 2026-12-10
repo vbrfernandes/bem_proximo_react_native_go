@@ -26,16 +26,6 @@ export const styles = StyleSheet.create({
     alignSelf: 'center',
   },
 
-  logoContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  logo: {
-    width: 190,
-    height: 72,
-  },
-
   main: {
     flexGrow: 1,
     alignItems: 'center',

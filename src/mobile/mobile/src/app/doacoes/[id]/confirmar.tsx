@@ -118,7 +118,7 @@ export default function ConfirmarDoacaoScreen() {
           {doacao?.situacao === "CONCLUIDA" ? (
             <AppButton title="Avaliar doação" onPress={avaliar} />
           ) : null}
-          <AppButton title="Voltar" variant="outline" onPress={voltar} />
+
         </>
       }
     >

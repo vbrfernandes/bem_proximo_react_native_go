@@ -19,30 +19,7 @@ export const styles = StyleSheet.create({
     maxWidth: 460,
     alignSelf: "center",
   },
-  navigationHeader: {
-    height: 64,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
-  backButton: {
-    position: "absolute",
-    left: 0,
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: UI.border,
-    backgroundColor: UI.surface,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
-  },
-  logo: {
-    width: 155,
-    height: 62,
-  },
+
   screenTitle: {
     color: UI.navy,
     fontSize: 27,

@@ -1,5 +1,6 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,26 +14,24 @@ import { AppButton } from "@/components/ui/AppButton";
 import { UI } from "@/styles/tokens";
 
 import { AvisoPublicacao } from "../../components/AvisoPublicacao";
-import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
 import { CamposCampanha } from "../../components/CamposCampanha";
 import { SeletorFotosPublicacao } from "../../components/SeletorFotosPublicacao";
+import { TituloPublicacao } from "../../components/TituloPublicacao";
 
-import { validarCampanha, type RascunhoCampanha } from "../../utils/campanha";
 import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
 import { useEnvioPublicacao } from "../../hooks/useEnvioPublicacao";
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 import { irParaConfirmacao } from "../../navegacao";
+import { validarCampanha, type RascunhoCampanha } from "../../utils/campanha";
 import {
-  itensParaApi,
   itemVazio,
+  itensParaApi,
   semEspacosExtras,
   temErros,
   type Erros,
   type RascunhoItem,
 } from '../../utils/publicacao';
 import { styles } from "../formulario-publicacao.styles";
-
-
 
 /**
  * Tela 22 — Criar campanha (UI-C03 #183, integrada na INT-04 #222, RF-06).
@@ -54,29 +53,14 @@ export default function CampanhaScreen() {
   const [enderecoId, setEnderecoId] = useState<string | null>(null);
   const [errosLocais, setErrosLocais] = useState<Erros>({});
 
-  // Categoria vinda da tela 19 que não existe no catálogo é descartada.
-  useEffect(() => {
-    if (
-      dados.carregando ||
-      dados.erroCategorias ||
-      envio.formularioBloqueado
-    ) return;
+  // Normaliza somente com catálogo válido; preserva rascunhos de envios em curso.
+  if (!dados.carregando && !dados.erroCategorias && !envio.formularioBloqueado) {
     const validas = new Set(dados.categorias.map((c) => c.id));
-    setItens((atual) =>
-      atual.some((item) => item.categoriaId && !validas.has(item.categoriaId))
-        ? atual.map((item) =>
-          item.categoriaId && !validas.has(item.categoriaId)
-            ? { ...item, categoriaId: null }
-            : item,
-        )
-        : atual,
-    );
-  }, [
-    dados.carregando,
-    dados.categorias,
-    dados.erroCategorias,
-    envio.formularioBloqueado,
-  ]);
+    if (itens.some((item) => item.categoriaId && !validas.has(item.categoriaId))) {
+      setItens(itens.map((item) => item.categoriaId && !validas.has(item.categoriaId)
+        ? { ...item, categoriaId: null } : item));
+    }
+  }
 
   const alterado = useMemo(
     () =>
@@ -132,7 +116,6 @@ export default function CampanhaScreen() {
     enderecoId,
   };
 
-
   function alterar<C extends keyof RascunhoCampanha>(
     campo: C,
     valor: RascunhoCampanha[C],
@@ -167,9 +150,6 @@ export default function CampanhaScreen() {
     });
     envio.limparCampoApi(campo);
   }
-
-
-
 
   async function publicar() {
     if (envio.bloqueado) return;
@@ -227,6 +207,7 @@ export default function CampanhaScreen() {
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={pedirSaida} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -238,10 +219,9 @@ export default function CampanhaScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <CabecalhoPublicacao
+            <TituloPublicacao
               titulo="Criar campanha"
               subtitulo="Reúna doações de vários itens até uma data final."
-              onVoltar={pedirSaida}
             />
 
             {dados.carregando ? (
@@ -290,8 +270,6 @@ export default function CampanhaScreen() {
                   />
                 </View>
 
-
-
                 {mensagemErro ? (
                   <View style={styles.aviso}>
                     <AvisoPublicacao
@@ -305,8 +283,6 @@ export default function CampanhaScreen() {
                     />
                   </View>
                 ) : null}
-
-
 
                 <View style={styles.acoes}>
                   <AppButton

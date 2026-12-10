@@ -27,34 +27,8 @@ export const styles = StyleSheet.create({
     alignSelf: 'center',
   },
 
-  navigationHeader: {
-    height: 76,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 22,
-  },
-
-  backButton: {
-    position: 'absolute',
-    left: 0,
-    width: 51,
-    height: 51,
-    borderRadius: 26,
-    backgroundColor: UI.surface,
-    borderWidth: 1.5,
-    borderColor: UI.border,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
   backButtonPressed: {
     opacity: 0.7,
-  },
-
-  logo: {
-    width: 190,
-    height: 72,
   },
 
   introduction: {

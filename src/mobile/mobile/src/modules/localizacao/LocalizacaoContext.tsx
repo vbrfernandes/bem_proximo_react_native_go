@@ -127,12 +127,11 @@ function EstadoLocalizacao({
     [],
   );
 
-  const atualizar = useCallback(async () => {
-    if (!usuario || emMutacao.current) return;
+  const atualizar = useCallback((): Promise<void> => {
+    if (!usuario || emMutacao.current) return Promise.resolve();
     const versao = ++consulta.current;
-    try {
-      // Uma revogação offline permanece como veto por conta, inclusive em nova sessão.
-      const raw = await AsyncStorage.getItem(chave);
+    // Uma revogação offline permanece como veto por conta, inclusive em nova sessão.
+    return AsyncStorage.getItem(chave).then(async (raw) => {
       if (identidade.current !== usuario || versao !== consulta.current) return;
       setCarregando(true);
       const pendente: Partial<Preferencias> | null = raw
@@ -180,14 +179,14 @@ function EstadoLocalizacao({
         aplicar(p);
         setErro(null);
       }
-    } catch (e) {
+    }).catch((e: unknown) => {
       if (identidade.current !== usuario || versao !== consulta.current) return;
       aplicar(desativadas);
       setErro(e instanceof Error ? e.message : "Preferências indisponíveis.");
-    } finally {
+    }).finally(() => {
       if (identidade.current === usuario && versao === consulta.current)
         setCarregando(false);
-    }
+    });
   }, [usuario, chave, requisitar, aplicar]);
 
   const salvar = useCallback(
@@ -373,7 +372,6 @@ function EstadoLocalizacao({
     const geracoes = geracao;
     const conta = identidade;
     // A fonte de verdade é externa; esta chamada inicia a sincronização da conta.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void atualizar();
     const sub = AppState.addEventListener("change", (estado) => {
       geracao.current++;

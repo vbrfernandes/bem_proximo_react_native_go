@@ -1,5 +1,6 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,24 +14,23 @@ import { AppButton } from "@/components/ui/AppButton";
 import { UI } from "@/styles/tokens";
 
 import { AvisoPublicacao } from "../../components/AvisoPublicacao";
-import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
+import { CamposOferta } from '../../components/CamposOferta';
+import { SeletorFotosPublicacao } from '../../components/SeletorFotosPublicacao';
+import { TituloPublicacao } from "../../components/TituloPublicacao";
 import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
 import { useEnvioPublicacao } from "../../hooks/useEnvioPublicacao";
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 import { irParaConfirmacao } from "../../navegacao";
+import { validarOferta } from "../../utils/oferta";
 import {
-  itensParaApi,
   itemVazio,
-  LIMITES,
+  itensParaApi,
   semEspacosExtras,
   temErros,
   type Erros,
-  type RascunhoItem,
+  type RascunhoItem
 } from "../../utils/publicacao";
 import { styles } from "../formulario-publicacao.styles";
-import { validarOferta } from "../../utils/oferta";
-import { CamposOferta } from '../../components/CamposOferta';
-import { SeletorFotosPublicacao } from '../../components/SeletorFotosPublicacao';
 
 /**
  * Tela 21 — Quero doar (UI-C02 #182, integrada na INT-04 #222, RF-05).
@@ -49,20 +49,14 @@ export default function OfertaScreen() {
   const [enderecoId, setEnderecoId] = useState<string | null>(null);
   const [errosLocais, setErrosLocais] = useState<Erros>({});
 
-  // Categoria vinda da tela 19 que não existe no catálogo é descartada.
-  useEffect(() => {
-    if (dados.carregando) return;
+  // Normaliza somente com catálogo válido; preserva rascunhos de envios em curso.
+  if (!dados.carregando && !dados.erroCategorias && !envio.formularioBloqueado) {
     const validas = new Set(dados.categorias.map((c) => c.id));
-    setItens((atual) =>
-      atual.some((item) => item.categoriaId && !validas.has(item.categoriaId))
-        ? atual.map((item) =>
-          item.categoriaId && !validas.has(item.categoriaId)
-            ? { ...item, categoriaId: null }
-            : item,
-        )
-        : atual,
-    );
-  }, [dados.carregando, dados.categorias]);
+    if (itens.some((item) => item.categoriaId && !validas.has(item.categoriaId))) {
+      setItens(itens.map((item) => item.categoriaId && !validas.has(item.categoriaId)
+        ? { ...item, categoriaId: null } : item));
+    }
+  }
 
   const alterado = useMemo(
     () =>
@@ -143,6 +137,7 @@ export default function OfertaScreen() {
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={pedirSaida} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -154,10 +149,9 @@ export default function OfertaScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <CabecalhoPublicacao
+            <TituloPublicacao
               titulo="Quero doar"
               subtitulo="Informe o que você pode doar e, se quiser, onde a pessoa pode retirar."
-              onVoltar={pedirSaida}
             />
 
             {dados.carregando ? (
@@ -180,7 +174,6 @@ export default function OfertaScreen() {
               </View>
             ) : (
               <>
-
 
                 <View
                   style={styles.campos}
@@ -213,7 +206,6 @@ export default function OfertaScreen() {
                   />
                 </View>
 
-
                 {mensagemErro ? (
                   <View style={styles.aviso}>
                     <AvisoPublicacao
@@ -227,7 +219,6 @@ export default function OfertaScreen() {
                     />
                   </View>
                 ) : null}
-
 
                 <View style={styles.acoes}>
                   <AppButton

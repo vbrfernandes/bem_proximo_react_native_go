@@ -1,3 +1,4 @@
+import { FotoInstituicao } from "@/modules/instituicoes/FotoInstituicao";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -142,7 +143,9 @@ export default function PublicacaoCard({
           ]}
         >
 
-          {capa && publicacao.tipo !== "instituicao" ? (
+          {publicacao.tipo === "instituicao" ? (
+            <FotoInstituicao id={publicacao.id} style={styles.compactIconBox} />
+          ) : capa ? (
             <FotoPublicacaoImagem
               publicacaoId={publicacao.id}
               fotoId={capa.id}
@@ -230,7 +233,9 @@ export default function PublicacaoCard({
   return (
     <Pressable style={styles.card} onPress={onPress}>
 
-      {publicacao.tipo !== "instituicao" && (
+      {publicacao.tipo === "instituicao" ? (
+        <FotoInstituicao id={publicacao.id} style={styles.capa} />
+      ) : (
         <FotoPublicacaoImagem
           publicacaoId={publicacao.id}
           fotoId={capa?.id}

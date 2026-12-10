@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
@@ -37,7 +37,9 @@ function FormularioDenuncia() {
   const { enviado } = envio;
   const publicacaoValida = (tipo === 'pedido' || tipo === 'oferta' || tipo === 'campanha') && uuidValido(id);
   const doacao = tipo === 'doacao';
+  const requisicao = useMemo(() => ({ tipo, id, conversaId, tentativa }), [tipo, id, conversaId, tentativa]);
   useFocusEffect(useCallback(() => {
+    const { tipo, id, conversaId } = requisicao;
     const controller = new AbortController();
     setAlvo(null); setCarregando(true); setErro('');
     async function carregar() {
@@ -62,8 +64,7 @@ function FormularioDenuncia() {
       .finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
     // A tentativa explícita repete a mesma consulta após uma falha de rede.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tipo, id, conversaId, tentativa]));
+  }, [requisicao]));
   const contextoPublico = alvo?.local ?? '';
   function voltar() {
     if (router.canGoBack()) router.back();
@@ -95,7 +96,7 @@ function FormularioDenuncia() {
       rodape={
         <>
           {podeDenunciar ? <AppButton title={envio.enviando ? "Enviando…" : "Enviar denúncia"} variant="danger" onPress={enviar} disabled={envio.enviando} /> : null}
-          <AppButton title={podeDenunciar ? 'Cancelar' : 'Voltar'} variant="outline" onPress={voltar} />
+          {podeDenunciar ? <AppButton title="Cancelar" variant="outline" onPress={voltar} /> : null}
         </>
       }
     >

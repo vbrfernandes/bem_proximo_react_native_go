@@ -959,6 +959,8 @@ Verificações técnicas: `go test ./...` em `src/backend` e `npx tsc --noEmit` 
 
 Resposta: `id`, `nome` (nome fantasia), `descricao` (string vazia), `tipo`, `localidade` (somente bairro/cidade/UF), `publicacoes` (até 30 itens de publicações **ATIVAS** do perfil) e `avaliacoes` (até 30 avaliações institucionais recentes de autores ativos, sem `doacao_id`), `media_avaliacoes` e `total_avaliacoes` (agregados globais). Listas vazias retornam `[]`, média vazia retorna `null` e total vazio retorna `0`.
 
+`foto_perfil` contém a versão opcional da imagem institucional; o conteúdo é consultado pela rota da seção 14.
+
 Campos de publicações: `id`, `tipo`, `titulo`. Campos de avaliação: `id`, `nota`, `comentario`, `feedback`, `criada_em`. Não expor identidade de quem avaliou. Não devolver CPF, CNPJ, e-mail, telefone, nome de responsável, CEP, logradouro ou número.
 
 Códigos: **200** perfil ativo, **401** sem sessão, **422** UUID inválido, **404** inexistente/inativo, **500** erro de banco. Dados e avaliações são lidos diretamente do PostgreSQL, nunca simulados.
@@ -1038,6 +1040,8 @@ Todas as rotas exigem Bearer válido e conta ATIVA. Autor e papéis são extraí
 - `PUT /doacoes/{id}`: representação mutável completa `{ "status": "AGUARDANDO_ENTREGA", "status_esperado": "EM_NEGOCIACAO", "versao_esperada": 1, "forma_entrega": "Retirada combinada", "data_combinada": "2026-11-30", "observacao": "Texto opcional" }`. Retorna 200 com a operação persistida. A versão impede sobrescrever uma combinação alterada por outro participante, inclusive sem mudança de status.
 
 A representação de doação contém `id`, `versao`, `publicacao_id`, `conversa_id`, `doador_id`, `donatario_id`, `status`, `titulo`, `descricao`, `tipo` (`pedido`, `oferta`, `campanha`), `local` (bairro/cidade), `forma_entrega`, `data_combinada`, `observacao`, `iniciada_em`, `concluida_em`, `itens` (quantidades efetivamente reservadas/doadas) e `participantes` (`id`, `nome`, `papel`). Sem combinação, forma/data são strings vazias; sem conclusão, `concluida_em` é null. Nenhum documento, telefone ou endereço completo é exposto.
+
+`foto_capa_id` identifica a primeira foto atual da publicação vinculada (ordem e UUID), ou `null`. O conteúdo usa a rota autenticada de fotos de publicações, preservando suas regras de visibilidade. Não há cópia histórica da imagem.
 
 ### Matriz de transições
 
@@ -1163,3 +1167,26 @@ Formulários preservam navegação, Pular e retorno. Envio é protegido contra t
 Migration versionada `20261128220855_integrar_denuncias_avaliacoes.sql`. Não remove duplicatas históricas: caso existam, a criação de índices únicos falha e exige conciliação explícita antes da aplicação. Não aplicar migrations ou fixtures no Supabase compartilhado durante os testes.
 
 A entrega da #226 é a implementação dos três recortes, contratos e verificações técnicas relevantes. CT-25, roteiro institucional e homologação Android/iOS ficam na issue de CT e não são requisitos para concluir esta implementação, conforme alinhamento de 28/11/2026. Não interpretar implementação concluída como implantação ou homologação executada.
+
+## 14. Fotos de perfil e instituição — RF-03 (#343)
+
+### 14.1 Rotas autenticadas
+
+| Método | Rota | Entrada | Sucesso |
+| --- | --- | --- | --- |
+| GET | `/usuarios/me/foto` | Bearer da sessão | 200 com imagem JPEG/PNG |
+| PUT | `/usuarios/me/foto` | Bearer e multipart com um arquivo `foto` | 200 com `{ "foto_perfil": "<versão>" }` |
+| DELETE | `/usuarios/me/foto` | Bearer da sessão | 204, inclusive se já removida |
+| GET | `/instituicoes/{id}/foto` | Bearer e UUID da instituição | 200 com imagem JPEG/PNG |
+
+`GET /usuarios/me` retorna `foto_perfil` como versão da imagem ou `null`. Somente o titular ativo pode alterar a foto. A leitura de foto pessoal é restrita ao titular; a institucional é permitida a usuários autenticados enquanto a instituição estiver ativa. Respostas de imagem usam `Cache-Control: private, no-store`.
+
+### 14.2 Validação e persistência
+
+JPEG/PNG de até 5 MiB, 4096 pixels por lado e 12.582.912 pixels no total. O servidor valida o conteúdo e remove metadados. O mobile permite recorte quadrado e confirmação antes do envio; HEIC exige conversão para JPEG.
+
+Migration `20261206234847_foto_perfil.sql`: referência em `perfil_foto`, bucket privado `fotos-perfil` e fila `perfil_foto_limpeza`. O backend usa `SUPABASE_SECRET_KEY`; a chave não deve ser enviada ao mobile. Falhas preservam a foto anterior; substituição, remoção e exclusão de conta enfileiram a limpeza dos arquivos.
+
+### 14.3 Erros
+
+Envelope padrão: **400** multipart inválido; **401** sessão inválida; **403** conta inativa; **404** perfil/foto indisponível; **413** tamanho excedido; **415** formato incompatível; **422** imagem ou parâmetros inválidos; **503** armazenamento ou persistência indisponíveis. Após resposta incerta, o cliente reconsulta o perfil.

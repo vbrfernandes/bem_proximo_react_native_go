@@ -1,16 +1,16 @@
-import { useState } from "react";
+import { AppHeader } from '@/components/navigation/AppHeader';
+import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
 import { router } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
-import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
+import { useState } from "react";
 import {
   Alert,
-  Image,
   Linking,
   Pressable,
   ScrollView,
   Switch,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -128,31 +128,12 @@ export default function PrivacidadeLocalizacaoScreen() {
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={voltar} backLabel="Voltar ao perfil" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          <View style={styles.navigationHeader}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Voltar ao perfil"
-              onPress={voltar}
-              hitSlop={8}
-              style={({ pressed }) => [
-                styles.backButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <SymbolView name={ICONES.voltar} size={24} tintColor={UI.navy} />
-            </Pressable>
-            <Image
-              source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityLabel="Bem Próximo"
-            />
-          </View>
 
           <Text style={styles.screenTitle} accessibilityRole="header">
             Privacidade e{"\n"}localização

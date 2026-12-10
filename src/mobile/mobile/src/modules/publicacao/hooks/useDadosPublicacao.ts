@@ -28,25 +28,29 @@ export function useDadosPublicacao() {
     erroEnderecos: null,
   });
 
-  const carregar = useCallback(async () => {
-    setEstado((atual) => ({ ...atual, carregando: true, erroCategorias: null, erroEnderecos: null }));
-    const [categorias, enderecos] = await Promise.allSettled([listarCategorias(), listarEnderecos()]);
-    setEstado({
-      categorias: categorias.status === 'fulfilled' ? categorias.value : [],
-      enderecos: enderecos.status === 'fulfilled' ? enderecos.value : [],
-      carregando: false,
-      erroCategorias:
-        categorias.status === 'rejected' ? mensagem(categorias.reason, 'Não foi possível carregar as categorias.') : null,
-      erroEnderecos:
-        enderecos.status === 'rejected' ? mensagem(enderecos.reason, 'Não foi possível carregar seus endereços.') : null,
-    });
-  }, []);
-
+  const [tentativa, setTentativa] = useState(0);
   useEffect(() => {
-    void carregar();
-  }, [carregar]);
+    let ativo = true;
+    void Promise.allSettled([listarCategorias(), listarEnderecos()]).then(([categorias, enderecos]) => {
+      if (!ativo) return;
+      setEstado({
+        categorias: categorias.status === 'fulfilled' ? categorias.value : [],
+        enderecos: enderecos.status === 'fulfilled' ? enderecos.value : [],
+        carregando: false,
+        erroCategorias: categorias.status === 'rejected'
+          ? mensagem(categorias.reason, 'Não foi possível carregar as categorias.') : null,
+        erroEnderecos: enderecos.status === 'rejected'
+          ? mensagem(enderecos.reason, 'Não foi possível carregar seus endereços.') : null,
+      });
+    });
+    return () => { ativo = false; };
+  }, [tentativa]);
 
-  return { ...estado, recarregar: carregar };
+  const recarregar = useCallback(() => {
+    setEstado((atual) => ({ ...atual, carregando: true, erroCategorias: null, erroEnderecos: null }));
+    setTentativa((atual) => atual + 1);
+  }, []);
+  return { ...estado, recarregar };
 }
 
 function mensagem(erro: unknown, padrao: string): string {

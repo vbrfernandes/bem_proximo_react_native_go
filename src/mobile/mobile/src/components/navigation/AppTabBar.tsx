@@ -1,6 +1,6 @@
 import { BottomTabBar, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { SymbolView } from 'expo-symbols';
-import { StyleSheet, useWindowDimensions, type ColorValue } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, type ColorValue } from 'react-native';
 
 import { UI } from '@/styles/tokens';
 import { navigationMetrics as metrics } from '@/styles/navigation';
@@ -33,6 +33,10 @@ export function AppTabBar(props: BottomTabBarProps) {
         tabBarLabelStyle: styles.label,
         ...(tab ? {
           title: tab.title,
+          tabBarAccessibilityLabel: tab.title,
+          tabBarLabel: ({ color }: { color: ColorValue }) => (
+            <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.label, { color }]}>{tab.title}</Text>
+          ),
           tabBarIcon: ({ color }: { color: ColorValue }) => (
             <SymbolView name={tab.icon} tintColor={color} size={metrics.tabIconSize} />
           ),
@@ -55,5 +59,5 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   item: { flex: 1, minWidth: 0, paddingHorizontal: 0 },
-  label: { fontSize: 11, fontWeight: '700', textAlign: 'center', marginHorizontal: 0 },
+  label: { fontSize: 11, fontWeight: '700', textAlign: 'center', alignSelf: 'stretch', flexShrink: 1 },
 });

@@ -32,26 +32,26 @@ type Item struct {
 }
 
 type Oportunidade struct {
-	Latitude        *float64                     `json:"latitude,omitempty"`
-	Longitude       *float64                     `json:"longitude,omitempty"`
-	DistanciaMetros *float64                     `json:"distancia_metros,omitempty"`
-	ID              string                       `json:"id"`
-	Tipo            string                       `json:"tipo"`
-	Titulo          string                       `json:"titulo"`
-	Descricao       string                       `json:"descricao"`
-	Categoria       string                       `json:"categoria"`
-	Local           string                       `json:"local"`
-	Status          string                       `json:"status"`
-	Quantidade      int                          `json:"quantidade"`
-	Prioridade      *string                      `json:"prioridade,omitempty"`
-	InstituicaoID   *string                      `json:"instituicao_id,omitempty"`
-	CriadoEm        time.Time                    `json:"criado_em"`
-	Itens           []Item                       `json:"itens"`
-	Fotos           []publicacoes.FotoPublicacao `json:"fotos"`
-	AutorPublico    string                       `json:"autor_publico,omitempty"`
-	Campanha        *DadosCampanha               `json:"campanha,omitempty"`
+	Latitude           *float64                     `json:"latitude,omitempty"`
+	Longitude          *float64                     `json:"longitude,omitempty"`
+	DistanciaMetros    *float64                     `json:"distancia_metros,omitempty"`
+	ID                 string                       `json:"id"`
+	Tipo               string                       `json:"tipo"`
+	Titulo             string                       `json:"titulo"`
+	Descricao          string                       `json:"descricao"`
+	Categoria          string                       `json:"categoria"`
+	Local              string                       `json:"local"`
+	Status             string                       `json:"status"`
+	Quantidade         int                          `json:"quantidade"`
+	Prioridade         *string                      `json:"prioridade,omitempty"`
+	InstituicaoID      *string                      `json:"instituicao_id,omitempty"`
+	CriadoEm           time.Time                    `json:"criado_em"`
+	Itens              []Item                       `json:"itens"`
+	DoacoesEmAndamento bool                         `json:"doacoes_em_andamento"`
+	Fotos              []publicacoes.FotoPublicacao `json:"fotos"`
+	AutorPublico       string                       `json:"autor_publico,omitempty"`
+	Campanha           *DadosCampanha               `json:"campanha,omitempty"`
 }
-
 type DadosCampanha struct {
 	Inicio       string `json:"inicio"`
 	Fim          string `json:"fim"`
@@ -144,22 +144,34 @@ WITH pontos AS (
     JOIN public.item it ON it.id = ip.item_id
     JOIN public.categoria cat ON cat.id = it.categoria_id
     WHERE ip.publicacao_id=p.id
-), '[]'::jsonb) AS itens, ponto.latitude, ponto.longitude,
-COALESCE((
+  ), '[]'::jsonb) AS itens,
+  EXISTS (
+   SELECT 1
+   FROM public.doacao d
+   WHERE d.publicacao_id = p.id
+    AND d.status IN (
+     'EM_NEGOCIACAO',
+     'AGUARDANDO_ENTREGA',
+     'AGUARDANDO_CONFIRMACAO'
+    )
+  ) AS doacoes_em_andamento,
+  ponto.latitude,
+  ponto.longitude,
+  COALESCE((
     SELECT jsonb_agg(
-        jsonb_build_object(
-            'id', f.id::text,
-            'publicacao_id', f.publicacao_id::text,
-            'tipo_mime', f.tipo_mime,
-            'tamanho_bytes', f.tamanho_bytes,
-            'ordem', f.ordem,
-            'criado_em', f.criado_em
-        ) ORDER BY f.ordem
+      jsonb_build_object(
+        'id', f.id::text,
+        'publicacao_id', f.publicacao_id::text,
+        'tipo_mime', f.tipo_mime,
+        'tamanho_bytes', f.tamanho_bytes,
+        'ordem', f.ordem,
+        'criado_em', f.criado_em
+      ) ORDER BY f.ordem
     )
     FROM public.publicacao_foto f
     WHERE f.publicacao_id = p.id
-), '[]'::jsonb) AS fotos
-FROM public.publicacao p
+  ), '[]'::jsonb) AS fotos
+ FROM public.publicacao p
  JOIN public.usuario u ON u.id=p.usuario_id AND u.status='ATIVA'
  LEFT JOIN public.endereco e ON e.id=p.endereco_id AND e.usuario_id=p.usuario_id
  LEFT JOIN pontos ponto ON ponto.id=e.id
@@ -178,9 +190,12 @@ FROM public.publicacao p
   i.tipo_instituicao::text,
   COALESCE(TRIM(CONCAT_WS(', ', NULLIF(e.bairro,''), NULLIF(e.cidade,''), NULLIF(e.estado,''))), '')::text,
   'ATIVA'::text, 0::int, NULL::text, i.usuario_cnpj_id::text, u.criado_em,
-  '[]'::jsonb, ponto.latitude, ponto.longitude,
-'[]'::jsonb AS fotos
-FROM public.instituicao i
+  '[]'::jsonb,
+  false::boolean,
+  ponto.latitude,
+  ponto.longitude,
+  '[]'::jsonb AS fotos
+ FROM public.instituicao i
  JOIN public.usuario u ON u.id=i.usuario_cnpj_id AND u.status='ATIVA'
  JOIN public.usuario_cnpj cj ON cj.usuario_id=i.usuario_cnpj_id
  LEFT JOIN LATERAL (
@@ -191,11 +206,9 @@ FROM public.instituicao i
  LEFT JOIN pontos ponto ON ponto.id=e.id
 )
 `
-
-const campos = "id,tipo,titulo,descricao,categoria,local,status,quantidade,prioridade,instituicao_id,criado_em,itens,latitude,longitude,fotos"
+const campos = "id,tipo,titulo,descricao,categoria,local,status,quantidade,prioridade,instituicao_id,criado_em,itens,doacoes_em_andamento,latitude,longitude,fotos"
 
 func lerOportunidade(rows pgx.Rows) (Oportunidade, error) { return lerComDistancia(rows, false) }
-
 func lerComDistancia(
 	rows pgx.Rows,
 	distancia bool,
@@ -217,20 +230,17 @@ func lerComDistancia(
 		&o.InstituicaoID,
 		&o.CriadoEm,
 		&raw,
+		&o.DoacoesEmAndamento,
 		&o.Latitude,
 		&o.Longitude,
 		&rawFotos,
 	}
 
 	if distancia {
-		destinos = append(
-			destinos,
-			&o.DistanciaMetros,
-		)
+		destinos = append(destinos, &o.DistanciaMetros)
 	}
 
 	err := rows.Scan(destinos...)
-
 	if err != nil {
 		return o, err
 	}
@@ -243,10 +253,7 @@ func lerComDistancia(
 		o.Itens = []Item{}
 	}
 
-	if err = json.Unmarshal(
-		rawFotos,
-		&o.Fotos,
-	); err != nil {
+	if err = json.Unmarshal(rawFotos, &o.Fotos); err != nil {
 		return o, err
 	}
 
@@ -256,7 +263,6 @@ func lerComDistancia(
 
 	return o, nil
 }
-
 func (r *Repositorio) Listar(ctx context.Context, f Filtros) (Pagina, error) {
 	if f.Latitude != nil {
 		var permitido bool
@@ -267,6 +273,7 @@ func (r *Repositorio) Listar(ctx context.Context, f Filtros) (Pagina, error) {
 			return Pagina{}, ErrSemConsentimento
 		}
 	}
+
 	order := "criado_em DESC,id DESC,tipo ASC"
 	if f.Ordem == "titulo" {
 		order = "titulo ASC,id ASC,tipo ASC"
@@ -277,6 +284,7 @@ func (r *Repositorio) Listar(ctx context.Context, f Filtros) (Pagina, error) {
 	if f.Ordem == "proximidade" {
 		order = "distancia_metros ASC NULLS LAST,id ASC,tipo ASC"
 	}
+
 	query := consultaBase + `, medidas AS (SELECT *,
  CASE WHEN $8::double precision IS NOT NULL AND latitude IS NOT NULL AND longitude IS NOT NULL THEN
  extensions.ST_Distance(extensions.ST_SetSRID(extensions.ST_MakePoint(longitude,latitude),4326)::extensions.geography,

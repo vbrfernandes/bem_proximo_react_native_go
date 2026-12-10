@@ -1,0 +1,113 @@
+{
+  "NECESSIDADE": {
+    "id": "e0477f3e-8dae-46d0-a999-fee773924ec8",
+    "tipo": "NECESSIDADE",
+    "titulo": "CT28 - Necessidade de teste",
+    "descricao": "Publicacao ficticia para teste de autorizacao RNF09 issue 333.",
+    "status": "ATIVA",
+    "atualizado_em": "2026-12-07T18:18:40.44056Z",
+    "motivo_cancelamento": null,
+    "doacoes_vinculadas": false,
+    "doacoes_em_andamento": false,
+    "historico": [
+      {
+        "id": "50",
+        "tipo": "CRIACAO",
+        "status_anterior": null,
+        "status_novo": "ATIVA",
+        "situacao_anterior": null,
+        "situacao_nova": "ATIVA",
+        "registrado_em": "2026-12-07T18:18:40.44056Z",
+        "motivo": null
+      }
+    ],
+    "historico_parcial": false,
+    "recorrente": false,
+    "itens": [
+      {
+        "id": "7998482f-176c-4864-9d4e-0c85caa67f07",
+        "item_id": "1751e0e9-3943-48c4-843c-1eca15f3dabf",
+        "categoria_id": "c0a7e0a1-0000-4000-8000-000000000001",
+        "categoria": "Alimentos",
+        "nome": "Arroz",
+        "quantidade": 10,
+        "unidade": "kg",
+        "prioridade": "MEDIA"
+      }
+    ]
+  },
+  "OFERTA": {
+    "id": "108ffe87-94cc-4345-9b1a-982c379405ae",
+    "tipo": "OFERTA",
+    "titulo": "CT28 - Oferta de teste",
+    "descricao": "Publicacao ficticia para teste de autorizacao RNF09 issue 333.",
+    "status": "ATIVA",
+    "atualizado_em": "2026-12-07T18:21:21.99243Z",
+    "motivo_cancelamento": null,
+    "doacoes_vinculadas": false,
+    "doacoes_em_andamento": false,
+    "historico": [
+      {
+        "id": "51",
+        "tipo": "CRIACAO",
+        "status_anterior": null,
+        "status_novo": "ATIVA",
+        "situacao_anterior": null,
+        "situacao_nova": "ATIVA",
+        "registrado_em": "2026-12-07T18:21:21.99243Z",
+        "motivo": null
+      }
+    ],
+    "historico_parcial": false,
+    "itens": [
+      {
+        "id": "a16b03e9-908c-49d8-a2b7-045ef709935b",
+        "item_id": "c2808c9a-aaeb-4424-9141-e9c7bde16195",
+        "categoria_id": "c0a7e0a1-0000-4000-8000-000000000002",
+        "categoria": "Roupas",
+        "nome": "Camiseta",
+        "quantidade": 5,
+        "unidade": "un.",
+        "condicao": "NOVO"
+      }
+    ]
+  },
+  "CAMPANHA": {
+    "id": "4d6a6097-9966-4384-82c5-062f42d4555f",
+    "tipo": "CAMPANHA",
+    "titulo": "CT28 - Campanha de teste",
+    "descricao": "Campanha ficticia para teste de autorizacao RNF09 issue 333.",
+    "status": "ATIVA",
+    "atualizado_em": "2026-12-07T18:24:10.589367Z",
+    "motivo_cancelamento": null,
+    "doacoes_vinculadas": false,
+    "doacoes_em_andamento": false,
+    "historico": [
+      {
+        "id": "52",
+        "tipo": "CRIACAO",
+        "status_anterior": null,
+        "status_novo": "ATIVA",
+        "situacao_anterior": null,
+        "situacao_nova": "ATIVA",
+        "registrado_em": "2026-12-07T18:24:10.589367Z",
+        "motivo": null
+      }
+    ],
+    "historico_parcial": false,
+    "inicio": "2026-12-07",
+    "fim": "2027-01-06",
+    "forma_entrega": "Entrega combinada com o responsável",
+    "itens": [
+      {
+        "id": "c6a6a570-4375-4924-a40a-bf3421259062",
+        "item_id": "887d0a93-0814-472a-93db-6d98aa692ae0",
+        "categoria_id": "c0a7e0a1-0000-4000-8000-000000000003",
+        "categoria": "Higiene",
+        "nome": "Sabonete",
+        "quantidade": 20,
+        "unidade": "un."
+      }
+    ]
+  }
+}

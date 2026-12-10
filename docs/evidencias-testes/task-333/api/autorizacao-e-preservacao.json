@@ -1,0 +1,166 @@
+[
+  {
+    "tipo": "NECESSIDADE",
+    "operacao": "detalhe alheio",
+    "http": 404,
+    "codigo": "PUBLICATION_NOT_FOUND"
+  },
+  {
+    "cenario": "CT28-01",
+    "tipo": "NECESSIDADE",
+    "operacao": "editar",
+    "http": 404,
+    "codigo": "PUBLICATION_NOT_FOUND",
+    "reconsulta_proprietario_http": 200,
+    "campos_preservados": {
+      "id": true,
+      "tipo": true,
+      "titulo": true,
+      "descricao": true,
+      "status": true,
+      "atualizado_em": true,
+      "motivo_cancelamento": true,
+      "doacoes_vinculadas": true,
+      "doacoes_em_andamento": true,
+      "historico": true,
+      "historico_parcial": true,
+      "recorrente": true,
+      "itens": true
+    },
+    "situacao": "APROVADO"
+  },
+  {
+    "cenario": "CT28-02",
+    "tipo": "NECESSIDADE",
+    "operacao": "cancelar",
+    "http": 404,
+    "codigo": "PUBLICATION_NOT_FOUND",
+    "reconsulta_proprietario_http": 200,
+    "campos_preservados": {
+      "id": true,
+      "tipo": true,
+      "titulo": true,
+      "descricao": true,
+      "status": true,
+      "atualizado_em": true,
+      "motivo_cancelamento": true,
+      "doacoes_vinculadas": true,
+      "doacoes_em_andamento": true,
+      "historico": true,
+      "historico_parcial": true,
+      "recorrente": true,
+      "itens": true
+    },
+    "situacao": "APROVADO"
+  },
+  {
+    "tipo": "OFERTA",
+    "operacao": "detalhe alheio",
+    "http": 404,
+    "codigo": "PUBLICATION_NOT_FOUND"
+  },
+  {
+    "cenario": "CT28-03",
+    "tipo": "OFERTA",
+    "operacao": "editar",
+    "http": 404,
+    "codigo": "PUBLICATION_NOT_FOUND",
+    "reconsulta_proprietario_http": 200,
+    "campos_preservados": {
+      "id": true,
+      "tipo": true,
+      "titulo": true,
+      "descricao": true,
+      "status": true,
+      "atualizado_em": true,
+      "motivo_cancelamento": true,
+      "doacoes_vinculadas": true,
+      "doacoes_em_andamento": true,
+      "historico": true,
+      "historico_parcial": true,
+      "itens": true
+    },
+    "situacao": "APROVADO"
+  },
+  {
+    "cenario": "CT28-04",
+    "tipo": "OFERTA",
+    "operacao": "cancelar",
+    "http": 404,
+    "codigo": "PUBLICATION_NOT_FOUND",
+    "reconsulta_proprietario_http": 200,
+    "campos_preservados": {
+      "id": true,
+      "tipo": true,
+      "titulo": true,
+      "descricao": true,
+      "status": true,
+      "atualizado_em": true,
+      "motivo_cancelamento": true,
+      "doacoes_vinculadas": true,
+      "doacoes_em_andamento": true,
+      "historico": true,
+      "historico_parcial": true,
+      "itens": true
+    },
+    "situacao": "APROVADO"
+  },
+  {
+    "tipo": "CAMPANHA",
+    "operacao": "detalhe alheio",
+    "http": 404,
+    "codigo": "PUBLICATION_NOT_FOUND"
+  },
+  {
+    "cenario": "CT28-05",
+    "tipo": "CAMPANHA",
+    "operacao": "editar",
+    "http": 404,
+    "codigo": "PUBLICATION_NOT_FOUND",
+    "reconsulta_proprietario_http": 200,
+    "campos_preservados": {
+      "id": true,
+      "tipo": true,
+      "titulo": true,
+      "descricao": true,
+      "status": true,
+      "atualizado_em": true,
+      "motivo_cancelamento": true,
+      "doacoes_vinculadas": true,
+      "doacoes_em_andamento": true,
+      "historico": true,
+      "historico_parcial": true,
+      "inicio": true,
+      "fim": true,
+      "forma_entrega": true,
+      "itens": true
+    },
+    "situacao": "APROVADO"
+  },
+  {
+    "cenario": "CT28-06",
+    "tipo": "CAMPANHA",
+    "operacao": "cancelar",
+    "http": 404,
+    "codigo": "PUBLICATION_NOT_FOUND",
+    "reconsulta_proprietario_http": 200,
+    "campos_preservados": {
+      "id": true,
+      "tipo": true,
+      "titulo": true,
+      "descricao": true,
+      "status": true,
+      "atualizado_em": true,
+      "motivo_cancelamento": true,
+      "doacoes_vinculadas": true,
+      "doacoes_em_andamento": true,
+      "historico": true,
+      "historico_parcial": true,
+      "inicio": true,
+      "fim": true,
+      "forma_entrega": true,
+      "itens": true
+    },
+    "situacao": "APROVADO"
+  }
+]

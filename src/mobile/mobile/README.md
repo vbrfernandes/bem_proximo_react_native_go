@@ -180,52 +180,11 @@ O APK homologado foi compilado antes das atualizações de dependências da PR #
 
 Os assets Android usam o símbolo (mãos e coração) da logo oficial. O esquema de URL configurado é `bemproximo`; a confirmação e recuperação de conta utilizam código por e-mail. Verifique eventuais redirecionamentos externos antes de alterar esse esquema. A identidade nativa iOS, o AAB e a publicação na Play Store não fazem parte desta entrega Android.
 
-### Manutenção (somente quando necessário)
+### Manutenção
 
-Para conferir o projeto ou diagnosticar permissões, execute na pasta do aplicativo:
+O ambiente de build remoto e a infraestrutura de produção já estão configurados. Se houver problemas de acesso, assinatura ou configuração, solicite suporte à equipe mantenedora. As variáveis de desenvolvimento estão descritas no [arquivo de exemplo](.env.example); os valores privados e as credenciais não devem ser publicados.
 
-```bash
-npx eas-cli@latest whoami
-npx eas-cli@latest project:info
-```
-
-O projeto oficial é `@bem-proximo/bem-proximo` (ID `69980724-1c08-43cf-bb6e-0b6d5dd83fbc`). Não altere `owner`, `slug` ou `projectId`. O identificador definitivo é `br.com.bemproximo.app`. Preserve a keystore e incremente `android.versionCode` em novos lançamentos. Não versione credenciais.
-
-A API compartilhada está em `https://pmv-ads-2026-2-e3-proj-mov-t4-bemproximo.onrender.com`. Em caso de falha, consulte [o health check](https://pmv-ads-2026-2-e3-proj-mov-t4-bemproximo.onrender.com/health). Não use localhost no APK de distribuição.
-
-Antes de distribuir mudanças no código, valide a revisão com:
-
-```bash
-npm run lint
-npx tsc --noEmit
-npx expo-doctor
-npm run test:cadastro
-npm run test:foto-perfil
-npm audit --omit=dev
-```
-
-Analise erros e alertas; não use `npm audit fix --force` nem altere o SDK indiscriminadamente. Registre os resultados e homologue novos artefatos. Para reproduzir o código do APK original, use o commit de origem indicado acima em vez da revisão atual.
-
-### Manutenção: variáveis do ambiente Preview
-
-Esta seção é somente referência para mantenedores, caso seja necessário restaurar ou alterar a configuração. As variáveis públicas são incorporadas ao aplicativo no momento da compilação. No [painel de variáveis de ambiente do Expo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo/environment-variables), selecione Preview. Se os valores já estiverem cadastrados para **Preview**, apenas confira-os. Caso estejam ausentes, um membro autorizado deve adicioná-los com visibilidade **Plain text**:
-
-| Variável | Valor |
-| --- | --- |
-| `EXPO_PUBLIC_API_URL` | `https://pmv-ads-2026-2-e3-proj-mov-t4-bemproximo.onrender.com` (sem `/health`) |
-| `EXPO_PUBLIC_SUPABASE_URL` | `https://gfysqhlxzamqmylhohgj.supabase.co` |
-| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave publicável do projeto Supabase, obtida em **Settings → API Keys** ou com a equipe |
-| `EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED` | `false`, enquanto a exclusão de conta não estiver habilitada e homologada no backend |
-
-Confira os nomes e valores do ambiente:
-
-```bash
-npx eas-cli@latest env:list --environment preview
-```
-
-O perfil `preview` usa o ambiente `preview`, mesmo quando a API está hospedada em produção. Configurar as variáveis somente em Production não atende ao build APK. Para um eventual AAB, configure também o ambiente `production`. Consulte [`.env.example`](.env.example) para desenvolvimento local; não é necessário criar um arquivo `.env.local` para compilar na nuvem se as variáveis já estiverem no EAS.
-
-Nunca inclua `DATABASE_URL`, `SUPABASE_SECRET_KEY`, `GEOAPIFY_API_KEY`, senhas, tokens ou outras credenciais privadas no aplicativo. Variáveis `EXPO_PUBLIC_` são acessíveis a quem inspeciona o binário.
+Para novos lançamentos, preserve o identificador Android e a assinatura existentes, incremente o versionCode e valide o novo artefato antes de distribuí-lo.
 
 ### Referências oficiais
 

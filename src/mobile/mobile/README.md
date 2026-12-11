@@ -232,6 +232,7 @@ Após instalar, teste em Android físico, de preferência sem Metro ou backend l
 | Aparelho | Samsung Galaxy S22 Ultra |
 | Sistema | Android 16 |
 | Instalação e testes funcionais | Aprovados conforme relato da responsável; nenhuma falha relatada |
+| Ambiente de execução | APK independente, sem Metro e sem backend local, conforme confirmação da responsável |
 | Histórico de distribuição | Primeiro APK distribuído do projeto, conforme confirmação da responsável |
 
 O APK homologado foi compilado antes das atualizações de dependências da PR #384, posteriormente integrada à branch de preparação do APK. A equipe optou por manter o instalador já homologado na entrega; o teste não comprova a execução das alterações posteriores. Preserve o arquivo original e o vínculo com seu commit.

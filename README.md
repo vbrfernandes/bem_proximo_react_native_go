@@ -47,9 +47,22 @@ O aplicativo pode utilizar dados simulados durante o desenvolvimento das telas. 
 
 ## Instalação e geração do APK Android
 
-O aplicativo pode ser instalado em Android a partir do APK homologado, sem Expo Go nem servidor de desenvolvimento local. Para obter o instalador, acesse o [build Android homologado no Expo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo/builds/2f67b400-3ec9-4825-832a-99f1d965ce3f) enquanto o artefato estiver disponível, ou solicite à equipe a cópia do APK arquivada para a entrega. Quem precisar gerar uma nova versão pode seguir o guia completo, com pré-requisitos, configuração do Expo, API pública, comandos de build e instalação.
+**Para testar:** acesse o [APK homologado no Expo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo/builds/2f67b400-3ec9-4825-832a-99f1d965ce3f), baixe o instalador e abra-o no Android. Se o link estiver indisponível, solicite à equipe a cópia arquivada. Não é necessário instalar ferramentas de desenvolvimento ou configurar variáveis de ambiente.
 
-**[Guia de instalação e geração do APK Android](src/mobile/mobile/README.md#apk-android-distribuição-interna)**
+**Para gerar outro APK:** com Git, Node.js/npm e uma conta Expo autorizada na organização `bem-proximo`, execute:
+
+```bash
+git clone https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo.git
+cd pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/src/mobile/mobile
+npm ci
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Se já estiver com a branch `main` atualizada, dependências instaladas e autenticado no Expo, basta executar o último comando na pasta `src/mobile/mobile`. As variáveis Preview e a assinatura Android já estão configuradas no EAS; não é necessário criar um `.env` ou subir o backend local. O build acontece na nuvem.
+
+**[Guia de instalação, geração e manutenção do APK](src/mobile/mobile/README.md#apk-android-distribuição-interna)**
+
 
 # Documentação
 

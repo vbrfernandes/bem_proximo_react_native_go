@@ -4,8 +4,6 @@ import { router } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useState } from "react";
 import {
-  Alert,
-  Image,
   Linking,
   Pressable,
   ScrollView,

@@ -105,27 +105,127 @@ Para registrar uma validação da interface, informe o comando, plataforma, data
 
 ## APK Android (distribuição interna)
 
-O projeto EAS está vinculado à organização `bem-proximo`, slug `bem-proximo`. O perfil `preview` produz um APK assinado e independente do Expo Go. O perfil `production` produz AAB para uma eventual publicação na Google Play. Mantenha o identificador Android e a chave de assinatura nas atualizações; incremente `android.versionCode` para novos lançamentos.
+O Bem Próximo pode ser instalado diretamente em um celular Android por meio de um APK assinado, sem Expo Go, Metro, emulador ou backend local. O aplicativo utiliza a API Go publicada no Render e o Supabase Cloud. O perfil `preview` em `eas.json` gera o APK; o perfil `production` gera um AAB para eventual publicação na Google Play.
 
-1. Confirme que a API Go hospedada está acessível por HTTPS, que `/health` retorna HTTP 200 e que o backend e as migrations do Supabase correspondem à versão do aplicativo. Não utilize IP local ou localhost no APK distribuído.
-2. No painel do projeto Expo, configure as variáveis do ambiente `preview` (consulte `.env.example`): `EXPO_PUBLIC_API_URL` (URL pública da API, sem `/health`), `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED` (mantenha `false` até homologação e habilitação correspondente no backend). Use somente a chave publicável; nunca configure a chave secreta do Supabase, a string PostgreSQL ou credenciais administrativas no mobile. Configure o ambiente `production` separadamente se for gerar AAB.
-3. A partir da raiz do repositório, na branch estável que será distribuída:
+### 1. Instalar um APK já gerado (sem compilar)
+
+Para apenas utilizar ou avaliar o aplicativo, **não é necessário clonar o repositório, instalar Node.js, possuir uma conta no Expo ou configurar variáveis**.
+
+1. Obtenha com a equipe o link de instalação do build Android homologado ou o arquivo `.apk` correspondente. Membros autorizados também podem localizar o build em [Expo — Bem Próximo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo), na seção **Builds**.
+2. Abra o link no navegador do celular Android. Na página do build, use **Install** ou a opção de download do artefato. Se estiver no computador, envie o link de instalação ou o arquivo ao celular, ou leia o QR code com o aparelho.
+3. Abra o arquivo `.apk` baixado. Se o Android solicitar autorização para instalar aplicativos dessa fonte, permita a instalação para o navegador ou gerenciador de arquivos utilizado. O caminho das configurações varia conforme o fabricante.
+4. Confirme a instalação e abra **Bem Próximo** pela lista de aplicativos. Depois, desative a permissão de instalação de fontes desconhecidas se não precisar mais dela.
+5. Conecte o aparelho à internet, faça login ou crie uma conta e utilize o aplicativo. Não é necessário manter o computador ligado.
+
+Instale apenas o artefato disponibilizado pela equipe em um canal confiável. A página do projeto Expo pode exigir acesso à organização; o link compartilhável do APK depende das permissões de distribuição configuradas. Um AAB não é instalável diretamente pelo Android.
+
+### 2. Pré-requisitos para gerar um novo APK
+
+- Git, Node.js 24 (versão usada no CI mobile) e npm instalados;
+- internet e acesso ao repositório;
+- conta Expo com permissão de build no projeto `@bem-proximo/bem-proximo`, incluindo acesso às credenciais de assinatura quando necessário;
+- acesso ao ambiente compartilhado do projeto ou orientação de um administrador para configurar as variáveis públicas, caso ainda não estejam cadastradas.
+
+A compilação ocorre na infraestrutura do Expo (EAS Build). Não é necessário instalar Android Studio, SDK Android, Java, Xcode, Docker ou Go para esse build remoto. O avaliador que apenas instalar o APK não precisa de acesso ao painel Expo, Render ou Supabase.
+
+### 3. Obter o código e instalar as dependências
+
+Se ainda não tiver o projeto, execute em um terminal:
 
 ```bash
+git clone https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo.git
+cd pmv-ads-2026-2-e3-proj-mov-t4-bemproximo
+git switch main
+git pull origin main
 cd src/mobile/mobile
 npm ci
+```
+
+Se já tiver o repositório, entre na raiz, atualize a branch `main` e acesse `src/mobile/mobile`. Utilize a revisão estável que contém a configuração EAS (`eas.json` e `app.json`); enquanto a PR de preparação do APK ainda não estiver integrada à main, os mantenedores podem utilizar a branch `task-preparar-apk-android`. Para reproduzir um build anterior, obtenha o commit registrado na página daquele build. Não use `npm install` para atualizar dependências indiscriminadamente: `npm ci` reproduz o lockfile da revisão.
+
+### 4. Confirmar a API pública e o projeto Expo
+
+A API compartilhada está em:
+
+```text
+https://pmv-ads-2026-2-e3-proj-mov-t4-bemproximo.onrender.com
+```
+
+Acesse [o endpoint de saúde](https://pmv-ads-2026-2-e3-proj-mov-t4-bemproximo.onrender.com/health) no navegador e confirme HTTP 200 com `status: ok`, PostgreSQL e Supabase Auth conectados. Em caso de indisponibilidade, confirme o estado do serviço com a equipe. O APK não deve apontar para `localhost` ou para um IP da rede local.
+
+Ainda na pasta `src/mobile/mobile`, autentique-se e confira o vínculo:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest whoami
+npx eas-cli@latest project:info
+```
+
+O projeto oficial deve corresponder a `@bem-proximo/bem-proximo`, com o ID `69980724-1c08-43cf-bb6e-0b6d5dd83fbc`. Se não tiver acesso, solicite um convite à organização. Não crie outro projeto EAS nem altere `owner`, `slug`, `projectId` ou o identificador Android para gerar o APK oficial.
+
+### 5. Conferir as variáveis do ambiente preview
+
+As variáveis públicas são incorporadas ao aplicativo no momento da compilação. Em [Expo — Bem Próximo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo), acesse **Project settings → Environment variables**. Se os valores já estiverem cadastrados para **Preview**, apenas confira-os. Caso estejam ausentes, um membro autorizado deve adicioná-los com visibilidade **Plain text**:
+
+| Variável | Valor |
+| --- | --- |
+| `EXPO_PUBLIC_API_URL` | `https://pmv-ads-2026-2-e3-proj-mov-t4-bemproximo.onrender.com` (sem `/health`) |
+| `EXPO_PUBLIC_SUPABASE_URL` | `https://gfysqhlxzamqmylhohgj.supabase.co` |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave publicável do projeto Supabase, obtida em **Settings → API Keys** ou com a equipe |
+| `EXPO_PUBLIC_ACCOUNT_DELETION_ENABLED` | `false`, enquanto a exclusão de conta não estiver habilitada e homologada no backend |
+
+Confira os nomes e valores do ambiente:
+
+```bash
+npx eas-cli@latest env:list --environment preview
+```
+
+O perfil `preview` usa o ambiente `preview`, mesmo quando a API está hospedada em produção. Configurar as variáveis somente em Production não atende ao build APK. Para um eventual AAB, configure também o ambiente `production`. Consulte [`.env.example`](.env.example) para desenvolvimento local; não é necessário criar um arquivo `.env.local` para compilar na nuvem se as variáveis já estiverem no EAS.
+
+Nunca inclua `DATABASE_URL`, `SUPABASE_SECRET_KEY`, `GEOAPIFY_API_KEY`, senhas, tokens ou outras credenciais privadas no aplicativo. Variáveis `EXPO_PUBLIC_` são acessíveis a quem inspeciona o binário.
+
+### 6. Validar e gerar o APK
+
+Execute as verificações na pasta do aplicativo:
+
+```bash
 npm run lint
 npx tsc --noEmit
 npx expo-doctor
 npm run test:cadastro
 npm run test:foto-perfil
-npx eas-cli@latest login
-npx eas-cli@latest project:info
+npm audit --omit=dev
+```
+
+Analise erros e alertas antes de distribuir novos builds. Um aviso de Xcode local não impede por si só um build Android remoto; não use `npm audit fix --force` nem altere o SDK sem avaliar compatibilidade. Registre os resultados reais das verificações, sem presumir aprovação.
+
+Inicie a compilação:
+
+```bash
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-Confirme que `project:info` indica `@bem-proximo/bem-proximo` e o ID definido em `app.json`. No primeiro build, se ainda não existir uma chave de assinatura Android para o identificador do app, permita que o EAS gere e gerencie a chave. Não versione o keystore nem suas credenciais.
+Confirme o projeto e use a assinatura Android existente. O identificador configurado é `br.com.bemproximo.app` (versão inicial `1.0.0`, `versionCode: 1`). Se ainda não houver uma assinatura oficial, somente um mantenedor autorizado deve permitir ao EAS gerar a primeira keystore. Para novos lançamentos, preserve o identificador e a chave de assinatura e incremente `android.versionCode`. Não versione a keystore ou suas credenciais.
 
-Quando o build terminar, baixe o APK pela página do Expo e instale em um Android físico. Valide com rede móvel, sem Metro nem backend local: ícone/splash, cadastro e confirmação por código, login, recuperação de senha, perfil, publicações e fotos, doações, conversas e mapa/localização, conforme funcionalidades da versão. Registre falhas e resultados antes de publicar o APK definitivo. O sucesso do build ou do health check, isoladamente, não comprova a integração de todos os fluxos.
+Acompanhe o build pelo terminal ou pela seção **Builds** do Expo. Ao concluir com sucesso, abra a página indicada, baixe o arquivo `.apk` e siga as instruções de instalação da seção 1. Registre o link do build e o commit de origem para permitir rastreabilidade. O EAS está sujeito às permissões e aos limites da conta utilizada.
 
-Os novos assets Android usam um recorte do símbolo (mãos e coração) da logo já utilizada no aplicativo. A identidade do ícone nativo iOS não integra esta preparação Android.
+### 7. Homologação e solução de problemas
+
+Após instalar, teste em Android físico, de preferência sem Metro ou backend local: ícone, splash, abertura, cadastro e confirmação por código, login, recuperação de senha, perfil, publicações e fotos, doações, conversas e mapa/localização. Registre a data, o build, o commit, o modelo do aparelho, a versão Android e eventuais falhas.
+
+| Sintoma | Verificação |
+| --- | --- |
+| Não encontra o projeto ou não tem permissão | Verifique `whoami`, `project:info` e o acesso à organização Expo. |
+| Falha de comunicação com a API | Verifique internet, endpoint `/health` e as variáveis Preview utilizadas no build. |
+| Android recusa a instalação | Confira se o arquivo é um APK compatível, se a fonte foi autorizada e se existe uma instalação com assinatura diferente. Não desinstale uma versão existente sem considerar a perda de dados locais. |
+| APK não reflete mudanças no código ou nas variáveis | Confirme o commit e os valores do ambiente no build; mudanças nesses dados requerem um novo build para serem incorporadas ao APK. |
+
+**Registro da primeira homologação:** em 10/12/2026, a equipe informou que o APK inicial foi gerado, baixado, instalado e que os testes funcionais no aparelho foram bem-sucedidos. Esse APK foi compilado antes das atualizações de dependências propostas na PR #384; ele é o artefato funcional já homologado para a entrega, e não comprova a execução das alterações posteriores. O link específico do build, o SHA exato de origem, o modelo do aparelho e a versão Android ainda não foram informados para registro individualizado.
+
+Os assets Android usam o símbolo (mãos e coração) da logo oficial. O esquema de URL configurado é `bemproximo`; a confirmação e recuperação de conta utilizam código por e-mail. Verifique eventuais redirecionamentos externos antes de alterar esse esquema. A identidade nativa iOS, o AAB e a publicação na Play Store não fazem parte desta entrega Android.
+
+### Referências oficiais
+
+- [Expo — gerar APK para dispositivos Android](https://docs.expo.dev/build-reference/apk/)
+- [Expo — distribuição interna e instalação](https://docs.expo.dev/tutorial/eas/internal-distribution-builds/)
+- [Expo — configurar variáveis de ambiente](https://docs.expo.dev/eas/environment-variables/manage/)

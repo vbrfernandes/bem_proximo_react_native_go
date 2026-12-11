@@ -65,3 +65,5 @@ jobs:
 
       - name: Verificar fotos de perfil e instituição
         run: npm run test:foto-perfil
+      - name: Verificar documentos de uso e privacidade
+        run: node --test scripts/test-documentos.cjs

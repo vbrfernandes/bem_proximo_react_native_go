@@ -43,6 +43,7 @@ function Navegacao() {
       }}
     >
       <Stack.Screen name="index" />
+      <Stack.Screen name="documentos/[tipo]" />
       <Stack.Screen name="autenticacao/recuperar-senha" />
       <Stack.Protected guard={!sessao}>
         <Stack.Screen name="boas-vindas" />

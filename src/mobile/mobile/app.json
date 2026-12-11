@@ -1,21 +1,23 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "Bem Próximo",
+    "slug": "bem-proximo",
+    "owner": "bem-proximo",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "icon": "./assets/images/bem-proximo-icon.png",
+    "scheme": "bemproximo",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "br.com.bemproximo.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#FAF9F3",
+        "foregroundImage": "./assets/images/bem-proximo-adaptive.png",
+        "monochromeImage": "./assets/images/bem-proximo-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -28,9 +30,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#FAF9F3",
+          "image": "./assets/images/bem-proximo-splash.png",
+          "imageWidth": 200
         }
       ],
       "expo-secure-store",
@@ -51,6 +53,11 @@
         }
       ]
     ],
+    "extra": {
+      "eas": {
+        "projectId": "69980724-1c08-43cf-bb6e-0b6d5dd83fbc"
+      }
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

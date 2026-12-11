@@ -47,7 +47,7 @@ O aplicativo pode utilizar dados simulados durante o desenvolvimento das telas. 
 
 ## Instalação e geração do APK Android
 
-O aplicativo pode ser instalado em Android a partir do APK homologado, sem Expo Go nem servidor de desenvolvimento local. Para obter o instalador, solicite à equipe o link do build ou o arquivo APK. Quem precisar gerar uma nova versão pode seguir o guia completo, com pré-requisitos, configuração do Expo, API pública, comandos de build e instalação.
+O aplicativo pode ser instalado em Android a partir do APK homologado, sem Expo Go nem servidor de desenvolvimento local. Para obter o instalador, acesse o [build Android homologado no Expo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo/builds/2f67b400-3ec9-4825-832a-99f1d965ce3f) enquanto o artefato estiver disponível, ou solicite à equipe a cópia do APK arquivada para a entrega. Quem precisar gerar uma nova versão pode seguir o guia completo, com pré-requisitos, configuração do Expo, API pública, comandos de build e instalação.
 
 **[Guia de instalação e geração do APK Android](src/mobile/mobile/README.md#apk-android-distribuição-interna)**
 

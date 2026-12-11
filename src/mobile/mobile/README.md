@@ -111,7 +111,7 @@ O Bem Próximo pode ser instalado diretamente em um celular Android por meio de 
 
 Para apenas utilizar ou avaliar o aplicativo, **não é necessário clonar o repositório, instalar Node.js, possuir uma conta no Expo ou configurar variáveis**.
 
-1. Obtenha com a equipe o link de instalação do build Android homologado ou o arquivo `.apk` correspondente. Membros autorizados também podem localizar o build em [Expo — Bem Próximo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo), na seção **Builds**.
+1. Acesse o [build Android homologado](https://expo.dev/accounts/bem-proximo/projects/bem-proximo/builds/2f67b400-3ec9-4825-832a-99f1d965ce3f) ou obtenha com a equipe a cópia do arquivo `.apk` correspondente. O painel Expo indicou disponibilidade do artefato por 14 dias; preserve uma cópia para a entrega acadêmica. Membros autorizados também podem localizar o build em [Expo — Bem Próximo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo), na seção **Builds**.
 2. Abra o link no navegador do celular Android. Na página do build, use **Install** ou a opção de download do artefato. Se estiver no computador, envie o link de instalação ou o arquivo ao celular, ou leia o QR code com o aparelho.
 3. Abra o arquivo `.apk` baixado. Se o Android solicitar autorização para instalar aplicativos dessa fonte, permita a instalação para o navegador ou gerenciador de arquivos utilizado. O caminho das configurações varia conforme o fabricante.
 4. Confirme a instalação e abra **Bem Próximo** pela lista de aplicativos. Depois, desative a permissão de instalação de fontes desconhecidas se não precisar mais dela.
@@ -165,7 +165,7 @@ O projeto oficial deve corresponder a `@bem-proximo/bem-proximo`, com o ID `6998
 
 ### 5. Conferir as variáveis do ambiente preview
 
-As variáveis públicas são incorporadas ao aplicativo no momento da compilação. Em [Expo — Bem Próximo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo), acesse **Project settings → Environment variables**. Se os valores já estiverem cadastrados para **Preview**, apenas confira-os. Caso estejam ausentes, um membro autorizado deve adicioná-los com visibilidade **Plain text**:
+As variáveis públicas são incorporadas ao aplicativo no momento da compilação. No [painel de variáveis de ambiente do Expo](https://expo.dev/accounts/bem-proximo/projects/bem-proximo/environment-variables), selecione Preview. Se os valores já estiverem cadastrados para **Preview**, apenas confira-os. Caso estejam ausentes, um membro autorizado deve adicioná-los com visibilidade **Plain text**:
 
 | Variável | Valor |
 | --- | --- |
@@ -205,7 +205,7 @@ Inicie a compilação:
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-Confirme o projeto e use a assinatura Android existente. O identificador configurado é `br.com.bemproximo.app` (versão inicial `1.0.0`, `versionCode: 1`). Se ainda não houver uma assinatura oficial, somente um mantenedor autorizado deve permitir ao EAS gerar a primeira keystore. Para novos lançamentos, preserve o identificador e a chave de assinatura e incremente `android.versionCode`. Não versione a keystore ou suas credenciais.
+Confirme o projeto e use a assinatura Android existente. O identificador definitivo é `br.com.bemproximo.app` (versão inicial `1.0.0`, `versionCode: 1`). Se ainda não houver uma assinatura oficial, somente um mantenedor autorizado deve permitir ao EAS gerar a primeira keystore. Para novos lançamentos, preserve o identificador e a chave de assinatura e incremente `android.versionCode`. Não versione a keystore ou suas credenciais.
 
 Acompanhe o build pelo terminal ou pela seção **Builds** do Expo. Ao concluir com sucesso, abra a página indicada, baixe o arquivo `.apk` e siga as instruções de instalação da seção 1. Registre o link do build e o commit de origem para permitir rastreabilidade. O EAS está sujeito às permissões e aos limites da conta utilizada.
 
@@ -220,7 +220,21 @@ Após instalar, teste em Android físico, de preferência sem Metro ou backend l
 | Android recusa a instalação | Confira se o arquivo é um APK compatível, se a fonte foi autorizada e se existe uma instalação com assinatura diferente. Não desinstale uma versão existente sem considerar a perda de dados locais. |
 | APK não reflete mudanças no código ou nas variáveis | Confirme o commit e os valores do ambiente no build; mudanças nesses dados requerem um novo build para serem incorporadas ao APK. |
 
-**Registro da primeira homologação:** em 10/12/2026, a equipe informou que o APK inicial foi gerado, baixado, instalado e que os testes funcionais no aparelho foram bem-sucedidos. Esse APK foi compilado antes das atualizações de dependências propostas na PR #384; ele é o artefato funcional já homologado para a entrega, e não comprova a execução das alterações posteriores. O link específico do build, o SHA exato de origem, o modelo do aparelho e a versão Android ainda não foram informados para registro individualizado.
+**Registro da primeira homologação (10/12/2026):**
+
+| Item | Resultado |
+| --- | --- |
+| Build EAS | [2f67b400-3ec9-4825-832a-99f1d965ce3f](https://expo.dev/accounts/bem-proximo/projects/bem-proximo/builds/2f67b400-3ec9-4825-832a-99f1d965ce3f) — Succeeded |
+| Perfil / ambiente | `preview` / `preview` |
+| Artefato | APK Android para distribuição interna |
+| Commit de origem | `5c3775150ded095da65a1007dc7a037139d0953f` |
+| Versão | 1.0.0 (versionCode 1), Expo SDK 57 |
+| Aparelho | Samsung Galaxy S22 Ultra |
+| Sistema | Android 16 |
+| Instalação e testes funcionais | Aprovados conforme relato da responsável; nenhuma falha relatada |
+| Histórico de distribuição | Primeiro APK distribuído do projeto, conforme confirmação da responsável |
+
+O APK homologado foi compilado antes das atualizações de dependências da PR #384, posteriormente integrada à branch de preparação do APK. A equipe optou por manter o instalador já homologado na entrega; o teste não comprova a execução das alterações posteriores. Preserve o arquivo original e o vínculo com seu commit.
 
 Os assets Android usam o símbolo (mãos e coração) da logo oficial. O esquema de URL configurado é `bemproximo`; a confirmação e recuperação de conta utilizam código por e-mail. Verifique eventuais redirecionamentos externos antes de alterar esse esquema. A identidade nativa iOS, o AAB e a publicação na Play Store não fazem parte desta entrega Android.
 

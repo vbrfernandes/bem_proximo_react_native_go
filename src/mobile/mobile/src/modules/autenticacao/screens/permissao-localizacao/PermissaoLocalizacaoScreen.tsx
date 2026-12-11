@@ -1,6 +1,7 @@
-import { SymbolView } from "expo-symbols";
-import { router } from "expo-router";
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { useLocalizacao } from "@/modules/localizacao/LocalizacaoContext";
+import { router } from "expo-router";
+import { SymbolView } from "expo-symbols";
 
 import { ScrollView, Text, View } from "react-native";
 
@@ -27,6 +28,7 @@ export default function PermissaoLocalizacaoScreen() {
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}

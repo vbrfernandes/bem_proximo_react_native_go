@@ -1,15 +1,15 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useLocalSearchParams } from "expo-router";
 
-import { useState } from "react";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import { useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -18,6 +18,7 @@ import {
   rotuloStatusPublicacao, tempoDesde,
   type PublicacaoPropria,
 } from "@/modules/publicacao/services/proprias";
+import { UI } from "@/styles/tokens";
 import { usePublicacaoPropria } from "../../hooks/usePublicacaoPropria";
 import {
   formatarDataHistorico,
@@ -25,25 +26,11 @@ import {
 } from "../../utils/acompanhamento";
 import { dataIsoParaFormulario } from "../../utils/campanha";
 import { OPCOES_PRIORIDADE } from "../../utils/publicacao";
-import { UI } from "@/styles/tokens";
 
 import { ConfirmarCancelamentoModal } from "../../components/ConfirmarCancelamentoModal";
+import { GaleriaFotosPublicacao } from "../../components/GaleriaFotosPublicacao";
 
 type Acao = "editar" | "cancelar";
-
-const TITULOS = {
-  oferta: "Minha oferta",
-  pedido: "Minha necessidade",
-  campanha: "Minha campanha",
-  instituicao: "Minha publicação",
-} as const;
-
-const TIPOS = {
-  oferta: "Oferta",
-  pedido: "Pedido",
-  campanha: "Campanha",
-  instituicao: "Instituição",
-} as const;
 
 const SITUACOES = {
   oferta: ["Disponível", "Em andamento", "Concluída"],
@@ -120,19 +107,27 @@ function voltar() {
 export default function DetalhesPublicacaoScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
 
-  const consulta=usePublicacaoPropria(typeof id==='string'?id:'');
+  const consulta = usePublicacaoPropria(typeof id === 'string' ? id : '');
 
   const [
     cancelamentoAberto,
     setCancelamentoAberto,
   ] = useState(false);
 
-  const publicacao=consulta.publicacao;
-  if(consulta.carregando) return <SafeAreaView style={styles.safeArea}><ActivityIndicator size="large" color={UI.orange}/></SafeAreaView>;
+  const publicacao = consulta.publicacao;
+  if (consulta.carregando) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={voltar} />
+        <ActivityIndicator size="large" color={UI.orange} />
+      </SafeAreaView>
+    );
+  }
 
   if (!publicacao) {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppHeader onBack={() => router.replace("/publicacao/minhas")} backLabel="Voltar às publicações" />
         <View style={styles.naoEncontrada}>
           <Text style={styles.titulo}>Publicação não encontrada</Text>
 
@@ -140,11 +135,8 @@ export default function DetalhesPublicacaoScreen() {
             {consulta.erro ?? 'Esta publicação não foi encontrada.'}
           </Text>
 
-          {consulta.erro && <AppButton title="Tentar novamente" onPress={consulta.recarregar}/>}
-          <AppButton
-            title="Voltar às publicações"
-            onPress={() => router.replace("/publicacao/minhas")}
-          />
+          {consulta.erro && <AppButton title="Tentar novamente" onPress={consulta.recarregar} />}
+
         </View>
       </SafeAreaView>
     );
@@ -153,11 +145,11 @@ export default function DetalhesPublicacaoScreen() {
   const statusAtual = rotuloStatusPublicacao(publicacao);
   const historico = historicoPublicacao(publicacao);
 
-  const baseSituacao=SITUACOES[publicacao.tipo];
-  const opcoesSituacao=baseSituacao.includes(statusAtual)?baseSituacao:[...baseSituacao,statusAtual];
-  const ativa=publicacao.status==="ATIVA";
-  const editavel=ativa&&!publicacao.doacoesVinculadas;
-  const cancelavel=ativa&&!publicacao.doacoesEmAndamento;
+  const baseSituacao = SITUACOES[publicacao.tipo];
+  const opcoesSituacao = baseSituacao.includes(statusAtual) ? baseSituacao : [...baseSituacao, statusAtual];
+  const ativa = publicacao.status === "ATIVA";
+  const editavel = ativa && !publicacao.doacoesVinculadas;
+  const cancelavel = ativa && !publicacao.doacoesEmAndamento;
   const interessados = publicacao.interessados ?? [];
   const totalInteressados = publicacao.totalInteressados ?? interessados.length;
 
@@ -167,7 +159,6 @@ export default function DetalhesPublicacaoScreen() {
       : publicacao.tipo === "pedido"
         ? "Ofertas de ajuda"
         : "Interessados";
-
 
   function irParaAcao(acao: Acao) {
     if (!publicacao) return;
@@ -214,64 +205,26 @@ export default function DetalhesPublicacaoScreen() {
     });
   }
 
-
   return (
     <SafeAreaView
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={voltar} backLabel="Voltar às minhas publicações" />
       <View style={styles.container}>
         {/* Cabeçalho fixo */}
-        <View
-          style={styles.cabecalho}
-          accessibilityLabel={TITULOS[publicacao.tipo]}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar às minhas publicações"
-            onPress={voltar}
-            style={styles.voltar}
-          >
-            <SymbolView
-              name={{
-                ios: "chevron.left",
-                android: "arrow_back",
-                web: "arrow_back",
-              }}
-              size={22}
-              tintColor={UI.navy}
-            />
-          </Pressable>
-
-          <Image
-            source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-            resizeMode="contain"
-            style={styles.logo}
-            accessibilityLabel="Bem Próximo"
-          />
-        </View>
 
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.conteudo}
           showsVerticalScrollIndicator={false}
         >
-          {/* Foto ilustrativa */}
-          <View style={styles.foto}>
-            <SymbolView
-              name={{
-                ios: "photo",
-                android: "image",
-                web: "image",
-              }}
-              size={23}
-              tintColor={UI.muted}
-            />
 
-            <Text style={styles.textoFoto}>
-              foto da {TIPOS[publicacao.tipo].toLowerCase()}
-            </Text>
-          </View>
+          <GaleriaFotosPublicacao
+            publicacaoId={publicacao.id}
+            fotos={publicacao.fotos}
+            altura={165}
+          />
 
           {/* Categoria */}
           <View style={styles.categoria}>
@@ -290,12 +243,12 @@ export default function DetalhesPublicacaoScreen() {
               {publicacao.titulo}
             </Text>
 
-            <View style={[styles.status, ativa && publicacao.tipo==="pedido" && styles.statusPedido, ativa && publicacao.tipo==="campanha" && styles.statusCampanha, !ativa && styles.statusEncerrado]}>
+            <View style={[styles.status, ativa && publicacao.tipo === "pedido" && styles.statusPedido, ativa && publicacao.tipo === "campanha" && styles.statusCampanha, !ativa && styles.statusEncerrado]}>
               <Text
                 style={[
                   styles.statusTexto,
-                  ativa && publicacao.tipo==="pedido" && styles.statusTextoPedido,
-                  ativa && publicacao.tipo==="campanha" && styles.statusTextoCampanha,
+                  ativa && publicacao.tipo === "pedido" && styles.statusTextoPedido,
+                  ativa && publicacao.tipo === "campanha" && styles.statusTextoCampanha,
                   !ativa && styles.statusTextoEncerrado,
                 ]}
               >
@@ -308,9 +261,9 @@ export default function DetalhesPublicacaoScreen() {
 
           {/* Informações */}
           <View style={styles.informacoes}>
-            {publicacao.tipo==="campanha" && <>
-              <LinhaInformacao icone={{ios:"calendar",android:"calendar_today",web:"calendar_today"}} rotulo="Prazo" valor={`até ${dataIsoParaFormulario(publicacao.campanha?.fim) || "não informado"}`}/><View style={styles.separador}/>
-              <LinhaInformacao icone={{ios:"shippingbox",android:"local_shipping",web:"local_shipping"}} rotulo="Entrega" valor={publicacao.campanha?.forma_entrega || "Não informada"}/><View style={styles.separador}/>
+            {publicacao.tipo === "campanha" && <>
+              <LinhaInformacao icone={{ ios: "calendar", android: "calendar_today", web: "calendar_today" }} rotulo="Prazo" valor={`até ${dataIsoParaFormulario(publicacao.campanha?.fim) || "não informado"}`} /><View style={styles.separador} />
+              <LinhaInformacao icone={{ ios: "shippingbox", android: "local_shipping", web: "local_shipping" }} rotulo="Entrega" valor={publicacao.campanha?.forma_entrega || "Não informada"} /><View style={styles.separador} />
             </>}
             <LinhaInformacao
               icone={{
@@ -321,9 +274,9 @@ export default function DetalhesPublicacaoScreen() {
               rotulo="Quantidade"
               valor={publicacao.quantidadeTexto}
             />
-            {publicacao.tipo==="pedido" && <>
-              <View style={styles.separador}/><LinhaInformacao icone={{ios:"exclamationmark.triangle",android:"warning",web:"warning"}} rotulo="Urgência" valor={publicacao.itens.map(i=>`${i.nome}: ${OPCOES_PRIORIDADE.find(o=>o.valor===i.prioridade)?.rotulo ?? "Não informada"}`).join(" · ")}/>
-              <View style={styles.separador}/><LinhaInformacao icone={{ios:"arrow.2.squarepath",android:"sync",web:"sync"}} rotulo="Recorrência" valor={publicacao.recorrente?"Recorrente":"Pontual"}/>
+            {publicacao.tipo === "pedido" && <>
+              <View style={styles.separador} /><LinhaInformacao icone={{ ios: "exclamationmark.triangle", android: "warning", web: "warning" }} rotulo="Urgência" valor={publicacao.itens.map(i => `${i.nome}: ${OPCOES_PRIORIDADE.find(o => o.valor === i.prioridade)?.rotulo ?? "Não informada"}`).join(" · ")} />
+              <View style={styles.separador} /><LinhaInformacao icone={{ ios: "arrow.2.squarepath", android: "sync", web: "sync" }} rotulo="Recorrência" valor={publicacao.recorrente ? "Recorrente" : "Pontual"} />
             </>}
             <View style={styles.separador} />
 
@@ -350,12 +303,12 @@ export default function DetalhesPublicacaoScreen() {
             />
           </View>
 
-          {publicacao.tipo==="campanha" && <View style={styles.informacoes}>
-            {publicacao.itens.map(item=>{
-              const quantidade=publicacao.arrecadacao.find(i=>i.item_publicacao_id===item.id)?.arrecadado;
+          {publicacao.tipo === "campanha" && <View style={styles.informacoes}>
+            {publicacao.itens.map(item => {
+              const quantidade = publicacao.arrecadacao.find(i => i.item_publicacao_id === item.id)?.arrecadado;
               return <View key={item.id} style={styles.progressoItem}>
-                <View style={styles.progressoLinha}><Text style={styles.progressoTexto}>Arrecadado</Text><Text style={styles.progressoTexto}>{quantidade===undefined?"Não disponível":`${quantidade} de ${item.quantidade} ${item.unidade} · ${item.nome}`}</Text></View>
-                {quantidade!==undefined && <View style={styles.progressoTrilho}><View style={[styles.progressoPreenchido,{width:`${Math.min(100,100*quantidade/item.quantidade)}%`}]}/></View>}
+                <View style={styles.progressoLinha}><Text style={styles.progressoTexto}>Arrecadado</Text><Text style={styles.progressoTexto}>{quantidade === undefined ? "Não disponível" : `${quantidade} de ${item.quantidade} ${item.unidade} · ${item.nome}`}</Text></View>
+                {quantidade !== undefined && <View style={styles.progressoTrilho}><View style={[styles.progressoPreenchido, { width: `${Math.min(100, 100 * quantidade / item.quantidade)}%` }]} /></View>}
               </View>;
             })}
           </View>}
@@ -461,14 +414,14 @@ export default function DetalhesPublicacaoScreen() {
                     </Text>
 
                     <Text style={styles.interessadoDescricao} numberOfLines={1}>
-                      {publicacao.tipo==="pedido"?"Quer doar":publicacao.tipo==="campanha"?"Quer apoiar":"Quer receber"} · {tempoDesde(interessado.criada_em)}
+                      {publicacao.tipo === "pedido" ? "Quer doar" : publicacao.tipo === "campanha" ? "Quer apoiar" : "Quer receber"} · {tempoDesde(interessado.criada_em)}
                     </Text>
                   </View>
 
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Conversar com ${interessado.nome}`}
-                    onPress={() => router.push({pathname:"/conversa/[id]",params:{id:interessado.conversa_id}})}
+                    onPress={() => router.push({ pathname: "/conversa/[id]", params: { id: interessado.conversa_id } })}
                     style={styles.botaoMensagem}
                   >
                     <SymbolView
@@ -538,14 +491,12 @@ export default function DetalhesPublicacaoScreen() {
               tintColor={UI.error}
             />
 
-
             <Text style={styles.textoCancelar}>
               Cancelar publicação
             </Text>
           </Pressable>
         </View>
       </View>
-
 
       {cancelamentoAberto ? (
         <ConfirmarCancelamentoModal
@@ -561,11 +512,9 @@ export default function DetalhesPublicacaoScreen() {
         />
       ) : null}
 
-
     </SafeAreaView>
   );
 }
-
 
 function LinhaInformacao({
   icone,
@@ -605,28 +554,6 @@ const styles = StyleSheet.create({
   },
 
   // Cabeçalho
-  cabecalho: {
-    height: 76,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  voltar: {
-    position: "absolute",
-    left: 0,
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    borderWidth: 1,
-    borderColor: UI.border,
-    backgroundColor: UI.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 1,
-  },
-  logo: {
-    width: 170,
-    height: 62,
-  },
 
   scroll: {
     flex: 1,
@@ -701,15 +628,15 @@ const styles = StyleSheet.create({
     color: "#18713D",
     textAlign: "center",
   },
-  statusPedido:{backgroundColor:'#FFF0C4'},
-  statusCampanha:{backgroundColor:'#DCECF2'},
-  statusTextoPedido:{color:'#805000'},
-  statusTextoCampanha:{color:'#16445A'},
-  progressoItem:{gap:8,paddingVertical:8},
-  progressoLinha:{flexDirection:'row',justifyContent:'space-between',gap:8,flexWrap:'wrap'},
-  progressoTexto:{color:UI.navy,fontSize:13,fontWeight:'800'},
-  progressoTrilho:{height:10,borderRadius:8,backgroundColor:'#EAE6D8',overflow:'hidden'},
-  progressoPreenchido:{height:10,borderRadius:8,backgroundColor:UI.orange},
+  statusPedido: { backgroundColor: '#FFF0C4' },
+  statusCampanha: { backgroundColor: '#DCECF2' },
+  statusTextoPedido: { color: '#805000' },
+  statusTextoCampanha: { color: '#16445A' },
+  progressoItem: { gap: 8, paddingVertical: 8 },
+  progressoLinha: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
+  progressoTexto: { color: UI.navy, fontSize: 13, fontWeight: '800' },
+  progressoTrilho: { height: 10, borderRadius: 8, backgroundColor: '#EAE6D8', overflow: 'hidden' },
+  progressoPreenchido: { height: 10, borderRadius: 8, backgroundColor: UI.orange },
   statusEncerrado: {
     backgroundColor: "#F0EBE3",
   },

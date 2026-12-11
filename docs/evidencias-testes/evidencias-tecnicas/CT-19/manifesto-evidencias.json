@@ -1,0 +1,168 @@
+{
+  "issue": 165,
+  "data_execucao": "2026-12-07",
+  "revisao": "Em 10/12/2026: sete vídeos decodificados integralmente, sem revisão visual integral; nenhum MP4 liberado. Cinco miniaturas examinadas integralmente como imagens estáticas; CT19-V01 e CT20-V01 recuperadas. Demais miniaturas retidas por ícones externos.",
+  "observacoes": [
+    "CT-20-dispositivo-A.mp4 mostra a conta B no dispositivo Wi-Fi; nome não identifica corretamente a origem.",
+    "CT-19-dispositivo-B.mp4 apresenta notificação de outro aplicativo no início.",
+    "CT-20-dispositivo-B-conta-C.mp4 mostra dados de perfil ao final."
+  ],
+  "videos": [
+    {
+      "arquivo": "histórico: CT-19-dispositivo-A.mp4",
+      "bytes": 1184530,
+      "sha256": "33bd2850b61cad4b66abf418f93790fc58311c1d31fb5ec2e384cc8ac2d91d9d",
+      "duracao_segundos": 180.3897,
+      "codec": "h264",
+      "resolucao": [
+        590,
+        1280
+      ],
+      "miniatura": "ct19-v01.png",
+      "miniatura_sha256": "95829c275891d3f62ca860990eeb1197b4db70b1ae3381d67a179161f9e55e45",
+      "quadro_segundos": 165,
+      "privacidade": "não validada para compartilhamento",
+      "id": "CT19-V01",
+      "conta": "A",
+      "dispositivo": "SM-M305M USB",
+      "cenario": "CT-19 troca e histórico",
+      "localizacao": "backup privado; caminho relativo à raiz task-165",
+      "disponibilidade": "não versionado na árvore de trabalho; revisão de privacidade pendente",
+      "revisao": "decodificação integral e amostragem anteriores documentadas; revisão visual integral pendente",
+      "miniatura_localizacao": "miniatura versionada, revisada visualmente como imagem estática",
+      "miniatura_disponibilidade": "disponível; vídeo permanece retido"
+    },
+    {
+      "arquivo": "histórico: CT-19-dispositivo-B.mp4",
+      "bytes": 4347211,
+      "sha256": "9b5edb83cabc898f3b70fc072775c6ccc3c020d788e5023479624ad43fc22b10",
+      "duracao_segundos": 180.0303,
+      "codec": "h264",
+      "resolucao": [
+        590,
+        1280
+      ],
+      "miniatura": "histórico: miniaturas/ct19-v02.png",
+      "miniatura_sha256": "1a4c7c41969385b7f7753f1c5727cce1156db53f1b392de091a803afe399ba82",
+      "quadro_segundos": 178,
+      "privacidade": "não validada para compartilhamento",
+      "id": "CT19-V02",
+      "conta": "B",
+      "dispositivo": "SM-S721B Wi-Fi",
+      "cenario": "CT-19 reabertura",
+      "localizacao": "backup privado; caminho relativo à raiz task-165",
+      "disponibilidade": "não versionado na árvore de trabalho; revisão de privacidade pendente",
+      "revisao": "decodificação integral e amostragem anteriores documentadas; revisão visual integral pendente",
+      "miniatura_localizacao": "backup privado",
+      "miniatura_disponibilidade": "retida: barra com ícones de aplicativos externos; origem não confirmada"
+    },
+    {
+      "arquivo": "histórico: CT-20-dispositivo-A.mp4",
+      "bytes": 564492,
+      "sha256": "1d2d325d0a674787065fb68bf42f5a6d580c30f47101ce9eb0160d6d61af69b0",
+      "duracao_segundos": 20.7455,
+      "codec": "h264",
+      "resolucao": [
+        590,
+        1280
+      ],
+      "miniatura": "../CT-20/ct20-v01.png",
+      "miniatura_sha256": "423376f140f3d903f284d824c6636e86853d1d4c4931024270311365e2a5f6b0",
+      "quadro_segundos": 12,
+      "privacidade": "não validada para compartilhamento",
+      "id": "CT20-V01",
+      "conta": "B",
+      "dispositivo": "SM-S721B Wi-Fi",
+      "cenario": "CT-20 início A–B",
+      "localizacao": "backup privado; caminho relativo à raiz task-165",
+      "disponibilidade": "não versionado na árvore de trabalho; revisão de privacidade pendente",
+      "revisao": "decodificação integral e amostragem anteriores documentadas; revisão visual integral pendente",
+      "miniatura_localizacao": "miniatura versionada, revisada visualmente como imagem estática",
+      "miniatura_disponibilidade": "disponível; vídeo permanece retido"
+    },
+    {
+      "arquivo": "histórico: CT-20-dispositivo-B-conta-B.mp4",
+      "bytes": 621987,
+      "sha256": "dab0c84d5d10acf5273eaeb91601d7442d4ef0f6228e0faf47f3712e415fb6fd",
+      "duracao_segundos": 25.140233,
+      "codec": "h264",
+      "resolucao": [
+        590,
+        1280
+      ],
+      "miniatura": "histórico: miniaturas/ct20-v02.png",
+      "miniatura_sha256": "0ad6237de66b1297f6fc9d478eb98daf2ab07713668f42b37d394be47a855a64",
+      "quadro_segundos": 23,
+      "privacidade": "não validada para compartilhamento",
+      "id": "CT20-V02",
+      "conta": "B",
+      "dispositivo": "SM-S721B Wi-Fi",
+      "cenario": "CT-20 resposta A–B",
+      "localizacao": "backup privado; caminho relativo à raiz task-165",
+      "disponibilidade": "não versionado na árvore de trabalho; revisão de privacidade pendente",
+      "revisao": "decodificação integral e amostragem anteriores documentadas; revisão visual integral pendente",
+      "miniatura_localizacao": "backup privado",
+      "miniatura_disponibilidade": "retida: barra com ícones de aplicativos externos; origem não confirmada"
+    },
+    {
+      "arquivo": "histórico: CT-20-dispositivo-B-conta-C.mp4",
+      "bytes": 3711744,
+      "sha256": "6cdc7ed0ec11c15abff5fa20cd3acaae4e5af4fa53526f394b04110ba5dd3eca",
+      "duracao_segundos": 132.790689,
+      "codec": "h264",
+      "resolucao": [
+        590,
+        1280
+      ],
+      "miniatura": "histórico: miniaturas/ct20-v03.png",
+      "miniatura_sha256": "b2d9f5d34ebba0d8637f2b8041156ae47ce0ff021540932a706ed9e899056656",
+      "quadro_segundos": 90,
+      "privacidade": "não validada para compartilhamento",
+      "id": "CT20-V03",
+      "conta": "C",
+      "dispositivo": "SM-S721B Wi-Fi",
+      "cenario": "CT-20 conversa A–C",
+      "localizacao": "backup privado; caminho relativo à raiz task-165",
+      "disponibilidade": "não versionado na árvore de trabalho; revisão de privacidade pendente",
+      "revisao": "decodificação integral e amostragem anteriores documentadas; revisão visual integral pendente",
+      "miniatura_localizacao": "backup privado",
+      "miniatura_disponibilidade": "retida: barra com ícones de aplicativos externos; origem não confirmada"
+    }
+  ],
+  "copias_sanitizadas": [
+    {
+      "arquivo": "histórico: sanitizados/CT-19-dispositivo-B-sanitizado.mp4",
+      "bytes": 1250148,
+      "sha256": "1eef64c119ac7663dd217c88930ec84d53c84118eb8b73c0c4f95cb11f9e02be",
+      "duracao_segundos": 175.032351,
+      "decodificacao_exit": 0,
+      "tratamento": "Recorte temporal: primeiros 5 s; também últimos 10,79 s no vídeo da conta C. Recodificado H.264, sem áudio.",
+      "privacidade": "revisão integral pendente; não compartilhar",
+      "localizacao": "backup privado; caminho relativo à raiz task-165",
+      "disponibilidade": "não versionado na árvore de trabalho; revisão pendente",
+      "revisao": "decodificação anterior documentada; revisão visual integral pendente",
+      "codec": "h264",
+      "resolucao": [
+        590,
+        1280
+      ]
+    },
+    {
+      "arquivo": "histórico: sanitizados/CT-20-dispositivo-B-conta-C-sanitizado.mp4",
+      "bytes": 578899,
+      "sha256": "f17550c99ca573983d80d706789bc59c4535a671aa31e064682ea2cb20a344b9",
+      "duracao_segundos": 107.900826,
+      "decodificacao_exit": 0,
+      "tratamento": "Recorte temporal: primeiros 5 s; também últimos 10,79 s no vídeo da conta C. Recodificado H.264, sem áudio.",
+      "privacidade": "revisão integral pendente; não compartilhar",
+      "localizacao": "backup privado; caminho relativo à raiz task-165",
+      "disponibilidade": "não versionado na árvore de trabalho; revisão pendente",
+      "revisao": "decodificação anterior documentada; revisão visual integral pendente",
+      "codec": "h264",
+      "resolucao": [
+        590,
+        1280
+      ]
+    }
+  ]
+}

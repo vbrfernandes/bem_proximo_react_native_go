@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 /**
  * RF03-T03 — Integração da tela de perfil com a API Go (#85).
  *
@@ -11,22 +12,22 @@
  * as mensagens de erro e a confirmação de descarte.
  */
 
-import { SymbolView } from "expo-symbols";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import { AppButton } from "@/components/ui/AppButton";
 import { UI } from "@/styles/tokens";
 import type { PerfilUsuario } from "@/types/api";
@@ -58,7 +59,12 @@ type PerfilScreenProps = {
   saindo?: boolean;
 };
 
-export default function PerfilScreen({
+export default function PerfilScreen(props: PerfilScreenProps) {
+  const { sessao } = useSessao();
+  return sessao ? <ConteudoPerfil key={sessao.user.id} {...props} /> : null;
+}
+
+function ConteudoPerfil({
   onSair,
   saindo = false,
 }: PerfilScreenProps) {
@@ -103,12 +109,12 @@ export default function PerfilScreen({
 
   // E-mail alterado: recarrega o perfil (o banco já recebeu o e-mail novo pelo
   // trigger de auth.users) e avisa uma vez.
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     if (emailAlterado !== "1") return;
     setMensagem({ tipo: "sucesso", texto: "E-mail alterado com sucesso." });
     void carregar();
     router.setParams({ emailAlterado: undefined });
-  }, [emailAlterado, carregar]);
+  }, [emailAlterado, carregar]));
 
   // A mensagem de sucesso some sozinha.
   useEffect(() => {
@@ -117,9 +123,9 @@ export default function PerfilScreen({
     return () => clearTimeout(timer);
   }, [mensagem]);
 
-  function rolarParaTopo() {
+  const rolarParaTopo = useCallback(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
-  }
+  }, []);
 
   function iniciarEdicao() {
     if (!perfil) return;
@@ -130,19 +136,19 @@ export default function PerfilScreen({
     rolarParaTopo();
   }
 
-  function sairDaEdicao() {
+  const sairDaEdicao = useCallback(() => {
     setModo("visualizacao");
     setFormulario(null);
     setErros({});
     setConfirmarDescarte(false);
     rolarParaTopo();
-  }
+  }, [rolarParaTopo]);
 
   const pedirCancelamento = useCallback(() => {
     if (salvando) return;
     if (alterado) setConfirmarDescarte(true);
     else sairDaEdicao();
-  }, [alterado, salvando]);
+  }, [alterado, salvando, sairDaEdicao]);
 
   // Botão "voltar" do Android durante a edição funciona como Cancelar.
   useEffect(() => {
@@ -213,6 +219,7 @@ export default function PerfilScreen({
   return (
     <>
       <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+        <AppHeader onBack={mostrarVoltar? voltar:undefined} backLabel="Voltar" />
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -225,36 +232,6 @@ export default function PerfilScreen({
           >
             <View style={styles.content}>
               {/* Cabeçalho */}
-              <View style={styles.navigationHeader}>
-                {mostrarVoltar && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Voltar"
-                    onPress={voltar}
-                    style={({ pressed }) => [
-                      styles.backButton,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <SymbolView
-                      name={{
-                        ios: "chevron.left",
-                        android: "arrow_back",
-                        web: "arrow_back",
-                      }}
-                      size={24}
-                      tintColor={UI.navy}
-                    />
-                  </Pressable>
-                )}
-
-                <Image
-                  source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-                  style={styles.logo}
-                  resizeMode="contain"
-                  accessibilityLabel="Bem Próximo"
-                />
-              </View>
 
               <View style={styles.header}>
                 <Text style={styles.title} accessibilityRole="header">
@@ -306,6 +283,7 @@ export default function PerfilScreen({
               ) : perfil ? (
                 <PerfilVisualizacao
                   perfil={perfil}
+                  onFotoAlterada={versao => setPerfil(atual => atual?.id === perfil.id ? { ...atual, foto_perfil: versao } : atual)}
                   onEditar={iniciarEdicao}
                   onMinhasPublicacoes={() => router.push("/publicacao/minhas")}
                   onAlterarSenha={() => router.push("/conta/alterar-senha")}

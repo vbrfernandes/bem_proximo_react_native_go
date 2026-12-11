@@ -1,13 +1,14 @@
-import { useCallback, useRef, useState } from "react";
+import { AvatarProprio } from "@/modules/perfil/components/AvatarProprio";
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   ScrollView,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -25,6 +26,9 @@ import { obterPerfil } from "@/modules/perfil/services/perfil";
 import { UI } from "@/styles/tokens";
 
 import { styles } from "./inicio-principal.styles";
+
+import { FotoPublicacaoImagem } from "@/modules/publicacao/components/FotoPublicacaoImagem";
+import { ordenarFotosPublicacao } from "@/modules/publicacao/components/GaleriaFotosPublicacao";
 
 function abrirOportunidade(item: Oportunidade) {
   if (item.tipo === "instituicao") {
@@ -141,34 +145,22 @@ export default function InicioPrincipalScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <AppHeader rightAction={<Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Abrir meu perfil"
+        onPress={() => router.navigate("/principal/perfil")}
+        style={({ pressed }) => [
+          styles.perfilAtalho,
+          pressed&&styles.pressed,
+        ]}
+      >
+        <AvatarProprio />
+      </Pressable>} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          <View style={styles.brandRow}>
-            <Image
-              source={require("@/assets/images/bem_proximo_imagens/logo_bem_proximo.png")}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityLabel="Bem Próximo"
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Abrir meu perfil"
-              onPress={() => router.navigate("/principal/perfil")}
-              style={({ pressed }) => [
-                styles.perfilAtalho,
-                pressed && styles.pressed,
-              ]}
-            >
-              <SymbolView
-                name={{ ios: "person.fill", android: "person", web: "person" }}
-                size={23}
-                tintColor={UI.teal}
-              />
-            </Pressable>
-          </View>
 
           <Text style={styles.secaoTitulo} accessibilityRole="header">
             {nome ? `Olá, ${nome}!` : "Olá!"}
@@ -315,17 +307,16 @@ export default function InicioPrincipalScreen() {
                           onPress={() => abrirOportunidade(item)}
                           accessibilityRole="button"
                         >
-                          <View style={styles.campanhaImagem}>
-                            <SymbolView
-                              name={{
-                                ios: "megaphone",
-                                android: "campaign",
-                                web: "campaign",
-                              }}
-                              tintColor={UI.muted}
-                              size={32}
-                            />
-                          </View>
+<FotoPublicacaoImagem
+  publicacaoId={item.id}
+  fotoId={
+    ordenarFotosPublicacao(item.fotos)[0]?.id
+  }
+  metadadosDisponiveis={
+    Array.isArray(item.fotos)
+  }
+  style={styles.campanhaImagem}
+/>
 
                           <View style={styles.campanhaTopo}>
                             <Text style={styles.campanhaTitulo}>

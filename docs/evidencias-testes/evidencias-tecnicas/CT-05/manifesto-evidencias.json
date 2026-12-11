@@ -1,0 +1,81 @@
+[
+  {
+    "arquivo": "../../videos-teste-CT-05/CT-05-01-codigo-invalido-reenvio-ios.mp4",
+    "duracao_s": 87.366667,
+    "resolucao": "720x1558",
+    "fps": "30/1",
+    "audio": false,
+    "decodificacao_integral": "ffmpeg exit 0, sem erros",
+    "origem": "simctl iPhone 16e/iOS 26.3",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "tamanho_bytes": 649912,
+    "sha256": "8dad9065758331b21b9f64d3308b3d144d20230b0fc27cb4300a3cc9c83debe3"
+  },
+  {
+    "arquivo": "../../videos-teste-CT-05/CT-05-02-senha-anterior-ios.mp4",
+    "duracao_s": 24.4,
+    "resolucao": "720x1558",
+    "fps": "30/1",
+    "audio": false,
+    "decodificacao_integral": "ffmpeg exit 0, sem erros",
+    "origem": "simctl iPhone 16e/iOS 26.3",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "tamanho_bytes": 215987,
+    "sha256": "8d2afc7e678ad7ef1b2d9e61d79f9af78cac54e5bdb1f99fc37e7b48ae9a027c"
+  },
+  {
+    "arquivo": "../../videos-teste-CT-05/CT-05-03-login-nova-senha-ios.mp4",
+    "duracao_s": 62.3,
+    "resolucao": "720x1558",
+    "fps": "30/1",
+    "audio": false,
+    "decodificacao_integral": "ffmpeg exit 0, sem erros",
+    "origem": "simctl iPhone 16e/iOS 26.3",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "tamanho_bytes": 504995,
+    "sha256": "24fe6b77359044946a4e220f1caaa1cdec39e3598140ca2ac3645ba136d3339a"
+  },
+  {
+    "arquivo": "histórico: miniaturas/ct05-01.png",
+    "origem": "Derivado sanitizado da sessão",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "tamanho_bytes": 63493,
+    "sha256": "0c1f68eaecd5c99740fef147cc200d2184808c1ce1333ed62c973929324ce9e6"
+  },
+  {
+    "arquivo": "histórico: miniaturas/ct05-02.png",
+    "origem": "Derivado sanitizado da sessão",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "tamanho_bytes": 99523,
+    "sha256": "6de3177d4ab8f126f1af75d749fdeff932e9b377b154400851af0c92d0e4c4a1"
+  },
+  {
+    "arquivo": "histórico: miniaturas/ct05-03.png",
+    "origem": "Derivado sanitizado da sessão",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "tamanho_bytes": 90884,
+    "sha256": "5d9492b05941862ca25e10aa73ab597822d9b5afae5dc4b170620350d19b1eb9"
+  },
+  {
+    "arquivo": "screenshots/ct05-login-nova-senha.png",
+    "origem": "Derivado sanitizado da sessão",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "tamanho_bytes": 181126,
+    "sha256": "0a5eaab6ad4f41da5f2c05aafdd24621e378118e5f4a05ec2ab85dbd797ea9fd"
+  },
+  {
+    "arquivo": "histórico: screenshots/ct05-reenvio-sanitizado.png",
+    "origem": "Derivado sanitizado da sessão",
+    "revisao_privacidade": "Exposição residual de e-mail apontada pelo revisor; não validado. Histórico Git ainda contém o arquivo.",
+    "tamanho_bytes": 127788,
+    "sha256": "304d2dc05f2a11d42f5c63c59bc35f507bea47cbe9e1a5f5d1bbcef7bd111c4e",
+    "disponibilidade": "Retirado da árvore proposta; registro histórico, não evidência distribuída nesta versão."
+  },
+  {
+    "arquivo": "screenshots/ct05-senha-anterior-rejeitada.png",
+    "origem": "Derivado sanitizado da sessão",
+    "revisao_privacidade": "Revisão integral dos vídeos finais confirmada pela usuária em 10/12/2026; publicação autorizada.",
+    "tamanho_bytes": 197666,
+    "sha256": "b646570db4d1e2127d3e378fcec86e3f83de66aa3b6f27a2de24d3557a5b3c36"
+  }
+]

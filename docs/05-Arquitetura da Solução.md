@@ -525,6 +525,7 @@ class Endereco {
     +String estado
     +Decimal latitude
     +Decimal longitude
+    +Boolean principal
 }
 
 Usuario "1" --> "0..*" Endereco : possui
@@ -541,6 +542,8 @@ class Publicacao {
     +String descricao
     +StatusPublicacao status
     +String motivoCancelamento
+    +Boolean fotosPendentes
+    +Long fotosVersao
     +DateTime criadoEm
     +DateTime atualizadoEm
 
@@ -569,6 +572,23 @@ Publicacao <|-- Campanha
 Usuario "1" --> "0..*" Publicacao : publica
 
 Publicacao "0..*" --> "0..1" Endereco : localizada_em
+
+class FotoPublicacao {
+    +UUID id
+    +String caminhoStorage
+    +String tipoMime
+    +Long tamanhoBytes
+    +Int ordem
+    +DateTime criadoEm
+}
+
+Publicacao "1" *-- "0..5" FotoPublicacao : possui
+
+class FotoPerfil {
+    +String caminho
+}
+
+Usuario "1" --> "0..1" FotoPerfil : possui
 
 
 %% =========================================================
@@ -656,7 +676,7 @@ class Mensagem {
     +Boolean lida
 }
 
-Conversa "1" *-- "1..*" Mensagem : contem
+Conversa "1" *-- "0..*" Mensagem : contem
 
 Usuario "1" --> "0..*" Mensagem : envia
 
@@ -770,11 +790,13 @@ class StatusDenuncia {
 
 A classe **Usuario** representa qualquer pessoa ou organização cadastrada no Bem Próximo e concentra informações comuns relacionadas à conta, autenticação e gerenciamento do perfil.
 
-As classes **UsuarioCPF** e **UsuarioCNPJ** especializam a classe `Usuario`, permitindo representar respectivamente pessoas físicas e pessoas jurídicas. As classes **ONG** e **Instituicao** são especializações de `UsuarioCNPJ`.
+As classes **UsuarioCPF** e **UsuarioCNPJ** especializam a classe `Usuario`, permitindo representar respectivamente pessoas físicas e pessoas jurídicas. A classe **Instituicao** é uma especialização de `UsuarioCNPJ`, com o tipo de instituição (inclusive ONG) e o nome do responsável.
 
 A classe abstrata **Publicacao** representa os conteúdos disponibilizados pelos usuários na plataforma. Ela é especializada pelas classes **Necessidade**, **Oferta** e **Campanha**, permitindo tratar diferentes formas de publicação mantendo características comuns.
 
 A classe **Item** representa os tipos de itens que podem ser solicitados ou disponibilizados. A classe **ItemPublicacao** estabelece a relação entre um item e uma publicação, registrando informações específicas daquela publicação, como quantidade, unidade, tamanho, prioridade e condição.
+
+As classes **FotoPublicacao** e **FotoPerfil** guardam os metadados das imagens (o arquivo fica no Storage privado); as fotos de uma publicação têm ordem de 1 a 5, e a primeira é a capa.
 
 A classe **Doacao** representa a interação efetiva entre um usuário que atua como doador e outro que atua como donatário. Uma doação pode conter um ou mais registros de **ItemDoacao**, indicando quais itens de uma publicação participaram da operação e suas respectivas quantidades.
 
@@ -797,8 +819,9 @@ Os principais relacionamentos representados no diagrama são:
 - uma doação possui um usuário no papel de doador e outro no papel de donatário;
 - uma doação contém um ou mais itens;
 - uma publicação pode originar conversas entre usuários;
-- cada conversa contém mensagens;
+- cada conversa contém zero ou mais mensagens;
 - usuários podem realizar e receber avaliações;
+- uma publicação pode ter até cinco fotos e um usuário pode ter uma foto de perfil;
 - usuários podem registrar denúncias relacionadas às publicações.
 
 Essa estrutura permite representar os principais elementos necessários ao funcionamento do **Bem Próximo**, mantendo separadas as responsabilidades de cada classe e permitindo a evolução do sistema durante o desenvolvimento.
@@ -824,7 +847,7 @@ A utilização de chaves primárias e estrangeiras permite garantir a integridad
 
 ### Diagrama Entidade-Relacionamento
 
-A figura abaixo apresenta o DER atualizado. A [versão editável em Mermaid](#diagrama-de-modelo-er-em-crows-foot) está disponível mais adiante neste documento.
+A figura abaixo apresenta o DER atualizado. A fonte editável em Graphviz está em [modelo-er-bem-proximo.dot](img/modelo-er-bem-proximo.dot) (pode ser aberta em edotor.net) e a [versão em Mermaid](#diagrama-de-modelo-er-em-crows-foot) está disponível mais adiante neste documento.
 
 ![Modelo Entidade-Relacionamento do Bem Próximo](img/modelo-er-bem-proximo.png)
 
@@ -1218,7 +1241,7 @@ As entidades do Modelo Entidade-Relacionamento do **Bem Próximo** representam o
 | **Avaliações e Denúncias** | `AVALIACAO` | Representa a avaliação realizada por um usuário sobre outro usuário, podendo estar relacionada a uma doação realizada na plataforma. |
 | **Avaliações e Denúncias** | `DENUNCIA` | Representa o registro de uma denúncia realizada por um usuário sobre uma publicação, armazenando motivo, descrição, status e data de criação. |
 
-Ao todo, o modelo apresenta **19 entidades**, distribuídas entre seis grupos funcionais: **Usuários e Contas**, **Publicações**, **Itens e Categorias**, **Doações**, **Comunicação** e **Avaliações e Denúncias**.
+Ao todo, o modelo apresenta **19 entidades de domínio**, distribuídas entre seis grupos funcionais: **Usuários e Contas**, **Publicações**, **Itens e Categorias**, **Doações**, **Comunicação** e **Avaliações e Denúncias**. Além delas, o modelo físico possui tabelas de apoio operacional (`INICIO_DOACAO`, `PREFERENCIA_LOCALIZACAO`, `GEOCODIFICACAO_COTA`, `PUBLICACAO_EVENTO`, `PUBLICACAO_FOTO`, `PUBLICACAO_FOTO_ENVIO`, `PUBLICACAO_FOTO_OPERACAO`, `PERFIL_FOTO` e as filas de limpeza), que não alteram as regras de negócio do DER.
 
 ## Principais Cardinalidades
 
@@ -1246,7 +1269,7 @@ As cardinalidades representam a quantidade de ocorrências de uma entidade que p
 | `PUBLICACAO` | `1 : 0..*` | `CONVERSA` | Uma publicação pode originar várias conversas independentes. Cada conversa está associada a uma única publicação. |
 | `CONVERSA` | `1 : 1..*` | `CONVERSA_PARTICIPANTE` | Uma conversa possui participantes registrados pela entidade associativa `CONVERSA_PARTICIPANTE`. |
 | `USUARIO` | `1 : 0..*` | `CONVERSA_PARTICIPANTE` | Um usuário pode participar de várias conversas. Cada registro de participação referencia um único usuário. |
-| `CONVERSA` | `1 : 1..*` | `MENSAGEM` | Uma conversa contém uma ou mais mensagens ao longo de sua utilização. Cada mensagem pertence a uma única conversa. |
+| `CONVERSA` | `1 : 0..*` | `MENSAGEM` | Uma conversa contém zero ou mais mensagens: a API permite criar a conversa antes da primeira mensagem (ver documento 15). Cada mensagem pertence a uma única conversa. |
 | `USUARIO` | `1 : 0..*` | `MENSAGEM` | Um usuário pode enviar várias mensagens. Cada mensagem possui um único remetente. |
 | `CONVERSA` | `0..1 : 0..*` | `DOACAO` | Uma conversa pode originar várias doações, com no máximo uma em andamento. Cada doação possui, opcionalmente, uma conversa. |
 | `USUARIO` | `1 : 0..*` | `AVALIACAO` — avaliador | Um usuário pode realizar várias avaliações. Cada avaliação possui um único avaliador. |
@@ -1375,6 +1398,29 @@ Além dos conjuntos enumerados, o modelo possui atributos booleanos, cujo domín
 |---|---|---|---|
 | `NECESSIDADE` | `recorrente` | `TRUE` / `FALSE` | Indica se a necessidade ocorre de maneira recorrente. |
 | `MENSAGEM` | `lida` | `TRUE` / `FALSE` | Indica se a mensagem já foi marcada como lida. |
+| `ENDERECO` | `principal` | `TRUE` / `FALSE` | Indica o endereço principal do usuário (no máximo um por usuário). |
+| `PUBLICACAO` | `fotos_pendentes` | `TRUE` / `FALSE` | Indica envio inicial de fotos ainda não finalizado; bloqueia o início de doações. |
+| `PREFERENCIA_LOCALIZACAO` | `usar_localizacao` | `TRUE` / `FALSE` | Autoriza usar a localização para buscar itens e campanhas próximos. |
+| `PREFERENCIA_LOCALIZACAO` | `aparecer_mapa` | `TRUE` / `FALSE` | Autoriza exibir no mapa o ponto aproximado do usuário. |
+
+### Domínios de texto restritos por `CHECK`
+
+Alguns atributos de texto aceitam apenas valores fixos, garantidos por restrições `CHECK` no banco (não por tipos `ENUM`).
+
+| Entidade | Atributo | Valores permitidos |
+|---|---|---|
+| `DOACAO` | `forma_entrega` | `Retirada combinada`, `Entrega combinada` ou nulo. Regra de negócio: `forma_entrega` e `data_combinada` são nulas ou preenchidas em conjunto (garantida pela API; ver observação na estrutura de `doacao`) |
+| `AVALIACAO` | `nota` | inteiro de 1 a 5 |
+| `AVALIACAO` | `feedback` (avaliação de doação) | até 4 entre `Pontual`, `Cordial`, `Item como descrito`, `Combinou bem` |
+| `AVALIACAO` | `feedback` (avaliação institucional) | até 3 entre `Atendimento cordial`, `Informações claras`, `Boa organização` |
+| `ENDERECO` | `estado` | duas letras maiúsculas (UF) |
+| `PUBLICACAO_EVENTO` | `tipo` | `CRIACAO`, `STATUS`, `SITUACAO`, `CRIACAO_LEGADA` |
+| `PUBLICACAO_EVENTO` | `situacao_anterior`, `situacao_nova` | `ATIVA`, `PAUSADA`, `CONCLUIDA`, `CANCELADA`, `EXPIRADA`, `EM_ANDAMENTO` |
+| `GEOCODIFICACAO_COTA` | `provedor` | `geoapify` |
+| `PUBLICACAO_FOTO` | `tipo_mime` | `image/jpeg`, `image/png`, `image/webp` |
+| `PUBLICACAO_FOTO` | `ordem` | inteiro de 1 a 5 |
+| `PUBLICACAO_FOTO_OPERACAO` | `operacao` | `adicionar`, `substituir`, `remover` |
+| `PUBLICACAO_FOTO_OPERACAO` | `estado` | `CONFIRMADA`, `REJEITADA` |
 
 Os demais atributos, como textos, datas, quantidades e identificadores, utilizam seus respectivos tipos de dados e não possuem, no modelo atual, um conjunto fechado de valores equivalente às enumerações apresentadas acima.
 
@@ -1454,7 +1500,9 @@ erDiagram
         StatusPublicacao status
         TIMESTAMPTZ criado_em
         TIMESTAMPTZ atualizado_em
-        varchar motivo_cancelamento
+        VARCHAR motivo_cancelamento "opcional"
+        BOOLEAN fotos_pendentes
+        BIGINT fotos_versao
     }
 
     NECESSIDADE {
@@ -1644,7 +1692,7 @@ erDiagram
 
     USUARIO ||--o{ CONVERSA_PARTICIPANTE : "participa"
 
-    CONVERSA ||--|{ MENSAGEM : "contem"
+    CONVERSA ||--o{ MENSAGEM : "contem"
 
     USUARIO ||--o{ MENSAGEM : "envia"
 
@@ -1700,11 +1748,54 @@ erDiagram
         TIMESTAMPTZ registrado_em
         TEXT motivo
     }
+    PUBLICACAO_FOTO {
+        UUID id PK
+        UUID publicacao_id FK
+        TEXT caminho_storage
+        VARCHAR tipo_mime
+        BIGINT tamanho_bytes
+        SMALLINT ordem
+        TIMESTAMPTZ criado_em
+    }
+    PUBLICACAO_FOTO_ENVIO {
+        UUID publicacao_id PK, FK
+        UUID solicitacao_id PK
+        UUID foto_id
+        TEXT hash_sha256
+        TIMESTAMPTZ criado_em
+    }
+    PUBLICACAO_FOTO_OPERACAO {
+        UUID publicacao_id PK, FK
+        UUID chave PK
+        TEXT operacao
+        TEXT alvo
+        TEXT estado
+        JSONB foto
+        TEXT hash_sha256
+        TIMESTAMPTZ criado_em
+    }
+    PERFIL_FOTO {
+        UUID usuario_id PK, FK
+        TEXT caminho UK
+    }
+    PUBLICACAO_FOTO_LIMPEZA {
+        TEXT caminho_storage PK
+        TIMESTAMPTZ criado_em
+        TIMESTAMPTZ tentar_apos
+    }
+    PERFIL_FOTO_LIMPEZA {
+        TEXT caminho PK
+        TIMESTAMPTZ tentar_apos
+    }
     USUARIO ||--o{ INICIO_DOACAO : "solicita"
     CONVERSA ||--o{ INICIO_DOACAO : "identifica"
     DOACAO ||--o{ INICIO_DOACAO : "retoma"
     USUARIO ||--o| PREFERENCIA_LOCALIZACAO : "configura"
     PUBLICACAO ||--o{ PUBLICACAO_EVENTO : "registra"
+    PUBLICACAO ||--o{ PUBLICACAO_FOTO : "possui até 5"
+    PUBLICACAO ||--o{ PUBLICACAO_FOTO_ENVIO : "registra envio"
+    PUBLICACAO ||--o{ PUBLICACAO_FOTO_OPERACAO : "registra operação"
+    USUARIO ||--o| PERFIL_FOTO : "possui"
 ```
 
 ### Como interpretar as cardinalidades
@@ -2518,7 +2609,7 @@ No modelo físico PostgreSQL, essas restrições poderão ser implementadas util
 
 ---
 
-As tabelas de apoio `INICIO_DOACAO`, `PREFERENCIA_LOCALIZACAO`, `GEOCODIFICACAO_COTA` e `PUBLICACAO_EVENTO` e suas restrições estão detalhadas no Modelo Físico abaixo.
+As tabelas de apoio `INICIO_DOACAO`, `PREFERENCIA_LOCALIZACAO`, `GEOCODIFICACAO_COTA`, `PUBLICACAO_EVENTO`, `PUBLICACAO_FOTO`, `PUBLICACAO_FOTO_ENVIO`, `PUBLICACAO_FOTO_OPERACAO` e `PERFIL_FOTO` (além das filas internas de limpeza de arquivos) e suas restrições estão detalhadas no Modelo Físico abaixo.
 
 ### Representação Consolidada
 
@@ -2581,7 +2672,10 @@ PUBLICACAO(
     descricao,
     status,
     criado_em,
-    atualizado_em
+    atualizado_em,
+    motivo_cancelamento,
+    fotos_pendentes,
+    fotos_versao
 )
 
 NECESSIDADE(
@@ -2689,7 +2783,88 @@ DENUNCIA(
     status,
     criada_em
 )
+
+INICIO_DOACAO(
+    id PK,
+    usuario_id FK -> USUARIO.id,
+    conversa_id FK -> CONVERSA.id,
+    doacao_id FK -> DOACAO.id,
+    itens
+)
+
+PREFERENCIA_LOCALIZACAO(
+    usuario_id PK FK -> USUARIO.id,
+    usar_localizacao,
+    aparecer_mapa,
+    atualizado_em
+)
+
+GEOCODIFICACAO_COTA(
+    provedor PK,
+    dia PK,
+    solicitacoes,
+    ultima_solicitacao
+)
+
+PUBLICACAO_EVENTO(
+    id PK,
+    publicacao_id FK -> PUBLICACAO.id,
+    tipo,
+    status_anterior,
+    status_novo,
+    situacao_anterior,
+    situacao_nova,
+    registrado_em,
+    motivo
+)
+
+PUBLICACAO_FOTO(
+    id PK,
+    publicacao_id FK -> PUBLICACAO.id,
+    caminho_storage UK,
+    tipo_mime,
+    tamanho_bytes,
+    ordem,
+    criado_em
+)
+
+PUBLICACAO_FOTO_LIMPEZA(
+    caminho_storage PK,
+    criado_em,
+    tentar_apos
+)
+
+PUBLICACAO_FOTO_ENVIO(
+    publicacao_id PK FK -> PUBLICACAO.id,
+    solicitacao_id PK,
+    foto_id,
+    hash_sha256,
+    criado_em
+)
+
+PUBLICACAO_FOTO_OPERACAO(
+    publicacao_id PK FK -> PUBLICACAO.id,
+    chave PK,
+    operacao,
+    alvo,
+    estado,
+    foto,
+    hash_sha256,
+    criado_em
+)
+
+PERFIL_FOTO(
+    usuario_id PK FK -> USUARIO.id,
+    caminho UK
+)
+
+PERFIL_FOTO_LIMPEZA(
+    caminho PK,
+    tentar_apos
+)
 ```
+
+As relações de `INICIO_DOACAO` em diante são tabelas de apoio operacional, descritas no Modelo Físico; `ITEM_DOACAO` possui ainda a chave única composta (`doacao_id`, `item_publicacao_id`).
 
 Essa estrutura transforma o DER em um conjunto de relações adequado à implementação posterior no **PostgreSQL**, mantendo as especializações, associações, cardinalidades e regras de integridade definidas para o **Bem Próximo**.
 
@@ -2714,6 +2889,8 @@ Além de documentar tabelas e tipos, este documento registra decisões de implem
 ---
 
 Conferência de 29/11/2026: 27 migrations registradas no banco. Os arquivos já aplicados de doações, avaliações, localização e histórico foram preservados com o conteúdo original. A presença do esquema não comprova a conclusão das integrações do aplicativo.
+
+Revisão de 10/12/2026 (branch `release`): o diretório `src/supabase/migrations/` possui **31 migrations**. As quatro posteriores à conferência de 29/11 acrescentam fotos de publicações (`20261204214500`, `20261204233000`), recuperação do envio inicial de fotos (`20261205210000`) e foto de perfil (`20261206234847`), descritas nas seções `publicacao_foto`, `publicacao_foto_envio`, `publicacao_foto_operacao`, `perfil_foto` e filas de limpeza deste modelo físico.
 
 ## Tecnologias e padrões
 
@@ -2844,6 +3021,8 @@ CREATE TYPE status_denuncia AS ENUM (
 );
 ```
 
+Os domínios de texto fixos (forma de entrega, feedback, tipo de evento, tipos de imagem, operações e estados de fotos) não usam `ENUM`: são restrições `CHECK`, listadas em *Domínios de texto restritos por `CHECK`*, na seção do Modelo ER. As sete enumerações acima conferem com os tipos criados pelas migrations.
+
 ---
 
 ## Tipos físicos adotados
@@ -2880,9 +3059,9 @@ As tabelas `campanha` e `denuncia` são criadas pela migration `20261030161542_c
 | `id` | `UUID` | PK, FK → `auth.users.id` |
 | `email` | `VARCHAR(320)` | `NOT NULL`, `UNIQUE` |
 | `telefone` | `VARCHAR(20)` | opcional |
-| `status` | `status_conta` | `DEFAULT 'ATIVA'` |
-| `criado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
-| `atualizado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
+| `status` | `status_conta` | `NOT NULL`, `DEFAULT 'ATIVA'` |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+| `atualizado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
 | `excluido_em` | `TIMESTAMPTZ` | opcional |
 
 ---
@@ -2893,7 +3072,7 @@ As tabelas `campanha` e `denuncia` são criadas pela migration `20261030161542_c
 |---|---|---|
 | `usuario_id` | `UUID` | PK, FK → `usuario.id` |
 | `nome_completo` | `VARCHAR(150)` | `NOT NULL` |
-| `cpf` | `VARCHAR(11)` | `NOT NULL`, `UNIQUE` |
+| `cpf` | `VARCHAR(11)` | `NOT NULL`, `UNIQUE`, somente 11 dígitos (`usuario_cpf_cpf_check`) |
 
 ---
 
@@ -2923,7 +3102,7 @@ As tabelas `campanha` e `denuncia` são criadas pela migration `20261030161542_c
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `usuario_id` | `UUID` | FK → `usuario.id` |
+| `usuario_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
 | `cep` | `VARCHAR(8)` | opcional; oito dígitos quando informado |
 | `logradouro` | `VARCHAR(200)` | opcional |
 | `numero` | `VARCHAR(20)` | opcional |
@@ -2946,7 +3125,17 @@ Alterar os dados do endereço invalida as coordenadas e agenda nova geocodifica�
 ```sql
 CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90);
 CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180);
+CHECK ((latitude IS NULL AND longitude IS NULL)
+    OR (latitude IS NOT NULL AND longitude IS NOT NULL));        -- chk_endereco_coordenadas
+CHECK (estado ~ '^[A-Z]{2}$');                                     -- chk_endereco_estado
+CHECK (TRIM(bairro) <> '' AND TRIM(cidade) <> ''
+    AND (logradouro IS NULL OR TRIM(logradouro) <> '')
+    AND (numero IS NULL OR TRIM(numero) <> ''));                   -- chk_endereco_campos
+CHECK ((cep IS NULL AND logradouro IS NULL AND numero IS NULL AND complemento IS NULL)
+    OR (cep IS NOT NULL AND logradouro IS NOT NULL AND numero IS NOT NULL)); -- chk_endereco_completo
 ```
+
+O CEP, quando informado, deve ter oito dígitos (`chk_endereco_cep`). Ou o endereço é completo (CEP, logradouro e número) ou só traz bairro, cidade e estado.
 
 ---
 
@@ -2955,14 +3144,16 @@ CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180);
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `usuario_id` | `UUID` | FK → `usuario.id` |
+| `usuario_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
 | `endereco_id` | `UUID` | FK → `endereco.id`, opcional |
 | `titulo` | `VARCHAR(150)` | `NOT NULL` |
 | `descricao` | `TEXT` | `NOT NULL` |
-| `status` | `status_publicacao` | `DEFAULT 'ATIVA'` |
-| `criado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
-| `atualizado_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
+| `status` | `status_publicacao` | `NOT NULL`, `DEFAULT 'ATIVA'` |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+| `atualizado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
 | `motivo_cancelamento` | `VARCHAR(150)` | opcional; não vazio e somente com status `CANCELADA` |
+| `fotos_pendentes` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE`; indica envio inicial de fotos ainda não finalizado e bloqueia o início de doações (trigger `trg_doacao_fotos_pendentes`) |
+| `fotos_versao` | `BIGINT` | `NOT NULL`, `DEFAULT 0`, maior ou igual a zero; versão do conjunto de fotos usada no controle de concorrência (`X-Fotos-Versao`) |
 
 ---
 
@@ -2971,7 +3162,7 @@ CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180);
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `publicacao_id` | `UUID` | PK, FK → `publicacao.id` |
-| `recorrente` | `BOOLEAN` | `DEFAULT FALSE` |
+| `recorrente` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` |
 
 ---
 
@@ -3005,7 +3196,7 @@ CHECK (LENGTH(TRIM(forma_entrega)) > 0);
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `nome` | `VARCHAR(100)` | `NOT NULL` |
+| `nome` | `VARCHAR(100)` | `NOT NULL`, não vazio e único sem diferenciar maiúsculas (`uq_categoria_nome`) |
 | `descricao` | `TEXT` | opcional |
 
 ---
@@ -3015,8 +3206,8 @@ CHECK (LENGTH(TRIM(forma_entrega)) > 0);
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `categoria_id` | `UUID` | FK → `categoria.id` |
-| `nome` | `VARCHAR(150)` | `NOT NULL` |
+| `categoria_id` | `UUID` | `NOT NULL`, FK → `categoria.id` |
+| `nome` | `VARCHAR(150)` | `NOT NULL`, não vazio e único dentro da categoria sem diferenciar maiúsculas (`uq_item_categoria_nome`) |
 | `descricao` | `TEXT` | opcional |
 
 ---
@@ -3026,10 +3217,10 @@ CHECK (LENGTH(TRIM(forma_entrega)) > 0);
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `publicacao_id` | `UUID` | FK → `publicacao.id` |
-| `item_id` | `UUID` | FK → `item.id` |
+| `publicacao_id` | `UUID` | `NOT NULL`, FK → `publicacao.id` |
+| `item_id` | `UUID` | `NOT NULL`, FK → `item.id` |
 | `quantidade` | `INTEGER` | `NOT NULL`, `CHECK > 0` |
-| `unidade` | `VARCHAR(50)` | `NOT NULL` |
+| `unidade` | `VARCHAR(50)` | `NOT NULL`, não vazia |
 | `tamanho` | `VARCHAR(50)` | opcional |
 | `prioridade` | `prioridade` | opcional |
 | `condicao` | `condicao_item` | opcional |
@@ -3045,8 +3236,8 @@ CHECK (quantidade > 0);
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `publicacao_id` | `UUID` | FK → `publicacao.id` |
-| `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
+| `publicacao_id` | `UUID` | `NOT NULL`, FK → `publicacao.id` |
+| `criada_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
 
 ---
 
@@ -3071,11 +3262,11 @@ O backend deverá garantir a quantidade de participantes prevista pelas regras d
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `conversa_id` | `UUID` | FK → `conversa.id` |
-| `usuario_remetente_id` | `UUID` | FK → `usuario.id` |
+| `conversa_id` | `UUID` | `NOT NULL`, FK → `conversa.id` |
+| `usuario_remetente_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
 | `conteudo` | `TEXT` | `NOT NULL` |
-| `enviada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
-| `lida` | `BOOLEAN` | `DEFAULT FALSE` |
+| `enviada_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+| `lida` | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` |
 
 ```sql
 CHECK (length(trim(conteudo)) > 0);
@@ -3088,16 +3279,16 @@ CHECK (length(trim(conteudo)) > 0);
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `publicacao_id` | `UUID` | FK → `publicacao.id` |
-| `doador_id` | `UUID` | FK → `usuario.id` |
-| `donatario_id` | `UUID` | FK → `usuario.id` |
+| `publicacao_id` | `UUID` | `NOT NULL`, FK → `publicacao.id` |
+| `doador_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
+| `donatario_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
 | `conversa_id` | `UUID` | FK → `conversa.id`, opcional; unicidade parcial para operações em andamento |
-| `status` | `status_doacao` | `DEFAULT 'EM_NEGOCIACAO'` |
+| `status` | `status_doacao` | `NOT NULL`, `DEFAULT 'EM_NEGOCIACAO'` |
 | `versao` | `INTEGER` | `NOT NULL DEFAULT 1`, maior que zero; controle de concorrência |
 | `forma_entrega` | `VARCHAR(50)` | opcional; Retirada combinada ou Entrega combinada |
-| `data_combinada` | `DATE` | opcional; preenchida em conjunto com forma_entrega |
+| `data_combinada` | `DATE` | opcional; pela regra de negócio, preenchida em conjunto com forma_entrega (a API garante o par; ver observação abaixo) |
 | `observacao` | `VARCHAR(1000)` | `NOT NULL DEFAULT ''` |
-| `iniciada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
+| `iniciada_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
 | `confirmada_em` | `TIMESTAMPTZ` | opcional |
 | `concluida_em` | `TIMESTAMPTZ` | opcional |
 
@@ -3106,12 +3297,16 @@ Uma conversa admite novas doações após o encerramento da anterior. A API vali
 ```sql
 CHECK (doador_id <> donatario_id);
 CHECK (versao > 0);
+CHECK ((confirmada_em IS NULL OR confirmada_em >= iniciada_em)
+   AND (concluida_em IS NULL OR concluida_em >= iniciada_em));   -- chk_doacao_datas
 CHECK (
     (forma_entrega IS NULL AND data_combinada IS NULL) OR
     (forma_entrega IN ('Retirada combinada', 'Entrega combinada')
      AND data_combinada IS NOT NULL)
-);
+);   -- chk_doacao_combinacao
 ```
+
+**Regra de negócio × garantia do banco.** A regra de negócio é que `forma_entrega` e `data_combinada` sejam nulas ou preenchidas juntas. A constraint `chk_doacao_combinacao` garante apenas parte dela: `forma_entrega` preenchida exige `data_combinada` preenchida, e ambas nulas é aceito. Porém, com `forma_entrega` nula e `data_combinada` preenchida, o segundo ramo do `CHECK` resulta em `NULL` (e não em falso), e o PostgreSQL aceita a linha. Esse caso é impedido pela API Go, não pelo banco; ajustar a constraint ficou fora do escopo desta revisão.
 
 ---
 
@@ -3122,12 +3317,13 @@ As tabelas `doacao` e `item_doacao` possuem RLS habilitada e acesso direto revog
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `doacao_id` | `UUID` | FK → `doacao.id` |
-| `item_publicacao_id` | `UUID` | FK → `item_publicacao.id` |
+| `doacao_id` | `UUID` | `NOT NULL`, FK → `doacao.id` |
+| `item_publicacao_id` | `UUID` | `NOT NULL`, FK → `item_publicacao.id` |
 | `quantidade` | `INTEGER` | `NOT NULL`, `CHECK > 0` |
 
 ```sql
 CHECK (quantidade > 0);
+UNIQUE (doacao_id, item_publicacao_id);   -- uq_item_doacao_item
 ```
 
 O backend deverá controlar o saldo disponível em transação para impedir quantidade doada superior à quantidade da publicação.
@@ -3139,19 +3335,19 @@ O backend deverá controlar o saldo disponível em transação para impedir quan
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `avaliador_id` | `UUID` | FK → `usuario.id` |
-| `avaliado_id` | `UUID` | FK → `usuario.id` |
+| `avaliador_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
+| `avaliado_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
 | `doacao_id` | `UUID` | FK → `doacao.id`, opcional |
 | `nota` | `INTEGER` | `NOT NULL` |
 | `comentario` | `TEXT` | opcional, até 2000 caracteres |
 | `feedback` | `TEXT[]` | `NOT NULL DEFAULT '{}'`, opções conforme o alvo |
-| `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
+| `criada_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
 
 ```sql
 CHECK (avaliador_id <> avaliado_id);
 ```
 
-A nota é de 1 a 5. As restrições `chk_avaliacao_comentario_tamanho` e `chk_avaliacao_feedback` limitam o comentário e restringem as opções de feedback conforme o alvo. Índices únicos parciais garantem uma avaliação por autor/doação ou autor/instituição.
+A nota é de 1 a 5 (`chk_avaliacao_nota`). As restrições `chk_avaliacao_comentario_tamanho` e `chk_avaliacao_feedback` limitam o comentário e restringem as opções de feedback conforme o alvo. Índices únicos parciais garantem uma avaliação por autor/doação ou autor/instituição.
 
 ---
 
@@ -3160,12 +3356,12 @@ A nota é de 1 a 5. As restrições `chk_avaliacao_comentario_tamanho` e `chk_av
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `usuario_id` | `UUID` | FK → `usuario.id` |
-| `publicacao_id` | `UUID` | FK → `publicacao.id` |
+| `usuario_id` | `UUID` | `NOT NULL`, FK → `usuario.id` |
+| `publicacao_id` | `UUID` | `NOT NULL`, FK → `publicacao.id` |
 | `motivo` | `VARCHAR(150)` | `NOT NULL` |
 | `descricao` | `TEXT` | `NOT NULL` |
-| `status` | `status_denuncia` | `DEFAULT 'PENDENTE'` |
-| `criada_em` | `TIMESTAMPTZ` | `DEFAULT NOW()` |
+| `status` | `status_denuncia` | `NOT NULL`, `DEFAULT 'PENDENTE'` |
+| `criada_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
 
 O `motivo` é obrigatório e não pode estar vazio após remover espaços nas extremidades. A `descricao` aceita string vazia e até 2000 caracteres (`chk_denuncia_descricao_tamanho`). As tabelas `avaliacao` e `denuncia` possuem RLS habilitada e privilégios revogados para `PUBLIC`, `anon` e `authenticated`; a API Go valida autoria, autorização, elegibilidade e reenvio em transação, conforme a seção 13 do documento 15.
 
@@ -3211,7 +3407,7 @@ Contador operacional diário, sem endereços ou coordenadas.
 |---|---|---|
 | `id` | `BIGINT` | PK, identidade gerada automaticamente |
 | `publicacao_id` | `UUID` | `NOT NULL`, FK → `publicacao.id`, `ON DELETE CASCADE` |
-| `tipo` | `TEXT` | `CRIACAO`, `STATUS`, `SITUACAO` ou `CRIACAO_LEGADA` |
+| `tipo` | `TEXT` | `NOT NULL`, `CRIACAO`, `STATUS`, `SITUACAO` ou `CRIACAO_LEGADA` |
 | `status_anterior`, `status_novo` | `status_publicacao` | opcionais conforme o tipo |
 | `situacao_anterior`, `situacao_nova` | `TEXT` | status da publicação ou `EM_ANDAMENTO`, conforme o evento |
 | `registrado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT clock_timestamp()` |
@@ -3219,15 +3415,113 @@ Contador operacional diário, sem endereços ou coordenadas.
 
 O trigger registra criação e mudança de status; a API registra as mudanças de situação derivadas de doações. Registros legados preservam a data de criação sem inventar transições anteriores. Há no máximo um evento de criação por publicação.
 
+## `publicacao_foto`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | `UUID` | PK, `DEFAULT gen_random_uuid()` |
+| `publicacao_id` | `UUID` | `NOT NULL`, FK → `publicacao.id`, `ON DELETE CASCADE` |
+| `caminho_storage` | `TEXT` | `NOT NULL`, único, não vazio; caminho relativo no bucket privado de publicações |
+| `tipo_mime` | `VARCHAR(50)` | `NOT NULL`; `image/jpeg`, `image/png` ou `image/webp` |
+| `tamanho_bytes` | `BIGINT` | `NOT NULL`; maior que zero e até 5 MiB (5.242.880 bytes) |
+| `ordem` | `SMALLINT` | `NOT NULL`; de 1 a 5, única por publicação |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+Armazena apenas os metadados; o arquivo fica no bucket privado `publicacoes-fotos` do Supabase Storage, provisionado no ambiente (ver `src/backend/README-fotos-publicacoes.md`). A primeira foto (menor `ordem`) é a capa da publicação.
+
+## `publicacao_foto_limpeza`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `caminho_storage` | `TEXT` | PK, não vazio |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+| `tentar_apos` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+Fila privada de arquivos a excluir do Storage. O trigger `trg_publicacao_foto_limpeza` (AFTER DELETE OR UPDATE OF `caminho_storage` em `publicacao_foto`) enfileira o caminho anterior, de modo que uma falha na remoção do arquivo possa ser repetida.
+
+## `publicacao_foto_envio`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `publicacao_id` | `UUID` | PK composta, FK → `publicacao.id`, `ON DELETE CASCADE` |
+| `solicitacao_id` | `UUID` | PK composta; identifica a tentativa de envio |
+| `foto_id` | `UUID` | `NOT NULL`; foto criada pela solicitação |
+| `hash_sha256` | `TEXT` | `NOT NULL`, 64 caracteres hexadecimais em minúsculas |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+Torna idempotente a inclusão de fotos: repetir a mesma solicitação não duplica a imagem.
+
+## `publicacao_foto_operacao`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `publicacao_id` | `UUID` | PK composta, FK → `publicacao.id`, `ON DELETE CASCADE` |
+| `chave` | `UUID` | PK composta; chave da operação |
+| `operacao` | `TEXT` | `NOT NULL`; `adicionar`, `substituir` ou `remover` |
+| `alvo` | `TEXT` | `NOT NULL`; vazio na inclusão, UUID da foto nas demais |
+| `estado` | `TEXT` | `NOT NULL`; `CONFIRMADA` ou `REJEITADA` |
+| `foto` | `JSONB` | opcional; metadados devolvidos ao reconciliar |
+| `hash_sha256` | `TEXT` | `NOT NULL`, `DEFAULT ''`; vazio ou 64 caracteres hexadecimais |
+| `criado_em` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` |
+
+Permite ao aplicativo reconciliar uma operação de foto cujo resultado não chegou (queda de conexão) por meio de `POST /usuarios/me/publicacoes/:id/fotos/reconciliar/:chave`. O trigger `trg_doacao_fotos_pendentes` (BEFORE INSERT em `doacao`) recusa novas doações enquanto `publicacao.fotos_pendentes` for verdadeiro.
+
+## `perfil_foto`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `usuario_id` | `UUID` | PK, FK → `usuario.id`, `ON DELETE CASCADE` |
+| `caminho` | `TEXT` | `NOT NULL`, único; formato `{usuario_id}/{uuid}.jpg` ou `.png`, com o prefixo igual ao próprio usuário |
+
+Uma foto de perfil por usuário (RF-03). O arquivo fica no bucket privado `fotos-perfil` (JPEG ou PNG, até 5 MiB), criado pela migration quando o schema `storage` existe, com política restritiva que impede acesso direto de `anon` e `authenticated`.
+
+## `perfil_foto_limpeza`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `caminho` | `TEXT` | PK |
+| `tentar_apos` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT now()`; índice para varredura |
+
+Fila de arquivos de perfil a remover do Storage. O trigger `perfil_foto_descartada` enfileira o caminho antigo ao trocar ou excluir a foto, e `perfil_foto_exclusao` apaga a foto quando `usuario.status` passa a `EXCLUIDA`.
+
 ### Acesso às estruturas da Etapa 4
 
-As novas tabelas usam RLS e não permitem acesso direto por `anon` ou `authenticated`. Doações, itens de doação, avaliações e denúncias também têm acesso direto revogado; as operações passam pela API autenticada.
+As novas tabelas (incluindo as de fotos e as filas de limpeza) usam RLS e não permitem acesso direto por `anon` ou `authenticated`; as funções de trigger com revogação explícita também têm execução direta revogada dos papéis indicados nas respectivas migrations. A função `public.impedir_doacao_fotos_pendentes()` é uma exceção à afirmação geral: a migration `20261205210000_fotos_recuperacao.sql` não inclui `REVOKE EXECUTE` explícito para `PUBLIC`, `anon` e `authenticated`; suas permissões efetivas dependem dos privilégios padrão e não foram aferidas aqui. Doações, itens de doação, avaliações e denúncias também têm acesso direto revogado; as operações passam pela API autenticada.
 
 ---
 
 # Índices principais
 
-Esta relação apresenta **os índices efetivamente criados pelas migrations**, usando os nomes reais do banco (sem renomear índices existentes). Os índices de PK e de restrições `UNIQUE` são criados automaticamente pelo PostgreSQL e não estão repetidos aqui; os índices únicos parciais ou por expressão estão incluídos.
+Esta relação apresenta **os índices efetivamente criados pelas migrations**, usando os nomes reais do banco (sem renomear índices existentes). Os índices de PK e das restrições `UNIQUE` de colunas simples (`usuario.email`, `usuario_cpf.cpf`, `usuario_cnpj.cnpj`) são criados automaticamente pelo PostgreSQL e não estão repetidos aqui; os índices únicos compostos, parciais ou por expressão estão incluídos. Conferido em 10/12/2026 contra o banco com as 31 migrations aplicadas.
+
+**Como reproduzir a validação.** O procedimento é o mesmo do workflow `.github/workflows/supabase-security.yml`: um PostgreSQL com PostGIS, as fixtures de simulação do Supabase, as 31 migrations em ordem e os scripts DML (cada um termina em `ROLLBACK`).
+
+```bash
+set -euo pipefail   # interrompe no primeiro comando que falhar
+
+docker run -d --name bp-valida -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=bemproximo_ci postgis/postgis:17-3.6
+trap 'docker rm -f bp-valida >/dev/null' EXIT   # remove o contêiner mesmo se algo falhar
+
+# Aguarda o PostgreSQL aceitar conexões TCP (a inicialização da imagem usa um servidor temporário só por socket)
+for i in $(seq 1 60); do
+  docker exec bp-valida pg_isready -h 127.0.0.1 -U postgres -d bemproximo_ci -q && break
+  [ "$i" -eq 60 ] && { echo "PostgreSQL não ficou disponível"; exit 1; }
+  sleep 1
+done
+
+P="docker exec -i bp-valida psql -X -U postgres -d bemproximo_ci -v ON_ERROR_STOP=1"
+$P < src/supabase/tests/fixtures/ci_auth.sql
+for f in src/supabase/migrations/*.sql; do
+  case "$f" in *20261101001500_fix_seguranca_funcoes.sql) $P < src/supabase/tests/fixtures/ci_event_trigger.sql;; esac
+  $P < "$f"
+done
+for f in src/supabase/dml/*.sql; do $P < "$f"; done   # cada script imprime "OK: ..."
+docker exec -i bp-valida psql -X -U postgres -d bemproximo_ci -c '\d+ public.doacao'   # conferência de colunas, constraints e índices
+```
+
+O `set -e` faz o shell parar quando qualquer fixture, migration ou script DML retorna erro (o `ON_ERROR_STOP=1` faz o `psql` sair com código diferente de zero, e o `set -e` impede que os comandos seguintes sejam executados).
+
+O workflow é a referência executável. Em 10/12/2026 as 31 migrations e os 4 scripts DML (`01` a `04`) executaram sem erro.
 
 | Índice | Tabela e coluna(s) | Método |
 |---|---|---|
@@ -3239,32 +3533,33 @@ Esta relação apresenta **os índices efetivamente criados pelas migrations**, 
 | `idx_item_categoria_id` | `item(categoria_id)` | BTREE |
 | `idx_item_publicacao_publicacao_id` | `item_publicacao(publicacao_id)` | BTREE |
 | `idx_item_publicacao_item_id` | `item_publicacao(item_id)` | BTREE |
-| `uq_doacao_conversa_em_andamento` | `doacao(conversa_id)` para estados em andamento | UNIQUE BTREE parcial |
 | `idx_doacao_publicacao_id` | `doacao(publicacao_id)` | BTREE |
 | `idx_doacao_doador_id` | `doacao(doador_id)` | BTREE |
 | `idx_doacao_donatario_id` | `doacao(donatario_id)` | BTREE |
 | `idx_item_doacao_doacao_id` | `item_doacao(doacao_id)` | BTREE |
 | `idx_item_doacao_item_publicacao_id` | `item_doacao(item_publicacao_id)` | BTREE |
-| `uq_avaliacao_institucional_autor` | `avaliacao(avaliador_id, avaliado_id)` quando `doacao_id IS NULL` | UNIQUE BTREE parcial |
-| `uq_avaliacao_doacao_autor` | `avaliacao(avaliador_id, doacao_id)` quando `doacao_id IS NOT NULL` | UNIQUE BTREE parcial |
-| `idx_avaliacao_institucional_recente` | `avaliacao(avaliado_id, criada_em DESC, id DESC)` quando `doacao_id IS NULL` | BTREE parcial |
-| `idx_denuncia_reenvio` | `denuncia(usuario_id, publicacao_id, motivo)` | BTREE |
 | `idx_avaliacao_avaliado_id` | `avaliacao(avaliado_id)` | BTREE |
 | `idx_avaliacao_avaliador_id` | `avaliacao(avaliador_id)` | BTREE |
 | `idx_avaliacao_doacao_id` | `avaliacao(doacao_id)` | BTREE |
 | `idx_denuncia_usuario_id` | `denuncia(usuario_id)` | BTREE |
 | `idx_denuncia_publicacao_id` | `denuncia(publicacao_id)` | BTREE |
-| `uq_endereco_principal_por_usuario` | `endereco(usuario_id) WHERE principal` | BTREE único |
-| `idx_endereco_geocodificar` | `endereco(geocodificar_apos) WHERE geocodificado_em IS NULL` | BTREE |
+| `uq_endereco_principal_por_usuario` | `endereco(usuario_id) WHERE principal` | BTREE único parcial |
+| `idx_endereco_geocodificar` | `endereco(geocodificar_apos) WHERE geocodificado_em IS NULL` | BTREE parcial |
 | `uq_categoria_nome` | `categoria(LOWER(nome))` | BTREE único |
 | `uq_item_categoria_nome` | `item(categoria_id, LOWER(nome))` | BTREE único |
-| `uq_doacao_conversa_em_andamento` | `doacao(conversa_id)` nos três estados em andamento | BTREE único |
-| `uq_avaliacao_institucional_autor` | `avaliacao(avaliador_id, avaliado_id) WHERE doacao_id IS NULL` | BTREE único |
-| `uq_avaliacao_doacao_autor` | `avaliacao(avaliador_id, doacao_id) WHERE doacao_id IS NOT NULL` | BTREE único |
-| `idx_avaliacao_institucional_recente` | `avaliacao(avaliado_id, criada_em DESC, id DESC) WHERE doacao_id IS NULL` | BTREE |
+| `uq_doacao_conversa_em_andamento` | `doacao(conversa_id) WHERE status IN ('EM_NEGOCIACAO','AGUARDANDO_ENTREGA','AGUARDANDO_CONFIRMACAO')` | BTREE único parcial |
+| `uq_avaliacao_institucional_autor` | `avaliacao(avaliador_id, avaliado_id) WHERE doacao_id IS NULL` | BTREE único parcial |
+| `uq_avaliacao_doacao_autor` | `avaliacao(avaliador_id, doacao_id) WHERE doacao_id IS NOT NULL` | BTREE único parcial |
+| `idx_avaliacao_institucional_recente` | `avaliacao(avaliado_id, criada_em DESC, id DESC) WHERE doacao_id IS NULL` | BTREE parcial |
 | `idx_denuncia_reenvio` | `denuncia(usuario_id, publicacao_id, motivo)` | BTREE |
 | `idx_publicacao_evento_ordem` | `publicacao_evento(publicacao_id, id)` | BTREE |
-| `idx_publicacao_evento_criacao` | `publicacao_evento(publicacao_id)` para criação atual ou legada | BTREE único |
+| `idx_publicacao_evento_criacao` | `publicacao_evento(publicacao_id) WHERE tipo IN ('CRIACAO','CRIACAO_LEGADA')` | BTREE único parcial |
+| `uq_item_doacao_item` | `item_doacao(doacao_id, item_publicacao_id)` | BTREE único |
+| `uq_publicacao_foto_ordem` | `publicacao_foto(publicacao_id, ordem)` | BTREE único |
+| `uq_publicacao_foto_caminho` | `publicacao_foto(caminho_storage)` | BTREE único |
+| `perfil_foto_caminho_key` | `perfil_foto(caminho)` | BTREE único |
+| `idx_publicacao_foto_limpeza_pendentes` | `publicacao_foto_limpeza(tentar_apos, criado_em)` | BTREE |
+| `perfil_foto_limpeza_tentar_apos_idx` | `perfil_foto_limpeza(tentar_apos)` | BTREE |
 
 Os índices `idx_conversa_publicacao_id`, `idx_conversa_participante_usuario_id` e `idx_mensagem_conversa_enviada_em` constavam na proposta anterior, mas **não estão criados nas migrations atuais**. Devem ser considerados somente em uma etapa de otimização, após avaliação das consultas reais.
 
@@ -3399,7 +3694,7 @@ USING GIST(localizacao);
 24. Triggers
 ```
 
-As migrations posteriores acrescentam endereço principal, catálogo fixo, motivo de cancelamento, dados de negociação e `inicio_doacao`, feedback e índices de avaliações, preferências/geocodificação e `publicacao_evento`.
+As migrations posteriores acrescentam endereço principal, catálogo fixo, motivo de cancelamento, dados de negociação e `inicio_doacao`, feedback e índices de avaliações, preferências/geocodificação, `publicacao_evento`, fotos de publicações com filas de limpeza, idempotência e recuperação do envio inicial (`publicacao_foto`, `publicacao_foto_envio`, `publicacao_foto_operacao`) e foto de perfil (`perfil_foto`).
 
 ---
 

@@ -4,7 +4,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
-import { CabecalhoTela } from '@/modules/enderecos/components/CabecalhoTela';
+import { AppHeader } from '@/components/navigation/AppHeader';
+import { TituloTela } from '@/modules/enderecos/components/TituloTela';
 import { UI, spacing } from '@/styles/tokens';
 import { lerDocumento } from './documentos';
 
@@ -23,9 +24,10 @@ export default function DocumentoScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={voltar} backLabel="Voltar à tela anterior" />
       <ScrollView key={tipo} contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
-          <CabecalhoTela titulo={titulo} subtitulo="Documentos do Bem Próximo" rotuloVoltar="Voltar à tela anterior" onVoltar={voltar} />
+          <TituloTela titulo={titulo} subtitulo="Documentos do Bem Próximo" />
           {leitura.status === 'disponivel' ? (
             <View style={styles.documento}>
               {leitura.documento.versao && <Text style={styles.metadados}>Versão: {leitura.documento.versao}</Text>}

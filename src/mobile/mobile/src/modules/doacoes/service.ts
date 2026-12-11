@@ -1,4 +1,4 @@
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useFocusEffect } from "expo-router";
 import { useSessao } from "@/modules/autenticacao/contexts/SessaoContext";
 import { requisitar } from "@/modules/autenticacao/services/apiPerfil";
@@ -13,6 +13,7 @@ export type ItemDoacao = {
   categoria: string;
 };
 export type Doacao = {
+  foto_capa_id?: string | null;
   versao: number;
   id: string;
   publicacao_id: string;
@@ -30,7 +31,7 @@ export type Doacao = {
   iniciada_em: string;
   concluida_em: string | null;
   itens: ItemDoacao[];
-  participantes: { id: string; nome: string; papel: string }[];
+  participantes: { id: string; nome: string; papel: string; foto_perfil?: string | null }[];
 };
 export type ContextoDoacao = {
   publicacao_id: string;
@@ -134,8 +135,10 @@ export function useDoacoes(id?: string) {
     erro: string;
     carregando: boolean;
   }>({ dados: [], erro: "", carregando: true });
+  const requisicao = useMemo(() => ({ usuario, id, versao, tentativa }), [usuario, id, versao, tentativa]);
   useFocusEffect(
     useCallback(() => {
+      const { usuario, id } = requisicao;
       let ativo = true;
       if (!usuario) return;
       const consulta = id
@@ -163,8 +166,7 @@ export function useDoacoes(id?: string) {
         ativo = false;
       };
       // A revisão compartilhada e a tentativa disparam nova consulta sem alterar o ID.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [usuario, id, versao, tentativa]),
+    }, [requisicao]),
   );
   const visivel = estado.usuario === usuario && estado.id === id && !!usuario;
   return {
@@ -190,6 +192,7 @@ export function resumoDoacao(d: Doacao, usuario?: string) {
     situacao: d.status,
     direcao: d.doador_id === usuario ? "realizada" : "recebida",
     participante: d.participantes.find((p) => p.id !== usuario)?.nome ?? "",
+    participanteFoto: d.participantes.find((p) => p.id !== usuario)?.foto_perfil ?? null,
     quantidade: d.itens
       .map((i) => `${i.quantidade} ${i.unidade} de ${i.nome}`)
       .join(" · "),

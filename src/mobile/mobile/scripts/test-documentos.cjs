@@ -69,7 +69,8 @@ function tela(arquivo, documentos = fonte()) {
     },
     'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' },
     '@/components/ui/AppButton': { AppButton: 'AppButton' },
-    '@/modules/enderecos/components/CabecalhoTela': { CabecalhoTela: 'CabecalhoTela' },
+    '@/components/navigation/AppHeader': { AppHeader: 'AppHeader' },
+    '@/modules/enderecos/components/TituloTela': { TituloTela: 'TituloTela' },
     '@/modules/autenticacao/components/AuthField': { AuthField: 'AuthField' },
     '@/modules/autenticacao/hooks/useEnvioCadastro': { useEnvioCadastro: () => ({ enviando: false, enviar: (...args) => efeitosExternos.push(['envio', ...args]) }) },
     '@/modules/autenticacao/services/cadastro': { camposParaFormulario: () => ({}) },
@@ -176,6 +177,7 @@ test('leitura integral preserva redação, versão/data/origem fornecidas e perm
   assert.ok(app.texto().includes(d.conteudo));
   for (const valor of [d.versao, d.data, d.origem]) assert.ok(app.texto().includes(valor));
   assert.equal(app.buscar((n) => n.type === 'ScrollView').length, 1);
+  assert.equal(app.buscar((n) => n.type === 'TituloTela')[0].props.titulo, d.titulo);
   assert.equal(app.buscar((n) => n.props.selectable).length, 1);
   assert.equal(app.buscar((n) => n.type === 'SafeAreaView').length, 1);
 });
@@ -222,7 +224,10 @@ test('troca rápida e parâmetros inválidos nunca mostram conteúdo anterior ou
 
 test('retorno pelo cabeçalho e acesso direto sem histórico têm destinos seguros', () => {
   const app = tela(leitor); app.parametros('termos');
-  app.buscar((n) => n.type === 'CabecalhoTela')[0].props.onVoltar();
+  const cabecalho = app.buscar((n, pais) => n.type === 'AppHeader' && !pais.some((p) => p.type === 'ScrollView'));
+  assert.equal(cabecalho.length, 1);
+  assert.equal(cabecalho[0].props.backLabel, 'Voltar à tela anterior');
+  cabecalho[0].props.onBack();
   assert.equal(app.navegacoes.at(-1), 'back');
   app.semHistorico();
   app.buscar((n) => n.props.title === 'Voltar à tela anterior')[0].props.onPress();

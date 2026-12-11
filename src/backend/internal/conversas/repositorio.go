@@ -82,6 +82,8 @@ SELECT c.id::text, c.criada_em,
        CASE WHEN uo.status = 'EXCLUIDA' THEN 'Conta excluída'
             ELSE COALESCE(cj.nome_fantasia, cf.nome_completo, 'Usuário') END,
        (i.usuario_cnpj_id IS NOT NULL),
+       (SELECT split_part(pf.caminho, '/', 2) FROM public.perfil_foto pf
+         WHERE pf.usuario_id = outro.usuario_id AND uo.status = 'ATIVA'),
        um.id::text, um.usuario_remetente_id::text, um.conteudo, um.enviada_em, um.lida,
        (SELECT COUNT(*)::int FROM public.mensagem m
          WHERE m.conversa_id = c.id AND m.usuario_remetente_id <> $1::uuid AND NOT m.lida)
@@ -119,6 +121,7 @@ func lerConversa(l linha) (Conversa, error) {
 		&c.ID, &c.CriadaEm,
 		&c.Publicacao.ID, &c.Publicacao.Titulo, &c.Publicacao.Local,
 		&c.Participante.UsuarioID, &c.Participante.Nome, &c.Participante.PerfilVerificado,
+		&c.Participante.FotoPerfil,
 		&msgID, &msgRemetente, &msgConteudo, &msgEnviada, &msgLida,
 		&c.NaoLidas,
 	)
@@ -199,7 +202,7 @@ func (r *RepositorioPostgres) Abrir(ctx context.Context, usuarioID, publicacaoID
 
 	var donoID, statusPublicacao, statusDono string
 	err = tx.QueryRow(ctx, `
-		SELECT p.usuario_id::text, p.status::text, u.status::text
+		SELECT p.usuario_id::text, CASE WHEN p.fotos_pendentes THEN 'PAUSADA' ELSE p.status::text END, u.status::text
 		FROM public.publicacao p
 		JOIN public.usuario u ON u.id = p.usuario_id
 		WHERE p.id = $1::uuid

@@ -35,7 +35,9 @@ type Valor = {
   atualizar: () => Promise<void>;
   alterarUso: (usar: boolean) => Promise<boolean>;
   alterarMapa: (aparecer: boolean) => Promise<boolean>;
-  obterPosicao: () => Promise<Posicao | null>;
+  // pedirAjustes: só em toque do usuário. Pedidos automáticos não abrem o aviso
+  // de precisão do Android, que ao fechar recarrega o estado e pediria de novo.
+  obterPosicao: (opcoes?: { pedirAjustes?: boolean }) => Promise<Posicao | null>;
 };
 const Contexto = createContext<Valor | null>(null);
 
@@ -127,12 +129,11 @@ function EstadoLocalizacao({
     [],
   );
 
-  const atualizar = useCallback(async () => {
-    if (!usuario || emMutacao.current) return;
+  const atualizar = useCallback((): Promise<void> => {
+    if (!usuario || emMutacao.current) return Promise.resolve();
     const versao = ++consulta.current;
-    try {
-      // Uma revogação offline permanece como veto por conta, inclusive em nova sessão.
-      const raw = await AsyncStorage.getItem(chave);
+    // Uma revogação offline permanece como veto por conta, inclusive em nova sessão.
+    return AsyncStorage.getItem(chave).then(async (raw) => {
       if (identidade.current !== usuario || versao !== consulta.current) return;
       setCarregando(true);
       const pendente: Partial<Preferencias> | null = raw
@@ -180,14 +181,14 @@ function EstadoLocalizacao({
         aplicar(p);
         setErro(null);
       }
-    } catch (e) {
+    }).catch((e: unknown) => {
       if (identidade.current !== usuario || versao !== consulta.current) return;
       aplicar(desativadas);
       setErro(e instanceof Error ? e.message : "Preferências indisponíveis.");
-    } finally {
+    }).finally(() => {
       if (identidade.current === usuario && versao === consulta.current)
         setCarregando(false);
-    }
+    });
   }, [usuario, chave, requisitar, aplicar]);
 
   const salvar = useCallback(
@@ -297,7 +298,9 @@ function EstadoLocalizacao({
     [salvar],
   );
 
-  const obterPosicao = useCallback(async (): Promise<Posicao | null> => {
+  const obterPosicao = useCallback(async ({
+    pedirAjustes = false,
+  }: { pedirAjustes?: boolean } = {}): Promise<Posicao | null> => {
     const versao = ++geracao.current;
     setPosicao(null);
     if (!atual.current.usar_localizacao || !usuario) return null;
@@ -316,6 +319,7 @@ function EstadoLocalizacao({
       const gps = await Promise.race([
         Location.getCurrentPositionAsync({
           accuracy: Location.Accuracy.Balanced,
+          mayShowUserSettingsDialog: pedirAjustes,
         }),
         new Promise<never>((_, reject) => {
           timer = setTimeout(
@@ -373,7 +377,6 @@ function EstadoLocalizacao({
     const geracoes = geracao;
     const conta = identidade;
     // A fonte de verdade é externa; esta chamada inicia a sincronização da conta.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void atualizar();
     const sub = AppState.addEventListener("change", (estado) => {
       geracao.current++;

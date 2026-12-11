@@ -1,0 +1,10 @@
+[
+  {
+    "cenario": "CT16-01",
+    "esperado": "Valores compatíveis para três pontos públicos com posição conhecida",
+    "observado": "Diferenças nos valores visíveis; posição efetiva do app não confirmada",
+    "situacao": "BLOQUEADO",
+    "evidencia": "../../videos-teste-CT-16/CT-16-01-distancias-ios.mp4",
+    "limitacoes": "Não inferir falha de cálculo sem confirmar a posição efetiva."
+  }
+]

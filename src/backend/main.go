@@ -150,6 +150,53 @@ func run() error {
 	httpapi.RegisterPublicacoesRoutes(router, verifier, servicoPublicacoes)
 	httpapi.RegisterPublicacoesPropriasRoutes(router, verifier, repoPublicacoes)
 
+	// Fotos de necessidades, ofertas e campanhas (#297).
+	var fotosPerfil httpapi.FotosPerfil
+	var servicoFotos httpapi.ServicoPublicacoesFotos
+
+	if cfg.SupabaseSecretKey == "" {
+		log.Print(
+			"aviso: SUPABASE_SECRET_KEY ausente; " +
+				"fotos de publicações indisponíveis",
+		)
+	} else {
+		storageFotos, err := publicacoes.NovoStorageFotos(
+			cfg.SupabaseURL,
+			cfg.SupabaseSecretKey,
+		)
+
+		if err != nil {
+			return fmt.Errorf(
+				"configurar armazenamento de fotos: %w",
+				err,
+			)
+		}
+
+		storagePerfil, err := publicacoes.NovoStoragePerfil(cfg.SupabaseURL, cfg.SupabaseSecretKey)
+		if err != nil {
+			return err
+		}
+		fotos := perfil.Fotos{Repo: repositorioPerfil, Storage: storagePerfil}
+		ctxFotos, cancelarFotos := context.WithCancel(context.Background())
+		defer cancelarFotos()
+		go fotos.ExecutarLimpeza(ctxFotos)
+		fotosPerfil = fotos
+		servicoFotos = publicacoes.NovoServicoFotos(
+			repoPublicacoes,
+			storageFotos,
+		)
+	}
+
+	httpapi.RegisterPerfilFotoRoutes(router, verifier, fotosPerfil)
+	httpapi.RegisterInstituicaoFotoRoute(router, verifier, fotosPerfil)
+	httpapi.RegisterConversaParticipanteFotoRoute(router, verifier, fotosPerfil)
+	httpapi.RegisterDoacaoParticipanteFotoRoute(router, verifier, fotosPerfil)
+	httpapi.RegisterPublicacoesFotosRoutes(
+		router,
+		verifier,
+		servicoFotos,
+	)
+
 	// Conversas e mensagens entre quem publicou e quem se interessou (#224).
 	servicoConversas := conversas.NovoServico(conversas.NovoRepositorioPostgres(pool))
 	httpapi.RegisterConversasRoutes(router, verifier, servicoConversas)

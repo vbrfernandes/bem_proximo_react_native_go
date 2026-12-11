@@ -1,22 +1,18 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 
-import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
 import {
-    Alert,
-    Image,
-    Pressable,
-    ScrollView,
-    Text,
-    View,
+  ScrollView,
+  Text,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
 import {
-    TipoContaCard,
-    type TipoConta,
+  TipoContaCard,
+  type TipoConta,
 } from '@/modules/autenticacao/components/TipoContaCard';
-import { UI } from '@/styles/tokens';
 
 import { styles } from './tipo-conta.styles';
 
@@ -57,8 +53,6 @@ export default function TipoContaScreen() {
         router.replace('/boas-vindas');
     }
 
-
-
     function selecionarTipo(tipo: TipoConta) {
         if (tipo === 'pessoa-fisica') {
             router.push('/autenticacao/cadastro-pessoa-fisica');
@@ -73,7 +67,6 @@ export default function TipoContaScreen() {
         });
     }
 
-
     function irParaLogin() {
         router.push('/autenticacao/login');
     }
@@ -83,6 +76,7 @@ export default function TipoContaScreen() {
             style={styles.safeArea}
             edges={['top', 'bottom', 'left', 'right']}
         >
+        <AppHeader onBack={voltar} backLabel="Voltar" />
             <ScrollView
                 style={styles.scroll}
                 contentContainerStyle={styles.scrollContent}
@@ -90,37 +84,6 @@ export default function TipoContaScreen() {
             >
                 <View style={styles.content}>
                     {/* Cabeçalho */}
-                    <View style={styles.navigationHeader}>
-                        <Pressable
-                            onPress={voltar}
-                            accessibilityRole="button"
-                            accessibilityLabel="Voltar"
-                            hitSlop={8}
-                            style={({ pressed }) => [
-                                styles.backButton,
-                                pressed && styles.backButtonPressed,
-                            ]}
-                        >
-                            <SymbolView
-                                name={{
-                                    ios: 'chevron.left',
-                                    android: 'arrow_back',
-                                    web: 'arrow_back',
-                                }}
-                                size={24}
-                                tintColor={UI.navy}
-                            />
-                        </Pressable>
-
-                        <Image
-                            source={require(
-                                '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png'
-                            )}
-                            style={styles.logo}
-                            resizeMode="contain"
-                            accessibilityLabel="Bem Próximo"
-                        />
-                    </View>
 
                     {/* Título e descrição */}
                     <View style={styles.introduction}>

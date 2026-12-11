@@ -1,46 +1,36 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { AppButton } from '@/components/ui/AppButton';
-import { UI, radius, spacing } from '@/styles/tokens';
+import { UI, spacing } from '@/styles/tokens';
 
 export type TipoPublicacao = 'necessidade' | 'oferta' | 'campanha';
 
-const ROTULO_TIPO: Record<TipoPublicacao, string> = {
-  necessidade: 'Necessidade publicada',
-  oferta: 'Oferta publicada',
-  campanha: 'Campanha publicada',
-};
-
-type Props = {
-  tipo: TipoPublicacao;
-  titulo: string;
-  resumo: string[];
-};
-
-/**
- * Tela 23 — Publicação enviada (#183, integrada na #222). Serve às
- * necessidades, ofertas e campanhas e só abre depois que a API gravou.
- */
-export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
+/** Tela 23: o formulário só chega aqui após a confirmação da API. */
+export function ConfirmacaoPublicacaoScreen() {
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container}>
+      <AppHeader onBack={() => router.dismissTo('/principal')} />
       <ScrollView contentContainerStyle={styles.conteudo}>
-        <Text style={styles.selo}>{ROTULO_TIPO[tipo]}</Text>
-        <Text style={styles.titulo} accessibilityRole="header">{titulo}</Text>
-
-        <View style={styles.resumo}>
-          {resumo.map((linha) => (
-            <Text key={linha} style={styles.linha}>{linha}</Text>
-          ))}
+        <View style={styles.mensagem}>
+          <View style={styles.sucesso}>
+            <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={36} tintColor={UI.navy} />
+          </View>
+          <Text style={styles.titulo} accessibilityRole="header">Publicação criada!</Text>
+          <Text style={styles.aviso}>
+            Ela já pode ser encontrada por pessoas próximas. Você acompanha a situação e as conversas em Minhas publicações.
+          </Text>
         </View>
-
-        <Text style={styles.aviso}>
-          Sua publicação já está ativa e pode ser encontrada por outras pessoas.
-        </Text>
-
-        <AppButton title="Voltar ao início" onPress={() => router.dismissTo('/principal')} />
+        <View style={styles.acoes}>
+          <AppButton title="Ver minhas publicações" onPress={() => router.dismissTo('/publicacao/minhas')} />
+          <AppButton title="Criar outra publicação" variant="outline" onPress={() => router.dismissTo('/publicar')} />
+          <Pressable accessibilityRole="button" onPress={() => router.dismissTo('/principal')} style={styles.inicio}>
+            <Text style={styles.inicioTexto}>Ir para o início</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -48,17 +38,12 @@ export function ConfirmacaoPublicacaoScreen({ tipo, titulo, resumo }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: UI.background },
-  conteudo: { flex: 1, padding: spacing.xl, justifyContent: 'center', gap: spacing.md },
-  selo: { color: UI.teal, fontWeight: '700', fontSize: 14 },
-  titulo: { color: UI.navy, fontSize: 26, fontWeight: '700' },
-  resumo: {
-    backgroundColor: UI.surface,
-    borderRadius: radius.card,
-    borderColor: UI.border,
-    borderWidth: 1,
-    padding: spacing.lg,
-    gap: spacing.xs,
-  },
-  linha: { color: UI.navy, fontSize: 15, lineHeight: 22 },
-  aviso: { color: UI.muted, fontSize: 13, lineHeight: 18 },
+  conteudo: { flexGrow: 1, padding: spacing.xl, gap: spacing.xxl },
+  mensagem: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
+  sucesso: { width: 88, height: 88, borderRadius: 44, backgroundColor: UI.orange, alignItems: 'center', justifyContent: 'center' },
+  titulo: { color: UI.navy, fontSize: 26, fontWeight: '800', textAlign: 'center' },
+  aviso: { color: UI.muted, fontSize: 15, textAlign: 'center', maxWidth: 360 },
+  acoes: { gap: spacing.md },
+  inicio: { minHeight: 48, alignItems: 'center', justifyContent: 'center', padding: spacing.sm },
+  inicioTexto: { color: UI.teal, fontWeight: '700', fontSize: 15, textAlign: 'center' },
 });

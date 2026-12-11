@@ -32,8 +32,11 @@ type Participante struct {
 	ID    string `json:"id"`
 	Nome  string `json:"nome"`
 	Papel string `json:"papel"`
+	// Versão da foto de perfil; nulo sem foto ou com conta excluída.
+	FotoPerfil *string `json:"foto_perfil"`
 }
 type Doacao struct {
+	FotoCapaID    *string        `json:"foto_capa_id"`
 	Versao        int            `json:"versao"`
 	ID            string         `json:"id"`
 	PublicacaoID  string         `json:"publicacao_id"`
@@ -169,10 +172,11 @@ func buscar(ctx context.Context, tx pgx.Tx, u, id string) (Doacao, error) {
 	var d Doacao
 	e := tx.QueryRow(ctx, `SELECT d.id::text,d.publicacao_id::text,COALESCE(d.conversa_id::text,''),d.doador_id::text,d.donatario_id::text,d.status::text,p.titulo,p.descricao,
  CASE WHEN o.publicacao_id IS NOT NULL THEN 'oferta' WHEN c.publicacao_id IS NOT NULL THEN 'campanha' ELSE 'pedido' END,
- COALESCE(CONCAT_WS(', ',NULLIF(en.bairro,''),NULLIF(en.cidade,'')),''),COALESCE(d.forma_entrega,''),COALESCE(to_char(d.data_combinada,'YYYY-MM-DD'),''),d.observacao,d.iniciada_em,d.concluida_em,d.versao
+ COALESCE(CONCAT_WS(', ',NULLIF(en.bairro,''),NULLIF(en.cidade,'')),''),COALESCE(d.forma_entrega,''),COALESCE(to_char(d.data_combinada,'YYYY-MM-DD'),''),d.observacao,d.iniciada_em,d.concluida_em,d.versao,
+ (SELECT f.id::text FROM public.publicacao_foto f WHERE f.publicacao_id=p.id ORDER BY f.ordem,f.id LIMIT 1)
  FROM public.doacao d JOIN public.publicacao p ON p.id=d.publicacao_id
  LEFT JOIN public.oferta o ON o.publicacao_id=p.id LEFT JOIN public.campanha c ON c.publicacao_id=p.id LEFT JOIN public.endereco en ON en.id=p.endereco_id AND en.usuario_id=p.usuario_id
- WHERE d.id=$1::uuid AND (d.doador_id=$2::uuid OR d.donatario_id=$2::uuid)`, id, u).Scan(&d.ID, &d.PublicacaoID, &d.ConversaID, &d.DoadorID, &d.DonatarioID, &d.Status, &d.Titulo, &d.Descricao, &d.Tipo, &d.Local, &d.FormaEntrega, &d.DataCombinada, &d.Observacao, &d.IniciadaEm, &d.ConcluidaEm, &d.Versao)
+ WHERE d.id=$1::uuid AND (d.doador_id=$2::uuid OR d.donatario_id=$2::uuid)`, id, u).Scan(&d.ID, &d.PublicacaoID, &d.ConversaID, &d.DoadorID, &d.DonatarioID, &d.Status, &d.Titulo, &d.Descricao, &d.Tipo, &d.Local, &d.FormaEntrega, &d.DataCombinada, &d.Observacao, &d.IniciadaEm, &d.ConcluidaEm, &d.Versao, &d.FotoCapaID)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return d, ErrNaoEncontrada
 	}
@@ -197,14 +201,14 @@ func buscar(ctx context.Context, tx pgx.Tx, u, id string) (Doacao, error) {
 		return d, e
 	}
 	d.Participantes = []Participante{}
-	rows, e = tx.Query(ctx, `SELECT u.id::text,CASE WHEN u.status='EXCLUIDA' THEN 'Conta excluída' ELSE COALESCE(cj.nome_fantasia,cf.nome_completo,'Usuário') END,CASE WHEN u.id=$1::uuid THEN 'Doadora' ELSE 'Donatária' END FROM public.usuario u LEFT JOIN public.usuario_cpf cf ON cf.usuario_id=u.id LEFT JOIN public.usuario_cnpj cj ON cj.usuario_id=u.id WHERE u.id IN ($1::uuid,$2::uuid) ORDER BY u.id`, d.DoadorID, d.DonatarioID)
+	rows, e = tx.Query(ctx, `SELECT u.id::text,CASE WHEN u.status='EXCLUIDA' THEN 'Conta excluída' ELSE COALESCE(cj.nome_fantasia,cf.nome_completo,'Usuário') END,CASE WHEN u.id=$1::uuid THEN 'Doadora' ELSE 'Donatária' END,(SELECT split_part(pf.caminho,'/',2) FROM public.perfil_foto pf WHERE pf.usuario_id=u.id AND u.status='ATIVA') FROM public.usuario u LEFT JOIN public.usuario_cpf cf ON cf.usuario_id=u.id LEFT JOIN public.usuario_cnpj cj ON cj.usuario_id=u.id WHERE u.id IN ($1::uuid,$2::uuid) ORDER BY u.id`, d.DoadorID, d.DonatarioID)
 	if e != nil {
 		return d, e
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var p Participante
-		if e = rows.Scan(&p.ID, &p.Nome, &p.Papel); e != nil {
+		if e = rows.Scan(&p.ID, &p.Nome, &p.Papel, &p.FotoPerfil); e != nil {
 			return d, e
 		}
 		d.Participantes = append(d.Participantes, p)
@@ -234,7 +238,7 @@ func (r *Repositorio) Iniciar(ctx context.Context, u string, n Inicio) (Doacao, 
 	var pub, dono, outro, tipo, status string
 	var elegivel bool
 	e = tx.QueryRow(ctx, `SELECT p.id::text,p.usuario_id::text,cp.usuario_id::text,CASE WHEN o.publicacao_id IS NOT NULL THEN 'oferta' ELSE 'pedido' END,p.status::text,
- du.status='ATIVA' AND ou.status='ATIVA' AND NOT EXISTS(SELECT 1 FROM public.campanha ca WHERE ca.publicacao_id=p.id AND ca.fim < (clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date) AND (o.validade IS NULL OR o.validade>=clock_timestamp())
+ NOT p.fotos_pendentes AND du.status='ATIVA' AND ou.status='ATIVA' AND NOT EXISTS(SELECT 1 FROM public.campanha ca WHERE ca.publicacao_id=p.id AND ca.fim < (clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date) AND (o.validade IS NULL OR o.validade>=clock_timestamp())
  FROM public.conversa c JOIN public.conversa_participante eu ON eu.conversa_id=c.id AND eu.usuario_id=$2::uuid JOIN public.conversa_participante cp ON cp.conversa_id=c.id AND cp.usuario_id<>$2::uuid
  JOIN public.publicacao p ON p.id=c.publicacao_id JOIN public.usuario du ON du.id=p.usuario_id JOIN public.usuario ou ON ou.id=cp.usuario_id LEFT JOIN public.oferta o ON o.publicacao_id=p.id
  WHERE c.id=$1::uuid FOR UPDATE OF p`, n.ConversaID, u).Scan(&pub, &dono, &outro, &tipo, &status, &elegivel)

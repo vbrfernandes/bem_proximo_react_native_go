@@ -1,0 +1,76 @@
+{
+  "issue": 165,
+  "requisito": "RF-12",
+  "cenarios": [
+    {
+      "cenario": "CT19-01",
+      "caso_teste": "CT-19",
+      "objetivo": "Abrir conversa, trocar mensagens e identificar remetentes",
+      "pre_condicoes": "Contas de teste autenticadas e publicação fictícia ativa; para API, IDs obtidos das listagens legítimas.",
+      "resultado_esperado": "Abrir conversa, trocar mensagens e identificar remetentes",
+      "resultado_observado": "B abriu conversa; A recebeu e respondeu; B recebeu e enviou outra mensagem.",
+      "situacao": "APROVADO com ressalva",
+      "evidencias": [
+        "CT19-V01",
+        "CT19-V02"
+      ],
+      "limitacoes": "Entrada ADB sem acentos e texto acidental. Mídias indisponíveis até revisão de privacidade."
+    },
+    {
+      "cenario": "CT19-02",
+      "caso_teste": "CT-19",
+      "objetivo": "Verificar ordem e persistência após reabertura",
+      "pre_condicoes": "Contas de teste autenticadas e publicação fictícia ativa; para API, IDs obtidos das listagens legítimas.",
+      "resultado_esperado": "Verificar ordem e persistência após reabertura",
+      "resultado_observado": "Três mensagens com remetentes e horários em ordem após reabrir a conversa.",
+      "situacao": "APROVADO com ressalva",
+      "evidencias": [
+        "CT19-V01",
+        "CT19-V02"
+      ],
+      "limitacoes": "Não verifica reinício do aplicativo. Mídias indisponíveis até revisão de privacidade."
+    },
+    {
+      "cenario": "CT20-01",
+      "caso_teste": "CT-20",
+      "objetivo": "Separar conversas A–B e A–C e suas respostas",
+      "pre_condicoes": "Contas de teste autenticadas e publicação fictícia ativa; para API, IDs obtidos das listagens legítimas.",
+      "resultado_esperado": "Separar conversas A–B e A–C e suas respostas",
+      "resultado_observado": "Duas conversas e respostas independentes observadas; B e C receberam suas respostas.",
+      "situacao": "APROVADO",
+      "evidencias": [
+        "CT20-V01",
+        "CT20-V02",
+        "CT20-V03"
+      ],
+      "limitacoes": "Nenhuma gravação identificada do aparelho A. Mídias indisponíveis até revisão de privacidade."
+    },
+    {
+      "cenario": "CT20-API-01",
+      "caso_teste": "CT-20",
+      "objetivo": "Autorizar GET de conversa somente a participantes",
+      "pre_condicoes": "Contas de teste autenticadas e publicação fictícia ativa; para API, IDs obtidos das listagens legítimas.",
+      "resultado_esperado": "Autorizar GET de conversa somente a participantes",
+      "resultado_observado": "B em A–B e C em A–C: 200; consultas cruzadas: 404 CONVERSATION_NOT_FOUND.",
+      "situacao": "APROVADO",
+      "evidencias": [
+        "Registro da execução pela API"
+      ],
+      "limitacoes": "Sem captura de resposta anexada. Mídias indisponíveis até revisão de privacidade."
+    },
+    {
+      "cenario": "CT20-API-02",
+      "caso_teste": "CT-20",
+      "objetivo": "Autorizar GET de mensagens somente a participantes",
+      "pre_condicoes": "Contas de teste autenticadas e publicação fictícia ativa; para API, IDs obtidos das listagens legítimas.",
+      "resultado_esperado": "Autorizar GET de mensagens somente a participantes",
+      "resultado_observado": "B em A–B e C em A–C: 200; consultas cruzadas: 404 CONVERSATION_NOT_FOUND.",
+      "situacao": "APROVADO",
+      "evidencias": [
+        "Registro da execução pela API"
+      ],
+      "limitacoes": "Sem captura de resposta anexada. Mídias indisponíveis até revisão de privacidade."
+    }
+  ],
+  "observacao_evidencias": "Miniaturas CT19-V01 e CT20-V01 disponíveis como imagens estáticas; todos os vídeos permanecem retidos até revisão integral."
+}

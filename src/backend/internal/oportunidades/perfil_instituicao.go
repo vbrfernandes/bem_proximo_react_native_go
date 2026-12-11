@@ -24,6 +24,7 @@ type AvaliacaoInstitucional struct {
 }
 
 type PerfilInstitucional struct {
+	FotoPerfil      *string                   `json:"foto_perfil,omitempty"`
 	ID              string                    `json:"id"`
 	Nome            string                    `json:"nome"`
 	Descricao       string                    `json:"descricao"`
@@ -46,13 +47,14 @@ func (r *Repositorio) ConsultarPerfilInstitucional(ctx context.Context, id strin
 	}
 	err := r.pool.QueryRow(ctx, `
 		SELECT cj.nome_fantasia, i.tipo_instituicao::text,
+ (SELECT split_part(f.caminho, '/', 2) FROM public.perfil_foto f WHERE f.usuario_id=i.usuario_cnpj_id),
 		  COALESCE((SELECT TRIM(CONCAT_WS(', ', NULLIF(e.bairro,''), NULLIF(e.cidade,''), NULLIF(e.estado,'')))
 			FROM public.endereco e WHERE e.usuario_id=i.usuario_cnpj_id ORDER BY e.principal DESC, (e.cep IS NULL) ASC, e.criado_em ASC, e.id ASC LIMIT 1), '')
 		FROM public.instituicao i
 		JOIN public.usuario u ON u.id=i.usuario_cnpj_id AND u.status='ATIVA'
 		JOIN public.usuario_cnpj cj ON cj.usuario_id=i.usuario_cnpj_id
 		WHERE i.usuario_cnpj_id=$1::uuid
-	`, id).Scan(&perfil.Nome, &perfil.Tipo, &perfil.Localidade)
+	`, id).Scan(&perfil.Nome, &perfil.Tipo, &perfil.FotoPerfil, &perfil.Localidade)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return PerfilInstitucional{}, ErrNaoEncontrada
 	}
@@ -72,6 +74,7 @@ func (r *Repositorio) ConsultarPerfilInstitucional(ctx context.Context, id strin
 		LEFT JOIN public.oferta o ON o.publicacao_id=p.id
 		LEFT JOIN public.campanha ca ON ca.publicacao_id=p.id
 		WHERE p.usuario_id=$1::uuid AND p.status='ATIVA'
+		  AND NOT p.fotos_pendentes
 		  AND (ca.publicacao_id IS NULL OR ca.fim >= (statement_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date)
 		  AND (n.publicacao_id IS NOT NULL OR o.publicacao_id IS NOT NULL OR ca.publicacao_id IS NOT NULL)
 		ORDER BY p.criado_em DESC, p.id DESC

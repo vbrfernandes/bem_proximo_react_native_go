@@ -88,7 +88,7 @@ export interface PerfilCnpj extends PerfilBase {
   instituicao: Instituicao | null;
 }
 
-export type PerfilUsuario = PerfilCpf | PerfilCnpj;
+export type PerfilUsuario = (PerfilCpf | PerfilCnpj) & { foto_perfil?: string | null };
 
 export interface CriarPerfilCpfRequest {
   tipo_conta: 'CPF';
@@ -190,6 +190,8 @@ export interface ParticipanteConversa {
   usuario_id: string;
   nome: string;
   perfil_verificado: boolean;
+  /** Versão da foto de perfil; nulo quando a pessoa não tem foto. */
+  foto_perfil?: string | null;
 }
 
 /** Publicação à qual a conversa está vinculada (`conversa.publicacao_id`). */
@@ -238,6 +240,7 @@ export interface ItemNovaPublicacao {
 }
 
 interface NovaPublicacaoBase {
+  fotos_pendentes?: boolean;
   /** UUID gerado pelo app; reenviar o mesmo id não duplica a publicação. */
   id: string;
   titulo: string;
@@ -266,8 +269,22 @@ export interface ItemPublicacaoApi {
   tamanho?: string;
 }
 
+
+/** Metadados de uma foto persistida na API Go (#297). */
+export interface FotoPublicacaoApi {
+  id: string;
+  publicacao_id: string;
+  tipo_mime: 'image/jpeg' | 'image/png' | 'image/webp';
+  tamanho_bytes: number;
+  ordem: number;
+  criado_em: string;
+}
+
+
 /** Resposta do POST /publicacoes (201, ou 200 quando o mesmo id é reenviado). */
 export interface PublicacaoApi {
+  fotos_versao?: number;
+  fotos_pendentes?: boolean;
   id: string;
   tipo: TipoPublicacaoApi;
   titulo: string;
@@ -276,6 +293,7 @@ export interface PublicacaoApi {
   status: string;
   criado_em: string;
   itens: ItemPublicacaoApi[];
+  fotos?: FotoPublicacaoApi[];
   recorrente?: boolean;
   validade?: string;
   inicio?: string;

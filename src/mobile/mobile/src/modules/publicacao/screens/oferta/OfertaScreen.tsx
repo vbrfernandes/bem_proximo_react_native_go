@@ -1,5 +1,6 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,23 +14,23 @@ import { AppButton } from "@/components/ui/AppButton";
 import { UI } from "@/styles/tokens";
 
 import { AvisoPublicacao } from "../../components/AvisoPublicacao";
-import { CabecalhoPublicacao } from "../../components/CabecalhoPublicacao";
+import { CamposOferta } from '../../components/CamposOferta';
+import { SeletorFotosPublicacao } from '../../components/SeletorFotosPublicacao';
+import { TituloPublicacao } from "../../components/TituloPublicacao";
 import { useDadosPublicacao } from "../../hooks/useDadosPublicacao";
 import { useEnvioPublicacao } from "../../hooks/useEnvioPublicacao";
 import { useSaidaComConfirmacao } from "../../hooks/useSaidaComConfirmacao";
 import { irParaConfirmacao } from "../../navegacao";
+import { validarOferta } from "../../utils/oferta";
 import {
-  itensParaApi,
   itemVazio,
-  LIMITES,
+  itensParaApi,
   semEspacosExtras,
   temErros,
   type Erros,
-  type RascunhoItem,
+  type RascunhoItem
 } from "../../utils/publicacao";
 import { styles } from "../formulario-publicacao.styles";
-import { validarOferta } from "../../utils/oferta";
-import { CamposOferta } from '../../components/CamposOferta';
 
 /**
  * Tela 21 — Quero doar (UI-C02 #182, integrada na INT-04 #222, RF-05).
@@ -48,20 +49,14 @@ export default function OfertaScreen() {
   const [enderecoId, setEnderecoId] = useState<string | null>(null);
   const [errosLocais, setErrosLocais] = useState<Erros>({});
 
-  // Categoria vinda da tela 19 que não existe no catálogo é descartada.
-  useEffect(() => {
-    if (dados.carregando) return;
+  // Normaliza somente com catálogo válido; preserva rascunhos de envios em curso.
+  if (!dados.carregando && !dados.erroCategorias && !envio.formularioBloqueado) {
     const validas = new Set(dados.categorias.map((c) => c.id));
-    setItens((atual) =>
-      atual.some((item) => item.categoriaId && !validas.has(item.categoriaId))
-        ? atual.map((item) =>
-            item.categoriaId && !validas.has(item.categoriaId)
-              ? { ...item, categoriaId: null }
-              : item,
-          )
-        : atual,
-    );
-  }, [dados.carregando, dados.categorias]);
+    if (itens.some((item) => item.categoriaId && !validas.has(item.categoriaId))) {
+      setItens(itens.map((item) => item.categoriaId && !validas.has(item.categoriaId)
+        ? { ...item, categoriaId: null } : item));
+    }
+  }
 
   const alterado = useMemo(
     () =>
@@ -71,7 +66,21 @@ export default function OfertaScreen() {
       itens !== itensIniciais,
     [titulo, descricao, enderecoId, itens, itensIniciais],
   );
-  const pedirSaida = useSaidaComConfirmacao(alterado, envio.enviando);
+
+  const pedirSaida = useSaidaComConfirmacao(
+    alterado || envio.fotos.length > 0 || envio.publicacaoCriada,
+    envio.bloqueado,
+    envio.publicacaoCriada
+      ? {
+        titulo: 'Sair da publicação?',
+        mensagem:
+          'A publicação já foi criada. As fotos ainda não ' +
+          'confirmadas poderão ficar pendentes. Você poderá ' +
+          'consultar a publicação em Minhas publicações.',
+      }
+      : undefined,
+  );
+
   const erros: Erros = { ...errosLocais, ...envio.camposApi };
 
   function limparErro(campo: string) {
@@ -85,9 +94,9 @@ export default function OfertaScreen() {
   }
 
   async function publicar() {
-    if (envio.enviando) return;
+    if (envio.bloqueado) return;
     // Envio anterior sem resposta: recupera ele antes de validar o formulário.
-    if (envio.envioIncerto) {
+    if (envio.envioIncerto || envio.publicacaoCriada) {
       setErrosLocais({});
       const recuperada = await envio.repetirEnvioIncerto();
       if (recuperada) irParaConfirmacao(recuperada, dados.enderecos);
@@ -128,6 +137,7 @@ export default function OfertaScreen() {
       style={styles.safeArea}
       edges={["top", "bottom", "left", "right"]}
     >
+      <AppHeader onBack={pedirSaida} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -139,10 +149,9 @@ export default function OfertaScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <CabecalhoPublicacao
+            <TituloPublicacao
               titulo="Quero doar"
               subtitulo="Informe o que você pode doar e, se quiser, onde a pessoa pode retirar."
-              onVoltar={pedirSaida}
             />
 
             {dados.carregando ? (
@@ -165,25 +174,47 @@ export default function OfertaScreen() {
               </View>
             ) : (
               <>
-                <CamposOferta
-                  dados={dados}
-                  titulo={titulo}
-                  descricao={descricao}
-                  itens={itens}
-                  enderecoId={enderecoId}
-                  erros={erros}
-                  setTitulo={setTitulo}
-                  setDescricao={setDescricao}
-                  setItens={setItens}
-                  setEnderecoId={setEnderecoId}
-                  limparErro={limparErro}
-                />
+
+                <View
+                  style={styles.campos}
+                  pointerEvents={
+                    envio.formularioBloqueado ? 'none' : 'auto'
+                  }
+                >
+                  <CamposOferta
+                    dados={dados}
+                    titulo={titulo}
+                    descricao={descricao}
+                    itens={itens}
+                    enderecoId={enderecoId}
+                    erros={erros}
+                    setTitulo={setTitulo}
+                    setDescricao={setDescricao}
+                    setItens={setItens}
+                    setEnderecoId={setEnderecoId}
+                    limparErro={limparErro}
+                  />
+                </View>
+
+                <View style={styles.aviso}>
+                  <SeletorFotosPublicacao
+                    fotos={envio.fotos}
+                    onChange={envio.setFotos}
+                    desabilitado={envio.fotosBloqueadas}
+                    quantidadeExistentes={envio.fotosEnviadas}
+                    onSelecionandoChange={envio.setSelecionando}
+                  />
+                </View>
 
                 {mensagemErro ? (
                   <View style={styles.aviso}>
                     <AvisoPublicacao
                       tipo="alerta"
-                      titulo="Não foi possível publicar"
+                      titulo={
+                        envio.publicacaoCriada
+                          ? 'Envio de fotos pendente'
+                          : 'Não foi possível publicar'
+                      }
                       texto={mensagemErro}
                     />
                   </View>
@@ -191,17 +222,46 @@ export default function OfertaScreen() {
 
                 <View style={styles.acoes}>
                   <AppButton
-                    title={envio.enviando ? "Publicando..." : "Publicar oferta"}
+                    title={
+                      envio.enviando
+                        ? envio.publicacaoCriada
+                          ? `Enviando fotos (${envio.fotosEnviadas}/${envio.fotosEnviadas + envio.fotos.length})...`
+                          : 'Publicando...'
+                        : envio.publicacaoCriada
+                          ? 'Tentar concluir envio das fotos'
+                          : 'Publicar oferta'
+                    }
                     onPress={() => void publicar()}
-                    disabled={envio.enviando}
+                    disabled={envio.bloqueado}
                   />
+
+                  {envio.publicacaoCriada && envio.erro ? (
+                    <AppButton
+                      title="Concluir com as fotos já salvas"
+                      variant="outline"
+                      disabled={envio.bloqueado || envio.fotoIncerta}
+                      onPress={async () => {
+                        const publicacao =
+                          await envio.concluirSemPendentes();
+
+                        if (publicacao) {
+                          irParaConfirmacao(
+                            publicacao,
+                            dados.enderecos,
+                          );
+                        }
+                      }}
+                    />
+                  ) : null}
+
                   <AppButton
                     title="Cancelar"
                     variant="outline"
                     onPress={pedirSaida}
-                    disabled={envio.enviando}
+                    disabled={envio.bloqueado}
                   />
                 </View>
+
               </>
             )}
           </View>

@@ -34,6 +34,16 @@
         }
       ],
       "expo-secure-store",
+
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Bem Próximo permite selecionar fotos para seu perfil, sua instituição e suas publicações de doações.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+
       [
         "expo-location",
         {

@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t4-bemproximo/backend/internal/publicacoes"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -76,10 +78,14 @@ func TestIntegracaoPerfilInstitucionalPostgres(t *testing.T) {
 	exec("INSERT INTO public.avaliacao(id,avaliador_id,avaliado_id,nota,comentario) VALUES ($1::uuid,$2::uuid,$3::uuid,5,$4)",
 		avaliacaoID, avaliadorID, instituicaoID, "Experiência verdadeira no banco")
 
+	exec("INSERT INTO public.perfil_foto(usuario_id,caminho) VALUES ($1::uuid,$2)", instituicaoID, instituicaoID+"/550e8400-e29b-41d4-a716-446655440001.png")
 	repo := NovoRepositorio(pool)
 	perfil, err := repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
 	if err != nil {
 		t.Fatalf("consultar instituição: %v", err)
+	}
+	if perfil.FotoPerfil == nil || *perfil.FotoPerfil != "550e8400-e29b-41d4-a716-446655440001.png" {
+		t.Fatalf("foto institucional ausente: %+v", perfil)
 	}
 	if perfil.Nome != "Associação de Testes" || perfil.Tipo != "ONG" {
 		t.Fatalf("nome/tipo institucional incorretos: %+v", perfil)
@@ -121,6 +127,75 @@ func TestIntegracaoPerfilInstitucionalPostgres(t *testing.T) {
 	if err != nil || erroResumo != nil || resumo.Local != perfil.Localidade {
 		t.Fatalf("fallback divergente: %+v %+v %v %v", perfil, resumo, err, erroResumo)
 	}
+
+	// O filtro de envio pendente deve valer para todos os subtipos públicos.
+	t.Run("visibilidade durante envio inicial", func(t *testing.T) {
+		base, err := repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
+		if err != nil || base.TotalAvaliacoes != 1 || base.MediaAvaliacoes == nil || *base.MediaAvaliacoes != 5 {
+			t.Fatalf("avaliações institucionais: %+v %v", base, err)
+		}
+		storage, err := publicacoes.NovoStorageFotos("https://storage.example.invalid", "sb_secret_apenas_teste")
+		if err != nil {
+			t.Fatal(err)
+		}
+		// FinalizarInicial só utiliza PostgreSQL; nenhuma chamada de Storage é feita.
+		fotos := publicacoes.NovoServicoFotos(publicacoes.NovoRepositorioPostgres(pool), storage)
+		for _, tipo := range []string{"oferta", "pedido", "campanha"} {
+			t.Run(tipo, func(t *testing.T) {
+				var id string
+				if err := pool.QueryRow(ctx, `INSERT INTO public.publicacao(usuario_id,titulo,descricao)
+					VALUES($1::uuid,'Publicação institucional','Descrição pública de teste') RETURNING id::text`, instituicaoID).Scan(&id); err != nil {
+					t.Fatal(err)
+				}
+				defer exec("DELETE FROM public.publicacao WHERE id=$1::uuid", id)
+				switch tipo {
+				case "oferta":
+					exec("INSERT INTO public.oferta(publicacao_id) VALUES($1::uuid)", id)
+				case "pedido":
+					exec("INSERT INTO public.necessidade(publicacao_id) VALUES($1::uuid)", id)
+				case "campanha":
+					exec("INSERT INTO public.campanha(publicacao_id,inicio,fim,forma_entrega) VALUES($1::uuid,$2::date,$3::date,'Entrega local')", id, inicioCampanha, fimCampanha)
+				}
+				conferir := func(visivel bool) {
+					t.Helper()
+					atual, err := repo.ConsultarPerfilInstitucional(ctx, instituicaoID)
+					if err != nil {
+						t.Fatal(err)
+					}
+					encontrada := false
+					for _, p := range atual.Publicacoes {
+						if p.ID == id {
+							encontrada = true
+							if p.Tipo != tipo {
+								t.Fatalf("subtipo incorreto: %+v", p)
+							}
+						}
+					}
+					if encontrada != visivel {
+						t.Fatalf("visibilidade=%v, esperado=%v: %+v", encontrada, visivel, atual.Publicacoes)
+					}
+					if atual.Nome != base.Nome || atual.Descricao != base.Descricao || atual.Tipo != base.Tipo || atual.Localidade != base.Localidade ||
+						atual.TotalAvaliacoes != base.TotalAvaliacoes || atual.MediaAvaliacoes == nil || *atual.MediaAvaliacoes != *base.MediaAvaliacoes || !reflect.DeepEqual(atual.Avaliacoes, base.Avaliacoes) {
+						t.Fatalf("campos públicos/avaliações alterados: %+v", atual)
+					}
+				}
+				conferir(true) // fotos_pendentes=false por padrão: criação sem fotos.
+				exec("UPDATE public.publicacao SET fotos_pendentes=TRUE WHERE id=$1::uuid", id)
+				conferir(false)
+				if _, err := fotos.FinalizarInicial(ctx, instituicaoID, id); err != nil {
+					t.Fatal(err)
+				}
+				conferir(true)
+				exec("UPDATE public.publicacao SET status='PAUSADA' WHERE id=$1::uuid", id)
+				conferir(false)
+				if tipo == "campanha" {
+					exec("UPDATE public.publicacao SET status='ATIVA' WHERE id=$1::uuid", id)
+					exec("UPDATE public.campanha SET fim=inicio WHERE publicacao_id=$1::uuid", id)
+					conferir(false)
+				}
+			})
+		}
+	})
 
 	// Mesmo sem o job de expiração, campanha vencida não pertence ao perfil público.
 	exec("UPDATE public.campanha SET fim=inicio WHERE publicacao_id=$1::uuid", publicacaoID)

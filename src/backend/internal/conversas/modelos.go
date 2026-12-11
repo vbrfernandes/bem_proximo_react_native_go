@@ -36,6 +36,9 @@ type ParticipanteConversa struct {
 	Nome      string `json:"nome"`
 	// true quando a outra conta é uma instituição (CNPJ institucional).
 	PerfilVerificado bool `json:"perfil_verificado"`
+	// Versão da foto de perfil (nome do arquivo) ou nulo quando não há foto.
+	// A imagem é lida em GET /conversas/:id/participante/foto.
+	FotoPerfil *string `json:"foto_perfil"`
 }
 
 // Mensagem é uma mensagem do histórico.

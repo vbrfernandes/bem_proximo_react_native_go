@@ -104,11 +104,11 @@ func (r *RepositorioPostgres) Criar(
 	// nada; quem esperar pelo primeiro vê a linha já confirmada.
 	var inserido string
 	err = tx.QueryRow(ctx, `
-		INSERT INTO public.publicacao (id, usuario_id, endereco_id, titulo, descricao)
-		VALUES ($1::uuid, $2::uuid, NULL, $3, $4)
+		INSERT INTO public.publicacao (id, usuario_id, endereco_id, titulo, descricao, fotos_pendentes)
+		VALUES ($1::uuid, $2::uuid, NULL, $3, $4, $5)
 		ON CONFLICT (id) DO NOTHING
 		RETURNING id::text`,
-		nova.ID, usuarioID, nova.Titulo, nova.Descricao,
+		nova.ID, usuarioID, nova.Titulo, nova.Descricao, nova.FotosPendentes,
 	).Scan(&inserido)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return r.repeticao(ctx, tx, usuarioID, nova.ID)
@@ -308,7 +308,7 @@ func buscar(ctx context.Context, db consultor, id string) (Publicacao, error) {
 		       CASE WHEN n.publicacao_id IS NOT NULL THEN 'NECESSIDADE'
 		            WHEN o.publicacao_id IS NOT NULL THEN 'OFERTA'
 		            ELSE 'CAMPANHA' END,
-		       n.recorrente, o.validade, c.inicio, c.fim, c.forma_entrega
+		       n.recorrente, o.validade, c.inicio, c.fim, c.forma_entrega, p.fotos_pendentes, p.fotos_versao
 		FROM public.publicacao p
 		LEFT JOIN public.necessidade n ON n.publicacao_id = p.id
 		LEFT JOIN public.oferta o ON o.publicacao_id = p.id
@@ -317,7 +317,7 @@ func buscar(ctx context.Context, db consultor, id string) (Publicacao, error) {
 	).Scan(
 		&pub.ID, &pub.Titulo, &pub.Descricao, &pub.EnderecoID,
 		&pub.Status, &pub.CriadoEm, &tipo,
-		&recorrente, &validade, &inicio, &fim, &formaEntrega,
+		&recorrente, &validade, &inicio, &fim, &formaEntrega, &pub.FotosPendentes, &pub.FotosVersao,
 	)
 	if err != nil {
 		return Publicacao{}, fmt.Errorf("consultar publicação: %w", err)
@@ -364,8 +364,22 @@ func buscar(ctx context.Context, db consultor, id string) (Publicacao, error) {
 		}
 		pub.Itens = append(pub.Itens, item)
 	}
+
 	if err := rows.Err(); err != nil {
 		return Publicacao{}, fmt.Errorf("percorrer itens: %w", err)
 	}
+
+	rows.Close()
+
+	pub.Fotos, err = listarFotos(ctx, db, id)
+
+	if err != nil {
+		return Publicacao{}, fmt.Errorf(
+			"consultar fotos da publicação: %w",
+			err,
+		)
+	}
+
 	return pub, nil
+
 }

@@ -1,0 +1,273 @@
+{
+  "data": "2026-12-08",
+  "commit": "4f9b84da54751dc00aab8d7123362f023b6b8a92",
+  "ambientes": [
+    {
+      "id": "SM-M305M",
+      "serial": "3200758a4dba56cb",
+      "tipo": "físico USB",
+      "android": "10",
+      "resolucao": "1080x2340",
+      "densidade_dpi": 420,
+      "dp_aproximado": "411x891",
+      "escala_fonte": 1.1,
+      "orientacao": "retrato",
+      "expo_go": "57.0.9"
+    },
+    {
+      "id": "SM-S721B",
+      "serial": "adb-RXCXB017HVL-5GfyOm._adb-tls-connect._tcp",
+      "tipo": "físico ADB sem fio",
+      "android": "17",
+      "resolucao": "1080x2340",
+      "densidade_dpi": 450,
+      "dp_aproximado": "384x832",
+      "escala_fonte": 1.0,
+      "orientacao": "retrato",
+      "expo_go": "57.0.9"
+    }
+  ],
+  "telas": [
+    {
+      "ambiente": "SM-M305M",
+      "tela": "boas-vindas",
+      "executada": true,
+      "resultado": "observada parcialmente",
+      "divergencia": "nenhuma comprovada; ver limite de referência da barra",
+      "evidencia": "../../videos-teste-CT-33/CT-33-01-03-04-acesso-sm-m305m.mp4",
+      "limitacao": "sem login ou envio de cadastro"
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "login e validação local",
+      "executada": true,
+      "resultado": "observada parcialmente",
+      "divergencia": "nenhuma comprovada; ver limite de referência da barra",
+      "evidencia": "../../videos-teste-CT-33/CT-33-01-03-04-acesso-sm-m305m.mp4",
+      "limitacao": "sem login ou envio de cadastro"
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "seleção de tipo de conta",
+      "executada": true,
+      "resultado": "observada parcialmente",
+      "divergencia": "nenhuma comprovada; ver limite de referência da barra",
+      "evidencia": "../../videos-teste-CT-34/CT-34-formulario-retorno-sm-m305m.mp4",
+      "limitacao": "sem login ou envio de cadastro"
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "cadastro pessoa física e teclado",
+      "executada": true,
+      "resultado": "observada parcialmente",
+      "divergencia": "nenhuma comprovada; ver limite de referência da barra",
+      "evidencia": "../../videos-teste-CT-34/CT-34-formulario-retorno-sm-m305m.mp4",
+      "limitacao": "sem login ou envio de cadastro"
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "início",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-m305m.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "explorar e filtros",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "detalhe de publicação",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "mapa",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "minhas publicações",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-m305m.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "formulário de publicação",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": "DIV-337-02: botão principal não visível com teclado na sequência gravada",
+      "evidencia": "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-m305m.mp4",
+      "limitacao": "Novo formulário não enviado; descarte confirmado; visibilidade da ação após fechar o teclado observada no SM-S721B.",
+      "complemento_2026-12-09": {
+        "video": "../../videos-teste-CT-34/CT-34-div337-02-complemento-sm-m305m-2026-12-09.mp4",
+        "observado": "Após a sequência testada com teclado aberto o botão não apareceu; ao ocultar, apareceu; título e descrição preservados. Formulário descartado sem publicação.",
+        "situacao": "parcial",
+        "limite": "Sem demonstrar inacessibilidade para outros gestos."
+      }
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "doações",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "screenshots/observacoes-listas-retomada.txt",
+      "limitacao": "Histórico e detalhe CT31 abertos apenas para leitura, sem vídeo por dados de terceiros; nenhuma alteração."
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "mensagens e conversa",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "screenshots/observacoes-listas-retomada.txt",
+      "limitacao": "Lista aberta; conversa não aberta pois participantes não foram confirmados fictícios; nenhum envio."
+    },
+    {
+      "ambiente": "SM-M305M",
+      "tela": "perfil e edição",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-m305m.mp4",
+      "limitacao": "Edição aberta; interação de teclado causou alterações não salvas, descartadas nos dois aparelhos."
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "boas-vindas",
+      "executada": true,
+      "resultado": "observada parcialmente",
+      "divergencia": "nenhuma comprovada; ver limite de referência da barra",
+      "evidencia": "../../videos-teste-CT-33/CT-33-02-03-04-acesso-sm-s721b.mp4",
+      "limitacao": "sem login ou envio de cadastro"
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "login e validação local",
+      "executada": true,
+      "resultado": "observada parcialmente",
+      "divergencia": "nenhuma comprovada; ver limite de referência da barra",
+      "evidencia": "../../videos-teste-CT-33/CT-33-02-03-04-acesso-sm-s721b.mp4",
+      "limitacao": "sem login ou envio de cadastro"
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "seleção de tipo de conta",
+      "executada": true,
+      "resultado": "observada parcialmente",
+      "divergencia": "nenhuma comprovada; ver limite de referência da barra",
+      "evidencia": "../../videos-teste-CT-34/CT-34-formulario-retorno-sm-s721b.mp4",
+      "limitacao": "sem login ou envio de cadastro"
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "cadastro pessoa física e teclado",
+      "executada": true,
+      "resultado": "observada parcialmente",
+      "divergencia": "nenhuma comprovada; ver limite de referência da barra",
+      "evidencia": "../../videos-teste-CT-34/CT-34-formulario-retorno-sm-s721b.mp4",
+      "limitacao": "sem login ou envio de cadastro"
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "início",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-33/CT-33-retomada-c-inicio-sm-s721b.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "explorar e filtros",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "detalhe de publicação",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "mapa",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-33/CT-33-retomada-c-detalhe-mapa-perfil-sm-s721b.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "minhas publicações",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-s721b.mp4",
+      "limitacao": "Conta C; comparativo aproximado em retrato; revisão integral do vídeo pendente."
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "formulário de publicação",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": "DIV-337-02: botão principal não visível com teclado na sequência gravada",
+      "evidencia": "../../videos-teste-CT-34/CT-34-retomada-c-publicacoes-formulario-sm-s721b.mp4",
+      "limitacao": "Novo formulário não enviado; descarte confirmado; visibilidade da ação após fechar o teclado observada no SM-S721B."
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "doações",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "screenshots/observacoes-listas-retomada.txt",
+      "limitacao": "Histórico e detalhe CT31 abertos apenas para leitura, sem vídeo por dados de terceiros; nenhuma alteração."
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "mensagens e conversa",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "screenshots/observacoes-listas-retomada.txt",
+      "limitacao": "Lista aberta; conversa não aberta pois participantes não foram confirmados fictícios; nenhum envio."
+    },
+    {
+      "ambiente": "SM-S721B",
+      "tela": "perfil e edição",
+      "executada": true,
+      "resultado": "observado parcialmente",
+      "divergencia": null,
+      "evidencia": "../../videos-teste-CT-34/CT-34-retomada-c-edicao-perfil-sm-s721b.mp4",
+      "limitacao": "Edição aberta; interação de teclado causou alterações não salvas, descartadas nos dois aparelhos."
+    }
+  ],
+  "ios": "Não disponível no ambiente Windows; não executado."
+}

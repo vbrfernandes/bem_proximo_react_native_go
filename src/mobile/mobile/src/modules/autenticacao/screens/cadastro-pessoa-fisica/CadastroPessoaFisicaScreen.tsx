@@ -1,18 +1,18 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 
-import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import {
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    Pressable,
-    ScrollView,
-    Text,
-    TextInput,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,20 +21,20 @@ import { AuthField } from '@/modules/autenticacao/components/AuthField';
 import { useEnvioCadastro } from '@/modules/autenticacao/hooks/useEnvioCadastro';
 import { camposParaFormulario } from '@/modules/autenticacao/services/cadastro';
 import {
-    CAMPOS_ENDERECO,
-    ENDERECO_VAZIO,
+  CAMPOS_ENDERECO,
+  ENDERECO_VAZIO,
 } from '@/modules/autenticacao/utils/enderecoCampos';
 import {
-    EnderecoFormulario,
-    formatarCPF,
-    formatarTelefone,
-    MENSAGEM_SENHA_INVALIDA,
-    validarCPF,
-    validarEmail,
-    validarEnderecoFormulario,
-    validarNomeCompleto,
-    validarSenha,
-    validarTelefone,
+  EnderecoFormulario,
+  formatarCPF,
+  formatarTelefone,
+  MENSAGEM_SENHA_INVALIDA,
+  validarCPF,
+  validarEmail,
+  validarEnderecoFormulario,
+  validarNomeCompleto,
+  validarSenha,
+  validarTelefone,
 } from '@/modules/autenticacao/utils/validacoes';
 import { useBuscaCep } from '@/modules/enderecos/hooks/useBuscaCep';
 import { formatarCEP } from '@/modules/enderecos/utils/endereco';
@@ -248,6 +248,7 @@ export default function CadastroPessoaFisicaScreen() {
     return (
         <>
             <SafeAreaView style={styles.safeArea}>
+          <AppHeader onBack={voltar} backDisabled={enviando} backLabel="Voltar" />
                 <KeyboardAvoidingView
                     style={styles.flex}
                     behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -259,38 +260,6 @@ export default function CadastroPessoaFisicaScreen() {
                     >
                         <View style={styles.content}>
                             {/* Cabeçalho */}
-                            <View style={styles.navigationHeader}>
-                                <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Voltar"
-                                    accessibilityState={{ disabled: enviando }}
-                                    disabled={enviando}
-                                    onPress={voltar}
-                                    style={({ pressed }) => [
-                                        styles.backButton,
-                                        pressed && styles.pressed,
-                                    ]}
-                                >
-                                    <SymbolView
-                                        name={{
-                                            ios: 'chevron.left',
-                                            android: 'arrow_back',
-                                            web: 'arrow_back',
-                                        }}
-                                        size={24}
-                                        tintColor={UI.navy}
-                                    />
-                                </Pressable>
-
-                                <Image
-                                    source={require(
-                                        '@/assets/images/bem_proximo_imagens/logo_bem_proximo.png'
-                                    )}
-                                    style={styles.logo}
-                                    resizeMode="contain"
-                                    accessibilityLabel="Bem Próximo"
-                                />
-                            </View>
 
                             {/* Apresentação */}
                             <View style={styles.header}>
@@ -345,7 +314,6 @@ export default function CadastroPessoaFisicaScreen() {
                                     error={erros.cpf}
                                 />
 
-
                                 <AuthField
                                     kind="password"
                                     value={dados.senha}
@@ -356,8 +324,6 @@ export default function CadastroPessoaFisicaScreen() {
                                     passwordAutoComplete="new-password"
                                 />
 
-
-
                                 <AuthField
                                     kind="confirm-password"
                                     value={dados.confirmacao}
@@ -367,7 +333,6 @@ export default function CadastroPessoaFisicaScreen() {
                                     error={erros.confirmacao}
                                     passwordAutoComplete="new-password"
                                 />
-
 
                                 {/* Cidade e bairro */}
                                 <View>

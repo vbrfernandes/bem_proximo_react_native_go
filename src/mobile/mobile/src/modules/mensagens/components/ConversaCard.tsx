@@ -34,7 +34,7 @@ export function ConversaCard({ conversa, souRemetenteDaUltima, onPress }: Conver
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <Avatar />
+      <Avatar caminho={`/conversas/${conversa.id}/participante/foto`} versao={conversa.participante.foto_perfil} />
 
       <View style={styles.textos}>
         <View style={styles.linhaTopo}>

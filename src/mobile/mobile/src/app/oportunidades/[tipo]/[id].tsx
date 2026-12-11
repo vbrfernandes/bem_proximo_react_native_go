@@ -1,15 +1,16 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
+import { FotoInstituicao } from "@/modules/instituicoes/FotoInstituicao";
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,18 +20,20 @@ import {
   abrirConversaDaPublicacao,
   ConversasServiceError,
 } from '@/modules/mensagens/services/conversas';
-import { consultarOportunidade } from '@/modules/oportunidades/service';
-import type {
-  Oportunidade,
-  TipoOportunidade,
-} from '@/modules/oportunidades/types';
 import {
   condicaoOferta,
   dataPublica,
   prioridadePublica,
   situacaoPublica,
 } from '@/modules/oportunidades/apresentacao';
+import { consultarOportunidade } from '@/modules/oportunidades/service';
+import type {
+  Oportunidade,
+  TipoOportunidade,
+} from '@/modules/oportunidades/types';
 import { radius, spacing, UI } from '@/styles/tokens';
+
+import { GaleriaFotosPublicacao } from '@/modules/publicacao/components/GaleriaFotosPublicacao';
 
 type Icone = SymbolViewProps['name'];
 const icones = {
@@ -153,8 +156,10 @@ export default function DetalheOportunidadeScreen() {
   const foco = useRef<AbortController | null>(null);
   const tentativa = useRef<AbortSignal | null>(null);
 
+  const requisicao = useMemo(() => ({ tipo, id, valido, revisao, usuarioId }), [tipo, id, valido, revisao, usuarioId]);
   useFocusEffect(
     useCallback(() => {
+      const { tipo, id, valido } = requisicao;
       const atual = new AbortController();
       foco.current = atual;
       tentativa.current = null;
@@ -183,8 +188,7 @@ export default function DetalheOportunidadeScreen() {
         });
       return () => atual.abort();
       // Nova tentativa ou troca de conta precisa reiniciar a consulta no mesmo endereço.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tipo, id, valido, revisao, usuarioId]),
+    }, [requisicao]),
   );
 
   function voltar() {
@@ -228,24 +232,9 @@ export default function DetalheOportunidadeScreen() {
 
   return (
     <SafeAreaView style={styles.tela}>
+      <AppHeader onBack={voltar} backLabel="Voltar" />
       <ScrollView contentContainerStyle={styles.conteudo}>
-        <View style={styles.cabecalho}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar"
-            onPress={voltar}
-            style={styles.voltar}
-          >
-            <SymbolView name={icones.voltar} size={20} tintColor={UI.navy} />
-          </Pressable>
-          <Image
-            source={require('../../../../assets/images/bem_proximo_imagens/logo_bem_proximo.png')}
-            accessibilityLabel="Bem Próximo"
-            style={styles.logo}
-            resizeMode="contain"
-          />
-          <View style={styles.espacoCabecalho} />
-        </View>
+
         {carregando ? (
           <View style={styles.estado}>
             <ActivityIndicator color={UI.teal} size="large" />
@@ -265,20 +254,17 @@ export default function DetalheOportunidadeScreen() {
                 onPress={() => setRevisao((n) => n + 1)}
               />
             )}
-            <AppButton title="Voltar" variant="outline" onPress={voltar} />
+
           </View>
         ) : (
           <>
-            <View style={[styles.foto, campanha && styles.fotoCampanha]}>
-              <SymbolView name={icones.foto} size={20} tintColor={UI.muted} />
-              <Text style={styles.fotoTexto}>
-                {campanha
-                  ? 'imagem da campanha'
-                  : pedido
-                    ? 'foto do pedido'
-                    : 'foto da oferta'}
-              </Text>
-            </View>
+
+            <GaleriaFotosPublicacao
+              publicacaoId={detalhe.id}
+              fotos={detalhe.fotos}
+              altura={campanha ? 170 : 190}
+            />
+
             <View style={styles.categoria}>
               <SymbolView
                 name={
@@ -311,6 +297,13 @@ export default function DetalheOportunidadeScreen() {
                 {pedido && detalhe.prioridade === 'URGENTE' && (
                   <View style={styles.etiqueta}>
                     <Text style={styles.etiquetaTexto}>Urgente</Text>
+                  </View>
+                )}
+                {detalhe.doacoes_em_andamento && (
+                  <View style={styles.etiqueta}>
+                    <Text style={styles.etiquetaTexto}>
+                      Doação em andamento
+                    </Text>
                   </View>
                 )}
               </View>
@@ -492,13 +485,7 @@ export default function DetalheOportunidadeScreen() {
                   pressed && styles.pressionado,
                 ]}
               >
-                <View style={styles.avatar}>
-                  <SymbolView
-                    name={icones.pessoa}
-                    size={28}
-                    tintColor={UI.muted}
-                  />
-                </View>
+                <FotoInstituicao id={detalhe.instituicao_id} style={styles.avatar} />
                 <View style={styles.responsavelDados}>
                   <Text style={styles.publicadoPor}>Publicado por</Text>
                   <Text style={styles.nome}>
@@ -579,7 +566,7 @@ export default function DetalheOportunidadeScreen() {
               carregando={contatoCarregando}
             />
             <Acao titulo="Iniciar doação" onPress={() => router.push({ pathname: '/doacao/iniciar', params: { publicacaoId: detalhe.id } })} outline />
-            <Acao titulo="Voltar" onPress={voltar} outline />
+
           </>
         )}
       </ScrollView>
@@ -590,24 +577,7 @@ export default function DetalheOportunidadeScreen() {
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: UI.background },
   conteudo: { padding: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
-  cabecalho: {
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  voltar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: UI.border,
-    backgroundColor: UI.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logo: { width: 140, height: 48 },
-  espacoCabecalho: { width: 44 },
+
   foto: {
     height: 190,
     backgroundColor: UI.imagePlaceholder,

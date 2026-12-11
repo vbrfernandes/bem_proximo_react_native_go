@@ -1,3 +1,4 @@
+import { AppHeader } from '@/components/navigation/AppHeader';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
@@ -7,7 +8,9 @@ import { AppButton } from '@/components/ui/AppButton';
 import { UI } from '@/styles/tokens';
 
 import { AvisoPublicacao } from '../../components/AvisoPublicacao';
-import { CabecalhoPublicacao } from '../../components/CabecalhoPublicacao';
+import { CamposNecessidade } from '../../components/CamposNecessidade';
+import { SeletorFotosPublicacao } from '../../components/SeletorFotosPublicacao';
+import { TituloPublicacao } from '../../components/TituloPublicacao';
 import { useDadosPublicacao } from '../../hooks/useDadosPublicacao';
 import { useEnvioPublicacao } from '../../hooks/useEnvioPublicacao';
 import { useSaidaComConfirmacao } from '../../hooks/useSaidaComConfirmacao';
@@ -25,7 +28,6 @@ import {
   type Erros,
 } from '../../utils/publicacao';
 import { styles } from './preciso-receber.styles';
-import { CamposNecessidade } from '../../components/CamposNecessidade';
 
 /**
  * Tela 20 — Preciso receber (UI-C01 #181, integrada na INT-04 #222, RF-04).
@@ -42,10 +44,39 @@ export default function PrecisoReceberScreen() {
   const [errosLocais, setErrosLocais] = useState<Erros>({});
 
   const erros: Erros = { ...errosLocais, ...envio.camposApi };
-  const pedirSaida = useSaidaComConfirmacao(formularioAlterado(formulario, inicial), envio.enviando);
 
-  function alterar<C extends keyof FormularioNecessidade>(campo: C, valor: FormularioNecessidade[C]) {
+  const pedirSaida = useSaidaComConfirmacao(
+    formularioAlterado(formulario, inicial) ||
+    envio.fotos.length > 0 ||
+    envio.envioIncerto ||
+    envio.publicacaoCriada,
+    envio.bloqueado,
+    envio.publicacaoCriada
+      ? {
+        titulo: 'Sair da publicação?',
+        mensagem:
+          'A publicação já foi criada. As fotos ainda não ' +
+          'confirmadas poderão ficar pendentes. Você poderá ' +
+          'consultar a publicação em Minhas publicações.',
+      }
+      : envio.envioIncerto
+        ? {
+          titulo: 'Sair da publicação?',
+          mensagem:
+            'Ainda não foi possível confirmar se a publicação ' +
+            'foi criada. Consulte Minhas publicações antes de tentar novamente.',
+        }
+        : undefined,
+  );
+
+  function alterar<C extends keyof FormularioNecessidade>(
+    campo: C,
+    valor: FormularioNecessidade[C],
+  ) {
+    if (envio.formularioBloqueado) return;
+
     setFormulario((atual) => ({ ...atual, [campo]: valor }));
+
     const chave = CAMPO_API[campo];
     setErrosLocais((atual) => {
       if (!atual[chave]) return atual;
@@ -57,9 +88,12 @@ export default function PrecisoReceberScreen() {
   }
 
   async function publicar() {
-    if (envio.enviando) return;
-    // Envio anterior sem resposta: recupera ele antes de validar o formulário.
-    if (envio.envioIncerto) {
+    if (envio.bloqueado) return;
+
+    // Recupera a publicação ou conclui o envio
+    // das fotos pendentes antes de validar novamente.
+    if (envio.envioIncerto || envio.publicacaoCriada) {
+
       setErrosLocais({});
       const recuperada = await envio.repetirEnvioIncerto();
       if (recuperada) irParaConfirmacao(recuperada, dados.enderecos);
@@ -81,6 +115,7 @@ export default function PrecisoReceberScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+      <AppHeader onBack={pedirSaida} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           style={styles.flex}
@@ -89,10 +124,9 @@ export default function PrecisoReceberScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
-            <CabecalhoPublicacao
+            <TituloPublicacao
               titulo="Preciso receber"
               subtitulo="Preencha os dados para publicar sua necessidade e ser encontrado por pessoas próximas."
-              onVoltar={pedirSaida}
             />
 
             {dados.carregando ? (
@@ -104,28 +138,99 @@ export default function PrecisoReceberScreen() {
               </View>
             ) : (
               <>
-                <CamposNecessidade
-                  dados={dados}
-                  formulario={formulario}
-                  erros={erros}
-                  alterar={alterar}
-                  limparErro={campo=>{setErrosLocais(atual=>{const prox={...atual};delete prox[campo];return prox;});envio.limparCampoApi(campo);}}
-                />
+
+                <View
+                  pointerEvents={
+                    envio.formularioBloqueado ? 'none' : 'auto'
+                  }
+                >
+                  <CamposNecessidade
+                    dados={dados}
+                    formulario={formulario}
+                    erros={erros}
+                    alterar={alterar}
+                    limparErro={(campo) => {
+                      if (envio.formularioBloqueado) return;
+
+                      setErrosLocais((atual) => {
+                        const prox = { ...atual };
+                        delete prox[campo];
+                        return prox;
+                      });
+
+                      envio.limparCampoApi(campo);
+                    }}
+                  />
+                </View>
+
+                <View style={styles.aviso}>
+                  <SeletorFotosPublicacao
+                    fotos={envio.fotos}
+                    onChange={envio.setFotos}
+                    desabilitado={envio.fotosBloqueadas}
+                    quantidadeExistentes={envio.fotosEnviadas}
+                    onSelecionandoChange={envio.setSelecionando}
+                  />
+                </View>
 
                 {mensagemErro ? (
                   <View style={styles.aviso}>
-                    <AvisoPublicacao tipo="alerta" titulo="Não foi possível publicar" texto={mensagemErro} />
+                    <AvisoPublicacao
+                      tipo="alerta"
+                      titulo={
+                        envio.publicacaoCriada
+                          ? 'Envio de fotos pendente'
+                          : 'Não foi possível publicar'
+                      }
+                      texto={mensagemErro}
+                    />
                   </View>
                 ) : null}
 
                 <View style={styles.acoes}>
                   <AppButton
-                    title={envio.enviando ? 'Publicando...' : 'Publicar pedido'}
+                    title={
+                      envio.enviando
+                        ? envio.publicacaoCriada
+                          ? `Enviando fotos (${envio.fotosEnviadas}/${envio.fotosEnviadas + envio.fotos.length})...`
+                          : 'Publicando...'
+                        : envio.publicacaoCriada
+                          ? 'Tentar concluir envio das fotos'
+                          : envio.envioIncerto
+                            ? 'Verificar envio da publicação'
+                            : 'Publicar pedido'
+                    }
                     onPress={() => void publicar()}
-                    disabled={envio.enviando}
+                    disabled={envio.bloqueado}
                   />
-                  <AppButton title="Cancelar" variant="outline" onPress={pedirSaida} disabled={envio.enviando} />
+
+                  {envio.publicacaoCriada && envio.erro ? (
+                    <AppButton
+                      title="Concluir com as fotos já salvas"
+                      variant="outline"
+                      disabled={envio.bloqueado || envio.fotoIncerta}
+                      onPress={async () => {
+                        const publicacao =
+                          await envio.concluirSemPendentes();
+
+                        if (publicacao) {
+                          irParaConfirmacao(
+                            publicacao,
+                            dados.enderecos,
+                          );
+                        }
+                      }}
+                    />
+                  ) : null}
+
+                  <AppButton
+                    title="Cancelar"
+                    variant="outline"
+                    onPress={pedirSaida}
+                    disabled={envio.bloqueado}
+                  />
                 </View>
+
               </>
             )}
           </View>

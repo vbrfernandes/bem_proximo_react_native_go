@@ -1,0 +1,414 @@
+{
+  "data_local": "2026-12-09T20:11:41.655784-03:00",
+  "relogio": "time.monotonic_ns",
+  "registros": [
+    {
+      "id": "pesquisa-m305m-1",
+      "cenario": "pesquisa",
+      "dispositivo": "m305m",
+      "repeticao": 1,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto",
+      "acao_inicio_ns": 10445457660000,
+      "acao_retorno_ns": 10446973848000,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-antes.png",
+        "inicio_ns": 10444587762000,
+        "fim_ns": 10445456436900,
+        "bytes": 227415
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-01.png",
+          "inicio_ns": 10446973871900,
+          "fim_ns": 10447808754200,
+          "bytes": 224776
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-02.png",
+          "inicio_ns": 10447809861900,
+          "fim_ns": 10448660624000,
+          "bytes": 209375
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-03.png",
+          "inicio_ns": 10448661464400,
+          "fim_ns": 10449480022700,
+          "bytes": 209375
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-04.png",
+          "inicio_ns": 10449480803400,
+          "fim_ns": 10450298541300,
+          "bytes": 209375
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-05.png",
+          "inicio_ns": 10450300235600,
+          "fim_ns": 10451148099600,
+          "bytes": 228798
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-06.png",
+          "inicio_ns": 10451148831400,
+          "fim_ns": 10451983525100,
+          "bytes": 228798
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-07.png",
+          "inicio_ns": 10451984317800,
+          "fim_ns": 10452866715400,
+          "bytes": 228798
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-08.png",
+          "inicio_ns": 10452867560200,
+          "fim_ns": 10453707154200,
+          "bytes": 228798
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/pesquisa-m305m-1-08.png",
+      "limite_superior_s": 8.2494942
+    },
+    {
+      "id": "pesquisa-m305m-2",
+      "cenario": "pesquisa",
+      "dispositivo": "m305m",
+      "repeticao": 2,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto",
+      "acao_inicio_ns": 10459955777100,
+      "acao_retorno_ns": 10461191004400,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-antes.png",
+        "inicio_ns": 10459065816100,
+        "fim_ns": 10459954608500,
+        "bytes": 227415
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-01.png",
+          "inicio_ns": 10461191022000,
+          "fim_ns": 10461999097000,
+          "bytes": 224776
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-02.png",
+          "inicio_ns": 10462000489400,
+          "fim_ns": 10462897812300,
+          "bytes": 209464
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-03.png",
+          "inicio_ns": 10462898958500,
+          "fim_ns": 10463775412800,
+          "bytes": 228707
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-04.png",
+          "inicio_ns": 10463776227100,
+          "fim_ns": 10464629653600,
+          "bytes": 228707
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-05.png",
+          "inicio_ns": 10464631293600,
+          "fim_ns": 10465501437300,
+          "bytes": 228707
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-06.png",
+          "inicio_ns": 10465502643500,
+          "fim_ns": 10466351668300,
+          "bytes": 228798
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-07.png",
+          "inicio_ns": 10466353614800,
+          "fim_ns": 10467211005500,
+          "bytes": 228798
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-08.png",
+          "inicio_ns": 10467214927700,
+          "fim_ns": 10468062799200,
+          "bytes": 228798
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/pesquisa-m305m-2-08.png",
+      "limite_superior_s": 8.1070221
+    },
+    {
+      "id": "pesquisa-m305m-3",
+      "cenario": "pesquisa",
+      "dispositivo": "m305m",
+      "repeticao": 3,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto",
+      "acao_inicio_ns": 10474370388800,
+      "acao_retorno_ns": 10475646193900,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-antes.png",
+        "inicio_ns": 10473321212900,
+        "fim_ns": 10474369387400,
+        "bytes": 227415
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-01.png",
+          "inicio_ns": 10475646212800,
+          "fim_ns": 10476513020700,
+          "bytes": 224776
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-02.png",
+          "inicio_ns": 10476513852700,
+          "fim_ns": 10477384865600,
+          "bytes": 209464
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-03.png",
+          "inicio_ns": 10477386406700,
+          "fim_ns": 10478223204300,
+          "bytes": 228707
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-04.png",
+          "inicio_ns": 10478223983800,
+          "fim_ns": 10479056283500,
+          "bytes": 228707
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-05.png",
+          "inicio_ns": 10479057529600,
+          "fim_ns": 10479900102900,
+          "bytes": 228707
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-06.png",
+          "inicio_ns": 10479900954000,
+          "fim_ns": 10480734903300,
+          "bytes": 228798
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-07.png",
+          "inicio_ns": 10480736629900,
+          "fim_ns": 10481579558000,
+          "bytes": 228798
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-08.png",
+          "inicio_ns": 10481580722300,
+          "fim_ns": 10482433578200,
+          "bytes": 228798
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/pesquisa-m305m-3-08.png",
+      "limite_superior_s": 8.0631894
+    },
+    {
+      "id": "pesquisa-s908e-1",
+      "cenario": "pesquisa",
+      "dispositivo": "s908e",
+      "repeticao": 1,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto",
+      "acao_inicio_ns": 10490810591200,
+      "acao_retorno_ns": 10491359712400,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-antes.png",
+        "inicio_ns": 10490364732100,
+        "fim_ns": 10490809901800,
+        "bytes": 256124
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-01.png",
+          "inicio_ns": 10491359730400,
+          "fim_ns": 10491812273700,
+          "bytes": 254188
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-02.png",
+          "inicio_ns": 10491813391200,
+          "fim_ns": 10492301557700,
+          "bytes": 249022
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-03.png",
+          "inicio_ns": 10492303071300,
+          "fim_ns": 10492771240100,
+          "bytes": 252896
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-04.png",
+          "inicio_ns": 10492772065300,
+          "fim_ns": 10493269037000,
+          "bytes": 252822
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-05.png",
+          "inicio_ns": 10493269892100,
+          "fim_ns": 10493737362700,
+          "bytes": 252896
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-06.png",
+          "inicio_ns": 10493739251800,
+          "fim_ns": 10494243190000,
+          "bytes": 252822
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-07.png",
+          "inicio_ns": 10494244572900,
+          "fim_ns": 10494706048700,
+          "bytes": 252896
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-08.png",
+          "inicio_ns": 10494707083700,
+          "fim_ns": 10495194857900,
+          "bytes": 252896
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/pesquisa-s908e-1-08.png",
+      "limite_superior_s": 4.3842667
+    },
+    {
+      "id": "pesquisa-s908e-2",
+      "cenario": "pesquisa",
+      "dispositivo": "s908e",
+      "repeticao": 2,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto",
+      "acao_inicio_ns": 10500297515500,
+      "acao_retorno_ns": 10500841893300,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-antes.png",
+        "inicio_ns": 10499780425800,
+        "fim_ns": 10500296332200,
+        "bytes": 256124
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-01.png",
+          "inicio_ns": 10500841950200,
+          "fim_ns": 10501283508100,
+          "bytes": 254188
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-02.png",
+          "inicio_ns": 10501284435500,
+          "fim_ns": 10501758110000,
+          "bytes": 249022
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-03.png",
+          "inicio_ns": 10501758685900,
+          "fim_ns": 10502203603300,
+          "bytes": 252896
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-04.png",
+          "inicio_ns": 10502204498300,
+          "fim_ns": 10502712352600,
+          "bytes": 252822
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-05.png",
+          "inicio_ns": 10502713309000,
+          "fim_ns": 10503172375000,
+          "bytes": 252896
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-06.png",
+          "inicio_ns": 10503173502200,
+          "fim_ns": 10503665793800,
+          "bytes": 252896
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-07.png",
+          "inicio_ns": 10503666851200,
+          "fim_ns": 10504142291600,
+          "bytes": 252822
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-08.png",
+          "inicio_ns": 10504143323200,
+          "fim_ns": 10504614767200,
+          "bytes": 252896
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/pesquisa-s908e-2-08.png",
+      "limite_superior_s": 4.3172517
+    },
+    {
+      "id": "pesquisa-s908e-3",
+      "cenario": "pesquisa",
+      "dispositivo": "s908e",
+      "repeticao": 3,
+      "estado_inicial": "Explorar, categoria Pedidos selecionada; busca vazia e teclado aberto",
+      "acao_inicio_ns": 10509643503100,
+      "acao_retorno_ns": 10510191985800,
+      "antes": {
+        "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-antes.png",
+        "inicio_ns": 10509170673400,
+        "fim_ns": 10509642556000,
+        "bytes": 256124
+      },
+      "capturas": [
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-01.png",
+          "inicio_ns": 10510192004600,
+          "fim_ns": 10510660055200,
+          "bytes": 254188
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-02.png",
+          "inicio_ns": 10510661719900,
+          "fim_ns": 10511142014100,
+          "bytes": 249022
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-03.png",
+          "inicio_ns": 10511143019700,
+          "fim_ns": 10511589669700,
+          "bytes": 252896
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-04.png",
+          "inicio_ns": 10511590918700,
+          "fim_ns": 10512094174800,
+          "bytes": 252822
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-05.png",
+          "inicio_ns": 10512095611900,
+          "fim_ns": 10512575014600,
+          "bytes": 252896
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-06.png",
+          "inicio_ns": 10512576498800,
+          "fim_ns": 10513087882000,
+          "bytes": 252822
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-07.png",
+          "inicio_ns": 10513089049500,
+          "fim_ns": 10513555741500,
+          "bytes": 252896
+        },
+        {
+          "arquivo": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-08.png",
+          "inicio_ns": 10513556443200,
+          "fim_ns": 10514015950000,
+          "bytes": 252822
+        }
+      ],
+      "resultado": "resultado conferido visualmente na oitava captura; limite superior observado",
+      "captura_validada": "screenshots/instrumentacao-intervalos/pesquisa-s908e-3-08.png",
+      "limite_superior_s": 4.3724469
+    }
+  ]
+}

@@ -8,6 +8,8 @@ RUN go mod download
 
 COPY . .
 
+RUN go build -trimpath -o /app/backend .
+
 EXPOSE 8080
 
-CMD ["go", "run", "."]
+CMD ["/app/backend"]
